@@ -3,7 +3,7 @@
 Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 
 ## V0.1 — Fundação
-- [ ] Git
+- [x] Git
 - [ ] NestJS + TypeScript
 - [ ] React + TypeScript
 - [ ] `.env.example`

@@ -6,3 +6,4 @@
 - SKILL mestre completo.
 - CLAUDE.md e AGENTS.md.
 - Arquitetura, roadmap, segurança, API, banco e ADRs iniciais.
+- Repositório Git inicializado (branch `main`), commit inicial com a documentação de fundação.

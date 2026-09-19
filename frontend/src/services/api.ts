@@ -91,3 +91,23 @@ export async function apiPostFile<T>(path: string, file: File): Promise<T> {
 
   return handleResponse<T>(response, path);
 }
+
+export async function apiPostFileForJson<T>(
+  path: string,
+  fieldName: string,
+  file: File,
+  extraFields: Record<string, string> = {},
+): Promise<T> {
+  const formData = new FormData();
+  formData.append(fieldName, file);
+  for (const [key, value] of Object.entries(extraFields)) {
+    formData.append(key, value);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  return handleResponse<T>(response, path);
+}

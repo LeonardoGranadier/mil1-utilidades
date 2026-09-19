@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
+import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
 import { OcrForm } from './features/images/OcrForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
@@ -44,6 +45,7 @@ function App() {
       <ExtractAudioForm />
       <ConvertVideoForm />
       <ConvertAudioForm />
+      <TranscribeAudioForm />
     </main>
   );
 }

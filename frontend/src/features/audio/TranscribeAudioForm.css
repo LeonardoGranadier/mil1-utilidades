@@ -1,0 +1,53 @@
+.transcribe-audio-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.transcribe-audio-form form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.transcribe-audio-form input[type='file'] {
+  flex: 1;
+  min-width: 200px;
+  font: inherit;
+}
+
+.transcribe-audio-form input[type='text'] {
+  width: 200px;
+  font: inherit;
+  padding: 6px 8px;
+  box-sizing: border-box;
+}
+
+.transcribe-audio-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.transcribe-audio-form .error {
+  color: #c0392b;
+}
+
+.transcribe-audio-form .result {
+  margin-top: 12px;
+}
+
+.transcribe-audio-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+  resize: vertical;
+}
+
+.transcribe-audio-form .actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}

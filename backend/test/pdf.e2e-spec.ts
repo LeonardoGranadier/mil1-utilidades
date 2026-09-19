@@ -66,4 +66,49 @@ describe('PDF merge (e2e)', () => {
       .attach('files', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
       .expect(400);
   });
+
+  describe('select-pages', () => {
+    it('extracts the requested pages and returns a downloadable application/pdf', async () => {
+      const pdf = await createTestPdf(5);
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/pdf/select-pages')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('pages', '2-4')
+        .expect(201)
+        .expect('Content-Type', 'application/pdf');
+
+      const result = await PDFDocument.load(response.body as Buffer);
+      if (result.getPageCount() !== 3) {
+        throw new Error(`expected 3 pages, got ${result.getPageCount()}`);
+      }
+    });
+
+    it('rejects an out-of-range page', async () => {
+      const pdf = await createTestPdf(3);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/select-pages')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('pages', '10')
+        .expect(400);
+    });
+
+    it('rejects a missing "pages" field', async () => {
+      const pdf = await createTestPdf(3);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/select-pages')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .expect(400);
+    });
+
+    it('rejects a spoofed file', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/select-pages')
+        .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
+        .field('pages', '1')
+        .expect(400);
+    });
+  });
 });

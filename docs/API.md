@@ -57,9 +57,14 @@ Comprime um PDF via Ghostscript (ADR-011), recomprimindo/reamostrando imagens em
 
 Extrai a trilha de áudio de um vídeo (MP4 ou WebM) como MP3, via FFmpeg. Retorna `201` com o áudio (`Content-Type: audio/mpeg`). `400` se o conteúdo real não for MP4/WebM válido (assinatura binária) ou se faltar o arquivo. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido ou não tiver trilha de áudio — detalhe técnico só no log interno. Timeout de 120s.
 
+    POST /api/v1/audio/convert
+    multipart/form-data, campo "file" + campo de texto "format" (mp3|wav|ogg)
+
+Converte um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para o formato pedido, via FFmpeg. Retorna `201` com o áudio convertido. `400` se `format` não for um dos três valores válidos, se faltar, ou se o arquivo de entrada não tiver assinatura de áudio válida. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido — detalhe técnico só no log interno. Timeout de 60s.
+
 ## Planejado
 
-Exemplos conceituais: conversões de formato, compressão de vídeo/áudio, áudio → texto (V0.4).
+Exemplos conceituais: compressão de vídeo/áudio, conversão de formato de vídeo, áudio → texto (V0.4).
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

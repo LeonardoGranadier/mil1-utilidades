@@ -28,7 +28,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 ## V0.4
 - [x] FFmpeg (já disponível no ambiente, sem setup adicional)
 - [x] Vídeo → áudio (API + UI, `POST /api/v1/media/extract-audio`)
-- [ ] Conversões (formatos de vídeo/áudio, compressão)
+- [-] Conversões (áudio pronto, `POST /api/v1/audio/convert` — mp3/wav/ogg; falta conversão/compressão de vídeo)
 - [ ] Áudio → texto (transcrição — precisa de decisão de provedor, como o OCR/ADR-008)
 
 ## Depois

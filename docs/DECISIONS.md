@@ -20,5 +20,7 @@
 - ADR-018 — Bloquear alvos internos/privados no encurtador de links (SSRF-via-redirect).
 - ADR-019 — Redis + BullMQ: piloto de fila real na transcrição de áudio.
 - ADR-020 — Redis + BullMQ: generalizar a fila para os outros 6 endpoints (supersede ADR-013).
+- ADR-021 — API paga da OpenAI para transcrição em produção (concretiza ADR-012).
+- ADR-022 — Railway como plataforma de hospedagem (V1.0).
 
 Novas decisões duradouras devem receber ADR.

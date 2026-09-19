@@ -61,3 +61,7 @@ Testado de ponta a ponta (health, banco de dados, OCR/Tesseract, transcrição/w
 As portas do host (5433, 5175) não são as portas "padrão" (5432, 5173) de propósito — evita colidir com instâncias locais já rodando. Ajuste `docker-compose.yml` se preferir outras.
 
 Não roda migrations automaticamente no boot do container — decisão deliberada (nunca migrar um banco como efeito colateral silencioso).
+
+## Deploy
+
+Hospedado no Railway (ADR-022) — passo a passo completo em `docs/DEPLOY.md`.

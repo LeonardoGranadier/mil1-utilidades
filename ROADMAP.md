@@ -51,7 +51,7 @@ Auditoria sem publicar nada ainda — mapa do que falta antes de considerar ir a
 - [x] Segurança: revisão dedicada feita (ver seção "Segurança" abaixo)
 - [x] Testes: backend com 87% de cobertura (120 unitários + 60+ e2e). Frontend agora com 81% de cobertura, 47 testes (Vitest + React Testing Library) cobrindo os 12 formulários, a camada `services/api.ts` e os utils de download — antes zero.
 - [x] Documentação: README, API.md, DATABASE.md, SECURITY.md, 19 ADRs — em dia
-- [ ] Deploy: nada existe (sem CI/CD, sem hospedagem decidida, sem domínio/HTTPS)
+- [-] Deploy: hospedagem decidida — Railway (ADR-022), passo a passo em `docs/DEPLOY.md`. Transcrição em produção migrada para a API paga da OpenAI (`TRANSCRIPTION_PROVIDER=openai` — ADR-021), resolvendo o problema de levar o modelo do whisper.cpp (~148MB) para o Railway sem infra extra. `src/main.ts` agora respeita `PORT` (injetada pelo Railway), além de `API_PORT` (dev/Docker Compose). Falta: criar os serviços no Railway (ação do usuário — conta, GitHub, variáveis de ambiente, domínio ainda não decidido).
 - [-] Monitoramento: log de requisições (ADR-017) existe; sem rastreamento de erros, uptime ou alertas
 - [x] Tratamento de erros: `AllExceptionsFilter` + estado de erro consistente em cada formulário
 - [ ] Políticas/termos: nada existe (sem LICENSE, privacidade ou termos de uso)

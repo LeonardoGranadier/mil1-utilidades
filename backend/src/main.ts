@@ -17,6 +17,10 @@ async function bootstrap() {
       transform: true, // converte payload para a instância do DTO
     }),
   );
-  await app.listen(process.env.API_PORT ?? 3000);
+  // PORT (não API_PORT) tem prioridade quando presente: plataformas como o
+  // Railway injetam essa variável dinamicamente e esperam que a aplicação
+  // escute nela — API_PORT continua valendo para dev local/Docker Compose,
+  // onde a porta é fixa e conhecida.
+  await app.listen(process.env.PORT ?? process.env.API_PORT ?? 3000);
 }
 await bootstrap();

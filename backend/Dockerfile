@@ -45,6 +45,11 @@ COPY --from=build /app/prisma ./prisma
 # este arquivo, falha com "datasource.url property is required").
 COPY --from=build /app/prisma7.config.ts ./prisma7.config.ts
 # Modelo do whisper.cpp (~148MB) NÃO entra na imagem — licenciamento/tamanho
-# (ADR-012), montado como volume em /app/models pelo docker-compose.yml.
+# (ADR-012), montado como volume em /app/models pelo docker-compose.yml (dev)
+# ou substituído pela API paga da OpenAI em produção (TRANSCRIPTION_PROVIDER,
+# ADR-021).
 EXPOSE 3000
+# Migrations NÃO rodam automaticamente aqui (decisão deliberada, ADR-015) —
+# `prisma migrate deploy` continua sendo um passo manual e explícito, nunca
+# um efeito colateral silencioso do boot do container.
 CMD ["node", "dist/main"]

@@ -19,3 +19,4 @@
 - `PrismaService`/`PrismaModule` (global) usando driver adapter `@prisma/adapter-pg`, exigido pelo Prisma 7 em runtime.
 - Encurtador de links: `POST /api/v1/links` (gera código de 7 caracteres, alfabeto sem ambiguidade visual, retry em colisão) e `GET /api/v1/links/:code` (redirect 302 + registro de clique). `ValidationPipe` global habilitado (`whitelist`, `forbidNonWhitelisted`, `transform`).
 - Testes unitário (geração de código, `LinksService` com Prisma mockado) e e2e (fluxo completo contra banco real).
+- UI do encurtador de links no frontend (`features/links/LinkShortenerForm`): cria link, mostra e copia o link curto. `services/api.ts` passa a extrair a mensagem de erro real do backend.

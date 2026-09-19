@@ -12,7 +12,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] erros iniciais
 
 ## V0.2
-- [-] Encurtador (API pronta: POST/GET; falta UI no frontend)
+- [x] Encurtador (API + UI)
 - [ ] Upload seguro
 - [ ] OCR
 - [ ] TXT

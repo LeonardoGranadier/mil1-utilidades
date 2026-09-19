@@ -2,7 +2,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { HeavyJobLimiterInterceptor } from './common/interceptors/heavy-job-limiter.interceptor.js';
 import { AudioModule } from './modules/audio/audio.module.js';
 import { HealthModule } from './modules/health/health.module.js';
@@ -21,6 +22,18 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
       // Mesmo .env compartilhado que o frontend usa (vite.config.ts / prisma7.config.ts).
       envFilePath: path.resolve(srcDir, '../../.env'),
     }),
+    // forRootAsync (não forRoot): lê process.env dentro da factory, avaliada
+    // a cada Test.createTestingModule().compile() — necessário para os testes
+    // e2e conseguirem sobrescrever RATE_LIMIT_MAX por teste (ADR-016).
+    ThrottlerModule.forRootAsync({
+      imports: [],
+      useFactory: () => [
+        {
+          ttl: Number(process.env.RATE_LIMIT_TTL_SECONDS ?? 60) * 1000,
+          limit: Number(process.env.RATE_LIMIT_MAX ?? 60),
+        },
+      ],
+    }),
     PrismaModule,
     HealthModule,
     LinksModule,
@@ -29,6 +42,9 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     VideoModule,
     AudioModule,
   ],
-  providers: [{ provide: APP_INTERCEPTOR, useClass: HeavyJobLimiterInterceptor }],
+  providers: [
+    { provide: APP_INTERCEPTOR, useClass: HeavyJobLimiterInterceptor },
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+  ],
 })
 export class AppModule {}

@@ -50,4 +50,46 @@ describe('AppModule (e2e)', () => {
   afterEach(async () => {
     await app.close();
   });
+
+  describe('rate limiting (ADR-016)', () => {
+    let rateLimitedApp: INestApplication<App>;
+
+    beforeEach(async () => {
+      // RATE_LIMIT_MAX é lido dentro de uma factory (ThrottlerModule.forRootAsync
+      // em app.module.ts) — reavaliada a cada .compile(), então este valor baixo
+      // só afeta esta app de teste, não os outros describe blocks do arquivo.
+      process.env.RATE_LIMIT_MAX = '3';
+      process.env.RATE_LIMIT_TTL_SECONDS = '60';
+
+      const moduleFixture: TestingModule = await Test.createTestingModule({
+        imports: [AppModule],
+      }).compile();
+
+      rateLimitedApp = moduleFixture.createNestApplication();
+      rateLimitedApp.setGlobalPrefix('api/v1');
+      rateLimitedApp.useGlobalFilters(new AllExceptionsFilter());
+      await rateLimitedApp.init();
+    });
+
+    afterEach(async () => {
+      await rateLimitedApp.close();
+      delete process.env.RATE_LIMIT_MAX;
+      delete process.env.RATE_LIMIT_TTL_SECONDS;
+    });
+
+    it('allows requests within the limit, then rejects with 429', async () => {
+      for (let i = 0; i < 3; i++) {
+        await request(rateLimitedApp.getHttpServer()).get('/api/v1/health').expect(200);
+      }
+
+      await request(rateLimitedApp.getHttpServer())
+        .get('/api/v1/health')
+        .expect(429)
+        .expect(({ body }) => {
+          if (body.statusCode !== 429) {
+            throw new Error(`expected statusCode 429, got ${body.statusCode}`);
+          }
+        });
+    });
+  });
 });

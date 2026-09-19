@@ -1,5 +1,6 @@
 import { Body, Controller, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
 import { CompressPdfDto } from './dto/compress-pdf.dto.js';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
 import { ToImageDto } from './dto/to-image.dto.js';
@@ -48,6 +49,7 @@ export class PdfController {
   }
 
   @Post('to-image')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
   async toImage(
     @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
@@ -62,6 +64,7 @@ export class PdfController {
   }
 
   @Post('compress')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
   async compress(
     @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,

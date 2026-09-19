@@ -2,6 +2,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { HeavyJobLimiterInterceptor } from './common/interceptors/heavy-job-limiter.interceptor.js';
 import { AudioModule } from './modules/audio/audio.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
@@ -27,5 +29,6 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     VideoModule,
     AudioModule,
   ],
+  providers: [{ provide: APP_INTERCEPTOR, useClass: HeavyJobLimiterInterceptor }],
 })
 export class AppModule {}

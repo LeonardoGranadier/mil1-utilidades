@@ -1,5 +1,6 @@
 import { Body, Controller, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
 import { ConvertVideoDto } from './dto/convert-video.dto.js';
 import { createVideoParseFilePipe, videoMulterOptions } from './video-upload.config.js';
 import { VideoService } from './video.service.js';
@@ -16,6 +17,7 @@ export class VideoController {
   constructor(private readonly videoService: VideoService) {}
 
   @Post('extract-audio')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', videoMulterOptions))
   async extractAudio(@UploadedFile(createVideoParseFilePipe()) file: Express.Multer.File): Promise<StreamableFile> {
     const result = await this.videoService.extractAudio(file);
@@ -27,6 +29,7 @@ export class VideoController {
   }
 
   @Post('convert-video')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', videoMulterOptions))
   async convertVideo(
     @UploadedFile(createVideoParseFilePipe()) file: Express.Multer.File,

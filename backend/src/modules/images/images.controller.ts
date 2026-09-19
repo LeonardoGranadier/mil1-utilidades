@@ -1,5 +1,6 @@
 import { Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
 import { createImageParseFilePipe, imageMulterOptions } from './image-upload.config.js';
 import { ImagesService, type OcrResult, type UploadedImageInfo } from './images.service.js';
 
@@ -14,6 +15,7 @@ export class ImagesController {
   }
 
   @Post('ocr')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', imageMulterOptions))
   ocr(@UploadedFile(createImageParseFilePipe()) file: Express.Multer.File): Promise<OcrResult> {
     return this.imagesService.extractText(file);

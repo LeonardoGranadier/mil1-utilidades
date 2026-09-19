@@ -1,5 +1,6 @@
 import { Body, Controller, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
 import { audioMulterOptions, createAudioParseFilePipe } from './audio-upload.config.js';
 import { AudioService, type TranscriptionResult } from './audio.service.js';
 import { ConvertAudioDto } from './dto/convert-audio.dto.js';
@@ -16,6 +17,7 @@ export class AudioController {
   constructor(private readonly audioService: AudioService) {}
 
   @Post('convert')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', audioMulterOptions))
   async convert(
     @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
@@ -30,6 +32,7 @@ export class AudioController {
   }
 
   @Post('transcribe')
+  @HeavyJob()
   @UseInterceptors(FileInterceptor('file', audioMulterOptions))
   transcribe(
     @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,

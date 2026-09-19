@@ -1,0 +1,30 @@
+import { Body, Controller, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { audioMulterOptions, createAudioParseFilePipe } from './audio-upload.config.js';
+import { AudioService } from './audio.service.js';
+import { ConvertAudioDto } from './dto/convert-audio.dto.js';
+
+const CONTENT_TYPE_BY_FORMAT = {
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+} as const;
+
+@Controller('audio')
+export class AudioController {
+  constructor(private readonly audioService: AudioService) {}
+
+  @Post('convert')
+  @UseInterceptors(FileInterceptor('file', audioMulterOptions))
+  async convert(
+    @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: ConvertAudioDto,
+  ): Promise<StreamableFile> {
+    const result = await this.audioService.convert(file, dto.format);
+
+    return new StreamableFile(result, {
+      type: CONTENT_TYPE_BY_FORMAT[dto.format],
+      disposition: `attachment; filename="convertido.${dto.format}"`,
+    });
+  }
+}

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AudioModule } from './modules/audio/audio.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
@@ -24,6 +25,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     ImagesModule,
     PdfModule,
     VideoModule,
+    AudioModule,
   ],
 })
 export class AppModule {}

@@ -43,6 +43,13 @@ describe('Links (e2e)', () => {
     return request(app.getHttpServer()).post('/api/v1/links').send({ url: 'not-a-url' }).expect(400);
   });
 
+  it('rejects a URL pointing to an internal/private target (SSRF-via-redirect, ADR-018)', () => {
+    return request(app.getHttpServer())
+      .post('/api/v1/links')
+      .send({ url: 'http://169.254.169.254/latest/meta-data/' })
+      .expect(400);
+  });
+
   it('returns 404 for an unknown code', () => {
     return request(app.getHttpServer()).get('/api/v1/links/does-not-exist').expect(404);
   });

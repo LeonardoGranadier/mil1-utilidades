@@ -1,8 +1,9 @@
-import { Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Prisma, type ShortLink } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateShortLinkDto } from './dto/create-short-link.dto.js';
 import { generateShortCode } from './short-code.js';
+import { isBlockedRedirectTarget } from './validate-redirect-target.js';
 
 const MAX_CODE_ATTEMPTS = 5;
 
@@ -11,6 +12,10 @@ export class LinksService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateShortLinkDto): Promise<ShortLink> {
+    if (isBlockedRedirectTarget(dto.url)) {
+      throw new BadRequestException('Não é possível encurtar links para endereços internos/privados.');
+    }
+
     for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
       const code = generateShortCode();
 

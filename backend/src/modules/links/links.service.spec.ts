@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { Prisma, type ShortLink } from '../../generated/prisma/client.js';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { LinksService } from './links.service.js';
@@ -66,6 +66,16 @@ describe('LinksService', () => {
     const service = new LinksService(prisma as unknown as PrismaService);
 
     await expect(service.create({ url: 'https://example.com' })).rejects.toBe(dbDown);
+  });
+
+  it('rejects a URL pointing to an internal/private target before ever touching the database', async () => {
+    const prisma = createPrismaMock();
+    const service = new LinksService(prisma as unknown as PrismaService);
+
+    await expect(service.create({ url: 'http://169.254.169.254/latest/meta-data/' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(prisma.shortLink.create).not.toHaveBeenCalled();
   });
 
   it('finds an active link by code', async () => {

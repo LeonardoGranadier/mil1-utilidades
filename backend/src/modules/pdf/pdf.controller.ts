@@ -3,6 +3,7 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
 import { CompressPdfDto } from './dto/compress-pdf.dto.js';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
+import { SplitPdfDto } from './dto/split-pdf.dto.js';
 import { ToImageDto } from './dto/to-image.dto.js';
 import { createImageToPdfParseFilePipe, imageToPdfMulterOptions } from './image-to-pdf-upload.config.js';
 import { createPdfParseFilePipe, MAX_MERGE_FILES, pdfMulterOptions } from './pdf-upload.config.js';
@@ -34,6 +35,20 @@ export class PdfController {
     return new StreamableFile(result, {
       type: 'application/pdf',
       disposition: 'attachment; filename="paginas-selecionadas.pdf"',
+    });
+  }
+
+  @Post('split')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async split(
+    @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: SplitPdfDto,
+  ): Promise<StreamableFile> {
+    const result = await this.pdfService.split(file, dto.groups);
+
+    return new StreamableFile(result, {
+      type: 'application/zip',
+      disposition: 'attachment; filename="paginas-separadas.zip"',
     });
   }
 

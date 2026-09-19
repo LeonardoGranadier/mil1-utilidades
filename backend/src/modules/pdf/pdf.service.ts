@@ -1,7 +1,9 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { PDFDocument } from '@cantoo/pdf-lib';
+import JSZip from 'jszip';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
 import { compressPdf, type PdfCompressionQuality } from './compress-pdf.js';
+import { parseGroupSelections } from './parse-group-selection.js';
 import { parsePageSelection } from './parse-page-selection.js';
 import { renderPdfPageToPng } from './render-pdf-page.js';
 
@@ -78,6 +80,46 @@ export class PdfService {
     } catch (error) {
       this.logger.error('Falha ao gerar PDF com páginas selecionadas', error instanceof Error ? error.message : String(error));
       throw new InternalServerErrorException('Não foi possível gerar o PDF com as páginas selecionadas.');
+    }
+  }
+
+  async split(file: Express.Multer.File, groupsSpec: string): Promise<Buffer> {
+    // Mesmo motivo do selectPages: load() e getPageCount() no mesmo
+    // try/catch, senão um PDF corrompido pode vazar erro interno do pdf-lib.
+    let sourceDoc: PDFDocument;
+    let totalPages: number;
+    try {
+      sourceDoc = await PDFDocument.load(file.buffer);
+      totalPages = sourceDoc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para separação', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    }
+
+    let groups: number[][];
+    try {
+      groups = parseGroupSelections(groupsSpec, totalPages);
+    } catch (error) {
+      throw new BadRequestException(error instanceof Error ? error.message : 'Seleção de grupos inválida.');
+    }
+
+    try {
+      const zip = new JSZip();
+      for (const [index, pageIndices] of groups.entries()) {
+        const outputDoc = await PDFDocument.create();
+        const pages = await outputDoc.copyPages(sourceDoc, pageIndices);
+        for (const page of pages) {
+          outputDoc.addPage(page);
+        }
+        zip.file(`parte-${index + 1}.pdf`, await outputDoc.save());
+      }
+
+      return await zip.generateAsync({ type: 'nodebuffer' });
+    } catch (error) {
+      this.logger.error('Falha ao separar PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível separar o PDF.');
     }
   }
 

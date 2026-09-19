@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
+import JSZip from 'jszip';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module.js';
@@ -115,6 +116,68 @@ describe('PDF merge (e2e)', () => {
         .post('/api/v1/pdf/select-pages')
         .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
         .field('pages', '1')
+        .expect(400);
+    });
+  });
+
+  describe('split', () => {
+    it('splits a PDF into multiple PDFs inside a downloadable application/zip', async () => {
+      const pdf = await createTestPdf(7);
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/pdf/split')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('groups', '1-3;4-6;7')
+        // supertest/superagent só buffina a resposta como Buffer de verdade
+        // para audio/font/image/video (e alguns tipos com parser registrado,
+        // como application/pdf) — "application/zip" cai no parser de texto
+        // por padrão e corrompe os bytes binários. Confirmado testando um
+        // servidor HTTP mínimo isolado antes de assumir que era um bug do
+        // endpoint. `.buffer(true).parse(...)` força o buffer bruto.
+        .buffer(true)
+        .parse((res, callback) => {
+          const chunks: Buffer[] = [];
+          res.on('data', (chunk: Buffer) => chunks.push(chunk));
+          res.on('end', () => callback(null, Buffer.concat(chunks)));
+        })
+        .expect(201)
+        .expect('Content-Type', 'application/zip');
+
+      const zip = await JSZip.loadAsync(response.body as Buffer);
+      if (Object.keys(zip.files).length !== 3) {
+        throw new Error(`expected 3 files in the zip, got ${Object.keys(zip.files).length}`);
+      }
+
+      const part1 = await PDFDocument.load(await zip.files['parte-1.pdf']!.async('nodebuffer'));
+      if (part1.getPageCount() !== 3) {
+        throw new Error(`expected 3 pages in parte-1.pdf, got ${part1.getPageCount()}`);
+      }
+    });
+
+    it('rejects an out-of-range page in one of the groups', async () => {
+      const pdf = await createTestPdf(3);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/split')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('groups', '1;10')
+        .expect(400);
+    });
+
+    it('rejects a missing "groups" field', async () => {
+      const pdf = await createTestPdf(3);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/split')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .expect(400);
+    });
+
+    it('rejects a spoofed file', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/split')
+        .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
+        .field('groups', '1')
         .expect(400);
     });
   });

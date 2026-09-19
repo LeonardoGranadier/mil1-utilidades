@@ -1,5 +1,6 @@
 import { PDFDocument, rgb } from '@cantoo/pdf-lib';
 import { BadRequestException } from '@nestjs/common';
+import JSZip from 'jszip';
 import { PdfService } from './pdf.service.js';
 
 // PNG e JPEG de 4x4 reais (gerados com Pillow), únicas assinaturas que
@@ -117,6 +118,60 @@ describe('PdfService', () => {
       const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
 
       await expect(service.selectPages(corrupted, '1')).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    });
+  });
+
+  describe('split', () => {
+    it('generates one PDF per group inside a real zip, each with the right pages', async () => {
+      const file = await createTestPdfWithDistinctPages(7); // larguras 100..106
+
+      const zipBuffer = await service.split(file, '1-3;4-6;7');
+      const zip = await JSZip.loadAsync(zipBuffer);
+
+      expect(Object.keys(zip.files).sort()).toEqual(['parte-1.pdf', 'parte-2.pdf', 'parte-3.pdf']);
+
+      const part1 = await PDFDocument.load(await zip.files['parte-1.pdf']!.async('nodebuffer'));
+      expect(part1.getPageCount()).toBe(3);
+      expect(part1.getPage(0).getWidth()).toBe(100);
+
+      const part2 = await PDFDocument.load(await zip.files['parte-2.pdf']!.async('nodebuffer'));
+      expect(part2.getPageCount()).toBe(3);
+      expect(part2.getPage(0).getWidth()).toBe(103);
+
+      const part3 = await PDFDocument.load(await zip.files['parte-3.pdf']!.async('nodebuffer'));
+      expect(part3.getPageCount()).toBe(1);
+      expect(part3.getPage(0).getWidth()).toBe(106);
+    });
+
+    it('allows reordering/repeating pages within a single group', async () => {
+      const file = await createTestPdfWithDistinctPages(3); // larguras 100,101,102
+
+      const zipBuffer = await service.split(file, '2,1,1');
+      const zip = await JSZip.loadAsync(zipBuffer);
+      const part1 = await PDFDocument.load(await zip.files['parte-1.pdf']!.async('nodebuffer'));
+
+      expect(part1.getPageCount()).toBe(3);
+      expect([part1.getPage(0).getWidth(), part1.getPage(1).getWidth(), part1.getPage(2).getWidth()]).toEqual([101, 100, 100]);
+    });
+
+    it('rejects an out-of-range page, naming which group failed', async () => {
+      const file = await createTestPdfWithDistinctPages(3);
+
+      await expect(service.split(file, '1;9')).rejects.toThrow('Grupo 2 ("9"): Página 9 não existe');
+    });
+
+    it('rejects an empty group specification', async () => {
+      const file = await createTestPdfWithDistinctPages(3);
+
+      await expect(service.split(file, '')).rejects.toThrow('Informe ao menos um grupo de páginas');
+    });
+
+    it('throws a safe error for a corrupted PDF', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.split(corrupted, '1')).rejects.toThrow(
         'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
       );
     });

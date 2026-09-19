@@ -1,6 +1,13 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { detectImageType } from '../../common/validators/detect-image-type.js';
 import { parsePageSelection } from './parse-page-selection.js';
+
+// Pontos PDF (1/72"), tamanho A4. A imagem é escalada (preservando proporção,
+// sem ampliar) para caber dentro da margem e fica centralizada na página.
+const A4_WIDTH = 595.28;
+const A4_HEIGHT = 841.89;
+const PAGE_MARGIN = 20;
 
 @Injectable()
 export class PdfService {
@@ -69,6 +76,41 @@ export class PdfService {
     } catch (error) {
       this.logger.error('Falha ao gerar PDF com páginas selecionadas', error instanceof Error ? error.message : String(error));
       throw new InternalServerErrorException('Não foi possível gerar o PDF com as páginas selecionadas.');
+    }
+  }
+
+  async fromImage(file: Express.Multer.File): Promise<Buffer> {
+    const detectedType = detectImageType(file.buffer);
+
+    // O ImageSignatureValidator do pipe já garantiu jpeg ou png; esta
+    // checagem é só para o TypeScript saber qual embed* chamar a seguir.
+    if (detectedType !== 'image/jpeg' && detectedType !== 'image/png') {
+      throw new BadRequestException('Apenas imagens JPEG ou PNG podem ser convertidas em PDF.');
+    }
+
+    try {
+      const doc = await PDFDocument.create();
+      const image = detectedType === 'image/png' ? await doc.embedPng(file.buffer) : await doc.embedJpg(file.buffer);
+
+      const maxWidth = A4_WIDTH - PAGE_MARGIN * 2;
+      const maxHeight = A4_HEIGHT - PAGE_MARGIN * 2;
+      const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
+      const width = image.width * scale;
+      const height = image.height * scale;
+
+      const page = doc.addPage([A4_WIDTH, A4_HEIGHT]);
+      page.drawImage(image, {
+        x: (A4_WIDTH - width) / 2,
+        y: (A4_HEIGHT - height) / 2,
+        width,
+        height,
+      });
+
+      const bytes = await doc.save();
+      return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error('Falha ao converter imagem em PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível converter a imagem em PDF.');
     }
   }
 }

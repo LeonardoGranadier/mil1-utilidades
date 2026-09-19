@@ -1,6 +1,22 @@
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { PdfService } from './pdf.service.js';
 
+// PNG e JPEG de 4x4 reais (gerados com Pillow), únicas assinaturas que
+// detectImageType reconhece de verdade — necessário porque fromImage() usa
+// pdf-lib para decodificar o conteúdo, não só checar os magic bytes.
+const TEST_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGP8z4AATAxEcQAz0QEHOoQ+uAAAAABJRU5ErkJggg==',
+  'base64',
+);
+const TEST_JPG = Buffer.from(
+  '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAEAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDxyiiiv3E8w//Z',
+  'base64',
+);
+
+function fakeFile(buffer: Buffer, mimetype: string): Express.Multer.File {
+  return { buffer, mimetype, originalname: 'imagem', size: buffer.length } as Express.Multer.File;
+}
+
 async function createTestPdf(pageCount: number): Promise<Express.Multer.File> {
   const doc = await PDFDocument.create();
   for (let i = 0; i < pageCount; i++) {
@@ -87,6 +103,28 @@ describe('PdfService', () => {
       await expect(service.selectPages(corrupted, '1')).rejects.toThrow(
         'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
       );
+    });
+  });
+
+  describe('fromImage', () => {
+    it('converts a real PNG into a one-page PDF', async () => {
+      const result = await service.fromImage(fakeFile(TEST_PNG, 'image/png'));
+      const resultDoc = await PDFDocument.load(result);
+
+      expect(resultDoc.getPageCount()).toBe(1);
+    });
+
+    it('converts a real JPEG into a one-page PDF', async () => {
+      const result = await service.fromImage(fakeFile(TEST_JPG, 'image/jpeg'));
+      const resultDoc = await PDFDocument.load(result);
+
+      expect(resultDoc.getPageCount()).toBe(1);
+    });
+
+    it('rejects a file whose content is not actually an image', async () => {
+      const fake = fakeFile(Buffer.from('isto não é uma imagem'), 'image/png');
+
+      await expect(service.fromImage(fake)).rejects.toThrow('Apenas imagens JPEG ou PNG podem ser convertidas em PDF.');
     });
   });
 });

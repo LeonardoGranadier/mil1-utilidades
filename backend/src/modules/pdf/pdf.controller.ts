@@ -1,6 +1,7 @@
 import { Body, Controller, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
+import { createImageToPdfParseFilePipe, imageToPdfMulterOptions } from './image-to-pdf-upload.config.js';
 import { createPdfParseFilePipe, MAX_MERGE_FILES, pdfMulterOptions } from './pdf-upload.config.js';
 import { PdfService } from './pdf.service.js';
 
@@ -30,6 +31,17 @@ export class PdfController {
     return new StreamableFile(result, {
       type: 'application/pdf',
       disposition: 'attachment; filename="paginas-selecionadas.pdf"',
+    });
+  }
+
+  @Post('from-image')
+  @UseInterceptors(FileInterceptor('file', imageToPdfMulterOptions))
+  async fromImage(@UploadedFile(createImageToPdfParseFilePipe()) file: Express.Multer.File): Promise<StreamableFile> {
+    const result = await this.pdfService.fromImage(file);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="imagem.pdf"',
     });
   }
 }

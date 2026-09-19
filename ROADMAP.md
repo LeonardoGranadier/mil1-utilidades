@@ -37,7 +37,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Rate limiting básico (@nestjs/throttler, sem Redis — ADR-016)
 - [ ] Rate limiting mais avançado (distribuído/Redis — só se houver múltiplas instâncias)
 - [x] Redis (base para BullMQ — ADR-019)
-- [-] BullMQ / workers: piloto em `POST /api/v1/audio/transcribe` (fila + worker no mesmo processo, resultado em memória — ADR-019). Replicar para os outros 6 endpoints `@HeavyJob()` fica condicionado a necessidade real.
+- [x] BullMQ / workers: piloto em `POST /api/v1/audio/transcribe` (ADR-019), depois replicado aos outros 6 endpoints `@HeavyJob()` (`images/ocr`, `pdf/compress`, `pdf/to-image`, `media/extract-audio`, `media/convert-video`, `audio/convert` — ADR-020, a pedido do usuário). Fila + worker no mesmo processo; resultado em memória (texto) ou disco (arquivo). `HeavyJobLimiterInterceptor`/`@HeavyJob()` (ADR-013) removidos — todo endpoint pesado agora é assíncrono.
 - [x] Observabilidade básica: log de requisições HTTP (método/rota/status/duração — ADR-017)
 - [ ] Armazenamento externo
 

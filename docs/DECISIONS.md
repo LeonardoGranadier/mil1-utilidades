@@ -12,12 +12,13 @@
 - ADR-010 — poppler-utils (pdftoppm) para PDF → imagem.
 - ADR-011 — Ghostscript para comprimir PDF.
 - ADR-012 — whisper.cpp (local) para transcrição; API paga reservada para produção.
-- ADR-013 — Limitador de concorrência em processo para operações pesadas (sem fila).
+- ADR-013 — Limitador de concorrência em processo para operações pesadas (sem fila). **Superseded por ADR-020.**
 - ADR-014 — jszip para separar PDF em múltiplos arquivos.
 - ADR-015 — Docker Compose como alternativa ao setup manual (testado de ponta a ponta com o usuário).
 - ADR-016 — Rate limiting básico (@nestjs/throttler, sem Redis).
 - ADR-017 — Log de requisições HTTP (observabilidade básica).
 - ADR-018 — Bloquear alvos internos/privados no encurtador de links (SSRF-via-redirect).
 - ADR-019 — Redis + BullMQ: piloto de fila real na transcrição de áudio.
+- ADR-020 — Redis + BullMQ: generalizar a fila para os outros 6 endpoints (supersede ADR-013).
 
 Novas decisões duradouras devem receber ADR.

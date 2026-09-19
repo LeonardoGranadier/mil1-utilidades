@@ -1,6 +1,6 @@
 # ADR-013 — Limitador de concorrência em processo para operações pesadas
 
-**Status:** aceito
+**Status:** superseded por ADR-020 (todos os 7 endpoints pesados migraram para fila assíncrona; `@HeavyJob()`/`HeavyJobLimiterInterceptor` foram removidos)
 
 ## Contexto
 

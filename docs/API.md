@@ -6,9 +6,15 @@ Prefixo: `/api/v1`.
 
 Todo endpoint responde `429` se um mesmo IP exceder `RATE_LIMIT_MAX` requisições (padrão 60) em `RATE_LIMIT_TTL_SECONDS` (padrão 60s). Guard global — não precisa ser marcado endpoint por endpoint.
 
-## Limite de concorrência (ADR-013)
+## Endpoints assíncronos (fila BullMQ, ADR-019/ADR-020)
 
-Endpoints que disparam um processo filho pesado (ffmpeg, whisper-cli, tesseract, gs — marcados abaixo) respondem `429` se `HEAVY_JOB_CONCURRENCY` (padrão 3) operações já estiverem em andamento em todo o processo. Sem fila: o cliente precisa tentar de novo mais tarde. (Este é um limite adicional ao de requisições acima — protege contra sobrecarga de CPU mesmo dentro do limite de taxa.)
+Todo endpoint que dispara um processo filho pesado (ffmpeg, whisper-cli, tesseract, gs — marcados abaixo) é **assíncrono**: o `POST` só enfileira e responde `202` com `{ "jobId": string }` na hora, sem esperar o processamento. O cliente consulta `GET .../:jobId` até `status` virar `"completed"` ou `"failed"`.
+
+- **Resultado em texto** (`images/ocr`, `audio/transcribe`): o texto vem embutido na própria resposta de status (`"text"` quando `completed`), sem endpoint de resultado separado.
+- **Resultado em arquivo** (os outros 5): a resposta de status só confirma o status (sem o arquivo); um terceiro endpoint, `GET .../:jobId/result`, faz o download do arquivo (`404` se o job não existir, ainda não tiver terminado, ou já tiver passado do TTL).
+- Em ambos os casos: `404` em `GET .../:jobId` (e em `.../:jobId/result`, quando existir) se o `jobId` nunca existiu ou já passou do TTL de 10 minutos após terminar. `message` presente quando `status` é `"failed"` (mensagem segura para o cliente; detalhe técnico só no log interno).
+- Cada fila tem sua própria variável de concorrência no worker (`*_QUEUE_CONCURRENCY`, ver `.env.example`) — nunca um limite genérico compartilhado entre operações diferentes (lição do ADR-013, superseded por este modelo).
+- `GET .../:jobId` e `GET .../:jobId/result` têm limite de requisições próprio (`429` só acima de 300/60s), mais generoso que o padrão da API (ADR-016), porque o uso esperado é polling frequente.
 
 ## Implementado
 
@@ -33,7 +39,11 @@ Valida e recebe uma imagem (JPEG/PNG/WebP). Retorna `201` com `{ "originalName",
     POST /api/v1/images/ocr
     multipart/form-data, campo "file"
 
-Mesma validação de `/images/upload`. Retorna `201` com `{ "text" }` (Tesseract, português+inglês — ADR-008). `400`/`413` nos mesmos casos do upload. `500` com mensagem genérica se o OCR falhar (ex.: imagem corrompida) — detalhe técnico só no log interno. Timeout de 30s. `429` acima do limite de concorrência (ADR-013).
+**Assíncrono (ADR-020)** — mesma validação de `/images/upload`. Retorna `202` com `{ "jobId" }`. `400`/`413` nos mesmos casos do upload (validados antes de enfileirar).
+
+    GET /api/v1/images/ocr/:jobId
+
+Retorna `200` com `{ "status", "text"?, "message"? }` (Tesseract, português+inglês — ADR-008). `text` presente quando `completed`. `message` (mensagem genérica; ex.: imagem corrompida) quando `failed` — detalhe técnico só no log interno. Timeout de processamento: 30s.
 
     POST /api/v1/pdf/merge
     multipart/form-data, campo "files" (2 a 10 arquivos)
@@ -58,27 +68,52 @@ Converte uma imagem em PDF de 1 página (A4, imagem centralizada, escalada sem a
     POST /api/v1/pdf/to-image
     multipart/form-data, campo "file" + campo de texto opcional "page" (padrão: 1)
 
-Renderiza uma página do PDF como PNG (`pdftoppm`/poppler-utils — ADR-010). Retorna `201` com a imagem (`Content-Type: image/png`). `400` se `page` não for um inteiro positivo, se referenciar página fora do intervalo do documento, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado. `429` acima do limite de concorrência (ADR-013).
+**Assíncrono (ADR-020)**. `400` se `page` não for um inteiro positivo, se referenciar página fora do intervalo do documento, ou se o arquivo não tiver assinatura `%PDF-` válida — validado ANTES de enfileirar (`pdf-lib`, barato, sem `spawn`). Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/pdf/to-image/:jobId
+    GET /api/v1/pdf/to-image/:jobId/result
+
+Status (`200` com `{ "status", "message"? }`) e resultado (`200` com a imagem, `Content-Type: image/png`, só quando `completed`) do job — renderiza a página como PNG via `pdftoppm`/poppler-utils (ADR-010). `message` (mensagem genérica) quando `failed`, se o PDF estiver corrompido/criptografado apesar de passar na validação prévia.
 
     POST /api/v1/pdf/compress
     multipart/form-data, campo "file" + campo de texto opcional "quality" (screen|ebook|printer, padrão: ebook)
 
-Comprime um PDF via Ghostscript (ADR-011), recomprimindo/reamostrando imagens embutidas. Retorna `201` com o PDF resultante. `400` se `quality` não for um dos três valores válidos ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado (validado com `@cantoo/pdf-lib` antes de chamar o `gs`, que sozinho não detecta PDFs corrompidos de forma confiável). `429` acima do limite de concorrência (ADR-013).
+**Assíncrono (ADR-020)**. `400` se `quality` não for um dos três valores válidos ou se o arquivo não tiver assinatura `%PDF-` válida. `500` se o PDF estiver corrompido/criptografado — validado com `@cantoo/pdf-lib` ANTES de enfileirar, porque o Ghostscript sozinho não detecta PDFs corrompidos de forma confiável (ADR-011). Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/pdf/compress/:jobId
+    GET /api/v1/pdf/compress/:jobId/result
+
+Status e resultado (`Content-Type: application/pdf`, só quando `completed`) do job — compressão via Ghostscript, recomprimindo/reamostrando imagens embutidas.
 
     POST /api/v1/media/extract-audio
     multipart/form-data, campo "file"
 
-Extrai a trilha de áudio de um vídeo (MP4 ou WebM) como MP3, via FFmpeg. Retorna `201` com o áudio (`Content-Type: audio/mpeg`). `400` se o conteúdo real não for MP4/WebM válido (assinatura binária) ou se faltar o arquivo. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido ou não tiver trilha de áudio — detalhe técnico só no log interno. Timeout de 120s. `429` acima do limite de concorrência (ADR-013).
+**Assíncrono (ADR-020)**. `400` se o conteúdo real não for MP4/WebM válido (assinatura binária) ou se faltar o arquivo. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/extract-audio/:jobId
+    GET /api/v1/media/extract-audio/:jobId/result
+
+Status e resultado (`Content-Type: audio/mpeg`, só quando `completed`) do job — extrai a trilha de áudio como MP3 via FFmpeg. `message` (mensagem genérica) quando `failed` — ex.: vídeo corrompido ou sem trilha de áudio, detalhe técnico só no log interno. Timeout de processamento: 120s.
 
     POST /api/v1/audio/convert
     multipart/form-data, campo "file" + campo de texto "format" (mp3|wav|ogg)
 
-Converte um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para o formato pedido, via FFmpeg. Retorna `201` com o áudio convertido. `400` se `format` não for um dos três valores válidos, se faltar, ou se o arquivo de entrada não tiver assinatura de áudio válida. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido — detalhe técnico só no log interno. Timeout de 60s. `429` acima do limite de concorrência (ADR-013).
+**Assíncrono (ADR-020)**. Entrada: MP3, WAV, OGG ou FLAC (detecção por assinatura binária). `400` se `format` não for um dos três valores válidos, se faltar, ou se o arquivo de entrada não tiver assinatura de áudio válida. `413` acima de 50MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/audio/convert/:jobId
+    GET /api/v1/audio/convert/:jobId/result
+
+Status e resultado (áudio convertido, só quando `completed`) do job — conversão via FFmpeg. `message` (mensagem genérica) quando `failed` — ex.: áudio corrompido. Timeout de processamento: 60s.
 
     POST /api/v1/media/convert-video
     multipart/form-data, campo "file" + campo de texto "format" (mp4|webm) + campo de texto opcional "quality" (low|medium|high, padrão: medium)
 
-Transcodifica um vídeo (MP4 ou WebM) para o formato/qualidade pedidos, via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). Retorna `201` com o vídeo resultante. `400` se `format`/`quality` forem inválidos, se `format` faltar, ou se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido. Timeout de 300s — transcodificação de vídeo é bem mais pesada que as outras operações de mídia. `429` acima do limite de concorrência (ADR-013).
+**Assíncrono (ADR-020)**. `400` se `format`/`quality` forem inválidos, se `format` faltar, ou se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/convert-video/:jobId
+    GET /api/v1/media/convert-video/:jobId/result
+
+Status e resultado (vídeo transcodificado, só quando `completed`) do job — via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). `message` (mensagem genérica) quando `failed` — ex.: vídeo corrompido. Timeout de processamento: 300s — transcodificação de vídeo é a operação mais pesada do projeto (por isso `VIDEO_CONVERT_QUEUE_CONCURRENCY` tem padrão 1, não 3 — ver `.env.example`).
 
     POST /api/v1/audio/transcribe
     multipart/form-data, campo "file" + campo de texto opcional "language" (ex.: "pt", "en"; padrão: detecção automática)

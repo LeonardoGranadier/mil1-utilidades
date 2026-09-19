@@ -7,6 +7,7 @@ import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
 import { PdfCompressForm } from './features/pdf/PdfCompressForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
 import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
+import { PdfSplitForm } from './features/pdf/PdfSplitForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
@@ -39,6 +40,7 @@ function App() {
       <OcrForm />
       <PdfMergeForm />
       <PdfSelectPagesForm />
+      <PdfSplitForm />
       <ImageToPdfForm />
       <PdfToImageForm />
       <PdfCompressForm />

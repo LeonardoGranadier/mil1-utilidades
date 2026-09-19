@@ -1,0 +1,44 @@
+.pdf-split-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.pdf-split-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pdf-split-form input[type='file'] {
+  flex: 1 1 220px;
+  font: inherit;
+}
+
+.pdf-split-form input[type='text'] {
+  flex: 0 0 140px;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.pdf-split-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdf-split-form .hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.pdf-split-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-split-form .result {
+  margin-top: 12px;
+}

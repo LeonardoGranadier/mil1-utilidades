@@ -1,0 +1,49 @@
+.convert-audio-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.convert-audio-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.convert-audio-form input[type='file'] {
+  flex: 1 1 200px;
+  font: inherit;
+}
+
+.convert-audio-form select {
+  font: inherit;
+  padding: 8px;
+}
+
+.convert-audio-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.convert-audio-form .hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.convert-audio-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.convert-audio-form .result {
+  margin-top: 12px;
+}
+
+.convert-audio-form .result audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}

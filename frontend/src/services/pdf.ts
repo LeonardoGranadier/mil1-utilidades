@@ -1,5 +1,9 @@
-import { apiPostFilesForBlob } from './api';
+import { apiPostFileForBlob, apiPostFilesForBlob } from './api';
 
 export function mergePdfs(files: File[]): Promise<Blob> {
   return apiPostFilesForBlob('/pdf/merge', 'files', files);
+}
+
+export function selectPdfPages(file: File, pages: string): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/select-pages', 'file', file, { pages });
 }

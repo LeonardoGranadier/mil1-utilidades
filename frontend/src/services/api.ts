@@ -54,6 +54,30 @@ export async function apiPostFilesForBlob(path: string, fieldName: string, files
   return response.blob();
 }
 
+export async function apiPostFileForBlob(
+  path: string,
+  fieldName: string,
+  file: File,
+  extraFields: Record<string, string> = {},
+): Promise<Blob> {
+  const formData = new FormData();
+  formData.append(fieldName, file);
+  for (const [key, value] of Object.entries(extraFields)) {
+    formData.append(key, value);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    await throwForErrorResponse(response, path);
+  }
+
+  return response.blob();
+}
+
 export async function apiPostFile<T>(path: string, file: File): Promise<T> {
   const formData = new FormData();
   formData.append('file', file);

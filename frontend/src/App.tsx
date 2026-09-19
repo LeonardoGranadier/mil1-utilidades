@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { OcrForm } from './features/images/OcrForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
+import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
 import { getHealth } from './services/health';
 import './App.css';
 
@@ -30,6 +31,7 @@ function App() {
       <LinkShortenerForm />
       <OcrForm />
       <PdfMergeForm />
+      <PdfSelectPagesForm />
     </main>
   );
 }

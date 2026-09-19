@@ -1,0 +1,44 @@
+.pdf-select-pages-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.pdf-select-pages-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pdf-select-pages-form input[type='file'] {
+  flex: 1 1 220px;
+  font: inherit;
+}
+
+.pdf-select-pages-form input[type='text'] {
+  flex: 0 0 120px;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.pdf-select-pages-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdf-select-pages-form .hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.pdf-select-pages-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-select-pages-form .result {
+  margin-top: 12px;
+}

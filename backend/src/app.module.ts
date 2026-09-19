@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module.js';
+import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -18,6 +19,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     PrismaModule,
     HealthModule,
     LinksModule,
+    ImagesModule,
   ],
 })
 export class AppModule {}

@@ -1,5 +1,6 @@
 import type { ArgumentsHost } from '@nestjs/common';
 import { BadRequestException, HttpStatus } from '@nestjs/common';
+import { MulterError } from 'multer';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
 
 function createHost(): { host: ArgumentsHost; json: (body: unknown) => void; status: (code: number) => unknown } {
@@ -32,6 +33,20 @@ describe('AllExceptionsFilter', () => {
         statusCode: HttpStatus.BAD_REQUEST,
         message: 'campo inválido',
         path: '/api/v1/example',
+      }),
+    );
+  });
+
+  it('maps a MulterError (e.g. wrong upload field) to 400, not 500', () => {
+    const { host, json, status } = createHost();
+
+    filter.catch(new MulterError('LIMIT_UNEXPECTED_FILE', 'file'), host);
+
+    expect(status).toHaveBeenCalledWith(HttpStatus.BAD_REQUEST);
+    expect(json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        statusCode: HttpStatus.BAD_REQUEST,
+        message: 'Unexpected file field',
       }),
     );
   });

@@ -7,6 +7,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
+import { MulterError } from 'multer';
 
 interface ErrorResponseBody {
   statusCode: number;
@@ -24,10 +25,26 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
     const request = ctx.getRequest<Request>();
 
-    const status = exception instanceof HttpException ? exception.getStatus() : HttpStatus.INTERNAL_SERVER_ERROR;
+    // @nestjs/platform-express já traduz a maioria dos MulterError para
+    // HttpException (ex.: LIMIT_FILE_SIZE -> 413), mas faz isso comparando
+    // STRINGS de mensagem hardcoded contra a versão do multer que ele espera.
+    // Com multer 2.4.0 instalado aqui, "campo de upload errado" chega com a
+    // mensagem "Unexpected file field", enquanto o Nest procura por
+    // "Unexpected field" — não bate, e o MulterError cru escapa sem virar
+    // HttpException. Esse fallback cobre esse (e qualquer futuro) descompasso
+    // de versão: de qualquer forma é erro do cliente, não do servidor.
+    const status = exception instanceof HttpException
+      ? exception.getStatus()
+      : exception instanceof MulterError
+        ? HttpStatus.BAD_REQUEST
+        : HttpStatus.INTERNAL_SERVER_ERROR;
 
     // Mensagem exposta ao cliente nunca inclui stack trace nem detalhes internos.
-    const message = exception instanceof HttpException ? extractMessage(exception) : 'Erro interno do servidor';
+    const message = exception instanceof HttpException
+      ? extractMessage(exception)
+      : exception instanceof MulterError
+        ? exception.message
+        : 'Erro interno do servidor';
 
     // originalUrl (não url) porque setGlobalPrefix monta um sub-router: request.url
     // fica relativo a esse mount point e perderia o prefixo /api/v1.

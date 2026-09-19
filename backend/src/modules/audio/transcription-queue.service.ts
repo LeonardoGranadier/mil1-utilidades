@@ -54,10 +54,13 @@ export class TranscriptionQueueService implements OnModuleInit, OnModuleDestroy 
 
     this.worker = new Worker<TranscribeJobData>(QUEUE_NAME, (job) => this.process(job), {
       connection,
-      // Mesma variável do limitador de concorrência síncrono (ADR-013) — a
-      // transcrição saiu do caminho protegido por @HeavyJob() (agora só
-      // enfileira, rápido); a concorrência real fica aqui, no worker.
-      concurrency: Number(process.env.HEAVY_JOB_CONCURRENCY ?? 3),
+      // NÃO reaproveita HEAVY_JOB_CONCURRENCY (ADR-013) — aquele valor (3)
+      // assumia operações de tipos diferentes dividindo o mesmo teto. Aqui
+      // são todas transcrições, e o whisper-cli já usa várias threads
+      // sozinho (4 por padrão) — 2 jobs concorrentes já bastam para
+      // sobrecarregar uma máquina de poucos núcleos e estourar timeout.
+      // Descoberto rodando o fluxo real, não só em teoria (ver ADR-019).
+      concurrency: Number(process.env.TRANSCRIPTION_QUEUE_CONCURRENCY ?? 1),
     });
 
     this.worker.on('failed', (job, error) => {

@@ -47,6 +47,10 @@ services:
       FRONTEND_URL: http://localhost:5175
       WHISPER_MODEL_PATH: /app/models/ggml-base.bin
       HEAVY_JOB_CONCURRENCY: 3
+      # 1, não HEAVY_JOB_CONCURRENCY: whisper-cli já usa várias threads
+      # sozinho — 2+ transcrições simultâneas sobrecarregam a CPU e podem
+      # estourar timeout (achado testando em produção real — ADR-019).
+      TRANSCRIPTION_QUEUE_CONCURRENCY: 1
     ports:
       - "3000:3000"
     volumes:

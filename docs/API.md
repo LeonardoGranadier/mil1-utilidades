@@ -2,9 +2,13 @@
 
 Prefixo: `/api/v1`.
 
+## Limite de requisições (ADR-016)
+
+Todo endpoint responde `429` se um mesmo IP exceder `RATE_LIMIT_MAX` requisições (padrão 60) em `RATE_LIMIT_TTL_SECONDS` (padrão 60s). Guard global — não precisa ser marcado endpoint por endpoint.
+
 ## Limite de concorrência (ADR-013)
 
-Endpoints que disparam um processo filho pesado (ffmpeg, whisper-cli, tesseract, gs — marcados abaixo) respondem `429` se `HEAVY_JOB_CONCURRENCY` (padrão 3) operações já estiverem em andamento em todo o processo. Sem fila: o cliente precisa tentar de novo mais tarde.
+Endpoints que disparam um processo filho pesado (ffmpeg, whisper-cli, tesseract, gs — marcados abaixo) respondem `429` se `HEAVY_JOB_CONCURRENCY` (padrão 3) operações já estiverem em andamento em todo o processo. Sem fila: o cliente precisa tentar de novo mais tarde. (Este é um limite adicional ao de requisições acima — protege contra sobrecarga de CPU mesmo dentro do limite de taxa.)
 
 ## Implementado
 

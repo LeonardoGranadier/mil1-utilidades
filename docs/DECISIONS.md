@@ -14,6 +14,7 @@
 - ADR-012 — whisper.cpp (local) para transcrição; API paga reservada para produção.
 - ADR-013 — Limitador de concorrência em processo para operações pesadas (sem fila).
 - ADR-014 — jszip para separar PDF em múltiplos arquivos.
-- ADR-015 — Docker Compose como alternativa ao setup manual (não testado de ponta a ponta — ver ADR).
+- ADR-015 — Docker Compose como alternativa ao setup manual (testado de ponta a ponta com o usuário).
+- ADR-016 — Rate limiting básico (@nestjs/throttler, sem Redis).
 
 Novas decisões duradouras devem receber ADR.

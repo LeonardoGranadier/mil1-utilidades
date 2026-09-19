@@ -34,9 +34,10 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 
 ## V0.5 — Infraestrutura (somente conforme necessidade)
 - [x] Docker (docker-compose.yml + Dockerfiles — ADR-015; testado de ponta a ponta com o usuário)
+- [x] Rate limiting básico (@nestjs/throttler, sem Redis — ADR-016)
+- [ ] Rate limiting mais avançado (distribuído/Redis — só se houver múltiplas instâncias)
 - [ ] Redis
 - [ ] BullMQ / workers
-- [ ] Rate limiting mais avançado
 - [ ] Observabilidade
 - [ ] Armazenamento externo
 

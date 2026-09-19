@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { OcrForm } from './features/images/OcrForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
+import { PdfCompressForm } from './features/pdf/PdfCompressForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
 import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
@@ -36,6 +37,7 @@ function App() {
       <PdfSelectPagesForm />
       <ImageToPdfForm />
       <PdfToImageForm />
+      <PdfCompressForm />
     </main>
   );
 }

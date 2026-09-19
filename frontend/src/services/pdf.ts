@@ -15,3 +15,9 @@ export function imageToPdf(file: File): Promise<Blob> {
 export function pdfToImage(file: File, page: string): Promise<Blob> {
   return apiPostFileForBlob('/pdf/to-image', 'file', file, { page });
 }
+
+export type PdfCompressionQuality = 'screen' | 'ebook' | 'printer';
+
+export function compressPdf(file: File, quality: PdfCompressionQuality): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/compress', 'file', file, { quality });
+}

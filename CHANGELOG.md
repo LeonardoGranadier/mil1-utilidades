@@ -13,3 +13,4 @@
 - Frontend React + TypeScript + Vite inicializado em `frontend/`, consumindo `GET /api/v1/health` e exibindo o resultado.
 - CORS explícito no backend liberando apenas a origem do Vite em desenvolvimento (`FRONTEND_URL`, padrão `http://localhost:5173`).
 - `.env` (raiz) compartilhado entre backend e frontend; `vite.config.ts` usa `envDir` apontando para a raiz do projeto.
+- Filtro global de exceções (`AllExceptionsFilter`) padronizando respostas de erro (`statusCode`, `message`, `path`, `timestamp`) sem vazar stack trace ao cliente.

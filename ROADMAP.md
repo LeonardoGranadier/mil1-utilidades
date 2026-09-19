@@ -9,7 +9,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] `.env.example`
 - [x] `GET /api/v1/health`
 - [x] frontend ↔ API
-- [ ] erros iniciais
+- [x] erros iniciais
 
 ## V0.2
 - [ ] Encurtador

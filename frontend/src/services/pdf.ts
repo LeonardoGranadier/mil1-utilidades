@@ -11,3 +11,7 @@ export function selectPdfPages(file: File, pages: string): Promise<Blob> {
 export function imageToPdf(file: File): Promise<Blob> {
   return apiPostFileForBlob('/pdf/from-image', 'file', file);
 }
+
+export function pdfToImage(file: File, page: string): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/to-image', 'file', file, { page });
+}

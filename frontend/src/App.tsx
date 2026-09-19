@@ -4,6 +4,7 @@ import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
 import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
+import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { getHealth } from './services/health';
 import './App.css';
 
@@ -34,6 +35,7 @@ function App() {
       <PdfMergeForm />
       <PdfSelectPagesForm />
       <ImageToPdfForm />
+      <PdfToImageForm />
     </main>
   );
 }

@@ -1,0 +1,44 @@
+.pdf-to-image-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.pdf-to-image-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pdf-to-image-form input[type='file'] {
+  flex: 1;
+  font: inherit;
+}
+
+.pdf-to-image-form input[type='text'] {
+  flex: 0 0 70px;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.pdf-to-image-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdf-to-image-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-to-image-form .result {
+  margin-top: 12px;
+}
+
+.pdf-to-image-form .result img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--border, #e5e4e7);
+  margin-bottom: 8px;
+}

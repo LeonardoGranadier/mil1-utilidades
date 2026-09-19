@@ -41,12 +41,19 @@ export function ConvertAudioForm() {
       <h2>Converter áudio</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="convert-audio-file" className="sr-only">
+          Arquivo de áudio
+        </label>
         <input
+          id="convert-audio-file"
           type="file"
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
-        <select value={format} onChange={(event) => setFormat(event.target.value as AudioTargetFormat)}>
+        <label htmlFor="convert-audio-format" className="sr-only">
+          Formato de destino
+        </label>
+        <select id="convert-audio-format" value={format} onChange={(event) => setFormat(event.target.value as AudioTargetFormat)}>
           <option value="mp3">MP3</option>
           <option value="wav">WAV</option>
           <option value="ogg">OGG</option>

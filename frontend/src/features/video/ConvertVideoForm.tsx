@@ -42,16 +42,26 @@ export function ConvertVideoForm() {
       <h2>Converter vídeo</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="convert-video-file" className="sr-only">
+          Arquivo de vídeo
+        </label>
         <input
+          id="convert-video-file"
           type="file"
           accept="video/mp4,video/webm"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
-        <select value={format} onChange={(event) => setFormat(event.target.value as VideoTargetFormat)}>
+        <label htmlFor="convert-video-format" className="sr-only">
+          Formato de destino
+        </label>
+        <select id="convert-video-format" value={format} onChange={(event) => setFormat(event.target.value as VideoTargetFormat)}>
           <option value="mp4">MP4</option>
           <option value="webm">WebM</option>
         </select>
-        <select value={quality} onChange={(event) => setQuality(event.target.value as VideoQuality)}>
+        <label htmlFor="convert-video-quality" className="sr-only">
+          Qualidade
+        </label>
+        <select id="convert-video-quality" value={quality} onChange={(event) => setQuality(event.target.value as VideoQuality)}>
           <option value="low">Menor tamanho</option>
           <option value="medium">Equilibrado</option>
           <option value="high">Melhor qualidade</option>

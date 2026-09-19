@@ -28,3 +28,17 @@ h1 {
 code {
   font-family: ui-monospace, Consolas, monospace;
 }
+
+/* Rótulo associado ao input (acessibilidade — leitor de tela), mas fora da
+   tela: o placeholder já cobre a dica visual, não precisa duplicar. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

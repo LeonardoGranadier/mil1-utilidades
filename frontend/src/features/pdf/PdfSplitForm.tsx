@@ -38,12 +38,20 @@ export function PdfSplitForm() {
       <h2>Separar PDF em múltiplos arquivos</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="pdf-split-file" className="sr-only">
+          Arquivo PDF
+        </label>
         <input
+          id="pdf-split-file"
           type="file"
           accept="application/pdf"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
+        <label htmlFor="pdf-split-groups" className="sr-only">
+          Grupos de páginas
+        </label>
         <input
+          id="pdf-split-groups"
           type="text"
           placeholder="ex.: 1-3;4-6;7"
           value={groups}

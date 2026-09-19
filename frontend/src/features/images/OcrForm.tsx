@@ -48,7 +48,11 @@ export function OcrForm() {
       <h2>Imagem para texto (OCR)</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="ocr-file" className="sr-only">
+          Imagem
+        </label>
         <input
+          id="ocr-file"
           type="file"
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}

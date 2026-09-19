@@ -99,12 +99,20 @@ export function TranscribeAudioForm() {
       <h2>Áudio para texto (transcrição)</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="transcribe-audio-file" className="sr-only">
+          Arquivo de áudio
+        </label>
         <input
+          id="transcribe-audio-file"
           type="file"
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
+        <label htmlFor="transcribe-audio-language" className="sr-only">
+          Idioma (opcional)
+        </label>
         <input
+          id="transcribe-audio-language"
           type="text"
           placeholder="Idioma (ex.: pt, en) — opcional"
           value={language}

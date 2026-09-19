@@ -37,7 +37,11 @@ export function ImageToPdfForm() {
       <h2>Imagem para PDF</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="image-to-pdf-file" className="sr-only">
+          Imagem
+        </label>
         <input
+          id="image-to-pdf-file"
           type="file"
           accept="image/jpeg,image/png"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}

@@ -42,12 +42,23 @@ export function PdfCompressForm() {
       <h2>Comprimir PDF</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="pdf-compress-file" className="sr-only">
+          Arquivo PDF
+        </label>
         <input
+          id="pdf-compress-file"
           type="file"
           accept="application/pdf"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
-        <select value={quality} onChange={(event) => setQuality(event.target.value as PdfCompressionQuality)}>
+        <label htmlFor="pdf-compress-quality" className="sr-only">
+          Qualidade da compressão
+        </label>
+        <select
+          id="pdf-compress-quality"
+          value={quality}
+          onChange={(event) => setQuality(event.target.value as PdfCompressionQuality)}
+        >
           <option value="screen">Menor tamanho</option>
           <option value="ebook">Equilibrado</option>
           <option value="printer">Melhor qualidade</option>

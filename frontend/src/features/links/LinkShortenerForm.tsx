@@ -44,7 +44,11 @@ export function LinkShortenerForm() {
       <h2>Encurtador de links</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="link-url" className="sr-only">
+          URL para encurtar
+        </label>
         <input
+          id="link-url"
           type="url"
           required
           placeholder="https://exemplo.com/pagina-com-url-longa"

@@ -40,7 +40,11 @@ export function ExtractAudioForm() {
       <h2>Extrair áudio do vídeo</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="extract-audio-file" className="sr-only">
+          Arquivo de vídeo
+        </label>
         <input
+          id="extract-audio-file"
           type="file"
           accept="video/mp4,video/webm"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}

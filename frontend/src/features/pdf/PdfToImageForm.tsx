@@ -41,12 +41,20 @@ export function PdfToImageForm() {
       <h2>PDF para imagem</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="pdf-to-image-file" className="sr-only">
+          Arquivo PDF
+        </label>
         <input
+          id="pdf-to-image-file"
           type="file"
           accept="application/pdf"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
+        <label htmlFor="pdf-to-image-page" className="sr-only">
+          Número da página
+        </label>
         <input
+          id="pdf-to-image-page"
           type="text"
           placeholder="página"
           value={page}

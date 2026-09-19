@@ -38,12 +38,20 @@ export function PdfSelectPagesForm() {
       <h2>Selecionar páginas de um PDF</h2>
 
       <form onSubmit={handleSubmit}>
+        <label htmlFor="pdf-select-pages-file" className="sr-only">
+          Arquivo PDF
+        </label>
         <input
+          id="pdf-select-pages-file"
           type="file"
           accept="application/pdf"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
+        <label htmlFor="pdf-select-pages-pages" className="sr-only">
+          Páginas a selecionar
+        </label>
         <input
+          id="pdf-select-pages-pages"
           type="text"
           placeholder="ex.: 1,3,5-7"
           value={pages}

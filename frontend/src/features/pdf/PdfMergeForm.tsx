@@ -42,7 +42,10 @@ export function PdfMergeForm() {
       <h2>Juntar PDFs</h2>
 
       <form onSubmit={handleSubmit}>
-        <input type="file" accept="application/pdf" multiple onChange={handleFilesChange} />
+        <label htmlFor="pdf-merge-files" className="sr-only">
+          Arquivos PDF (pelo menos 2)
+        </label>
+        <input id="pdf-merge-files" type="file" accept="application/pdf" multiple onChange={handleFilesChange} />
         <button type="submit" disabled={files.length < 2 || state.phase === 'loading'}>
           {state.phase === 'loading' ? 'Juntando…' : 'Juntar PDFs'}
         </button>

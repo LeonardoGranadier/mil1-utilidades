@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
+import { compressPdf, type PdfCompressionQuality } from './compress-pdf.js';
 import { parsePageSelection } from './parse-page-selection.js';
 import { renderPdfPageToPng } from './render-pdf-page.js';
 
@@ -144,6 +145,36 @@ export class PdfService {
       // Detalhe técnico do pdftoppm (ex.: timeout) só no log interno.
       this.logger.error('Falha ao converter PDF em imagem', error instanceof Error ? error.message : String(error));
       throw new InternalServerErrorException('Não foi possível converter esta página em imagem.');
+    }
+  }
+
+  async compress(file: Express.Multer.File, quality: PdfCompressionQuality = 'ebook'): Promise<Buffer> {
+    // Diferente do Tesseract/pdftoppm, o Ghostscript NÃO falha com um PDF
+    // corrompido: ele sai com código 0 e produz um PDF em branco contendo a
+    // mensagem de erro dentro do próprio conteúdo (confirmado testando
+    // manualmente). Validamos a estrutura com pdf-lib antes de chamar o gs.
+    //
+    // PDFDocument.load() sozinho NÃO valida a estrutura — a checagem real
+    // (xref/trailer/catálogo de páginas) só roda de forma preguiçosa quando
+    // se acessa .getPageCount()/.getPages(). Chamar só load() e descartar o
+    // resultado deixa PDFs corrompidos passarem batido (confirmado testando:
+    // load() "sucedia" e o erro real só aparecia depois, dentro do gs).
+    try {
+      const doc = await PDFDocument.load(file.buffer);
+      doc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para compressão', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    }
+
+    try {
+      return await compressPdf(file.buffer, quality);
+    } catch (error) {
+      // Detalhe técnico do gs só no log interno.
+      this.logger.error('Falha ao comprimir PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível comprimir o PDF.');
     }
   }
 }

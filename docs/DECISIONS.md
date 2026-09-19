@@ -10,5 +10,6 @@
 - ADR-008 — Tesseract (binário nativo) para OCR.
 - ADR-009 — @cantoo/pdf-lib para operações de PDF.
 - ADR-010 — poppler-utils (pdftoppm) para PDF → imagem.
+- ADR-011 — Ghostscript para comprimir PDF.
 
 Novas decisões duradouras devem receber ADR.

@@ -186,4 +186,47 @@ describe('PdfService', () => {
       );
     });
   });
+
+  describe('compress', () => {
+    it('returns a valid, loadable PDF with the same page count', async () => {
+      const file = await createTestPdf(2);
+
+      const result = await service.compress(file);
+      const resultDoc = await PDFDocument.load(result);
+
+      expect(resultDoc.getPageCount()).toBe(2);
+    });
+
+    it('actually uses the requested quality preset (different presets, different output)', async () => {
+      const file = await createTestPdfWithRedPage(1);
+
+      const screen = await service.compress(file, 'screen');
+      const printer = await service.compress(file, 'printer');
+
+      expect(screen.equals(printer)).toBe(false);
+    });
+
+    it('defaults to "ebook" quality when none is given', async () => {
+      // Não comparamos bytes: o Ghostscript embute timestamp/ID únicos a
+      // cada execução, então duas chamadas com as MESMAS configurações
+      // nunca são byte-a-byte idênticas — comparamos tamanho (mesma
+      // configuração de qualidade deve gerar tamanho bem próximo) em vez
+      // de igualdade exata.
+      const file = await createTestPdfWithRedPage(1);
+
+      const withoutQuality = await service.compress(file);
+      const withEbook = await service.compress(file, 'ebook');
+
+      const sizeDiff = Math.abs(withoutQuality.length - withEbook.length);
+      expect(sizeDiff).toBeLessThan(50);
+    });
+
+    it('rejects a corrupted PDF before ever invoking Ghostscript (gs alone would not catch this)', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.compress(corrupted)).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    });
+  });
 });

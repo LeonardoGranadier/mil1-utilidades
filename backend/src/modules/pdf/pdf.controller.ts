@@ -1,5 +1,6 @@
 import { Body, Controller, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { CompressPdfDto } from './dto/compress-pdf.dto.js';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
 import { ToImageDto } from './dto/to-image.dto.js';
 import { createImageToPdfParseFilePipe, imageToPdfMulterOptions } from './image-to-pdf-upload.config.js';
@@ -57,6 +58,20 @@ export class PdfController {
     return new StreamableFile(result, {
       type: 'image/png',
       disposition: 'attachment; filename="pagina.png"',
+    });
+  }
+
+  @Post('compress')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async compress(
+    @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: CompressPdfDto,
+  ): Promise<StreamableFile> {
+    const result = await this.pdfService.compress(file, dto.quality);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="comprimido.pdf"',
     });
   }
 }

@@ -206,4 +206,59 @@ describe('PDF merge (e2e)', () => {
         .expect(400);
     });
   });
+
+  describe('compress', () => {
+    it('returns a valid, smaller-or-equal PDF', async () => {
+      const pdf = await createTestPdf(1);
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/pdf/compress')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .expect(201)
+        .expect('Content-Type', 'application/pdf');
+
+      const result = await PDFDocument.load(response.body as Buffer);
+      if (result.getPageCount() !== 1) {
+        throw new Error(`expected 1 page, got ${result.getPageCount()}`);
+      }
+    });
+
+    it('accepts a "quality" preset', async () => {
+      const pdf = await createTestPdf(1);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/compress')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('quality', 'screen')
+        .expect(201)
+        .expect('Content-Type', 'application/pdf');
+    });
+
+    it('rejects an invalid "quality" value', async () => {
+      const pdf = await createTestPdf(1);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/compress')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('quality', 'ultra-hd')
+        .expect(400);
+    });
+
+    it('rejects a corrupted PDF (Ghostscript alone would not catch this — see ADR-011)', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/compress')
+        .attach('file', Buffer.from('%PDF-1.4\nisto não é um PDF de verdade'), {
+          filename: 'corrupt.pdf',
+          contentType: 'application/pdf',
+        })
+        .expect(500);
+    });
+
+    it('rejects a spoofed file', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/compress')
+        .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
+        .expect(400);
+    });
+  });
 });

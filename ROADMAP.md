@@ -23,7 +23,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [ ] Separar PDF em múltiplos arquivos (avaliar depois — select-pages já cobre extrair/reordenar em 1 PDF; separar em N arquivos exigiria retornar um .zip)
 - [ ] Comprimir PDF
 - [x] Imagem → PDF (API + UI, `POST /api/v1/pdf/from-image` — apenas JPEG/PNG)
-- [ ] PDF → imagem
+- [x] PDF → imagem (API + UI, `POST /api/v1/pdf/to-image` — poppler-utils, ADR-010)
 
 ## V0.4
 - [ ] FFmpeg

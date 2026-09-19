@@ -29,7 +29,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] FFmpeg (já disponível no ambiente, sem setup adicional)
 - [x] Vídeo → áudio (API + UI, `POST /api/v1/media/extract-audio`)
 - [x] Conversões (API + UI: áudio `POST /api/v1/audio/convert` mp3/wav/ogg; vídeo `POST /api/v1/media/convert-video` mp4/webm + qualidade)
-- [ ] Áudio → texto (transcrição — precisa de decisão de provedor, como o OCR/ADR-008)
+- [x] Áudio → texto (API + UI, `POST /api/v1/audio/transcribe` — whisper.cpp local, ADR-012)
 
 ## Depois
 - [ ] Infraestrutura conforme necessidade

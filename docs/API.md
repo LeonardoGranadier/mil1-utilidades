@@ -67,9 +67,12 @@ Converte um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura
 
 Transcodifica um vídeo (MP4 ou WebM) para o formato/qualidade pedidos, via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). Retorna `201` com o vídeo resultante. `400` se `format`/`quality` forem inválidos, se `format` faltar, ou se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido. Timeout de 300s — transcodificação de vídeo é bem mais pesada que as outras operações de mídia.
 
-## Planejado
+    POST /api/v1/audio/transcribe
+    multipart/form-data, campo "file" + campo de texto opcional "language" (ex.: "pt", "en"; padrão: detecção automática)
 
-Exemplos conceituais: áudio → texto (transcrição — V0.4, precisa de decisão de provedor).
+Transcreve um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para texto, via whisper.cpp local (ADR-012). Retorna `201` com `{ "text": string }`. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido/ilegível — detalhe técnico só no log interno (`whisper-cli` sai com código 0 mesmo falhando; a saída vazia é o sinal real de falha, ver ADR-012). Timeout de 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio (ADR-012).
+
+## Planejado
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

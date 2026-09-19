@@ -9,7 +9,7 @@ Comece por `CLAUDE.md`.
 `SKILL.md` contém o contexto completo do produto, funcionalidades, arquitetura, segurança, roadmap e regras de continuidade.
 
 ## Estado
-V0.1, V0.2 e V0.3 (PDF) concluídas — só "separar PDF em múltiplos arquivos" ficou como backlog futuro. V0.4 (mídia): vídeo → áudio, conversão de áudio e conversão de vídeo prontos (API+UI). Falta só "áudio → texto" (transcrição — precisa de decisão de provedor). Veja `ROADMAP.md` para o detalhamento.
+V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas — só "separar PDF em múltiplos arquivos" ficou como backlog futuro. Veja `ROADMAP.md` para o detalhamento.
 
 ## Rodando localmente
 1. PostgreSQL rodando localmente (porta 5432), com um banco e um usuário criados para o projeto.
@@ -17,15 +17,22 @@ V0.1, V0.2 e V0.3 (PDF) concluídas — só "separar PDF em múltiplos arquivos"
 3. poppler-utils instalado no sistema: `sudo apt-get install poppler-utils` (usado por `pdftoppm` em `POST /api/v1/pdf/to-image` — ADR-010).
 4. Ghostscript instalado no sistema: `sudo apt-get install ghostscript` (usado por `gs` em `POST /api/v1/pdf/compress` — ADR-011).
 5. FFmpeg instalado no sistema: `sudo apt-get install ffmpeg` (usado em `POST /api/v1/media/extract-audio` e demais ferramentas de mídia da V0.4).
-6. Copie `.env.example` para `.env` na raiz (backend e frontend leem o mesmo arquivo) e ajuste `DATABASE_URL` com as credenciais reais.
-7. Backend:
+6. whisper.cpp instalado no sistema (`sudo apt-get install whisper.cpp`, binário `whisper-cli`) e o modelo baixado manualmente (não vem no pacote nem por `npm install`, ~148MB, licenciamento/tamanho):
+   ```
+   mkdir -p backend/models
+   curl -sSL -o backend/models/ggml-base.bin \
+     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+   ```
+   Usado em `POST /api/v1/audio/transcribe` (ADR-012 — local em desenvolvimento, API paga reservada para produção). Caminho configurável via `WHISPER_MODEL_PATH`.
+7. Copie `.env.example` para `.env` na raiz (backend e frontend leem o mesmo arquivo) e ajuste `DATABASE_URL` com as credenciais reais.
+8. Backend:
    ```
    cd backend
    npm install --legacy-peer-deps
    npx prisma migrate dev   # cria/atualiza as tabelas
    npm run start:dev        # porta API_PORT, padrão 3000
    ```
-8. Frontend: `cd frontend && npm install --legacy-peer-deps && npm run dev` (porta padrão 5173).
+9. Frontend: `cd frontend && npm install --legacy-peer-deps && npm run dev` (porta padrão 5173).
 
 `--legacy-peer-deps` contorna um bug conhecido do npm (arborist) ao resolver peer dependencies com as versões atuais do Nest/Vite; sem essa flag o `npm install` falha com `Cannot read properties of null (reading 'edgesOut')`.
 

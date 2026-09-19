@@ -14,3 +14,8 @@
 - CORS explícito no backend liberando apenas a origem do Vite em desenvolvimento (`FRONTEND_URL`, padrão `http://localhost:5173`).
 - `.env` (raiz) compartilhado entre backend e frontend; `vite.config.ts` usa `envDir` apontando para a raiz do projeto.
 - Filtro global de exceções (`AllExceptionsFilter`) padronizando respostas de erro (`statusCode`, `message`, `path`, `timestamp`) sem vazar stack trace ao cliente.
+- PostgreSQL 18 instalado localmente (dev); banco `mil1_utilidades`, role `mil1`. ADR-007 registra Prisma como ORM.
+- Schema Prisma inicial (`ShortLink`, `LinkClick`) e primeira migration (`init_short_links`).
+- `PrismaService`/`PrismaModule` (global) usando driver adapter `@prisma/adapter-pg`, exigido pelo Prisma 7 em runtime.
+- Encurtador de links: `POST /api/v1/links` (gera código de 7 caracteres, alfabeto sem ambiguidade visual, retry em colisão) e `GET /api/v1/links/:code` (redirect 302 + registro de clique). `ValidationPipe` global habilitado (`whitelist`, `forbidNonWhitelisted`, `transform`).
+- Testes unitário (geração de código, `LinksService` com Prisma mockado) e e2e (fluxo completo contra banco real).

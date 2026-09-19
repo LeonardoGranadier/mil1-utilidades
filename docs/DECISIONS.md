@@ -6,5 +6,6 @@
 - ADR-004 — Arquivos temporários.
 - ADR-005 — API compartilhada web/mobile.
 - ADR-006 — Processamento assíncrono somente quando necessário.
+- ADR-007 — Prisma como ORM.
 
 Novas decisões duradouras devem receber ADR.

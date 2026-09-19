@@ -20,7 +20,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 ## V0.3
 - [x] Juntar PDF (API + UI, `POST /api/v1/pdf/merge` — ADR-009)
 - [x] Selecionar páginas (API + UI, `POST /api/v1/pdf/select-pages`)
-- [ ] Separar PDF em múltiplos arquivos (avaliar depois — select-pages já cobre extrair/reordenar em 1 PDF; separar em N arquivos exigiria retornar um .zip)
+- [x] Separar PDF em múltiplos arquivos (API + UI, `POST /api/v1/pdf/split` — jszip, ADR-014)
 - [x] Comprimir PDF (API + UI, `POST /api/v1/pdf/compress` — Ghostscript, ADR-011)
 - [x] Imagem → PDF (API + UI, `POST /api/v1/pdf/from-image` — apenas JPEG/PNG)
 - [x] PDF → imagem (API + UI, `POST /api/v1/pdf/to-image` — poppler-utils, ADR-010)

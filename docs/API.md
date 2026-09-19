@@ -41,6 +41,11 @@ Junta 2+ PDFs em um só, na ordem enviada. Retorna `201` com o PDF resultante (`
 
 Gera um novo PDF só com as páginas selecionadas, na ordem informada (permite reordenar e repetir páginas). Retorna `201` com o PDF resultante. `400` se `pages` tiver formato inválido, referenciar página fora do intervalo do documento, estiver ausente, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF de entrada estiver corrompido/criptografado.
 
+    POST /api/v1/pdf/split
+    multipart/form-data, campo "file" + campo de texto "groups" (grupos separados por ";", ex.: "1-3;4-6;7")
+
+Separa um PDF em múltiplos arquivos: cada grupo (mesmo formato de `pages` em `select-pages`) vira um PDF, todos dentro de um `.zip` (`parte-1.pdf`, `parte-2.pdf`, ... — ADR-014). Retorna `201` com o `.zip` (`Content-Type: application/zip`). `400` se `groups` estiver ausente, vazio, tiver mais de 50 grupos, referenciar página fora do intervalo do documento (mensagem nomeia qual grupo falhou), ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF de entrada estiver corrompido/criptografado.
+
     POST /api/v1/pdf/from-image
     multipart/form-data, campo "file"
 

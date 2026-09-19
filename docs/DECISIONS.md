@@ -13,5 +13,6 @@
 - ADR-011 — Ghostscript para comprimir PDF.
 - ADR-012 — whisper.cpp (local) para transcrição; API paga reservada para produção.
 - ADR-013 — Limitador de concorrência em processo para operações pesadas (sem fila).
+- ADR-014 — jszip para separar PDF em múltiplos arquivos.
 
 Novas decisões duradouras devem receber ADR.

@@ -9,7 +9,7 @@ Comece por `CLAUDE.md`.
 `SKILL.md` contém o contexto completo do produto, funcionalidades, arquitetura, segurança, roadmap e regras de continuidade.
 
 ## Estado
-V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas — só "separar PDF em múltiplos arquivos" ficou como backlog futuro. Veja `ROADMAP.md` para o detalhamento.
+V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas. Próximos passos ("Depois" no `ROADMAP.md`: infraestrutura, contas, web pública, mobile) dependem de necessidade real, não são automáticos. Veja `ROADMAP.md` para o detalhamento.
 
 ## Rodando localmente
 1. PostgreSQL rodando localmente (porta 5432), com um banco e um usuário criados para o projeto.

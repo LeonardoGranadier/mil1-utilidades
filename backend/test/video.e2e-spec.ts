@@ -66,4 +66,59 @@ describe('Video (e2e)', () => {
       return request(app.getHttpServer()).post('/api/v1/media/extract-audio').expect(400);
     });
   });
+
+  describe('convert-video', () => {
+    it('converts a real video to WebM', async () => {
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/media/convert-video')
+        .attach('file', SAMPLE_VIDEO, { filename: 'video.mp4', contentType: 'video/mp4' })
+        .field('format', 'webm')
+        .expect(201)
+        .expect('Content-Type', 'video/webm');
+
+      const webmSignature = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);
+      if (!(response.body as Buffer).subarray(0, 4).equals(webmSignature)) {
+        throw new Error('response body is not a valid WebM');
+      }
+    });
+
+    it('converts a real video to MP4 with a quality preset', async () => {
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/media/convert-video')
+        .attach('file', SAMPLE_VIDEO, { filename: 'video.mp4', contentType: 'video/mp4' })
+        .field('format', 'mp4')
+        .field('quality', 'low')
+        .expect(201)
+        .expect('Content-Type', 'video/mp4');
+
+      if ((response.body as Buffer).subarray(4, 8).toString('ascii') !== 'ftyp') {
+        throw new Error('response body is not a valid MP4');
+      }
+    });
+
+    it('rejects an invalid target format', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/media/convert-video')
+        .attach('file', SAMPLE_VIDEO, { filename: 'video.mp4', contentType: 'video/mp4' })
+        .field('format', 'avi')
+        .expect(400);
+    });
+
+    it('rejects an invalid quality preset', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/media/convert-video')
+        .attach('file', SAMPLE_VIDEO, { filename: 'video.mp4', contentType: 'video/mp4' })
+        .field('format', 'mp4')
+        .field('quality', 'ultra')
+        .expect(400);
+    });
+
+    it('rejects a spoofed file', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/media/convert-video')
+        .attach('file', Buffer.from('não sou um vídeo'), { filename: 'fake.mp4', contentType: 'video/mp4' })
+        .field('format', 'mp4')
+        .expect(400);
+    });
+  });
 });

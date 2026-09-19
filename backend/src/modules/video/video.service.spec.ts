@@ -31,4 +31,45 @@ describe('VideoService', () => {
       'Não foi possível extrair o áudio deste vídeo. Verifique se o arquivo não está corrompido e se possui trilha de áudio.',
     );
   });
+
+  describe('convert', () => {
+    it('converts a real video to WebM', async () => {
+      const result = await service.convert(fakeFile(SAMPLE_VIDEO), 'webm');
+
+      const webmSignature = Buffer.from([0x1a, 0x45, 0xdf, 0xa3]);
+      expect(result.subarray(0, 4).equals(webmSignature)).toBe(true);
+    });
+
+    it('converts a real video to MP4 (fragmented, for stdout)', async () => {
+      const result = await service.convert(fakeFile(SAMPLE_VIDEO), 'mp4');
+
+      // MP4 fragmentado: mesma caixa "ftyp" no offset 4 do MP4 comum.
+      expect(result.subarray(4, 8).toString('ascii')).toBe('ftyp');
+    });
+
+    it('actually applies the requested quality (different presets, different output)', async () => {
+      const high = await service.convert(fakeFile(SAMPLE_VIDEO), 'mp4', 'high');
+      const low = await service.convert(fakeFile(SAMPLE_VIDEO), 'mp4', 'low');
+
+      expect(high.length).not.toBe(low.length);
+    });
+
+    it('defaults to "medium" quality when none is given', async () => {
+      const withoutQuality = await service.convert(fakeFile(SAMPLE_VIDEO), 'mp4');
+      const withMedium = await service.convert(fakeFile(SAMPLE_VIDEO), 'mp4', 'medium');
+
+      // Mesmo cuidado do compress do PDF: não comparar bytes exatos (o
+      // encoder pode variar levemente entre execuções), comparar tamanho.
+      const sizeDiff = Math.abs(withoutQuality.length - withMedium.length);
+      expect(sizeDiff).toBeLessThan(500);
+    });
+
+    it('throws a safe error for a corrupted video', async () => {
+      const corrupted = Buffer.concat([Buffer.from([0x00, 0x00, 0x00, 0x20]), Buffer.from('ftypisom'), Buffer.alloc(100, 1)]);
+
+      await expect(service.convert(fakeFile(corrupted), 'mp4')).rejects.toThrow(
+        'Não foi possível converter este vídeo. Verifique se o arquivo não está corrompido.',
+      );
+    });
+  });
 });

@@ -49,7 +49,7 @@ Auditoria sem publicar nada ainda — mapa do que falta antes de considerar ir a
 - [x] UX: labels de acessibilidade (`<label>`/`htmlFor`) em todos os 12 formulários — antes só tinham `placeholder`, que some ao digitar e não é lido por leitor de tela.
 - [x] UX: responsividade mobile — `box-sizing: border-box` global (faltava, causa clássica de estouro de container), `flex-wrap: wrap` em todos os formulários, `min-width: 0` em todo `input[type="file"]` (largura intrínseca não encolhível é a causa real mais comum). Testado com Playwright em 320px e 375px, sem rolagem horizontal.
 - [x] Segurança: revisão dedicada feita (ver seção "Segurança" abaixo)
-- [-] Testes: backend com 87% de cobertura, 120 unitários + 60+ e2e. Frontend sem nenhum teste automatizado.
+- [x] Testes: backend com 87% de cobertura (120 unitários + 60+ e2e). Frontend agora com 81% de cobertura, 47 testes (Vitest + React Testing Library) cobrindo os 12 formulários, a camada `services/api.ts` e os utils de download — antes zero.
 - [x] Documentação: README, API.md, DATABASE.md, SECURITY.md, 19 ADRs — em dia
 - [ ] Deploy: nada existe (sem CI/CD, sem hospedagem decidida, sem domínio/HTTPS)
 - [-] Monitoramento: log de requisições (ADR-017) existe; sem rastreamento de erros, uptime ou alertas

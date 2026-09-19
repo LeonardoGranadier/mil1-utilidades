@@ -122,7 +122,11 @@ Status e resultado (vídeo transcodificado, só quando `completed`) do job — v
 
     GET /api/v1/audio/transcribe/:jobId
 
-Consulta o status do job. Retorna `200` com `{ "status": "queued" | "processing" | "completed" | "failed", "text"?: string, "message"?: string }` — `text` presente quando `completed`, `message` quando `failed` (mensagem segura; detalhe técnico só no log interno — `whisper-cli` sai com código 0 mesmo falhando, a saída vazia é o sinal real de falha, ADR-012). `404` se o `jobId` não existir (nunca existiu, ou já passou do TTL de 10 minutos após terminar). Timeout de processamento: 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio (ADR-012). Limite de requisições próprio (`429` só acima de 300/60s — ADR-019), mais generoso que o padrão da API (ADR-016) porque o uso esperado é polling frequente.
+Consulta o status do job. Retorna `200` com `{ "status": "queued" | "processing" | "completed" | "failed", "text"?: string, "message"?: string }` — `text` presente quando `completed`, `message` quando `failed` (mensagem segura; detalhe técnico só no log interno). `404` se o `jobId` não existir (nunca existiu, ou já passou do TTL de 10 minutos após terminar). Limite de requisições próprio (`429` só acima de 300/60s — ADR-019), mais generoso que o padrão da API (ADR-016) porque o uso esperado é polling frequente.
+
+Motor de transcrição configurável via `TRANSCRIPTION_PROVIDER` (ADR-012/ADR-021):
+- **Padrão (dev local)**: whisper.cpp local. `whisper-cli` sai com código 0 mesmo falhando — a saída vazia é o sinal real de falha. Timeout de processamento: 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio.
+- **`TRANSCRIPTION_PROVIDER=openai` (produção)**: API paga da OpenAI (`whisper-1`) — requer `OPENAI_API_KEY`. Timeout de processamento: 120s. Custo por uso (~$0.006/minuto de áudio).
 
 ## Planejado
 

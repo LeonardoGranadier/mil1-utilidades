@@ -9,7 +9,7 @@ Comece por `CLAUDE.md`.
 `SKILL.md` contém o contexto completo do produto, funcionalidades, arquitetura, segurança, roadmap e regras de continuidade.
 
 ## Estado
-V0.1, V0.2 e V0.3 (PDF) concluídas — só "separar PDF em múltiplos arquivos" ficou como backlog futuro. V0.4 (mídia) iniciada: vídeo → áudio pronto (API+UI); faltam conversões, compressão de vídeo/áudio e áudio → texto. Veja `ROADMAP.md` para o detalhamento.
+V0.1, V0.2 e V0.3 (PDF) concluídas — só "separar PDF em múltiplos arquivos" ficou como backlog futuro. V0.4 (mídia): vídeo → áudio, conversão de áudio e conversão de vídeo prontos (API+UI). Falta só "áudio → texto" (transcrição — precisa de decisão de provedor). Veja `ROADMAP.md` para o detalhamento.
 
 ## Rodando localmente
 1. PostgreSQL rodando localmente (porta 5432), com um banco e um usuário criados para o projeto.

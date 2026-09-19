@@ -62,9 +62,14 @@ Extrai a trilha de áudio de um vídeo (MP4 ou WebM) como MP3, via FFmpeg. Retor
 
 Converte um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para o formato pedido, via FFmpeg. Retorna `201` com o áudio convertido. `400` se `format` não for um dos três valores válidos, se faltar, ou se o arquivo de entrada não tiver assinatura de áudio válida. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido — detalhe técnico só no log interno. Timeout de 60s.
 
+    POST /api/v1/media/convert-video
+    multipart/form-data, campo "file" + campo de texto "format" (mp4|webm) + campo de texto opcional "quality" (low|medium|high, padrão: medium)
+
+Transcodifica um vídeo (MP4 ou WebM) para o formato/qualidade pedidos, via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). Retorna `201` com o vídeo resultante. `400` se `format`/`quality` forem inválidos, se `format` faltar, ou se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido. Timeout de 300s — transcodificação de vídeo é bem mais pesada que as outras operações de mídia.
+
 ## Planejado
 
-Exemplos conceituais: compressão de vídeo/áudio, conversão de formato de vídeo, áudio → texto (V0.4).
+Exemplos conceituais: áudio → texto (transcrição — V0.4, precisa de decisão de provedor).
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

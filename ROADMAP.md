@@ -19,7 +19,8 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 
 ## V0.3
 - [x] Juntar PDF (API + UI, `POST /api/v1/pdf/merge` — ADR-009)
-- [ ] Selecionar páginas / separar PDF
+- [x] Selecionar páginas (API + UI, `POST /api/v1/pdf/select-pages`)
+- [ ] Separar PDF em múltiplos arquivos (avaliar depois — select-pages já cobre extrair/reordenar em 1 PDF; separar em N arquivos exigiria retornar um .zip)
 - [ ] Comprimir PDF
 - [ ] Imagem → PDF
 - [ ] PDF → imagem

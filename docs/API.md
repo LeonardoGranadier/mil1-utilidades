@@ -32,9 +32,14 @@ Mesma validação de `/images/upload`. Retorna `201` com `{ "text" }` (Tesseract
 
 Junta 2+ PDFs em um só, na ordem enviada. Retorna `201` com o PDF resultante (`Content-Type: application/pdf`, `Content-Disposition: attachment`). `400` se enviar menos de 2 arquivos, se algum não tiver assinatura `%PDF-` válida (detecção binária, não extensão/Content-Type), ou exceder 20MB por arquivo (`413`). `500` com mensagem genérica se algum PDF estiver corrompido/criptografado — detalhe técnico só no log interno.
 
+    POST /api/v1/pdf/select-pages
+    multipart/form-data, campo "file" + campo de texto "pages" (ex.: "1,3,5-7")
+
+Gera um novo PDF só com as páginas selecionadas, na ordem informada (permite reordenar e repetir páginas). Retorna `201` com o PDF resultante. `400` se `pages` tiver formato inválido, referenciar página fora do intervalo do documento, estiver ausente, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF de entrada estiver corrompido/criptografado.
+
 ## Planejado
 
-Exemplos conceituais: separar PDF, comprimir PDF, PDF↔imagem, transcrição e mídia.
+Exemplos conceituais: comprimir PDF, PDF↔imagem, transcrição e mídia.
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

@@ -24,6 +24,7 @@
 - OCR: `POST /api/v1/images/ocr` (Tesseract nativo, português+inglês — ADR-008). Abstração `OcrService`/`TesseractOcrService` (`modules/images/ocr/`) para trocar de provedor sem mexer no controller. Imagem enviada ao binário via stdin (nunca por caminho de arquivo), timeout de 30s, saída limitada a 5MB, erros do processo nunca expostos ao cliente.
 - `downloadTextFile` (frontend, `utils/`): exporta um texto como arquivo `.txt` via Blob + link temporário.
 - UI de OCR no frontend (`features/images/OcrForm`): upload de imagem, chama `POST /api/v1/images/ocr`, mostra o texto extraído com botões de copiar e baixar `.txt` (primeiro uso real do `downloadTextFile`). `api.ts` ganha `apiPostFile()` (multipart/form-data via `FormData`).
+- Juntar PDFs: `POST /api/v1/pdf/merge` (`@cantoo/pdf-lib` — ADR-009, fork ativamente mantido do `pdf-lib` original, que está sem release desde 2022). Validação por assinatura binária (`%PDF-`), mesmo padrão das imagens. Retorna o PDF resultante via `StreamableFile`.
 
 ### Corrigido
 - `AllExceptionsFilter` tratava `MulterError` (ex.: campo de upload com nome errado) como erro desconhecido e respondia `500`. `@nestjs/platform-express` só traduz esses erros para `HttpException` quando o texto da mensagem bate com o que ele espera, e isso diverge com o multer 2.4.0 instalado. Corrigido com um fallback explícito para `MulterError` → `400`.

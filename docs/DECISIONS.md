@@ -8,5 +8,6 @@
 - ADR-006 — Processamento assíncrono somente quando necessário.
 - ADR-007 — Prisma como ORM.
 - ADR-008 — Tesseract (binário nativo) para OCR.
+- ADR-009 — @cantoo/pdf-lib para operações de PDF.
 
 Novas decisões duradouras devem receber ADR.

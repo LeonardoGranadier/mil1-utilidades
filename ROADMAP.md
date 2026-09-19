@@ -18,7 +18,11 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] TXT (`downloadTextFile` conectado à UI de OCR)
 
 ## V0.3
-- [ ] PDF
+- [-] Juntar PDF (`POST /api/v1/pdf/merge` implementado — falta UI; ADR-009)
+- [ ] Selecionar páginas / separar PDF
+- [ ] Comprimir PDF
+- [ ] Imagem → PDF
+- [ ] PDF → imagem
 
 ## V0.4
 - [ ] FFmpeg

@@ -44,6 +44,18 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 ## Segurança
 - [x] Primeira revisão dedicada contra `docs/SECURITY.md` (2026-09-19) — 1 gap real encontrado e corrigido (SSRF-via-redirect no encurtador de links, ADR-018); demais seções (uploads, processamento, API, plataformas) já conformes. Ver `docs/SECURITY.md` para o detalhe por seção.
 
+## V1.0 — pré-requisitos (SKILL.md §44, dry-run 2026-09-19)
+Auditoria sem publicar nada ainda — mapa do que falta antes de considerar ir ao ar:
+- [x] UX: labels de acessibilidade (`<label>`/`htmlFor`) em todos os 12 formulários — antes só tinham `placeholder`, que some ao digitar e não é lido por leitor de tela.
+- [ ] UX: quase nenhuma responsividade para mobile (só 1 arquivo CSS com `@media`)
+- [x] Segurança: revisão dedicada feita (ver seção "Segurança" abaixo)
+- [-] Testes: backend com 87% de cobertura, 120 unitários + 60+ e2e. Frontend sem nenhum teste automatizado.
+- [x] Documentação: README, API.md, DATABASE.md, SECURITY.md, 19 ADRs — em dia
+- [ ] Deploy: nada existe (sem CI/CD, sem hospedagem decidida, sem domínio/HTTPS)
+- [-] Monitoramento: log de requisições (ADR-017) existe; sem rastreamento de erros, uptime ou alertas
+- [x] Tratamento de erros: `AllExceptionsFilter` + estado de erro consistente em cada formulário
+- [ ] Políticas/termos: nada existe (sem LICENSE, privacidade ou termos de uso)
+
 ## Depois
 - [ ] Contas se justificadas
 - [ ] Web pública

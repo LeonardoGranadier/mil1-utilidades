@@ -26,10 +26,10 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] PDF → imagem (API + UI, `POST /api/v1/pdf/to-image` — poppler-utils, ADR-010)
 
 ## V0.4
-- [ ] FFmpeg
-- [ ] Vídeo → áudio
-- [ ] Conversões
-- [ ] Áudio → texto
+- [x] FFmpeg (já disponível no ambiente, sem setup adicional)
+- [x] Vídeo → áudio (API + UI, `POST /api/v1/media/extract-audio`)
+- [ ] Conversões (formatos de vídeo/áudio, compressão)
+- [ ] Áudio → texto (transcrição — precisa de decisão de provedor, como o OCR/ADR-008)
 
 ## Depois
 - [ ] Infraestrutura conforme necessidade

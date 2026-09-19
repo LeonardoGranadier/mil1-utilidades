@@ -52,9 +52,14 @@ Renderiza uma página do PDF como PNG (`pdftoppm`/poppler-utils — ADR-010). Re
 
 Comprime um PDF via Ghostscript (ADR-011), recomprimindo/reamostrando imagens embutidas. Retorna `201` com o PDF resultante. `400` se `quality` não for um dos três valores válidos ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado (validado com `@cantoo/pdf-lib` antes de chamar o `gs`, que sozinho não detecta PDFs corrompidos de forma confiável).
 
+    POST /api/v1/media/extract-audio
+    multipart/form-data, campo "file"
+
+Extrai a trilha de áudio de um vídeo (MP4 ou WebM) como MP3, via FFmpeg. Retorna `201` com o áudio (`Content-Type: audio/mpeg`). `400` se o conteúdo real não for MP4/WebM válido (assinatura binária) ou se faltar o arquivo. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido ou não tiver trilha de áudio — detalhe técnico só no log interno. Timeout de 120s.
+
 ## Planejado
 
-Exemplos conceituais: transcrição e mídia (FFmpeg — V0.4).
+Exemplos conceituais: conversões de formato, compressão de vídeo/áudio, áudio → texto (V0.4).
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

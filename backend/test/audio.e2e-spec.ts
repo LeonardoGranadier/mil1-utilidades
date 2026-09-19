@@ -18,10 +18,19 @@ interface TranscriptionJobStatusBody {
   message?: string;
 }
 
-async function pollUntilTerminal(app: INestApplication<App>, jobId: string, timeoutMs = 50_000): Promise<TranscriptionJobStatusBody> {
+// basePath aponta pro recurso (ex.: "/api/v1/audio/transcribe" ou
+// "/api/v1/audio/convert") — reaproveitado tanto pelo job de texto
+// (transcribe) quanto pelo de arquivo (convert, ADR-020); "text" só existe
+// de verdade na resposta de transcribe, mas não atrapalha convert (fica undefined).
+async function pollUntilTerminal(
+  app: INestApplication<App>,
+  jobId: string,
+  basePath = '/api/v1/audio/transcribe',
+  timeoutMs = 50_000,
+): Promise<TranscriptionJobStatusBody> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    const response = await request(app.getHttpServer()).get(`/api/v1/audio/transcribe/${jobId}`).expect(200);
+    const response = await request(app.getHttpServer()).get(`${basePath}/${jobId}`).expect(200);
     const body = response.body as TranscriptionJobStatusBody;
     if (body.status === 'completed' || body.status === 'failed') {
       return body;
@@ -50,20 +59,34 @@ describe('Audio (e2e)', () => {
     await app.close();
   });
 
-  describe('convert', () => {
-    it('converts a real WAV to a real MP3', async () => {
-      const response = await request(app.getHttpServer())
-        .post('/api/v1/audio/convert')
-        .attach('file', SAMPLE_AUDIO, { filename: 'audio.wav', contentType: 'audio/wav' })
-        .field('format', 'mp3')
-        .expect(201)
-        .expect('Content-Type', 'audio/mpeg');
+  describe('convert (fila BullMQ, ADR-020 — precisa de um Redis real em REDIS_URL)', () => {
+    it(
+      'enfileira (202 + jobId) e o job termina completo com um MP3 real',
+      async () => {
+        const enqueueResponse = await request(app.getHttpServer())
+          .post('/api/v1/audio/convert')
+          .attach('file', SAMPLE_AUDIO, { filename: 'audio.wav', contentType: 'audio/wav' })
+          .field('format', 'mp3')
+          .expect(202);
 
-      const mp3 = response.body as Buffer;
-      if (mp3.subarray(0, 3).toString('ascii') !== 'ID3') {
-        throw new Error('response body is not a valid MP3');
-      }
-    });
+        const { jobId } = enqueueResponse.body as { jobId: string };
+        expect(jobId).toBeTruthy();
+
+        const status = await pollUntilTerminal(app, jobId, '/api/v1/audio/convert');
+        expect(status.status).toBe('completed');
+
+        const result = await request(app.getHttpServer())
+          .get(`/api/v1/audio/convert/${jobId}/result`)
+          .expect(200)
+          .expect('Content-Type', 'audio/mpeg');
+
+        const mp3 = result.body as Buffer;
+        if (mp3.subarray(0, 3).toString('ascii') !== 'ID3') {
+          throw new Error('response body is not a valid MP3');
+        }
+      },
+      30_000,
+    );
 
     it('rejects an invalid target format', () => {
       return request(app.getHttpServer())
@@ -83,6 +106,11 @@ describe('Audio (e2e)', () => {
 
     it('returns 400 when no file is sent', () => {
       return request(app.getHttpServer()).post('/api/v1/audio/convert').field('format', 'mp3').expect(400);
+    });
+
+    it('returns 404 for an unknown jobId (status and result)', async () => {
+      await request(app.getHttpServer()).get('/api/v1/audio/convert/nao-existe').expect(404);
+      await request(app.getHttpServer()).get('/api/v1/audio/convert/nao-existe/result').expect(404);
     });
   });
 

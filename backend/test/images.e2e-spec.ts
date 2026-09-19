@@ -70,38 +70,75 @@ describe('Images upload (e2e)', () => {
     return request(app.getHttpServer()).post('/api/v1/images/upload').expect(400);
   });
 
-  describe('OCR', () => {
-    it('extracts text from a real image using the actual Tesseract binary', () => {
-      return request(app.getHttpServer())
-        .post('/api/v1/images/ocr')
-        .attach('file', REAL_PNG, { filename: 'hello.png', contentType: 'image/png' })
-        .expect(201)
-        .expect(({ body }) => {
-          if (typeof body.text !== 'string' || !body.text.toUpperCase().includes('HELLO')) {
-            throw new Error(`expected recognizable text containing "HELLO", got "${body.text}"`);
-          }
-        });
-    });
+  describe('OCR (fila BullMQ, ADR-020 — precisa de um Redis real em REDIS_URL)', () => {
+    interface OcrJobStatusBody {
+      status: 'queued' | 'processing' | 'completed' | 'failed';
+      text?: string;
+      message?: string;
+    }
 
-    it('rejects a spoofed file the same way as /upload', () => {
+    async function pollUntilTerminal(jobId: string, timeoutMs = 30_000): Promise<OcrJobStatusBody> {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        const response = await request(app.getHttpServer()).get(`/api/v1/images/ocr/${jobId}`).expect(200);
+        const body = response.body as OcrJobStatusBody;
+        if (body.status === 'completed' || body.status === 'failed') {
+          return body;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 300));
+      }
+      throw new Error(`Job ${jobId} não terminou dentro de ${timeoutMs}ms`);
+    }
+
+    it(
+      'enfileira (202 + jobId) e o job termina completo com o texto extraído pelo Tesseract real',
+      async () => {
+        const enqueueResponse = await request(app.getHttpServer())
+          .post('/api/v1/images/ocr')
+          .attach('file', REAL_PNG, { filename: 'hello.png', contentType: 'image/png' })
+          .expect(202);
+
+        const { jobId } = enqueueResponse.body as { jobId: string };
+        expect(jobId).toBeTruthy();
+
+        const status = await pollUntilTerminal(jobId);
+
+        expect(status.status).toBe('completed');
+        if (typeof status.text !== 'string' || !status.text.toUpperCase().includes('HELLO')) {
+          throw new Error(`expected recognizable text containing "HELLO", got "${status.text}"`);
+        }
+      },
+      30_000,
+    );
+
+    it('rejects a spoofed file the same way as /upload (validado antes de enfileirar)', () => {
       return request(app.getHttpServer())
         .post('/api/v1/images/ocr')
         .attach('file', Buffer.from('isto não é uma imagem'), { filename: 'fake.png', contentType: 'image/png' })
         .expect(400);
     });
 
-    it('returns a clean 500 (not a raw process error) when the PNG signature is valid but the content is not decodable', () => {
-      const garbage = Buffer.concat([PNG_SIGNATURE, Buffer.from('isto não é um PNG de verdade, só os 8 bytes iniciais batem')]);
+    it(
+      'enfileira uma imagem com assinatura PNG válida mas conteúdo ilegível e o job termina "failed" com mensagem segura',
+      async () => {
+        const garbage = Buffer.concat([PNG_SIGNATURE, Buffer.from('isto não é um PNG de verdade, só os 8 bytes iniciais batem')]);
 
-      return request(app.getHttpServer())
-        .post('/api/v1/images/ocr')
-        .attach('file', garbage, { filename: 'garbage.png', contentType: 'image/png' })
-        .expect(500)
-        .expect(({ body }) => {
-          if (body.message !== 'Não foi possível processar a imagem.') {
-            throw new Error(`expected safe error message, got "${body.message}"`);
-          }
-        });
+        const enqueueResponse = await request(app.getHttpServer())
+          .post('/api/v1/images/ocr')
+          .attach('file', garbage, { filename: 'garbage.png', contentType: 'image/png' })
+          .expect(202);
+
+        const { jobId } = enqueueResponse.body as { jobId: string };
+        const status = await pollUntilTerminal(jobId);
+
+        expect(status.status).toBe('failed');
+        expect(status.message).toBe('Não foi possível processar a imagem.');
+      },
+      30_000,
+    );
+
+    it('returns 404 for an unknown jobId', () => {
+      return request(app.getHttpServer()).get('/api/v1/images/ocr/nao-existe').expect(404);
     });
   });
 });

@@ -18,6 +18,27 @@ async function createTestPdf(pageCount: number): Promise<Buffer> {
   return Buffer.from(await doc.save());
 }
 
+interface FileJobStatusBody {
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+  message?: string;
+}
+
+// Mesmo padrão de polling de audio.e2e-spec.ts (transcribe) — reaproveitado
+// aqui para os jobs de resultado em ARQUIVO (to-image/compress, ADR-020),
+// que além do status precisam buscar o resultado num segundo endpoint.
+async function pollUntilTerminal(app: INestApplication<App>, statusUrl: string, timeoutMs = 30_000): Promise<FileJobStatusBody> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const response = await request(app.getHttpServer()).get(statusUrl).expect(200);
+    const body = response.body as FileJobStatusBody;
+    if (body.status === 'completed' || body.status === 'failed') {
+      return body;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
+  }
+  throw new Error(`Job em ${statusUrl} não terminou dentro de ${timeoutMs}ms`);
+}
+
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 // Mesma fixture PNG real usada pelos testes de OCR (images.e2e-spec.ts).
 const REAL_PNG = readFileSync(path.join(testDir, 'fixtures/ocr-sample.png'));
@@ -214,18 +235,28 @@ describe('PDF merge (e2e)', () => {
     });
   });
 
-  describe('to-image', () => {
-    it('renders a page as a real PNG', async () => {
+  describe('to-image (fila BullMQ, ADR-020 — precisa de um Redis real em REDIS_URL)', () => {
+    it('enfileira (202 + jobId) e o job termina completo com uma imagem PNG real', async () => {
       const pdf = await createTestPdf(3);
 
-      const response = await request(app.getHttpServer())
+      const enqueueResponse = await request(app.getHttpServer())
         .post('/api/v1/pdf/to-image')
         .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
         .field('page', '2')
-        .expect(201)
+        .expect(202);
+
+      const { jobId } = enqueueResponse.body as { jobId: string };
+      expect(jobId).toBeTruthy();
+
+      const status = await pollUntilTerminal(app, `/api/v1/pdf/to-image/${jobId}`);
+      expect(status.status).toBe('completed');
+
+      const result = await request(app.getHttpServer())
+        .get(`/api/v1/pdf/to-image/${jobId}/result`)
+        .expect(200)
         .expect('Content-Type', 'image/png');
 
-      const png = response.body as Buffer;
+      const png = result.body as Buffer;
       const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
       if (!png.subarray(0, 8).equals(pngSignature)) {
         throw new Error('response body is not a valid PNG');
@@ -235,14 +266,22 @@ describe('PDF merge (e2e)', () => {
     it('defaults to page 1 when no "page" field is given', async () => {
       const pdf = await createTestPdf(2);
 
-      return request(app.getHttpServer())
+      const enqueueResponse = await request(app.getHttpServer())
         .post('/api/v1/pdf/to-image')
         .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
-        .expect(201)
+        .expect(202);
+
+      const { jobId } = enqueueResponse.body as { jobId: string };
+      const status = await pollUntilTerminal(app, `/api/v1/pdf/to-image/${jobId}`);
+      expect(status.status).toBe('completed');
+
+      await request(app.getHttpServer())
+        .get(`/api/v1/pdf/to-image/${jobId}/result`)
+        .expect(200)
         .expect('Content-Type', 'image/png');
     });
 
-    it('rejects a page beyond the document (400, not 500)', async () => {
+    it('rejects a page beyond the document (400, not enqueued)', async () => {
       const pdf = await createTestPdf(2);
 
       return request(app.getHttpServer())
@@ -268,33 +307,49 @@ describe('PDF merge (e2e)', () => {
         .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
         .expect(400);
     });
+
+    it('returns 404 for an unknown jobId (status and result)', async () => {
+      await request(app.getHttpServer()).get('/api/v1/pdf/to-image/nao-existe').expect(404);
+      await request(app.getHttpServer()).get('/api/v1/pdf/to-image/nao-existe/result').expect(404);
+    });
   });
 
-  describe('compress', () => {
-    it('returns a valid, smaller-or-equal PDF', async () => {
+  describe('compress (fila BullMQ, ADR-020 — precisa de um Redis real em REDIS_URL)', () => {
+    it('enfileira (202 + jobId) e o job termina completo com um PDF válido', async () => {
       const pdf = await createTestPdf(1);
 
-      const response = await request(app.getHttpServer())
+      const enqueueResponse = await request(app.getHttpServer())
         .post('/api/v1/pdf/compress')
         .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
-        .expect(201)
+        .expect(202);
+
+      const { jobId } = enqueueResponse.body as { jobId: string };
+      const status = await pollUntilTerminal(app, `/api/v1/pdf/compress/${jobId}`);
+      expect(status.status).toBe('completed');
+
+      const result = await request(app.getHttpServer())
+        .get(`/api/v1/pdf/compress/${jobId}/result`)
+        .expect(200)
         .expect('Content-Type', 'application/pdf');
 
-      const result = await PDFDocument.load(response.body as Buffer);
-      if (result.getPageCount() !== 1) {
-        throw new Error(`expected 1 page, got ${result.getPageCount()}`);
+      const compressed = await PDFDocument.load(result.body as Buffer);
+      if (compressed.getPageCount() !== 1) {
+        throw new Error(`expected 1 page, got ${compressed.getPageCount()}`);
       }
     });
 
     it('accepts a "quality" preset', async () => {
       const pdf = await createTestPdf(1);
 
-      return request(app.getHttpServer())
+      const enqueueResponse = await request(app.getHttpServer())
         .post('/api/v1/pdf/compress')
         .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
         .field('quality', 'screen')
-        .expect(201)
-        .expect('Content-Type', 'application/pdf');
+        .expect(202);
+
+      const { jobId } = enqueueResponse.body as { jobId: string };
+      const status = await pollUntilTerminal(app, `/api/v1/pdf/compress/${jobId}`);
+      expect(status.status).toBe('completed');
     });
 
     it('rejects an invalid "quality" value', async () => {
@@ -307,7 +362,7 @@ describe('PDF merge (e2e)', () => {
         .expect(400);
     });
 
-    it('rejects a corrupted PDF (Ghostscript alone would not catch this — see ADR-011)', () => {
+    it('rejects a corrupted PDF before ever enqueueing (Ghostscript alone would not catch this — see ADR-011)', () => {
       return request(app.getHttpServer())
         .post('/api/v1/pdf/compress')
         .attach('file', Buffer.from('%PDF-1.4\nisto não é um PDF de verdade'), {
@@ -322,6 +377,11 @@ describe('PDF merge (e2e)', () => {
         .post('/api/v1/pdf/compress')
         .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
         .expect(400);
+    });
+
+    it('returns 404 for an unknown jobId (status and result)', async () => {
+      await request(app.getHttpServer()).get('/api/v1/pdf/compress/nao-existe').expect(404);
+      await request(app.getHttpServer()).get('/api/v1/pdf/compress/nao-existe/result').expect(404);
     });
   });
 });

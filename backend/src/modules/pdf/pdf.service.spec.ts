@@ -1,6 +1,8 @@
 import { PDFDocument, rgb } from '@cantoo/pdf-lib';
 import { BadRequestException } from '@nestjs/common';
 import JSZip from 'jszip';
+import type { PdfCompressQueueService } from './pdf-compress-queue.service.js';
+import type { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 import { PdfService } from './pdf.service.js';
 
 // PNG e JPEG de 4x4 reais (gerados com Pillow), únicas assinaturas que
@@ -55,8 +57,28 @@ async function createTestPdfWithDistinctPages(pageCount: number): Promise<Expres
   return { buffer: Buffer.from(bytes) } as Express.Multer.File;
 }
 
+// enqueueToImage/enqueueCompress só têm sua VALIDAÇÃO síncrona testada aqui
+// (rápida, sem Redis) — o processamento em si (pdftoppm/gs, worker do
+// BullMQ) é coberto contra um Redis real em pdf-to-image-queue.service.spec.ts
+// e pdf-compress-queue.service.spec.ts (mesmo padrão do ADR-019/ADR-020).
+//
+// Retorna o mock de enqueue como referência solta (não `service.enqueue`) para
+// que os asserts não disparem o aviso de lint unbound-method (mesmo padrão de
+// all-exceptions.filter.spec.ts).
+function fakeCompressQueueService(): { service: PdfCompressQueueService; enqueue: ReturnType<typeof vi.fn> } {
+  const enqueue = vi.fn().mockResolvedValue('fake-compress-job-id');
+  const service = { enqueue, getStatus: vi.fn() } as unknown as PdfCompressQueueService;
+  return { service, enqueue };
+}
+
+function fakeToImageQueueService(): { service: PdfToImageQueueService; enqueue: ReturnType<typeof vi.fn> } {
+  const enqueue = vi.fn().mockResolvedValue('fake-to-image-job-id');
+  const service = { enqueue, getStatus: vi.fn() } as unknown as PdfToImageQueueService;
+  return { service, enqueue };
+}
+
 describe('PdfService', () => {
-  const service = new PdfService();
+  const service = new PdfService(fakeCompressQueueService().service, fakeToImageQueueService().service);
 
   it('merges multiple PDFs preserving total page count and order', async () => {
     const fileA = await createTestPdf(2);
@@ -199,89 +221,88 @@ describe('PdfService', () => {
     });
   });
 
-  describe('toImage', () => {
-    it('renders a real PNG for the requested page', async () => {
+  describe('enqueueToImage', () => {
+    it('validates the page against the real page count and enqueues', async () => {
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
       const file = await createTestPdfWithRedPage(2);
 
-      const result = await service.toImage(file, '1');
+      const jobId = await localService.enqueueToImage(file, '2');
 
-      expect(result.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+      expect(jobId).toBe('fake-to-image-job-id');
+      expect(toImageQueue.enqueue).toHaveBeenCalledWith(file.buffer, 2);
     });
 
     it('defaults to page 1 when no page is given', async () => {
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
       const file = await createTestPdfWithRedPage(2);
 
-      const withoutPage = await service.toImage(file);
-      const withPage1 = await service.toImage(file, '1');
+      await localService.enqueueToImage(file);
 
-      expect(withoutPage.equals(withPage1)).toBe(true);
+      expect(toImageQueue.enqueue).toHaveBeenCalledWith(file.buffer, 1);
     });
 
-    it('renders different pages differently (page selection actually changes the output)', async () => {
-      const file = await createTestPdfWithRedPage(2); // página 2 é vermelha, página 1 é branca
-
-      const page1 = await service.toImage(file, '1');
-      const page2 = await service.toImage(file, '2');
-
-      expect(page1.equals(page2)).toBe(false);
-    });
-
-    it('rejects a page beyond the document with a clear message (client error, not server)', async () => {
+    it('rejects a page beyond the document with a clear message (client error, not server), without enqueueing', async () => {
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
       const file = await createTestPdfWithRedPage(1);
 
-      await expect(service.toImage(file, '5')).rejects.toThrow('Página 5 não existe neste PDF (ele tem 1 página).');
-      await expect(service.toImage(file, '5')).rejects.toBeInstanceOf(BadRequestException);
+      await expect(localService.enqueueToImage(file, '5')).rejects.toThrow('Página 5 não existe neste PDF (ele tem 1 página).');
+      await expect(localService.enqueueToImage(file, '5')).rejects.toBeInstanceOf(BadRequestException);
+      expect(toImageQueue.enqueue).not.toHaveBeenCalled();
     });
 
-    it('throws a safe error for a corrupted PDF', async () => {
+    it('throws a safe error for a corrupted PDF, without enqueueing', async () => {
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
       const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
 
-      await expect(service.toImage(corrupted, '1')).rejects.toThrow(
+      await expect(localService.enqueueToImage(corrupted, '1')).rejects.toThrow(
         'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
       );
+      expect(toImageQueue.enqueue).not.toHaveBeenCalled();
     });
   });
 
-  describe('compress', () => {
-    it('returns a valid, loadable PDF with the same page count', async () => {
+  describe('enqueueCompress', () => {
+    it('validates the PDF structure and enqueues with the requested quality', async () => {
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
       const file = await createTestPdf(2);
 
-      const result = await service.compress(file);
-      const resultDoc = await PDFDocument.load(result);
+      const jobId = await localService.enqueueCompress(file, 'screen');
 
-      expect(resultDoc.getPageCount()).toBe(2);
-    });
-
-    it('actually uses the requested quality preset (different presets, different output)', async () => {
-      const file = await createTestPdfWithRedPage(1);
-
-      const screen = await service.compress(file, 'screen');
-      const printer = await service.compress(file, 'printer');
-
-      expect(screen.equals(printer)).toBe(false);
+      expect(jobId).toBe('fake-compress-job-id');
+      expect(compressQueue.enqueue).toHaveBeenCalledWith(file.buffer, 'screen');
     });
 
     it('defaults to "ebook" quality when none is given', async () => {
-      // Não comparamos bytes: o Ghostscript embute timestamp/ID únicos a
-      // cada execução, então duas chamadas com as MESMAS configurações
-      // nunca são byte-a-byte idênticas — comparamos tamanho (mesma
-      // configuração de qualidade deve gerar tamanho bem próximo) em vez
-      // de igualdade exata.
-      const file = await createTestPdfWithRedPage(1);
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
+      const file = await createTestPdf(2);
 
-      const withoutQuality = await service.compress(file);
-      const withEbook = await service.compress(file, 'ebook');
+      await localService.enqueueCompress(file);
 
-      const sizeDiff = Math.abs(withoutQuality.length - withEbook.length);
-      expect(sizeDiff).toBeLessThan(50);
+      expect(compressQueue.enqueue).toHaveBeenCalledWith(file.buffer, 'ebook');
     });
 
-    it('rejects a corrupted PDF before ever invoking Ghostscript (gs alone would not catch this)', async () => {
+    it('rejects a corrupted PDF before ever enqueueing (gs alone would not catch this)', async () => {
+      const compressQueue = fakeCompressQueueService();
+      const toImageQueue = fakeToImageQueueService();
+      const localService = new PdfService(compressQueue.service, toImageQueue.service);
       const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
 
-      await expect(service.compress(corrupted)).rejects.toThrow(
+      await expect(localService.enqueueCompress(corrupted)).rejects.toThrow(
         'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
       );
+      expect(compressQueue.enqueue).not.toHaveBeenCalled();
     });
   });
 });

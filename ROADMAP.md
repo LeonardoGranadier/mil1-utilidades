@@ -30,6 +30,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Vídeo → áudio (API + UI, `POST /api/v1/media/extract-audio`)
 - [x] Conversões (API + UI: áudio `POST /api/v1/audio/convert` mp3/wav/ogg; vídeo `POST /api/v1/media/convert-video` mp4/webm + qualidade)
 - [x] Áudio → texto (API + UI, `POST /api/v1/audio/transcribe` — whisper.cpp local, ADR-012)
+- [x] Revisão pré-produção (SKILL.md §41): timeout, limite de tamanho e limpeza de temporários já cobertos por operação; limitador de concorrência em processo adicionado (`HeavyJobLimiterInterceptor`, ADR-013)
 
 ## Depois
 - [ ] Infraestrutura conforme necessidade

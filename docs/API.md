@@ -2,6 +2,10 @@
 
 Prefixo: `/api/v1`.
 
+## Limite de concorrência (ADR-013)
+
+Endpoints que disparam um processo filho pesado (ffmpeg, whisper-cli, tesseract, gs — marcados abaixo) respondem `429` se `HEAVY_JOB_CONCURRENCY` (padrão 3) operações já estiverem em andamento em todo o processo. Sem fila: o cliente precisa tentar de novo mais tarde.
+
 ## Implementado
 
     GET /api/v1/health
@@ -25,7 +29,7 @@ Valida e recebe uma imagem (JPEG/PNG/WebP). Retorna `201` com `{ "originalName",
     POST /api/v1/images/ocr
     multipart/form-data, campo "file"
 
-Mesma validação de `/images/upload`. Retorna `201` com `{ "text" }` (Tesseract, português+inglês — ADR-008). `400`/`413` nos mesmos casos do upload. `500` com mensagem genérica se o OCR falhar (ex.: imagem corrompida) — detalhe técnico só no log interno. Timeout de 30s.
+Mesma validação de `/images/upload`. Retorna `201` com `{ "text" }` (Tesseract, português+inglês — ADR-008). `400`/`413` nos mesmos casos do upload. `500` com mensagem genérica se o OCR falhar (ex.: imagem corrompida) — detalhe técnico só no log interno. Timeout de 30s. `429` acima do limite de concorrência (ADR-013).
 
     POST /api/v1/pdf/merge
     multipart/form-data, campo "files" (2 a 10 arquivos)
@@ -45,32 +49,32 @@ Converte uma imagem em PDF de 1 página (A4, imagem centralizada, escalada sem a
     POST /api/v1/pdf/to-image
     multipart/form-data, campo "file" + campo de texto opcional "page" (padrão: 1)
 
-Renderiza uma página do PDF como PNG (`pdftoppm`/poppler-utils — ADR-010). Retorna `201` com a imagem (`Content-Type: image/png`). `400` se `page` não for um inteiro positivo, se referenciar página fora do intervalo do documento, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado.
+Renderiza uma página do PDF como PNG (`pdftoppm`/poppler-utils — ADR-010). Retorna `201` com a imagem (`Content-Type: image/png`). `400` se `page` não for um inteiro positivo, se referenciar página fora do intervalo do documento, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado. `429` acima do limite de concorrência (ADR-013).
 
     POST /api/v1/pdf/compress
     multipart/form-data, campo "file" + campo de texto opcional "quality" (screen|ebook|printer, padrão: ebook)
 
-Comprime um PDF via Ghostscript (ADR-011), recomprimindo/reamostrando imagens embutidas. Retorna `201` com o PDF resultante. `400` se `quality` não for um dos três valores válidos ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado (validado com `@cantoo/pdf-lib` antes de chamar o `gs`, que sozinho não detecta PDFs corrompidos de forma confiável).
+Comprime um PDF via Ghostscript (ADR-011), recomprimindo/reamostrando imagens embutidas. Retorna `201` com o PDF resultante. `400` se `quality` não for um dos três valores válidos ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado (validado com `@cantoo/pdf-lib` antes de chamar o `gs`, que sozinho não detecta PDFs corrompidos de forma confiável). `429` acima do limite de concorrência (ADR-013).
 
     POST /api/v1/media/extract-audio
     multipart/form-data, campo "file"
 
-Extrai a trilha de áudio de um vídeo (MP4 ou WebM) como MP3, via FFmpeg. Retorna `201` com o áudio (`Content-Type: audio/mpeg`). `400` se o conteúdo real não for MP4/WebM válido (assinatura binária) ou se faltar o arquivo. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido ou não tiver trilha de áudio — detalhe técnico só no log interno. Timeout de 120s.
+Extrai a trilha de áudio de um vídeo (MP4 ou WebM) como MP3, via FFmpeg. Retorna `201` com o áudio (`Content-Type: audio/mpeg`). `400` se o conteúdo real não for MP4/WebM válido (assinatura binária) ou se faltar o arquivo. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido ou não tiver trilha de áudio — detalhe técnico só no log interno. Timeout de 120s. `429` acima do limite de concorrência (ADR-013).
 
     POST /api/v1/audio/convert
     multipart/form-data, campo "file" + campo de texto "format" (mp3|wav|ogg)
 
-Converte um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para o formato pedido, via FFmpeg. Retorna `201` com o áudio convertido. `400` se `format` não for um dos três valores válidos, se faltar, ou se o arquivo de entrada não tiver assinatura de áudio válida. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido — detalhe técnico só no log interno. Timeout de 60s.
+Converte um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para o formato pedido, via FFmpeg. Retorna `201` com o áudio convertido. `400` se `format` não for um dos três valores válidos, se faltar, ou se o arquivo de entrada não tiver assinatura de áudio válida. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido — detalhe técnico só no log interno. Timeout de 60s. `429` acima do limite de concorrência (ADR-013).
 
     POST /api/v1/media/convert-video
     multipart/form-data, campo "file" + campo de texto "format" (mp4|webm) + campo de texto opcional "quality" (low|medium|high, padrão: medium)
 
-Transcodifica um vídeo (MP4 ou WebM) para o formato/qualidade pedidos, via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). Retorna `201` com o vídeo resultante. `400` se `format`/`quality` forem inválidos, se `format` faltar, ou se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido. Timeout de 300s — transcodificação de vídeo é bem mais pesada que as outras operações de mídia.
+Transcodifica um vídeo (MP4 ou WebM) para o formato/qualidade pedidos, via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). Retorna `201` com o vídeo resultante. `400` se `format`/`quality` forem inválidos, se `format` faltar, ou se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. `500` com mensagem genérica se o vídeo estiver corrompido. Timeout de 300s — transcodificação de vídeo é bem mais pesada que as outras operações de mídia. `429` acima do limite de concorrência (ADR-013).
 
     POST /api/v1/audio/transcribe
     multipart/form-data, campo "file" + campo de texto opcional "language" (ex.: "pt", "en"; padrão: detecção automática)
 
-Transcreve um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para texto, via whisper.cpp local (ADR-012). Retorna `201` com `{ "text": string }`. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido/ilegível — detalhe técnico só no log interno (`whisper-cli` sai com código 0 mesmo falhando; a saída vazia é o sinal real de falha, ver ADR-012). Timeout de 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio (ADR-012).
+Transcreve um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para texto, via whisper.cpp local (ADR-012). Retorna `201` com `{ "text": string }`. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido/ilegível — detalhe técnico só no log interno (`whisper-cli` sai com código 0 mesmo falhando; a saída vazia é o sinal real de falha, ver ADR-012). Timeout de 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio (ADR-012). `429` acima do limite de concorrência (ADR-013).
 
 ## Planejado
 

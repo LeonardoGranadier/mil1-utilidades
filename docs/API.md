@@ -47,9 +47,14 @@ Converte uma imagem em PDF de 1 página (A4, imagem centralizada, escalada sem a
 
 Renderiza uma página do PDF como PNG (`pdftoppm`/poppler-utils — ADR-010). Retorna `201` com a imagem (`Content-Type: image/png`). `400` se `page` não for um inteiro positivo, se referenciar página fora do intervalo do documento, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado.
 
+    POST /api/v1/pdf/compress
+    multipart/form-data, campo "file" + campo de texto opcional "quality" (screen|ebook|printer, padrão: ebook)
+
+Comprime um PDF via Ghostscript (ADR-011), recomprimindo/reamostrando imagens embutidas. Retorna `201` com o PDF resultante. `400` se `quality` não for um dos três valores válidos ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF estiver corrompido/criptografado (validado com `@cantoo/pdf-lib` antes de chamar o `gs`, que sozinho não detecta PDFs corrompidos de forma confiável).
+
 ## Planejado
 
-Exemplos conceituais: comprimir PDF, transcrição e mídia.
+Exemplos conceituais: transcrição e mídia (FFmpeg — V0.4).
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

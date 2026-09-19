@@ -1,16 +1,22 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { TranscriptionService } from '../transcription/transcription.service.js';
+import { Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { type AudioTargetFormat, convertAudio } from './convert-audio.js';
+import { TranscriptionQueueService } from './transcription-queue.service.js';
 
-export interface TranscriptionResult {
-  text: string;
+export interface EnqueuedTranscriptionJob {
+  jobId: string;
+}
+
+export interface TranscriptionJobStatusResponse {
+  status: 'queued' | 'processing' | 'completed' | 'failed';
+  text?: string;
+  message?: string;
 }
 
 @Injectable()
 export class AudioService {
   private readonly logger = new Logger(AudioService.name);
 
-  constructor(private readonly transcriptionService: TranscriptionService) {}
+  constructor(private readonly transcriptionQueueService: TranscriptionQueueService) {}
 
   async convert(file: Express.Multer.File, format: AudioTargetFormat): Promise<Buffer> {
     try {
@@ -24,8 +30,18 @@ export class AudioService {
     }
   }
 
-  async transcribe(file: Express.Multer.File, language?: string): Promise<TranscriptionResult> {
-    const text = await this.transcriptionService.transcribe(file.buffer, language);
-    return { text };
+  async enqueueTranscription(file: Express.Multer.File, language?: string): Promise<EnqueuedTranscriptionJob> {
+    const jobId = await this.transcriptionQueueService.enqueue(file.buffer, language);
+    return { jobId };
+  }
+
+  getTranscriptionJob(jobId: string): TranscriptionJobStatusResponse {
+    const record = this.transcriptionQueueService.getStatus(jobId);
+
+    if (!record) {
+      throw new NotFoundException('Job de transcrição não encontrado.');
+    }
+
+    return { status: record.status, text: record.text, message: record.errorMessage };
   }
 }

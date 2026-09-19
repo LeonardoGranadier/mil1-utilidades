@@ -1,19 +1,65 @@
-import { useState } from 'react';
-import { transcribeAudio } from '../../services/audio';
+import { useEffect, useState } from 'react';
+import { enqueueTranscription, getTranscriptionJobStatus } from '../../services/audio';
 import { downloadTextFile } from '../../utils/downloadText';
 import './TranscribeAudioForm.css';
 
 type FormState =
   | { phase: 'idle' }
-  | { phase: 'loading' }
+  | { phase: 'uploading' }
+  | { phase: 'processing' }
   | { phase: 'success'; text: string }
   | { phase: 'error'; message: string };
+
+const POLL_INTERVAL_MS = 1500;
 
 export function TranscribeAudioForm() {
   const [file, setFile] = useState<File | null>(null);
   const [language, setLanguage] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [copied, setCopied] = useState(false);
+  const [jobId, setJobId] = useState<string | null>(null);
+
+  // Fila assíncrona (BullMQ, ADR-019): o POST só devolve um jobId — o
+  // resultado é buscado consultando o status até "completed"/"failed".
+  useEffect(() => {
+    if (!jobId) {
+      return;
+    }
+
+    let cancelled = false;
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    async function poll() {
+      try {
+        const result = await getTranscriptionJobStatus(jobId!);
+        if (cancelled) {
+          return;
+        }
+
+        if (result.status === 'completed') {
+          setState({ phase: 'success', text: result.text ?? '' });
+          return;
+        }
+        if (result.status === 'failed') {
+          setState({ phase: 'error', message: result.message ?? 'Não foi possível transcrever este áudio.' });
+          return;
+        }
+
+        timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
+      } catch (error) {
+        if (!cancelled) {
+          setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+        }
+      }
+    }
+
+    poll();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [jobId]);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -21,12 +67,14 @@ export function TranscribeAudioForm() {
       return;
     }
 
-    setState({ phase: 'loading' });
+    setState({ phase: 'uploading' });
     setCopied(false);
+    setJobId(null);
 
     try {
-      const result = await transcribeAudio(file, language.trim() || undefined);
-      setState({ phase: 'success', text: result.text });
+      const { jobId: newJobId } = await enqueueTranscription(file, language.trim() || undefined);
+      setJobId(newJobId);
+      setState({ phase: 'processing' });
     } catch (error) {
       setState({
         phase: 'error',
@@ -44,6 +92,8 @@ export function TranscribeAudioForm() {
     }
   }
 
+  const isBusy = state.phase === 'uploading' || state.phase === 'processing';
+
   return (
     <section className="transcribe-audio-form">
       <h2>Áudio para texto (transcrição)</h2>
@@ -60,8 +110,10 @@ export function TranscribeAudioForm() {
           value={language}
           onChange={(event) => setLanguage(event.target.value)}
         />
-        <button type="submit" disabled={!file || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Transcrevendo…' : 'Transcrever'}
+        <button type="submit" disabled={!file || isBusy}>
+          {state.phase === 'uploading' && 'Enviando…'}
+          {state.phase === 'processing' && 'Transcrevendo…'}
+          {!isBusy && 'Transcrever'}
         </button>
       </form>
 

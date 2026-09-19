@@ -16,5 +16,6 @@
 - ADR-014 — jszip para separar PDF em múltiplos arquivos.
 - ADR-015 — Docker Compose como alternativa ao setup manual (testado de ponta a ponta com o usuário).
 - ADR-016 — Rate limiting básico (@nestjs/throttler, sem Redis).
+- ADR-017 — Log de requisições HTTP (observabilidade básica).
 
 Novas decisões duradouras devem receber ADR.

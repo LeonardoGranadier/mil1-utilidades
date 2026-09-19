@@ -38,7 +38,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [ ] Rate limiting mais avançado (distribuído/Redis — só se houver múltiplas instâncias)
 - [ ] Redis
 - [ ] BullMQ / workers
-- [ ] Observabilidade
+- [x] Observabilidade básica: log de requisições HTTP (método/rota/status/duração — ADR-017)
 - [ ] Armazenamento externo
 
 ## Depois

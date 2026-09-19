@@ -1,7 +1,23 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module.js';
+import { LinksModule } from './modules/links/links.module.js';
+import { PrismaModule } from './prisma/prisma.module.js';
+
+const srcDir = path.dirname(fileURLToPath(import.meta.url));
 
 @Module({
-  imports: [HealthModule],
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      // Mesmo .env compartilhado que o frontend usa (vite.config.ts / prisma7.config.ts).
+      envFilePath: path.resolve(srcDir, '../../.env'),
+    }),
+    PrismaModule,
+    HealthModule,
+    LinksModule,
+  ],
 })
 export class AppModule {}

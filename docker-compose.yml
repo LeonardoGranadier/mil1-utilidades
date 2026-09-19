@@ -6,9 +6,18 @@ services:
       POSTGRES_PASSWORD: mil1_dev
       POSTGRES_DB: mil1_utilidades
     ports:
-      - "5432:5432"
+      # 5433 no host, não 5432: evita conflito com um PostgreSQL local já
+      # instalado (setup manual do README). Containers usam "postgres:5432"
+      # internamente via rede do Docker — essa porta externa é só para
+      # acesso do host (ex.: psql/cliente gráfico), não afeta o backend.
+      - "5433:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      # A partir da imagem oficial do Postgres 18, o mount esperado é
+      # /var/lib/postgresql (não .../data) — o próprio Postgres cria uma
+      # subpasta versionada dentro dele. Confirmado testando: montar em
+      # .../data (convenção de imagens <18) falha no boot com um erro
+      # explícito da própria imagem sobre isso.
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U mil1"]
       interval: 5s
@@ -22,7 +31,7 @@ services:
       NODE_ENV: production
       API_PORT: 3000
       DATABASE_URL: postgresql://mil1:mil1_dev@postgres:5432/mil1_utilidades
-      FRONTEND_URL: http://localhost:5173
+      FRONTEND_URL: http://localhost:5175
       WHISPER_MODEL_PATH: /app/models/ggml-base.bin
       HEAVY_JOB_CONCURRENCY: 3
     ports:
@@ -41,7 +50,9 @@ services:
       args:
         VITE_API_URL: http://localhost:3000/api/v1
     ports:
-      - "5173:80"
+      # 5175, não 5173: porta 5173 já é usada por outro projeto neste
+      # ambiente de dev (não relacionado ao Mil1 Utilidades).
+      - "5175:80"
     depends_on:
       - backend
 

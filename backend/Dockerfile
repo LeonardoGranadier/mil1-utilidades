@@ -8,8 +8,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Versão fixa (v1.8.3): a mesma testada manualmente no ADR-012 (pacote apt
 # do ambiente de dev). Não seguir a branch principal — evita quebrar
 # silenciosamente com uma versão nunca testada de verdade.
+# BUILD_SHARED_LIBS=OFF: por padrão o cmake gera whisper-cli linkado
+# dinamicamente contra libwhisper.so.1/libggml*.so — copiar só o binário
+# pro estágio final falha em runtime ("cannot open shared object file",
+# confirmado testando). Estático evita ter que rastrear/copiar cada .so.
 RUN git clone --branch v1.8.3 --depth 1 https://github.com/ggerganov/whisper.cpp.git /tmp/whisper.cpp \
-    && cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release \
+    && cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
     && cmake --build /tmp/whisper.cpp/build --config Release -j"$(nproc)"
 
 FROM node:22-bookworm-slim AS build
@@ -35,6 +39,11 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./package.json
 COPY --from=build /app/prisma ./prisma
+# Precisa estar na imagem para `prisma migrate deploy` funcionar em runtime
+# (ex.: `docker compose run backend npx prisma migrate deploy`) — sem ele,
+# o Prisma CLI não sabe onde está a DATABASE_URL (confirmado testando: sem
+# este arquivo, falha com "datasource.url property is required").
+COPY --from=build /app/prisma7.config.ts ./prisma7.config.ts
 # Modelo do whisper.cpp (~148MB) NÃO entra na imagem — licenciamento/tamanho
 # (ADR-012), montado como volume em /app/models pelo docker-compose.yml.
 EXPOSE 3000

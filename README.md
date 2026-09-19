@@ -40,7 +40,7 @@ V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas. Próximos passos ("Depois" n
 
 ## Rodando com Docker (alternativa — ADR-015)
 
-> **Não testado de ponta a ponta neste ambiente** (Docker não estava disponível durante o desenvolvimento). Confirme que builda e sobe antes de depender disso.
+Testado de ponta a ponta (health, banco de dados, OCR/Tesseract, transcrição/whisper.cpp, compressão/Ghostscript, extração de áudio/FFmpeg — todos confirmados funcionando dentro dos containers).
 
 1. Baixe o modelo do whisper.cpp uma vez (mesmo arquivo do setup manual, ~148MB — não entra na imagem):
    ```
@@ -48,8 +48,10 @@ V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas. Próximos passos ("Depois" n
    curl -sSL -o backend/models/ggml-base.bin \
      https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
    ```
-2. `docker compose up --build` — sobe PostgreSQL, backend (compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (build Vite servido por nginx).
-3. Na primeira vez (banco vazio), aplique as migrations: `docker compose run --rm backend npx prisma migrate deploy`.
-4. Frontend em `http://localhost:5173`, API em `http://localhost:3000/api/v1`.
+2. `docker compose up --build` — sobe PostgreSQL (porta 5433 no host — 5432 fica livre para uma instância local, se houver), backend (porta 3000; compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (porta 5175; build Vite servido por nginx).
+3. Na primeira vez (banco vazio), aplique as migrations: `docker compose run --rm backend npx prisma migrate deploy --config prisma7.config.ts`.
+4. Frontend em `http://localhost:5175`, API em `http://localhost:3000/api/v1`.
+
+As portas do host (5433, 5175) não são as portas "padrão" (5432, 5173) de propósito — evita colidir com instâncias locais já rodando. Ajuste `docker-compose.yml` se preferir outras.
 
 Não roda migrations automaticamente no boot do container — decisão deliberada (nunca migrar um banco como efeito colateral silencioso).

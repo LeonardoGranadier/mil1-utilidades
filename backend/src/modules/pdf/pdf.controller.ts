@@ -1,17 +1,28 @@
-import { Body, Controller, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
-import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
+import { Throttle } from '@nestjs/throttler';
+import { streamJobResult, toJobStatusResponse, type EnqueuedJob, type JobStatusResponse } from '../../common/queue/job-response.js';
 import { CompressPdfDto } from './dto/compress-pdf.dto.js';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
 import { SplitPdfDto } from './dto/split-pdf.dto.js';
 import { ToImageDto } from './dto/to-image.dto.js';
 import { createImageToPdfParseFilePipe, imageToPdfMulterOptions } from './image-to-pdf-upload.config.js';
 import { createPdfParseFilePipe, MAX_MERGE_FILES, pdfMulterOptions } from './pdf-upload.config.js';
+import { PdfCompressQueueService } from './pdf-compress-queue.service.js';
+import { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 import { PdfService } from './pdf.service.js';
+
+// Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
+// lentos — mesmo achado do endpoint de transcrição (ADR-019/ADR-020).
+const JOB_ENDPOINT_THROTTLE = { default: { limit: 300, ttl: 60_000 } };
 
 @Controller('pdf')
 export class PdfController {
-  constructor(private readonly pdfService: PdfService) {}
+  constructor(
+    private readonly pdfService: PdfService,
+    private readonly compressQueueService: PdfCompressQueueService,
+    private readonly toImageQueueService: PdfToImageQueueService,
+  ) {}
 
   @Post('merge')
   @UseInterceptors(FilesInterceptor('files', MAX_MERGE_FILES, pdfMulterOptions))
@@ -63,33 +74,55 @@ export class PdfController {
     });
   }
 
+  // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
+  // pesado (pdftoppm) roda no worker do BullMQ, protegido pelo `concurrency`
+  // da fila. A validação de página continua síncrona em PdfService.
   @Post('to-image')
-  @HeavyJob()
+  @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
   async toImage(
     @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
     @Body() dto: ToImageDto,
-  ): Promise<StreamableFile> {
-    const result = await this.pdfService.toImage(file, dto.page);
-
-    return new StreamableFile(result, {
-      type: 'image/png',
-      disposition: 'attachment; filename="pagina.png"',
-    });
+  ): Promise<EnqueuedJob> {
+    const jobId = await this.pdfService.enqueueToImage(file, dto.page);
+    return { jobId };
   }
 
+  @Get('to-image/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getToImageStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.toImageQueueService.getStatus(jobId));
+  }
+
+  @Get('to-image/:jobId/result')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getToImageResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.toImageQueueService.getStatus(jobId));
+  }
+
+  // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
+  // pesado (gs) roda no worker do BullMQ. A validação de estrutura do PDF
+  // (ADR-011) continua síncrona em PdfService.
   @Post('compress')
-  @HeavyJob()
+  @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
   async compress(
     @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
     @Body() dto: CompressPdfDto,
-  ): Promise<StreamableFile> {
-    const result = await this.pdfService.compress(file, dto.quality);
+  ): Promise<EnqueuedJob> {
+    const jobId = await this.pdfService.enqueueCompress(file, dto.quality);
+    return { jobId };
+  }
 
-    return new StreamableFile(result, {
-      type: 'application/pdf',
-      disposition: 'attachment; filename="comprimido.pdf"',
-    });
+  @Get('compress/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getCompressStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.compressQueueService.getStatus(jobId));
+  }
+
+  @Get('compress/:jobId/result')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getCompressResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.compressQueueService.getStatus(jobId));
   }
 }

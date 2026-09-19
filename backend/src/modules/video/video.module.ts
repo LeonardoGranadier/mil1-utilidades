@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { VideoController } from './video.controller.js';
-import { VideoService } from './video.service.js';
+import { VideoConvertQueueService } from './video-convert-queue.service.js';
+import { VideoExtractAudioQueueService } from './video-extract-audio-queue.service.js';
 
 @Module({
   controllers: [VideoController],
-  providers: [VideoService],
+  providers: [VideoExtractAudioQueueService, VideoConvertQueueService],
 })
 export class VideoModule {}

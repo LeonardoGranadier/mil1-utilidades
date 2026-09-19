@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
-import { OcrService } from './ocr/ocr.service.js';
 
 export interface UploadedImageInfo {
   originalName: string;
@@ -8,14 +7,8 @@ export interface UploadedImageInfo {
   detectedType: string;
 }
 
-export interface OcrResult {
-  text: string;
-}
-
 @Injectable()
 export class ImagesService {
-  constructor(private readonly ocrService: OcrService) {}
-
   describeUpload(file: Express.Multer.File): UploadedImageInfo {
     return {
       // originalname é controlado pelo usuário: só para exibição, nunca usado
@@ -28,10 +21,5 @@ export class ImagesService {
       // função é barata (poucas comparações de byte).
       detectedType: detectImageType(file.buffer) ?? 'desconhecido',
     };
-  }
-
-  async extractText(file: Express.Multer.File): Promise<OcrResult> {
-    const text = await this.ocrService.extractText(file.buffer);
-    return { text };
   }
 }

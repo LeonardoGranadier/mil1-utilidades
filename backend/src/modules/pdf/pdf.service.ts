@@ -2,10 +2,11 @@ import { BadRequestException, Injectable, InternalServerErrorException, Logger }
 import { PDFDocument } from '@cantoo/pdf-lib';
 import JSZip from 'jszip';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
-import { compressPdf, type PdfCompressionQuality } from './compress-pdf.js';
+import type { PdfCompressionQuality } from './compress-pdf.js';
 import { parseGroupSelections } from './parse-group-selection.js';
 import { parsePageSelection } from './parse-page-selection.js';
-import { renderPdfPageToPng } from './render-pdf-page.js';
+import { PdfCompressQueueService } from './pdf-compress-queue.service.js';
+import { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 
 // Pontos PDF (1/72"), tamanho A4. A imagem é escalada (preservando proporção,
 // sem ampliar) para caber dentro da margem e fica centralizada na página.
@@ -16,6 +17,11 @@ const PAGE_MARGIN = 20;
 @Injectable()
 export class PdfService {
   private readonly logger = new Logger(PdfService.name);
+
+  constructor(
+    private readonly compressQueueService: PdfCompressQueueService,
+    private readonly toImageQueueService: PdfToImageQueueService,
+  ) {}
 
   async merge(files: Express.Multer.File[]): Promise<Buffer> {
     if (files.length < 2) {
@@ -158,12 +164,14 @@ export class PdfService {
     }
   }
 
-  async toImage(file: Express.Multer.File, pageSpec?: string): Promise<Buffer> {
+  // Sem @HeavyJob() (ADR-013 -> ADR-020): a validação (síncrona, rápida)
+  // continua aqui; só o pdftoppm em si roda no worker do BullMQ.
+  async enqueueToImage(file: Express.Multer.File, pageSpec?: string): Promise<string> {
     // DTO já garante, via @Matches, que pageSpec (quando presente) é um
     // inteiro positivo em formato de string — Number() aqui é seguro.
     const page = pageSpec ? Number(pageSpec) : 1;
 
-    // Carrega e valida a página ANTES de chamar o pdftoppm: página fora do
+    // Carrega e valida a página ANTES de enfileirar: página fora do
     // intervalo é erro do usuário (400), não do servidor (500) — pdftoppm
     // sozinho não distingue isso na resposta, então validamos aqui.
     let totalPages: number;
@@ -181,20 +189,16 @@ export class PdfService {
       throw new BadRequestException(`Página ${page} não existe neste PDF (ele tem ${totalPages} página${totalPages === 1 ? '' : 's'}).`);
     }
 
-    try {
-      return await renderPdfPageToPng(file.buffer, page);
-    } catch (error) {
-      // Detalhe técnico do pdftoppm (ex.: timeout) só no log interno.
-      this.logger.error('Falha ao converter PDF em imagem', error instanceof Error ? error.message : String(error));
-      throw new InternalServerErrorException('Não foi possível converter esta página em imagem.');
-    }
+    return this.toImageQueueService.enqueue(file.buffer, page);
   }
 
-  async compress(file: Express.Multer.File, quality: PdfCompressionQuality = 'ebook'): Promise<Buffer> {
+  // Sem @HeavyJob() (ADR-013 -> ADR-020): a validação (síncrona, rápida)
+  // continua aqui; só o gs em si roda no worker do BullMQ.
+  async enqueueCompress(file: Express.Multer.File, quality: PdfCompressionQuality = 'ebook'): Promise<string> {
     // Diferente do Tesseract/pdftoppm, o Ghostscript NÃO falha com um PDF
     // corrompido: ele sai com código 0 e produz um PDF em branco contendo a
     // mensagem de erro dentro do próprio conteúdo (confirmado testando
-    // manualmente). Validamos a estrutura com pdf-lib antes de chamar o gs.
+    // manualmente). Validamos a estrutura com pdf-lib antes de enfileirar.
     //
     // PDFDocument.load() sozinho NÃO valida a estrutura — a checagem real
     // (xref/trailer/catálogo de páginas) só roda de forma preguiçosa quando
@@ -211,12 +215,6 @@ export class PdfService {
       );
     }
 
-    try {
-      return await compressPdf(file.buffer, quality);
-    } catch (error) {
-      // Detalhe técnico do gs só no log interno.
-      this.logger.error('Falha ao comprimir PDF', error instanceof Error ? error.message : String(error));
-      throw new InternalServerErrorException('Não foi possível comprimir o PDF.');
-    }
+    return this.compressQueueService.enqueue(file.buffer, quality);
   }
 }

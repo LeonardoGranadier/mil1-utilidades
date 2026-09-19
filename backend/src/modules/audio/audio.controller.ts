@@ -1,35 +1,47 @@
 import { Body, Controller, Get, HttpCode, Param, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
+import { streamJobResult, toJobStatusResponse, type EnqueuedJob, type JobStatusResponse } from '../../common/queue/job-response.js';
+import { AudioConvertQueueService } from './audio-convert-queue.service.js';
 import { audioMulterOptions, createAudioParseFilePipe } from './audio-upload.config.js';
 import { AudioService, type EnqueuedTranscriptionJob, type TranscriptionJobStatusResponse } from './audio.service.js';
 import { ConvertAudioDto } from './dto/convert-audio.dto.js';
 import { TranscribeAudioDto } from './dto/transcribe-audio.dto.js';
 
-const CONTENT_TYPE_BY_FORMAT = {
-  mp3: 'audio/mpeg',
-  wav: 'audio/wav',
-  ogg: 'audio/ogg',
-} as const;
+// Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
+// lentos — mesmo achado do endpoint de transcrição (ADR-019). Tier próprio
+// para todo endpoint de status/resultado de job deste controller.
+const JOB_ENDPOINT_THROTTLE = { default: { limit: 300, ttl: 60_000 } };
 
 @Controller('audio')
 export class AudioController {
-  constructor(private readonly audioService: AudioService) {}
+  constructor(
+    private readonly audioService: AudioService,
+    private readonly audioConvertQueueService: AudioConvertQueueService,
+  ) {}
 
+  // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
+  // pesado roda no worker do BullMQ, protegido pelo `concurrency` da fila.
   @Post('convert')
-  @HeavyJob()
+  @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', audioMulterOptions))
-  async convert(
+  convert(
     @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
     @Body() dto: ConvertAudioDto,
-  ): Promise<StreamableFile> {
-    const result = await this.audioService.convert(file, dto.format);
+  ): Promise<EnqueuedJob> {
+    return this.audioConvertQueueService.enqueue(file.buffer, dto.format).then((jobId) => ({ jobId }));
+  }
 
-    return new StreamableFile(result, {
-      type: CONTENT_TYPE_BY_FORMAT[dto.format],
-      disposition: `attachment; filename="convertido.${dto.format}"`,
-    });
+  @Get('convert/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getConvertStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.audioConvertQueueService.getStatus(jobId));
+  }
+
+  @Get('convert/:jobId/result')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getConvertResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.audioConvertQueueService.getStatus(jobId));
   }
 
   // Sem @HeavyJob() aqui (ADR-013): esta rota só enfileira, rápida — o
@@ -46,14 +58,8 @@ export class AudioController {
     return this.audioService.enqueueTranscription(file, dto.language);
   }
 
-  // Limite global (ADR-016, 60/60s) rejeitaria uma transcrição legítima que
-  // demore mais de ~90s (o cliente faz polling a cada ~1.5s) — descoberto
-  // testando o fluxo completo de verdade, não só no papel. Consultar status
-  // do próprio job é uma operação barata (leitura em memória) e o padrão de
-  // acesso esperado é polling frequente, não abuso — tier próprio e mais
-  // generoso.
   @Get('transcribe/:jobId')
-  @Throttle({ default: { limit: 300, ttl: 60_000 } })
+  @Throttle(JOB_ENDPOINT_THROTTLE)
   getTranscriptionStatus(@Param('jobId') jobId: string): TranscriptionJobStatusResponse {
     return this.audioService.getTranscriptionJob(jobId);
   }

@@ -1,12 +1,21 @@
-import { Controller, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, Post, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { HeavyJob } from '../../common/decorators/heavy-job.decorator.js';
+import { Throttle } from '@nestjs/throttler';
+import { toTextJobStatusResponse, type EnqueuedJob, type TextJobStatusResponse } from '../../common/queue/job-response.js';
 import { createImageParseFilePipe, imageMulterOptions } from './image-upload.config.js';
-import { ImagesService, type OcrResult, type UploadedImageInfo } from './images.service.js';
+import { ImagesOcrQueueService } from './images-ocr-queue.service.js';
+import { ImagesService, type UploadedImageInfo } from './images.service.js';
+
+// Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
+// lentos — mesmo achado do endpoint de transcrição (ADR-019/ADR-020).
+const JOB_ENDPOINT_THROTTLE = { default: { limit: 300, ttl: 60_000 } };
 
 @Controller('images')
 export class ImagesController {
-  constructor(private readonly imagesService: ImagesService) {}
+  constructor(
+    private readonly imagesService: ImagesService,
+    private readonly ocrQueueService: ImagesOcrQueueService,
+  ) {}
 
   @Post('upload')
   @UseInterceptors(FileInterceptor('file', imageMulterOptions))
@@ -14,10 +23,20 @@ export class ImagesController {
     return this.imagesService.describeUpload(file);
   }
 
+  // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
+  // pesado (tesseract) roda no worker do BullMQ. Resultado é texto (como a
+  // transcrição), então cabe direto na resposta de status — sem /result.
   @Post('ocr')
-  @HeavyJob()
+  @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', imageMulterOptions))
-  ocr(@UploadedFile(createImageParseFilePipe()) file: Express.Multer.File): Promise<OcrResult> {
-    return this.imagesService.extractText(file);
+  async ocr(@UploadedFile(createImageParseFilePipe()) file: Express.Multer.File): Promise<EnqueuedJob> {
+    const jobId = await this.ocrQueueService.enqueue(file.buffer);
+    return { jobId };
+  }
+
+  @Get('ocr/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getOcrStatus(@Param('jobId') jobId: string): TextJobStatusResponse {
+    return toTextJobStatusResponse(this.ocrQueueService.getStatus(jobId));
   }
 }

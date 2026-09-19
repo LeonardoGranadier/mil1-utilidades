@@ -3,10 +3,10 @@ import { fileURLToPath } from 'node:url';
 import { Module } from '@nestjs/common';
 import type { MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import { HeavyJobLimiterInterceptor } from './common/interceptors/heavy-job-limiter.interceptor.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
+import { HeavyJobModule } from './common/queue/heavy-job.module.js';
 import { AudioModule } from './modules/audio/audio.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
@@ -37,6 +37,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
       ],
     }),
     PrismaModule,
+    HeavyJobModule,
     HealthModule,
     LinksModule,
     ImagesModule,
@@ -44,10 +45,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     VideoModule,
     AudioModule,
   ],
-  providers: [
-    { provide: APP_INTERCEPTOR, useClass: HeavyJobLimiterInterceptor },
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
-  ],
+  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

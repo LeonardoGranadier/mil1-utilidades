@@ -1,0 +1,34 @@
+.link-shortener {
+  max-width: 480px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.link-shortener form {
+  display: flex;
+  gap: 8px;
+}
+
+.link-shortener input {
+  flex: 1;
+  padding: 8px 10px;
+  font: inherit;
+}
+
+.link-shortener button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.link-shortener .error {
+  color: #c0392b;
+}
+
+.link-shortener .result {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  word-break: break-all;
+}

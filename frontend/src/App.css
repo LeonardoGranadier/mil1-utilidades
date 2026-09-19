@@ -1,14 +1,22 @@
-.status-card {
+.page {
   max-width: 640px;
-  margin: 15svh auto 0;
+  margin: 10svh auto 0;
   padding: 0 24px;
-  text-align: center;
 }
 
-.status-card .ok {
+.page header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.api-status {
+  font-size: 14px;
+}
+
+.api-status--ok {
   color: #1a7f37;
 }
 
-.status-card .error {
+.api-status--error {
   color: #c0392b;
 }

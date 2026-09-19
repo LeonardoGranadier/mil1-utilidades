@@ -9,5 +9,6 @@
 - ADR-007 — Prisma como ORM.
 - ADR-008 — Tesseract (binário nativo) para OCR.
 - ADR-009 — @cantoo/pdf-lib para operações de PDF.
+- ADR-010 — poppler-utils (pdftoppm) para PDF → imagem.
 
 Novas decisões duradouras devem receber ADR.

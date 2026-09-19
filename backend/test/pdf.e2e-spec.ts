@@ -150,4 +150,60 @@ describe('PDF merge (e2e)', () => {
         .expect(400);
     });
   });
+
+  describe('to-image', () => {
+    it('renders a page as a real PNG', async () => {
+      const pdf = await createTestPdf(3);
+
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/pdf/to-image')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('page', '2')
+        .expect(201)
+        .expect('Content-Type', 'image/png');
+
+      const png = response.body as Buffer;
+      const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      if (!png.subarray(0, 8).equals(pngSignature)) {
+        throw new Error('response body is not a valid PNG');
+      }
+    });
+
+    it('defaults to page 1 when no "page" field is given', async () => {
+      const pdf = await createTestPdf(2);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/to-image')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .expect(201)
+        .expect('Content-Type', 'image/png');
+    });
+
+    it('rejects a page beyond the document (400, not 500)', async () => {
+      const pdf = await createTestPdf(2);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/to-image')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('page', '10')
+        .expect(400);
+    });
+
+    it('rejects an invalid page format', async () => {
+      const pdf = await createTestPdf(2);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/to-image')
+        .attach('file', pdf, { filename: 'doc.pdf', contentType: 'application/pdf' })
+        .field('page', 'abc')
+        .expect(400);
+    });
+
+    it('rejects a spoofed file', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/pdf/to-image')
+        .attach('file', Buffer.from('isto não é um PDF'), { filename: 'fake.pdf', contentType: 'application/pdf' })
+        .expect(400);
+    });
+  });
 });

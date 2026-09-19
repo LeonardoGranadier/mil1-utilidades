@@ -1,4 +1,5 @@
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { PDFDocument, rgb } from '@cantoo/pdf-lib';
+import { BadRequestException } from '@nestjs/common';
 import { PdfService } from './pdf.service.js';
 
 // PNG e JPEG de 4x4 reais (gerados com Pillow), únicas assinaturas que
@@ -15,6 +16,21 @@ const TEST_JPG = Buffer.from(
 
 function fakeFile(buffer: Buffer, mimetype: string): Express.Multer.File {
   return { buffer, mimetype, originalname: 'imagem', size: buffer.length } as Express.Multer.File;
+}
+
+// Página com um retângulo vermelho preenchendo tudo, para confirmar via
+// pdftoppm (renderização real) que a página certa foi convertida.
+async function createTestPdfWithRedPage(pageCount: number): Promise<Express.Multer.File> {
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pageCount; i++) {
+    const page = doc.addPage([100, 100]);
+    // Só a última página fica vermelha; as outras ficam brancas (padrão).
+    if (i === pageCount - 1) {
+      page.drawRectangle({ x: 0, y: 0, width: 100, height: 100, color: rgb(1, 0, 0) });
+    }
+  }
+  const bytes = await doc.save();
+  return { buffer: Buffer.from(bytes) } as Express.Multer.File;
 }
 
 async function createTestPdf(pageCount: number): Promise<Express.Multer.File> {
@@ -125,6 +141,49 @@ describe('PdfService', () => {
       const fake = fakeFile(Buffer.from('isto não é uma imagem'), 'image/png');
 
       await expect(service.fromImage(fake)).rejects.toThrow('Apenas imagens JPEG ou PNG podem ser convertidas em PDF.');
+    });
+  });
+
+  describe('toImage', () => {
+    it('renders a real PNG for the requested page', async () => {
+      const file = await createTestPdfWithRedPage(2);
+
+      const result = await service.toImage(file, '1');
+
+      expect(result.subarray(0, 8)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+    });
+
+    it('defaults to page 1 when no page is given', async () => {
+      const file = await createTestPdfWithRedPage(2);
+
+      const withoutPage = await service.toImage(file);
+      const withPage1 = await service.toImage(file, '1');
+
+      expect(withoutPage.equals(withPage1)).toBe(true);
+    });
+
+    it('renders different pages differently (page selection actually changes the output)', async () => {
+      const file = await createTestPdfWithRedPage(2); // página 2 é vermelha, página 1 é branca
+
+      const page1 = await service.toImage(file, '1');
+      const page2 = await service.toImage(file, '2');
+
+      expect(page1.equals(page2)).toBe(false);
+    });
+
+    it('rejects a page beyond the document with a clear message (client error, not server)', async () => {
+      const file = await createTestPdfWithRedPage(1);
+
+      await expect(service.toImage(file, '5')).rejects.toThrow('Página 5 não existe neste PDF (ele tem 1 página).');
+      await expect(service.toImage(file, '5')).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('throws a safe error for a corrupted PDF', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.toImage(corrupted, '1')).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
     });
   });
 });

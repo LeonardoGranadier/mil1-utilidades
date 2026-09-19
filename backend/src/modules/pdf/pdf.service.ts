@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, InternalServerErrorException, Logger }
 import { PDFDocument } from '@cantoo/pdf-lib';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
 import { parsePageSelection } from './parse-page-selection.js';
+import { renderPdfPageToPng } from './render-pdf-page.js';
 
 // Pontos PDF (1/72"), tamanho A4. A imagem é escalada (preservando proporção,
 // sem ampliar) para caber dentro da margem e fica centralizada na página.
@@ -111,6 +112,38 @@ export class PdfService {
     } catch (error) {
       this.logger.error('Falha ao converter imagem em PDF', error instanceof Error ? error.message : String(error));
       throw new InternalServerErrorException('Não foi possível converter a imagem em PDF.');
+    }
+  }
+
+  async toImage(file: Express.Multer.File, pageSpec?: string): Promise<Buffer> {
+    // DTO já garante, via @Matches, que pageSpec (quando presente) é um
+    // inteiro positivo em formato de string — Number() aqui é seguro.
+    const page = pageSpec ? Number(pageSpec) : 1;
+
+    // Carrega e valida a página ANTES de chamar o pdftoppm: página fora do
+    // intervalo é erro do usuário (400), não do servidor (500) — pdftoppm
+    // sozinho não distingue isso na resposta, então validamos aqui.
+    let totalPages: number;
+    try {
+      const sourceDoc = await PDFDocument.load(file.buffer);
+      totalPages = sourceDoc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para conversão em imagem', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    }
+
+    if (page > totalPages) {
+      throw new BadRequestException(`Página ${page} não existe neste PDF (ele tem ${totalPages} página${totalPages === 1 ? '' : 's'}).`);
+    }
+
+    try {
+      return await renderPdfPageToPng(file.buffer, page);
+    } catch (error) {
+      // Detalhe técnico do pdftoppm (ex.: timeout) só no log interno.
+      this.logger.error('Falha ao converter PDF em imagem', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível converter esta página em imagem.');
     }
   }
 }

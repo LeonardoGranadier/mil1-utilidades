@@ -14,3 +14,4 @@ coverage/
 tmp/
 temp/
 uploads/
+backend/models/

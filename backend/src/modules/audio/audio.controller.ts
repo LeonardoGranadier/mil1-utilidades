@@ -1,8 +1,9 @@
 import { Body, Controller, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { audioMulterOptions, createAudioParseFilePipe } from './audio-upload.config.js';
-import { AudioService } from './audio.service.js';
+import { AudioService, type TranscriptionResult } from './audio.service.js';
 import { ConvertAudioDto } from './dto/convert-audio.dto.js';
+import { TranscribeAudioDto } from './dto/transcribe-audio.dto.js';
 
 const CONTENT_TYPE_BY_FORMAT = {
   mp3: 'audio/mpeg',
@@ -26,5 +27,14 @@ export class AudioController {
       type: CONTENT_TYPE_BY_FORMAT[dto.format],
       disposition: `attachment; filename="convertido.${dto.format}"`,
     });
+  }
+
+  @Post('transcribe')
+  @UseInterceptors(FileInterceptor('file', audioMulterOptions))
+  transcribe(
+    @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: TranscribeAudioDto,
+  ): Promise<TranscriptionResult> {
+    return this.audioService.transcribe(file, dto.language);
   }
 }

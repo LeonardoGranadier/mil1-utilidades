@@ -10,6 +10,7 @@ import { AllExceptionsFilter } from './../src/common/filters/all-exceptions.filt
 
 const testDir = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE_AUDIO = readFileSync(path.join(testDir, 'fixtures/sample-audio.wav'));
+const SPEECH_SAMPLE = readFileSync(path.join(testDir, 'fixtures/speech-sample.wav'));
 
 describe('Audio (e2e)', () => {
   let app: INestApplication<App>;
@@ -63,6 +64,36 @@ describe('Audio (e2e)', () => {
 
     it('returns 400 when no file is sent', () => {
       return request(app.getHttpServer()).post('/api/v1/audio/convert').field('format', 'mp3').expect(400);
+    });
+  });
+
+  describe('transcribe', () => {
+    it(
+      'transcribes real speech audio to text',
+      async () => {
+        const response = await request(app.getHttpServer())
+          .post('/api/v1/audio/transcribe')
+          .attach('file', SPEECH_SAMPLE, { filename: 'speech.wav', contentType: 'audio/wav' })
+          .field('language', 'en')
+          .expect(201);
+
+        const body = response.body as { text: string };
+        if (!body.text.toLowerCase().includes('wikipedia')) {
+          throw new Error(`unexpected transcription: ${body.text}`);
+        }
+      },
+      60_000,
+    );
+
+    it('rejects a spoofed file', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/audio/transcribe')
+        .attach('file', Buffer.from('não sou um áudio'), { filename: 'fake.wav', contentType: 'audio/wav' })
+        .expect(400);
+    });
+
+    it('returns 400 when no file is sent', () => {
+      return request(app.getHttpServer()).post('/api/v1/audio/transcribe').expect(400);
     });
   });
 });

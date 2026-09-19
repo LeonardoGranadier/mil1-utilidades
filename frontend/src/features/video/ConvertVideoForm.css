@@ -1,0 +1,49 @@
+.convert-video-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.convert-video-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.convert-video-form input[type='file'] {
+  flex: 1 1 200px;
+  font: inherit;
+}
+
+.convert-video-form select {
+  font: inherit;
+  padding: 8px;
+}
+
+.convert-video-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.convert-video-form .hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.convert-video-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.convert-video-form .result {
+  margin-top: 12px;
+}
+
+.convert-video-form .result video {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 8px;
+}

@@ -7,6 +7,7 @@ import { PdfCompressForm } from './features/pdf/PdfCompressForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
 import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
+import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { getHealth } from './services/health';
 import './App.css';
@@ -41,6 +42,7 @@ function App() {
       <PdfToImageForm />
       <PdfCompressForm />
       <ExtractAudioForm />
+      <ConvertVideoForm />
       <ConvertAudioForm />
     </main>
   );

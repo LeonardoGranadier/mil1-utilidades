@@ -1,0 +1,20 @@
+import { Controller, Post, StreamableFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { createPdfParseFilePipe, MAX_MERGE_FILES, pdfMulterOptions } from './pdf-upload.config.js';
+import { PdfService } from './pdf.service.js';
+
+@Controller('pdf')
+export class PdfController {
+  constructor(private readonly pdfService: PdfService) {}
+
+  @Post('merge')
+  @UseInterceptors(FilesInterceptor('files', MAX_MERGE_FILES, pdfMulterOptions))
+  async merge(@UploadedFiles(createPdfParseFilePipe()) files: Express.Multer.File[]): Promise<StreamableFile> {
+    const merged = await this.pdfService.merge(files);
+
+    return new StreamableFile(merged, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="mesclado.pdf"',
+    });
+  }
+}

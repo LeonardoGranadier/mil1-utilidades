@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
+import { PdfModule } from './modules/pdf/pdf.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
@@ -20,6 +21,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     HealthModule,
     LinksModule,
     ImagesModule,
+    PdfModule,
   ],
 })
 export class AppModule {}

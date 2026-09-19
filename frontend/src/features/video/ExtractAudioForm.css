@@ -1,0 +1,43 @@
+.extract-audio-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.extract-audio-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.extract-audio-form input[type='file'] {
+  flex: 1;
+  font: inherit;
+}
+
+.extract-audio-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.extract-audio-form .hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.extract-audio-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.extract-audio-form .result {
+  margin-top: 12px;
+}
+
+.extract-audio-form .result audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}

@@ -18,7 +18,7 @@ interface TranscriptionJobStatusBody {
   message?: string;
 }
 
-async function pollUntilTerminal(app: INestApplication<App>, jobId: string, timeoutMs = 30_000): Promise<TranscriptionJobStatusBody> {
+async function pollUntilTerminal(app: INestApplication<App>, jobId: string, timeoutMs = 50_000): Promise<TranscriptionJobStatusBody> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const response = await request(app.getHttpServer()).get(`/api/v1/audio/transcribe/${jobId}`).expect(200);

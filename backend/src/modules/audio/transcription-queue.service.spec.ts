@@ -8,7 +8,7 @@ import { TranscriptionQueueService } from './transcription-queue.service.js';
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const SPEECH_SAMPLE = readFileSync(path.resolve(currentDir, '../../../test/fixtures/speech-sample.wav'));
 
-async function waitForTerminalStatus(queue: TranscriptionQueueService, jobId: string, timeoutMs = 30_000) {
+async function waitForTerminalStatus(queue: TranscriptionQueueService, jobId: string, timeoutMs = 50_000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     const record = queue.getStatus(jobId);

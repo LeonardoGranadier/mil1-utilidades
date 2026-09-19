@@ -1,0 +1,37 @@
+.image-to-pdf-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.image-to-pdf-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.image-to-pdf-form input[type='file'] {
+  flex: 1;
+  font: inherit;
+}
+
+.image-to-pdf-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.image-to-pdf-form .hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.image-to-pdf-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.image-to-pdf-form .result {
+  margin-top: 12px;
+}

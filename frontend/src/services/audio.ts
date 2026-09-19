@@ -1,4 +1,5 @@
-import { apiGet, apiPostFileForBlob, apiPostFileForJson } from './api';
+import { apiGet, apiGetForBlob, apiPostFileForJson } from './api';
+import type { EnqueuedJob, JobStatusLike } from '../types/job';
 
 export type AudioTargetFormat = 'mp3' | 'wav' | 'ogg';
 
@@ -12,8 +13,18 @@ export interface TranscriptionJobStatus {
   message?: string;
 }
 
-export function convertAudio(file: File, format: AudioTargetFormat): Promise<Blob> {
-  return apiPostFileForBlob('/audio/convert', 'file', file, { format });
+// Enfileira a conversão (fila BullMQ, ADR-020) — mesmo padrão de
+// enqueueTranscription: retorna na hora com um jobId.
+export function enqueueAudioConvert(file: File, format: AudioTargetFormat): Promise<EnqueuedJob> {
+  return apiPostFileForJson('/audio/convert', 'file', file, { format });
+}
+
+export function getAudioConvertJobStatus(jobId: string): Promise<JobStatusLike> {
+  return apiGet(`/audio/convert/${jobId}`);
+}
+
+export function getAudioConvertResult(jobId: string): Promise<Blob> {
+  return apiGetForBlob(`/audio/convert/${jobId}/result`);
 }
 
 // Enfileira a transcrição (fila BullMQ, ADR-019) — retorna na hora com um

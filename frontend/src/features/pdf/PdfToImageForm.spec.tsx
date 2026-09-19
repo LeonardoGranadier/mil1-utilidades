@@ -1,14 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { pdfToImage } from '../../services/pdf';
+import { enqueuePdfToImage, getPdfToImageJobStatus, getPdfToImageResult } from '../../services/pdf';
 import { PdfToImageForm } from './PdfToImageForm';
 
 vi.mock('../../services/pdf', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/pdf')>();
-  return { ...actual, pdfToImage: vi.fn() };
+  return { ...actual, enqueuePdfToImage: vi.fn(), getPdfToImageJobStatus: vi.fn(), getPdfToImageResult: vi.fn() };
 });
 
-const pdfToImageMock = vi.mocked(pdfToImage);
+const enqueuePdfToImageMock = vi.mocked(enqueuePdfToImage);
+const getPdfToImageJobStatusMock = vi.mocked(getPdfToImageJobStatus);
+const getPdfToImageResultMock = vi.mocked(getPdfToImageResult);
 
 function fakePdfFile(): File {
   return new File(['%PDF-1.4'], 'doc.pdf', { type: 'application/pdf' });
@@ -16,11 +18,15 @@ function fakePdfFile(): File {
 
 describe('PdfToImageForm', () => {
   afterEach(() => {
-    pdfToImageMock.mockReset();
+    enqueuePdfToImageMock.mockReset();
+    getPdfToImageJobStatusMock.mockReset();
+    getPdfToImageResultMock.mockReset();
   });
 
-  it('defaults to page 1 and renders the preview after converting', async () => {
-    pdfToImageMock.mockResolvedValue(new Blob(['fake-png'], { type: 'image/png' }));
+  it('defaults to page 1, polls, and renders the preview once the result is downloaded', async () => {
+    enqueuePdfToImageMock.mockResolvedValue({ jobId: 'job-1' });
+    getPdfToImageJobStatusMock.mockResolvedValue({ status: 'completed' });
+    getPdfToImageResultMock.mockResolvedValue(new Blob(['fake-png'], { type: 'image/png' }));
     const user = userEvent.setup();
     render(<PdfToImageForm />);
 
@@ -30,11 +36,13 @@ describe('PdfToImageForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
     expect(await screen.findByRole('img', { name: 'Página 1 convertida' })).toBeInTheDocument();
-    expect(pdfToImageMock).toHaveBeenCalledWith(expect.any(File), '1');
+    expect(enqueuePdfToImageMock).toHaveBeenCalledWith(expect.any(File), '1');
+    expect(getPdfToImageJobStatusMock).toHaveBeenCalledWith('job-1');
+    expect(getPdfToImageResultMock).toHaveBeenCalledWith('job-1');
   });
 
-  it('shows the backend error message on failure', async () => {
-    pdfToImageMock.mockRejectedValue(new Error('Página 10 não existe neste PDF (ele tem 2 páginas).'));
+  it('shows the backend error message if enqueueing fails (page validated before enqueueing)', async () => {
+    enqueuePdfToImageMock.mockRejectedValue(new Error('Página 10 não existe neste PDF (ele tem 2 páginas).'));
     const user = userEvent.setup();
     render(<PdfToImageForm />);
 

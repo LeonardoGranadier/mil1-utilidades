@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { extractTextFromImage } from '../../services/images';
+import { enqueueOcr, getOcrJobStatus } from '../../services/images';
+import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
 import './OcrForm.css';
 
 type FormState =
   | { phase: 'idle' }
-  | { phase: 'loading' }
+  | { phase: 'uploading' }
+  | { phase: 'processing' }
   | { phase: 'success'; text: string }
   | { phase: 'error'; message: string };
 
@@ -13,6 +15,16 @@ export function OcrForm() {
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [copied, setCopied] = useState(false);
+  const [jobId, setJobId] = useState<string | null>(null);
+
+  // Fila assíncrona (BullMQ, ADR-020) — resultado é texto, já vem embutido
+  // na resposta de status (mesmo padrão de TranscribeAudioForm, ADR-019).
+  useJobStatusPolling(
+    jobId,
+    getOcrJobStatus,
+    (result) => setState({ phase: 'success', text: result.text ?? '' }),
+    (message) => setState({ phase: 'error', message }),
+  );
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -20,12 +32,14 @@ export function OcrForm() {
       return;
     }
 
-    setState({ phase: 'loading' });
+    setState({ phase: 'uploading' });
     setCopied(false);
+    setJobId(null);
 
     try {
-      const result = await extractTextFromImage(file);
-      setState({ phase: 'success', text: result.text });
+      const { jobId: newJobId } = await enqueueOcr(file);
+      setJobId(newJobId);
+      setState({ phase: 'processing' });
     } catch (error) {
       setState({
         phase: 'error',
@@ -43,6 +57,8 @@ export function OcrForm() {
     }
   }
 
+  const isBusy = state.phase === 'uploading' || state.phase === 'processing';
+
   return (
     <section className="ocr-form">
       <h2>Imagem para texto (OCR)</h2>
@@ -57,8 +73,8 @@ export function OcrForm() {
           accept="image/jpeg,image/png,image/webp"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
-        <button type="submit" disabled={!file || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Extraindo…' : 'Extrair texto'}
+        <button type="submit" disabled={!file || isBusy}>
+          {isBusy ? 'Extraindo…' : 'Extrair texto'}
         </button>
       </form>
 

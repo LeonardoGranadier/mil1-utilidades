@@ -1,17 +1,35 @@
 import { useState } from 'react';
-import { extractAudioFromVideo } from '../../services/video';
+import { enqueueExtractAudioFromVideo, getExtractAudioJobStatus, getExtractAudioResult } from '../../services/video';
+import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './ExtractAudioForm.css';
 
 type FormState =
   | { phase: 'idle' }
-  | { phase: 'loading' }
+  | { phase: 'uploading' }
+  | { phase: 'processing' }
   | { phase: 'success'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
 export function ExtractAudioForm() {
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
+  const [jobId, setJobId] = useState<string | null>(null);
+
+  // Fila assíncrona (BullMQ, ADR-020).
+  useJobStatusPolling(
+    jobId,
+    getExtractAudioJobStatus,
+    async () => {
+      try {
+        const blob = await getExtractAudioResult(jobId!);
+        setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob) });
+      } catch (error) {
+        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      }
+    },
+    (message) => setState({ phase: 'error', message }),
+  );
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -22,11 +40,13 @@ export function ExtractAudioForm() {
     if (state.phase === 'success') {
       URL.revokeObjectURL(state.previewUrl);
     }
-    setState({ phase: 'loading' });
+    setState({ phase: 'uploading' });
+    setJobId(null);
 
     try {
-      const blob = await extractAudioFromVideo(file);
-      setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob) });
+      const { jobId: newJobId } = await enqueueExtractAudioFromVideo(file);
+      setJobId(newJobId);
+      setState({ phase: 'processing' });
     } catch (error) {
       setState({
         phase: 'error',
@@ -34,6 +54,8 @@ export function ExtractAudioForm() {
       });
     }
   }
+
+  const isBusy = state.phase === 'uploading' || state.phase === 'processing';
 
   return (
     <section className="extract-audio-form">
@@ -49,8 +71,8 @@ export function ExtractAudioForm() {
           accept="video/mp4,video/webm"
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
-        <button type="submit" disabled={!file || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Extraindo…' : 'Extrair áudio'}
+        <button type="submit" disabled={!file || isBusy}>
+          {isBusy ? 'Extraindo…' : 'Extrair áudio'}
         </button>
       </form>
 

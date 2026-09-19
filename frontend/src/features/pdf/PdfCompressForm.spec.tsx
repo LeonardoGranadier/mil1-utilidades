@@ -1,14 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { compressPdf } from '../../services/pdf';
+import { enqueuePdfCompress, getPdfCompressJobStatus, getPdfCompressResult } from '../../services/pdf';
 import { PdfCompressForm } from './PdfCompressForm';
 
 vi.mock('../../services/pdf', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/pdf')>();
-  return { ...actual, compressPdf: vi.fn() };
+  return { ...actual, enqueuePdfCompress: vi.fn(), getPdfCompressJobStatus: vi.fn(), getPdfCompressResult: vi.fn() };
 });
 
-const compressPdfMock = vi.mocked(compressPdf);
+const enqueuePdfCompressMock = vi.mocked(enqueuePdfCompress);
+const getPdfCompressJobStatusMock = vi.mocked(getPdfCompressJobStatus);
+const getPdfCompressResultMock = vi.mocked(getPdfCompressResult);
 
 function fakePdfFile(sizeBytes: number): File {
   return new File([new Uint8Array(sizeBytes)], 'doc.pdf', { type: 'application/pdf' });
@@ -16,11 +18,15 @@ function fakePdfFile(sizeBytes: number): File {
 
 describe('PdfCompressForm', () => {
   afterEach(() => {
-    compressPdfMock.mockReset();
+    enqueuePdfCompressMock.mockReset();
+    getPdfCompressJobStatusMock.mockReset();
+    getPdfCompressResultMock.mockReset();
   });
 
-  it('compresses with the default "ebook" quality and shows the size reduction', async () => {
-    compressPdfMock.mockResolvedValue(new Blob([new Uint8Array(500)], { type: 'application/pdf' }));
+  it('enqueues with the default "ebook" quality, polls, and shows the size reduction once downloaded', async () => {
+    enqueuePdfCompressMock.mockResolvedValue({ jobId: 'job-1' });
+    getPdfCompressJobStatusMock.mockResolvedValue({ status: 'completed' });
+    getPdfCompressResultMock.mockResolvedValue(new Blob([new Uint8Array(500)], { type: 'application/pdf' }));
     const user = userEvent.setup();
     render(<PdfCompressForm />);
 
@@ -31,11 +37,15 @@ describe('PdfCompressForm', () => {
 
     expect(await screen.findByRole('button', { name: 'Baixar PDF comprimido' })).toBeInTheDocument();
     expect(screen.getByText(/50% menor/)).toBeInTheDocument();
-    expect(compressPdfMock).toHaveBeenCalledWith(expect.any(File), 'ebook');
+    expect(enqueuePdfCompressMock).toHaveBeenCalledWith(expect.any(File), 'ebook');
+    expect(getPdfCompressJobStatusMock).toHaveBeenCalledWith('job-1');
+    expect(getPdfCompressResultMock).toHaveBeenCalledWith('job-1');
   });
 
   it('submits the chosen quality preset', async () => {
-    compressPdfMock.mockResolvedValue(new Blob([new Uint8Array(100)], { type: 'application/pdf' }));
+    enqueuePdfCompressMock.mockResolvedValue({ jobId: 'job-1' });
+    getPdfCompressJobStatusMock.mockResolvedValue({ status: 'completed' });
+    getPdfCompressResultMock.mockResolvedValue(new Blob([new Uint8Array(100)], { type: 'application/pdf' }));
     const user = userEvent.setup();
     render(<PdfCompressForm />);
 
@@ -44,11 +54,23 @@ describe('PdfCompressForm', () => {
     await user.click(screen.getByRole('button', { name: 'Comprimir' }));
 
     expect(await screen.findByRole('button', { name: 'Baixar PDF comprimido' })).toBeInTheDocument();
-    expect(compressPdfMock).toHaveBeenCalledWith(expect.any(File), 'screen');
+    expect(enqueuePdfCompressMock).toHaveBeenCalledWith(expect.any(File), 'screen');
   });
 
-  it('shows the backend error message on failure', async () => {
-    compressPdfMock.mockRejectedValue(new Error('Não foi possível comprimir o PDF.'));
+  it('shows the backend error message if enqueueing fails', async () => {
+    enqueuePdfCompressMock.mockRejectedValue(new Error('Não foi possível comprimir o PDF.'));
+    const user = userEvent.setup();
+    render(<PdfCompressForm />);
+
+    await user.upload(screen.getByLabelText('Arquivo PDF'), fakePdfFile(1000));
+    await user.click(screen.getByRole('button', { name: 'Comprimir' }));
+
+    expect(await screen.findByText('Não foi possível comprimir o PDF.')).toBeInTheDocument();
+  });
+
+  it('shows the backend error message when the job fails', async () => {
+    enqueuePdfCompressMock.mockResolvedValue({ jobId: 'job-1' });
+    getPdfCompressJobStatusMock.mockResolvedValue({ status: 'failed', message: 'Não foi possível comprimir o PDF.' });
     const user = userEvent.setup();
     render(<PdfCompressForm />);
 

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { enqueueTranscription, getTranscriptionJobStatus } from '../../services/audio';
+import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
 import './TranscribeAudioForm.css';
 
@@ -10,8 +11,6 @@ type FormState =
   | { phase: 'success'; text: string }
   | { phase: 'error'; message: string };
 
-const POLL_INTERVAL_MS = 1500;
-
 export function TranscribeAudioForm() {
   const [file, setFile] = useState<File | null>(null);
   const [language, setLanguage] = useState('');
@@ -19,47 +18,14 @@ export function TranscribeAudioForm() {
   const [copied, setCopied] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
 
-  // Fila assíncrona (BullMQ, ADR-019): o POST só devolve um jobId — o
-  // resultado é buscado consultando o status até "completed"/"failed".
-  useEffect(() => {
-    if (!jobId) {
-      return;
-    }
-
-    let cancelled = false;
-    let timeoutId: ReturnType<typeof setTimeout>;
-
-    async function poll() {
-      try {
-        const result = await getTranscriptionJobStatus(jobId!);
-        if (cancelled) {
-          return;
-        }
-
-        if (result.status === 'completed') {
-          setState({ phase: 'success', text: result.text ?? '' });
-          return;
-        }
-        if (result.status === 'failed') {
-          setState({ phase: 'error', message: result.message ?? 'Não foi possível transcrever este áudio.' });
-          return;
-        }
-
-        timeoutId = setTimeout(poll, POLL_INTERVAL_MS);
-      } catch (error) {
-        if (!cancelled) {
-          setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
-        }
-      }
-    }
-
-    poll();
-
-    return () => {
-      cancelled = true;
-      clearTimeout(timeoutId);
-    };
-  }, [jobId]);
+  // Fila assíncrona (BullMQ, ADR-019/ADR-020): o POST só devolve um jobId —
+  // o resultado é buscado consultando o status até "completed"/"failed".
+  useJobStatusPolling(
+    jobId,
+    getTranscriptionJobStatus,
+    (result) => setState({ phase: 'success', text: result.text ?? '' }),
+    (message) => setState({ phase: 'error', message }),
+  );
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();

@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { compressPdf, type PdfCompressionQuality } from '../../services/pdf';
+import { enqueuePdfCompress, getPdfCompressJobStatus, getPdfCompressResult, type PdfCompressionQuality } from '../../services/pdf';
+import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './PdfCompressForm.css';
 
 type FormState =
   | { phase: 'idle' }
-  | { phase: 'loading' }
+  | { phase: 'uploading' }
+  | { phase: 'processing' }
   | { phase: 'success'; blob: Blob; originalSize: number }
   | { phase: 'error'; message: string };
 
@@ -17,6 +19,23 @@ export function PdfCompressForm() {
   const [file, setFile] = useState<File | null>(null);
   const [quality, setQuality] = useState<PdfCompressionQuality>('ebook');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
+  const [jobId, setJobId] = useState<string | null>(null);
+
+  // Fila assíncrona (BullMQ, ADR-020). originalSize vem do próprio `file`
+  // (fechado no callback via closure), não do resultado do job.
+  useJobStatusPolling(
+    jobId,
+    getPdfCompressJobStatus,
+    async () => {
+      try {
+        const blob = await getPdfCompressResult(jobId!);
+        setState({ phase: 'success', blob, originalSize: file!.size });
+      } catch (error) {
+        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      }
+    },
+    (message) => setState({ phase: 'error', message }),
+  );
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -24,11 +43,13 @@ export function PdfCompressForm() {
       return;
     }
 
-    setState({ phase: 'loading' });
+    setState({ phase: 'uploading' });
+    setJobId(null);
 
     try {
-      const blob = await compressPdf(file, quality);
-      setState({ phase: 'success', blob, originalSize: file.size });
+      const { jobId: newJobId } = await enqueuePdfCompress(file, quality);
+      setJobId(newJobId);
+      setState({ phase: 'processing' });
     } catch (error) {
       setState({
         phase: 'error',
@@ -36,6 +57,8 @@ export function PdfCompressForm() {
       });
     }
   }
+
+  const isBusy = state.phase === 'uploading' || state.phase === 'processing';
 
   return (
     <section className="pdf-compress-form">
@@ -63,8 +86,8 @@ export function PdfCompressForm() {
           <option value="ebook">Equilibrado</option>
           <option value="printer">Melhor qualidade</option>
         </select>
-        <button type="submit" disabled={!file || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Comprimindo…' : 'Comprimir'}
+        <button type="submit" disabled={!file || isBusy}>
+          {isBusy ? 'Comprimindo…' : 'Comprimir'}
         </button>
       </form>
 

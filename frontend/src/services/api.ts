@@ -26,6 +26,18 @@ export async function apiGet<T>(path: string): Promise<T> {
   return handleResponse<T>(response, path);
 }
 
+// Usado pelos endpoints .../:jobId/result das filas assíncronas (ADR-020) —
+// o resultado é um arquivo, não JSON.
+export async function apiGetForBlob(path: string): Promise<Blob> {
+  const response = await fetch(`${API_URL}${path}`);
+
+  if (!response.ok) {
+    await throwForErrorResponse(response, path);
+  }
+
+  return response.blob();
+}
+
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     method: 'POST',

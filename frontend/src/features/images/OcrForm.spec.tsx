@@ -1,14 +1,15 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { extractTextFromImage } from '../../services/images';
+import { enqueueOcr, getOcrJobStatus } from '../../services/images';
 import { OcrForm } from './OcrForm';
 
 vi.mock('../../services/images', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/images')>();
-  return { ...actual, extractTextFromImage: vi.fn() };
+  return { ...actual, enqueueOcr: vi.fn(), getOcrJobStatus: vi.fn() };
 });
 
-const extractTextFromImageMock = vi.mocked(extractTextFromImage);
+const enqueueOcrMock = vi.mocked(enqueueOcr);
+const getOcrJobStatusMock = vi.mocked(getOcrJobStatus);
 
 function fakeImageFile(): File {
   return new File(['fake-png-bytes'], 'foto.png', { type: 'image/png' });
@@ -16,11 +17,13 @@ function fakeImageFile(): File {
 
 describe('OcrForm', () => {
   afterEach(() => {
-    extractTextFromImageMock.mockReset();
+    enqueueOcrMock.mockReset();
+    getOcrJobStatusMock.mockReset();
   });
 
-  it('extracts text from an uploaded image and shows it', async () => {
-    extractTextFromImageMock.mockResolvedValue({ text: 'HELLO WORLD' });
+  it('enqueues, polls once, and shows the text once the job is already completed', async () => {
+    enqueueOcrMock.mockResolvedValue({ jobId: 'job-1' });
+    getOcrJobStatusMock.mockResolvedValue({ status: 'completed', text: 'HELLO WORLD' });
     const user = userEvent.setup();
     render(<OcrForm />);
 
@@ -28,7 +31,8 @@ describe('OcrForm', () => {
     await user.click(screen.getByRole('button', { name: 'Extrair texto' }));
 
     expect(await screen.findByDisplayValue('HELLO WORLD')).toBeInTheDocument();
-    expect(extractTextFromImageMock).toHaveBeenCalledTimes(1);
+    expect(enqueueOcrMock).toHaveBeenCalledTimes(1);
+    expect(getOcrJobStatusMock).toHaveBeenCalledWith('job-1');
   });
 
   it('keeps the submit button disabled until a file is chosen', () => {
@@ -37,8 +41,20 @@ describe('OcrForm', () => {
     expect(screen.getByRole('button', { name: 'Extrair texto' })).toBeDisabled();
   });
 
-  it('shows the backend error message on failure', async () => {
-    extractTextFromImageMock.mockRejectedValue(new Error('Não foi possível processar a imagem.'));
+  it('shows the backend error message if enqueueing fails', async () => {
+    enqueueOcrMock.mockRejectedValue(new Error('Não foi possível processar a imagem.'));
+    const user = userEvent.setup();
+    render(<OcrForm />);
+
+    await user.upload(screen.getByLabelText('Imagem'), fakeImageFile());
+    await user.click(screen.getByRole('button', { name: 'Extrair texto' }));
+
+    expect(await screen.findByText('Não foi possível processar a imagem.')).toBeInTheDocument();
+  });
+
+  it('shows the backend error message when the job fails', async () => {
+    enqueueOcrMock.mockResolvedValue({ jobId: 'job-1' });
+    getOcrJobStatusMock.mockResolvedValue({ status: 'failed', message: 'Não foi possível processar a imagem.' });
     const user = userEvent.setup();
     render(<OcrForm />);
 
@@ -49,7 +65,8 @@ describe('OcrForm', () => {
   });
 
   it('copies the extracted text to the clipboard', async () => {
-    extractTextFromImageMock.mockResolvedValue({ text: 'HELLO WORLD' });
+    enqueueOcrMock.mockResolvedValue({ jobId: 'job-1' });
+    getOcrJobStatusMock.mockResolvedValue({ status: 'completed', text: 'HELLO WORLD' });
     const user = userEvent.setup();
     // Depois de userEvent.setup(): ele define seu próprio navigator.clipboard
     // internamente, sobrescrevendo qualquer stub definido antes.

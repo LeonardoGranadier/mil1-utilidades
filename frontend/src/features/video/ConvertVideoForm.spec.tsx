@@ -1,14 +1,16 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { convertVideo } from '../../services/video';
+import { enqueueConvertVideo, getConvertVideoJobStatus, getConvertVideoResult } from '../../services/video';
 import { ConvertVideoForm } from './ConvertVideoForm';
 
 vi.mock('../../services/video', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../services/video')>();
-  return { ...actual, convertVideo: vi.fn() };
+  return { ...actual, enqueueConvertVideo: vi.fn(), getConvertVideoJobStatus: vi.fn(), getConvertVideoResult: vi.fn() };
 });
 
-const convertVideoMock = vi.mocked(convertVideo);
+const enqueueConvertVideoMock = vi.mocked(enqueueConvertVideo);
+const getConvertVideoJobStatusMock = vi.mocked(getConvertVideoJobStatus);
+const getConvertVideoResultMock = vi.mocked(getConvertVideoResult);
 
 function fakeVideoFile(): File {
   return new File(['fake-mp4-bytes'], 'video.mp4', { type: 'video/mp4' });
@@ -16,11 +18,15 @@ function fakeVideoFile(): File {
 
 describe('ConvertVideoForm', () => {
   afterEach(() => {
-    convertVideoMock.mockReset();
+    enqueueConvertVideoMock.mockReset();
+    getConvertVideoJobStatusMock.mockReset();
+    getConvertVideoResultMock.mockReset();
   });
 
-  it('converts with the default format/quality and shows a video player for the result', async () => {
-    convertVideoMock.mockResolvedValue(new Blob(['fake-mp4'], { type: 'video/mp4' }));
+  it('enqueues with the default format/quality, polls, and shows a video player once the result is downloaded', async () => {
+    enqueueConvertVideoMock.mockResolvedValue({ jobId: 'job-1' });
+    getConvertVideoJobStatusMock.mockResolvedValue({ status: 'completed' });
+    getConvertVideoResultMock.mockResolvedValue(new Blob(['fake-mp4'], { type: 'video/mp4' }));
     const user = userEvent.setup();
     render(<ConvertVideoForm />);
 
@@ -31,11 +37,15 @@ describe('ConvertVideoForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
     expect(await screen.findByRole('button', { name: 'Baixar .mp4' })).toBeInTheDocument();
-    expect(convertVideoMock).toHaveBeenCalledWith(expect.any(File), 'mp4', 'medium');
+    expect(enqueueConvertVideoMock).toHaveBeenCalledWith(expect.any(File), 'mp4', 'medium');
+    expect(getConvertVideoJobStatusMock).toHaveBeenCalledWith('job-1');
+    expect(getConvertVideoResultMock).toHaveBeenCalledWith('job-1');
   });
 
   it('submits the chosen format and quality', async () => {
-    convertVideoMock.mockResolvedValue(new Blob(['fake-webm'], { type: 'video/webm' }));
+    enqueueConvertVideoMock.mockResolvedValue({ jobId: 'job-1' });
+    getConvertVideoJobStatusMock.mockResolvedValue({ status: 'completed' });
+    getConvertVideoResultMock.mockResolvedValue(new Blob(['fake-webm'], { type: 'video/webm' }));
     const user = userEvent.setup();
     render(<ConvertVideoForm />);
 
@@ -45,11 +55,23 @@ describe('ConvertVideoForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
     expect(await screen.findByRole('button', { name: 'Baixar .webm' })).toBeInTheDocument();
-    expect(convertVideoMock).toHaveBeenCalledWith(expect.any(File), 'webm', 'high');
+    expect(enqueueConvertVideoMock).toHaveBeenCalledWith(expect.any(File), 'webm', 'high');
   });
 
-  it('shows the backend error message on failure', async () => {
-    convertVideoMock.mockRejectedValue(new Error('Não foi possível converter este vídeo.'));
+  it('shows the backend error message if enqueueing fails', async () => {
+    enqueueConvertVideoMock.mockRejectedValue(new Error('Não foi possível converter este vídeo.'));
+    const user = userEvent.setup();
+    render(<ConvertVideoForm />);
+
+    await user.upload(screen.getByLabelText('Arquivo de vídeo'), fakeVideoFile());
+    await user.click(screen.getByRole('button', { name: 'Converter' }));
+
+    expect(await screen.findByText('Não foi possível converter este vídeo.')).toBeInTheDocument();
+  });
+
+  it('shows the backend error message when the job fails', async () => {
+    enqueueConvertVideoMock.mockResolvedValue({ jobId: 'job-1' });
+    getConvertVideoJobStatusMock.mockResolvedValue({ status: 'failed', message: 'Não foi possível converter este vídeo.' });
     const user = userEvent.setup();
     render(<ConvertVideoForm />);
 

@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { convertVideo, type VideoQuality, type VideoTargetFormat } from '../../services/video';
+import {
+  enqueueConvertVideo,
+  getConvertVideoJobStatus,
+  getConvertVideoResult,
+  type VideoQuality,
+  type VideoTargetFormat,
+} from '../../services/video';
+import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './ConvertVideoForm.css';
 
 type FormState =
   | { phase: 'idle' }
-  | { phase: 'loading' }
+  | { phase: 'uploading' }
+  | { phase: 'processing' }
   | { phase: 'success'; blob: Blob; previewUrl: string; format: VideoTargetFormat }
   | { phase: 'error'; message: string };
 
@@ -14,6 +22,23 @@ export function ConvertVideoForm() {
   const [format, setFormat] = useState<VideoTargetFormat>('mp4');
   const [quality, setQuality] = useState<VideoQuality>('medium');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
+  const [jobId, setJobId] = useState<string | null>(null);
+
+  // Fila assíncrona (BullMQ, ADR-020) — a mais lenta das 6 (transcodificação
+  // de vídeo, timeout de 300s no backend).
+  useJobStatusPolling(
+    jobId,
+    getConvertVideoJobStatus,
+    async () => {
+      try {
+        const blob = await getConvertVideoResult(jobId!);
+        setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob), format });
+      } catch (error) {
+        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      }
+    },
+    (message) => setState({ phase: 'error', message }),
+  );
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -24,11 +49,13 @@ export function ConvertVideoForm() {
     if (state.phase === 'success') {
       URL.revokeObjectURL(state.previewUrl);
     }
-    setState({ phase: 'loading' });
+    setState({ phase: 'uploading' });
+    setJobId(null);
 
     try {
-      const blob = await convertVideo(file, format, quality);
-      setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob), format });
+      const { jobId: newJobId } = await enqueueConvertVideo(file, format, quality);
+      setJobId(newJobId);
+      setState({ phase: 'processing' });
     } catch (error) {
       setState({
         phase: 'error',
@@ -36,6 +63,8 @@ export function ConvertVideoForm() {
       });
     }
   }
+
+  const isBusy = state.phase === 'uploading' || state.phase === 'processing';
 
   return (
     <section className="convert-video-form">
@@ -66,8 +95,8 @@ export function ConvertVideoForm() {
           <option value="medium">Equilibrado</option>
           <option value="high">Melhor qualidade</option>
         </select>
-        <button type="submit" disabled={!file || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Convertendo…' : 'Converter'}
+        <button type="submit" disabled={!file || isBusy}>
+          {isBusy ? 'Convertendo…' : 'Converter'}
         </button>
       </form>
 

@@ -12,6 +12,7 @@
 }
 
 .pdf-split-form input[type='file'] {
+  min-width: 0;
   flex: 1 1 220px;
   font: inherit;
 }

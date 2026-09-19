@@ -1,3 +1,11 @@
+/* Sem isso, qualquer elemento com width + padding estoura o container pelo
+   valor do padding — a causa clássica de rolagem horizontal no mobile. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 :root {
   --text: #6b6375;
   --text-h: #08060d;

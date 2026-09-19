@@ -12,6 +12,7 @@
 }
 
 .transcribe-audio-form input[type='file'] {
+  min-width: 0;
   flex: 1;
   min-width: 200px;
   font: inherit;

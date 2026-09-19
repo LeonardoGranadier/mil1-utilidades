@@ -7,10 +7,12 @@
 .link-shortener form {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .link-shortener input {
   flex: 1;
+  min-width: 200px;
   padding: 8px 10px;
   font: inherit;
 }

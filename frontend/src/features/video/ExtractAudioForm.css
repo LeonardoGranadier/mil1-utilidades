@@ -8,9 +8,11 @@
   display: flex;
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .extract-audio-form input[type='file'] {
+  min-width: 0;
   flex: 1;
   font: inherit;
 }

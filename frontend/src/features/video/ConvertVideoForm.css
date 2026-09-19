@@ -12,6 +12,7 @@
 }
 
 .convert-video-form input[type='file'] {
+  min-width: 0;
   flex: 1 1 200px;
   font: inherit;
 }

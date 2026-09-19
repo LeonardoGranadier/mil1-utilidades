@@ -5,10 +5,10 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 ## V0.1 — Fundação
 - [x] Git
 - [x] NestJS + TypeScript
-- [ ] React + TypeScript
+- [x] React + TypeScript
 - [x] `.env.example`
 - [x] `GET /api/v1/health`
-- [ ] frontend ↔ API
+- [x] frontend ↔ API
 - [ ] erros iniciais
 
 ## V0.2

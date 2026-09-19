@@ -10,3 +10,6 @@
 - Backend NestJS + TypeScript inicializado em `backend/` (ESM, npm).
 - Endpoint `GET /api/v1/health` implementado (módulo `health`, controller fino + service).
 - Testes unitário e e2e do módulo `health`.
+- Frontend React + TypeScript + Vite inicializado em `frontend/`, consumindo `GET /api/v1/health` e exibindo o resultado.
+- CORS explícito no backend liberando apenas a origem do Vite em desenvolvimento (`FRONTEND_URL`, padrão `http://localhost:5173`).
+- `.env` (raiz) compartilhado entre backend e frontend; `vite.config.ts` usa `envDir` apontando para a raiz do projeto.

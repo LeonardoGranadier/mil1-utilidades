@@ -24,6 +24,18 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    # Sem porta exposta ao host de propósito: só o backend precisa
+    # alcançar o Redis, via nome interno "redis" (rede do Docker). Evita
+    # conflito com uma instância standalone rodando no host para dev local
+    # fora do compose (ver README — ADR-019).
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./backend
@@ -31,6 +43,7 @@ services:
       NODE_ENV: production
       API_PORT: 3000
       DATABASE_URL: postgresql://mil1:mil1_dev@postgres:5432/mil1_utilidades
+      REDIS_URL: redis://redis:6379
       FRONTEND_URL: http://localhost:5175
       WHISPER_MODEL_PATH: /app/models/ggml-base.bin
       HEAVY_JOB_CONCURRENCY: 3
@@ -42,6 +55,8 @@ services:
       - ./backend/models:/app/models:ro
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   frontend:

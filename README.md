@@ -24,15 +24,21 @@ V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas. Próximos passos ("Depois" n
      https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
    ```
    Usado em `POST /api/v1/audio/transcribe` (ADR-012 — local em desenvolvimento, API paga reservada para produção). Caminho configurável via `WHISPER_MODEL_PATH`.
-7. Copie `.env.example` para `.env` na raiz (backend e frontend leem o mesmo arquivo) e ajuste `DATABASE_URL` com as credenciais reais.
-8. Backend:
+7. Redis rodando localmente (porta 6379) — usado pela fila de transcrição (BullMQ, ADR-019). Duas opções, sem precisar do compose inteiro:
+   ```
+   sudo apt-get install redis-server   # opção 1: pacote do sistema
+   # ou
+   sudo docker run -d --name mil1-redis -p 6379:6379 redis:7-alpine   # opção 2: container avulso
+   ```
+8. Copie `.env.example` para `.env` na raiz (backend e frontend leem o mesmo arquivo) e ajuste `DATABASE_URL` com as credenciais reais.
+9. Backend:
    ```
    cd backend
    npm install --legacy-peer-deps
    npx prisma migrate dev   # cria/atualiza as tabelas
    npm run start:dev        # porta API_PORT, padrão 3000
    ```
-9. Frontend: `cd frontend && npm install --legacy-peer-deps && npm run dev` (porta padrão 5173).
+10. Frontend: `cd frontend && npm install --legacy-peer-deps && npm run dev` (porta padrão 5173).
 
 `--legacy-peer-deps` contorna um bug conhecido do npm (arborist) ao resolver peer dependencies com as versões atuais do Nest/Vite; sem essa flag o `npm install` falha com `Cannot read properties of null (reading 'edgesOut')`.
 
@@ -48,7 +54,7 @@ Testado de ponta a ponta (health, banco de dados, OCR/Tesseract, transcrição/w
    curl -sSL -o backend/models/ggml-base.bin \
      https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
    ```
-2. `docker compose up --build` — sobe PostgreSQL (porta 5433 no host — 5432 fica livre para uma instância local, se houver), backend (porta 3000; compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (porta 5175; build Vite servido por nginx).
+2. `docker compose up --build` — sobe PostgreSQL (porta 5433 no host — 5432 fica livre para uma instância local, se houver), Redis (sem porta exposta ao host — só o backend precisa alcançar, via rede interna do Docker; ADR-019), backend (porta 3000; compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (porta 5175; build Vite servido por nginx).
 3. Na primeira vez (banco vazio), aplique as migrations: `docker compose run --rm backend npx prisma migrate deploy --config prisma7.config.ts`.
 4. Frontend em `http://localhost:5175`, API em `http://localhost:3000/api/v1`.
 

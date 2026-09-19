@@ -36,8 +36,8 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Docker (docker-compose.yml + Dockerfiles — ADR-015; testado de ponta a ponta com o usuário)
 - [x] Rate limiting básico (@nestjs/throttler, sem Redis — ADR-016)
 - [ ] Rate limiting mais avançado (distribuído/Redis — só se houver múltiplas instâncias)
-- [ ] Redis
-- [ ] BullMQ / workers
+- [x] Redis (base para BullMQ — ADR-019)
+- [-] BullMQ / workers: piloto em `POST /api/v1/audio/transcribe` (fila + worker no mesmo processo, resultado em memória — ADR-019). Replicar para os outros 6 endpoints `@HeavyJob()` fica condicionado a necessidade real.
 - [x] Observabilidade básica: log de requisições HTTP (método/rota/status/duração — ADR-017)
 - [ ] Armazenamento externo
 

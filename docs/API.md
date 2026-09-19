@@ -83,7 +83,11 @@ Transcodifica um vídeo (MP4 ou WebM) para o formato/qualidade pedidos, via FFmp
     POST /api/v1/audio/transcribe
     multipart/form-data, campo "file" + campo de texto opcional "language" (ex.: "pt", "en"; padrão: detecção automática)
 
-Transcreve um áudio (entrada: MP3, WAV, OGG ou FLAC — detecção por assinatura binária) para texto, via whisper.cpp local (ADR-012). Retorna `201` com `{ "text": string }`. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 50MB. `500` com mensagem genérica se o áudio estiver corrompido/ilegível — detalhe técnico só no log interno (`whisper-cli` sai com código 0 mesmo falhando; a saída vazia é o sinal real de falha, ver ADR-012). Timeout de 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio (ADR-012). `429` acima do limite de concorrência (ADR-013).
+**Assíncrono, via fila BullMQ (ADR-019)** — não retorna o texto direto. Retorna `202` com `{ "jobId": string }` imediatamente. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 50MB.
+
+    GET /api/v1/audio/transcribe/:jobId
+
+Consulta o status do job. Retorna `200` com `{ "status": "queued" | "processing" | "completed" | "failed", "text"?: string, "message"?: string }` — `text` presente quando `completed`, `message` quando `failed` (mensagem segura; detalhe técnico só no log interno — `whisper-cli` sai com código 0 mesmo falhando, a saída vazia é o sinal real de falha, ADR-012). `404` se o `jobId` não existir (nunca existiu, ou já passou do TTL de 10 minutos após terminar). Timeout de processamento: 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio (ADR-012). Limite de requisições próprio (`429` só acima de 300/60s — ADR-019), mais generoso que o padrão da API (ADR-016) porque o uso esperado é polling frequente.
 
 ## Planejado
 

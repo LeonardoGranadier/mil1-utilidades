@@ -18,5 +18,6 @@
 - ADR-016 — Rate limiting básico (@nestjs/throttler, sem Redis).
 - ADR-017 — Log de requisições HTTP (observabilidade básica).
 - ADR-018 — Bloquear alvos internos/privados no encurtador de links (SSRF-via-redirect).
+- ADR-019 — Redis + BullMQ: piloto de fila real na transcrição de áudio.
 
 Novas decisões duradouras devem receber ADR.

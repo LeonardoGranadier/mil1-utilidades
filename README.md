@@ -37,3 +37,19 @@ V0.1, V0.2, V0.3 (PDF) e V0.4 (mídia) concluídas. Próximos passos ("Depois" n
 `--legacy-peer-deps` contorna um bug conhecido do npm (arborist) ao resolver peer dependencies com as versões atuais do Nest/Vite; sem essa flag o `npm install` falha com `Cannot read properties of null (reading 'edgesOut')`.
 
 `prisma migrate dev` exige que o usuário do banco tenha permissão `CREATEDB` (usado para o shadow database). Veja `docs/DATABASE.md`.
+
+## Rodando com Docker (alternativa — ADR-015)
+
+> **Não testado de ponta a ponta neste ambiente** (Docker não estava disponível durante o desenvolvimento). Confirme que builda e sobe antes de depender disso.
+
+1. Baixe o modelo do whisper.cpp uma vez (mesmo arquivo do setup manual, ~148MB — não entra na imagem):
+   ```
+   mkdir -p backend/models
+   curl -sSL -o backend/models/ggml-base.bin \
+     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+   ```
+2. `docker compose up --build` — sobe PostgreSQL, backend (compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (build Vite servido por nginx).
+3. Na primeira vez (banco vazio), aplique as migrations: `docker compose run --rm backend npx prisma migrate deploy`.
+4. Frontend em `http://localhost:5173`, API em `http://localhost:3000/api/v1`.
+
+Não roda migrations automaticamente no boot do container — decisão deliberada (nunca migrar um banco como efeito colateral silencioso).

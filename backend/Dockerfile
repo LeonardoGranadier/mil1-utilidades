@@ -1,0 +1,41 @@
+# whisper.cpp (ADR-012) não tem pacote apt em toda base Debian/Ubuntu —
+# compilado a partir da fonte aqui para não depender da versão específica
+# do Ubuntu 26.04 "resolute" usada no ambiente de desenvolvimento (ADR-015).
+FROM node:22-bookworm-slim AS whisper-builder
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+# Versão fixa (v1.8.3): a mesma testada manualmente no ADR-012 (pacote apt
+# do ambiente de dev). Não seguir a branch principal — evita quebrar
+# silenciosamente com uma versão nunca testada de verdade.
+RUN git clone --branch v1.8.3 --depth 1 https://github.com/ggerganov/whisper.cpp.git /tmp/whisper.cpp \
+    && cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /tmp/whisper.cpp/build --config Release -j"$(nproc)"
+
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+# --legacy-peer-deps: mesmo motivo do README (bug conhecido do npm/arborist
+# resolvendo peer deps das versões atuais do Nest/Vite).
+RUN npm ci --legacy-peer-deps
+COPY . .
+# Não precisa de DATABASE_URL de verdade: `generate` só lê o schema, não
+# conecta no banco (confirmado testando antes de escrever este Dockerfile).
+RUN npx prisma generate --config prisma7.config.ts
+RUN npm run build
+
+FROM node:22-bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      tesseract-ocr tesseract-ocr-por tesseract-ocr-eng \
+      poppler-utils ghostscript ffmpeg ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=whisper-builder /tmp/whisper.cpp/build/bin/whisper-cli /usr/local/bin/whisper-cli
+WORKDIR /app
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/package.json ./package.json
+COPY --from=build /app/prisma ./prisma
+# Modelo do whisper.cpp (~148MB) NÃO entra na imagem — licenciamento/tamanho
+# (ADR-012), montado como volume em /app/models pelo docker-compose.yml.
+EXPOSE 3000
+CMD ["node", "dist/main"]

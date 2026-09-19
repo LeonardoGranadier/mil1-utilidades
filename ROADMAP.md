@@ -32,8 +32,15 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Áudio → texto (API + UI, `POST /api/v1/audio/transcribe` — whisper.cpp local, ADR-012)
 - [x] Revisão pré-produção (SKILL.md §41): timeout, limite de tamanho e limpeza de temporários já cobertos por operação; limitador de concorrência em processo adicionado (`HeavyJobLimiterInterceptor`, ADR-013)
 
+## V0.5 — Infraestrutura (somente conforme necessidade)
+- [-] Docker (docker-compose.yml + Dockerfiles — ADR-015; **não testado de ponta a ponta**, Docker não estava disponível neste ambiente)
+- [ ] Redis
+- [ ] BullMQ / workers
+- [ ] Rate limiting mais avançado
+- [ ] Observabilidade
+- [ ] Armazenamento externo
+
 ## Depois
-- [ ] Infraestrutura conforme necessidade
 - [ ] Contas se justificadas
 - [ ] Web pública
 - [ ] Mobile

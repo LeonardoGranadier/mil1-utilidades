@@ -1,0 +1,44 @@
+.ocr-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.ocr-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ocr-form input[type='file'] {
+  flex: 1;
+  font: inherit;
+}
+
+.ocr-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ocr-form .error {
+  color: #c0392b;
+}
+
+.ocr-form .result {
+  margin-top: 12px;
+}
+
+.ocr-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+  resize: vertical;
+}
+
+.ocr-form .actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { OcrForm } from './features/images/OcrForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { getHealth } from './services/health';
 import './App.css';
@@ -26,6 +27,7 @@ function App() {
       </header>
 
       <LinkShortenerForm />
+      <OcrForm />
     </main>
   );
 }

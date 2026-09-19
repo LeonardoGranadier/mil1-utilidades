@@ -31,3 +31,17 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
 
   return handleResponse<T>(response, path);
 }
+
+export async function apiPostFile<T>(path: string, file: File): Promise<T> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  // Sem Content-Type manual: o navegador define multipart/form-data com o
+  // boundary correto sozinho. Definir na mão aqui quebraria o parse no backend.
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  return handleResponse<T>(response, path);
+}

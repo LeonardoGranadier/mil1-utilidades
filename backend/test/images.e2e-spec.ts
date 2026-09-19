@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
@@ -6,6 +9,11 @@ import { AppModule } from './../src/app.module.js';
 import { AllExceptionsFilter } from './../src/common/filters/all-exceptions.filter.js';
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+const testDir = path.dirname(fileURLToPath(import.meta.url));
+// PNG real (gerado com Pillow) contendo o texto "HELLO WORLD", usado para
+// testar o Tesseract de verdade, não só a validação de assinatura.
+const REAL_PNG = readFileSync(path.join(testDir, 'fixtures/ocr-sample.png'));
 
 describe('Images upload (e2e)', () => {
   let app: INestApplication<App>;
@@ -60,5 +68,40 @@ describe('Images upload (e2e)', () => {
 
   it('returns 400 when no file is sent', () => {
     return request(app.getHttpServer()).post('/api/v1/images/upload').expect(400);
+  });
+
+  describe('OCR', () => {
+    it('extracts text from a real image using the actual Tesseract binary', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/images/ocr')
+        .attach('file', REAL_PNG, { filename: 'hello.png', contentType: 'image/png' })
+        .expect(201)
+        .expect(({ body }) => {
+          if (typeof body.text !== 'string' || !body.text.toUpperCase().includes('HELLO')) {
+            throw new Error(`expected recognizable text containing "HELLO", got "${body.text}"`);
+          }
+        });
+    });
+
+    it('rejects a spoofed file the same way as /upload', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/images/ocr')
+        .attach('file', Buffer.from('isto não é uma imagem'), { filename: 'fake.png', contentType: 'image/png' })
+        .expect(400);
+    });
+
+    it('returns a clean 500 (not a raw process error) when the PNG signature is valid but the content is not decodable', () => {
+      const garbage = Buffer.concat([PNG_SIGNATURE, Buffer.from('isto não é um PNG de verdade, só os 8 bytes iniciais batem')]);
+
+      return request(app.getHttpServer())
+        .post('/api/v1/images/ocr')
+        .attach('file', garbage, { filename: 'garbage.png', contentType: 'image/png' })
+        .expect(500)
+        .expect(({ body }) => {
+          if (body.message !== 'Não foi possível processar a imagem.') {
+            throw new Error(`expected safe error message, got "${body.message}"`);
+          }
+        });
+    });
   });
 });

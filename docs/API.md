@@ -17,9 +17,14 @@ Cria um link curto. Retorna `201` com `{ "code", "originalUrl", "createdAt" }`. 
 
 Redireciona (`302`) para a URL original e registra o acesso em `link_clicks`. `404` se o código não existir, estiver inativo ou expirado.
 
+    POST /api/v1/images/upload
+    multipart/form-data, campo "file"
+
+Valida e recebe uma imagem (JPEG/PNG/WebP). Retorna `201` com `{ "originalName", "sizeBytes", "detectedType" }`. `400` se o conteúdo real do arquivo não corresponder a um desses formatos (detecção por assinatura binária, não por extensão/Content-Type), se faltar o arquivo, ou se o campo do formulário tiver nome errado. `413` se exceder 10MB. Arquivo fica só em memória durante a requisição — não persiste em disco. Ainda não processa a imagem (OCR é a próxima etapa planejada).
+
 ## Planejado
 
-Exemplos conceituais: OCR, PDF, transcrição e mídia.
+Exemplos conceituais: OCR (processamento da imagem já recebida acima), PDF, transcrição e mídia.
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

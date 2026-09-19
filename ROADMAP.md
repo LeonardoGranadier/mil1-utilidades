@@ -13,7 +13,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 
 ## V0.2
 - [x] Encurtador (API + UI)
-- [ ] Upload seguro
+- [x] Upload seguro (`POST /api/v1/images/upload`, validação por magic bytes)
 - [ ] OCR
 - [ ] TXT
 

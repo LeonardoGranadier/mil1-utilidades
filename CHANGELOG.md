@@ -20,3 +20,7 @@
 - Encurtador de links: `POST /api/v1/links` (gera código de 7 caracteres, alfabeto sem ambiguidade visual, retry em colisão) e `GET /api/v1/links/:code` (redirect 302 + registro de clique). `ValidationPipe` global habilitado (`whitelist`, `forbidNonWhitelisted`, `transform`).
 - Testes unitário (geração de código, `LinksService` com Prisma mockado) e e2e (fluxo completo contra banco real).
 - UI do encurtador de links no frontend (`features/links/LinkShortenerForm`): cria link, mostra e copia o link curto. `services/api.ts` passa a extrair a mensagem de erro real do backend.
+- Upload seguro de imagens: `POST /api/v1/images/upload` valida JPEG/PNG/WebP pela assinatura binária real (`detectImageType`), não por extensão/Content-Type. `memoryStorage` do multer (nunca toca disco), limite de 10MB, campo `originalname` só usado para exibição.
+
+### Corrigido
+- `AllExceptionsFilter` tratava `MulterError` (ex.: campo de upload com nome errado) como erro desconhecido e respondia `500`. `@nestjs/platform-express` só traduz esses erros para `HttpException` quando o texto da mensagem bate com o que ele espera, e isso diverge com o multer 2.4.0 instalado. Corrigido com um fallback explícito para `MulterError` → `400`.

@@ -19,7 +19,7 @@ Retorna `{ "status": "ok", "timestamp": "<ISO 8601>" }` com `200 OK`. Sem depend
     POST /api/v1/links
     Body: { "url": "https://..." }  (apenas http/https)
 
-Cria um link curto. Retorna `201` com `{ "code", "originalUrl", "createdAt" }`. `400` se a URL for inválida/protocolo não permitido, ou se o body tiver campos além de `url`.
+Cria um link curto. Retorna `201` com `{ "code", "originalUrl", "createdAt" }`. `400` se a URL for inválida/protocolo não permitido, se apontar para um alvo interno/privado (`localhost`, IP privado/link-local, incluindo metadata de cloud — ADR-018), ou se o body tiver campos além de `url`.
 
     GET /api/v1/links/:code
 

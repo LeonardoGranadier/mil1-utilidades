@@ -41,6 +41,9 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Observabilidade básica: log de requisições HTTP (método/rota/status/duração — ADR-017)
 - [ ] Armazenamento externo
 
+## Segurança
+- [x] Primeira revisão dedicada contra `docs/SECURITY.md` (2026-09-19) — 1 gap real encontrado e corrigido (SSRF-via-redirect no encurtador de links, ADR-018); demais seções (uploads, processamento, API, plataformas) já conformes. Ver `docs/SECURITY.md` para o detalhe por seção.
+
 ## Depois
 - [ ] Contas se justificadas
 - [ ] Web pública

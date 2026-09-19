@@ -17,5 +17,6 @@
 - ADR-015 — Docker Compose como alternativa ao setup manual (testado de ponta a ponta com o usuário).
 - ADR-016 — Rate limiting básico (@nestjs/throttler, sem Redis).
 - ADR-017 — Log de requisições HTTP (observabilidade básica).
+- ADR-018 — Bloquear alvos internos/privados no encurtador de links (SSRF-via-redirect).
 
 Novas decisões duradouras devem receber ADR.

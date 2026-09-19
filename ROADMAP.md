@@ -22,7 +22,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Selecionar páginas (API + UI, `POST /api/v1/pdf/select-pages`)
 - [ ] Separar PDF em múltiplos arquivos (avaliar depois — select-pages já cobre extrair/reordenar em 1 PDF; separar em N arquivos exigiria retornar um .zip)
 - [ ] Comprimir PDF
-- [ ] Imagem → PDF
+- [x] Imagem → PDF (API + UI, `POST /api/v1/pdf/from-image` — apenas JPEG/PNG)
 - [ ] PDF → imagem
 
 ## V0.4

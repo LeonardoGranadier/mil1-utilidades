@@ -27,6 +27,7 @@
 - Juntar PDFs: `POST /api/v1/pdf/merge` (`@cantoo/pdf-lib` — ADR-009, fork ativamente mantido do `pdf-lib` original, que está sem release desde 2022). Validação por assinatura binária (`%PDF-`), mesmo padrão das imagens. Retorna o PDF resultante via `StreamableFile`.
 - UI de "Juntar PDFs" (`features/pdf/PdfMergeForm`): seleciona múltiplos PDFs, envia para a API, baixa o resultado mesclado. `downloadBlob` (utils/) generaliza o download para qualquer Blob — `downloadTextFile` passa a usá-lo internamente. `api.ts` ganha `apiPostFilesForBlob()`.
 - Selecionar páginas de PDF: `POST /api/v1/pdf/select-pages` — recebe um PDF + seleção no formato "1,3,5-7" (`parsePageSelection`, função pura), gera um novo PDF só com as páginas pedidas, na ordem informada (permite reordenar/repetir). UI (`features/pdf/PdfSelectPagesForm`) e `apiPostFileForBlob()` (1 arquivo + campos de texto extras no mesmo multipart).
+- Imagem para PDF: `POST /api/v1/pdf/from-image` — incorpora JPEG/PNG em uma página A4, imagem escalada (sem ampliar) e centralizada. Apenas JPEG/PNG: `@cantoo/pdf-lib` não sabe incorporar WebP. UI (`features/pdf/ImageToPdfForm`).
 
 ### Corrigido
 - `AllExceptionsFilter` tratava `MulterError` (ex.: campo de upload com nome errado) como erro desconhecido e respondia `500`. `@nestjs/platform-express` só traduz esses erros para `HttpException` quando o texto da mensagem bate com o que ele espera, e isso diverge com o multer 2.4.0 instalado. Corrigido com um fallback explícito para `MulterError` → `400`.

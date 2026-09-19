@@ -37,9 +37,14 @@ Junta 2+ PDFs em um só, na ordem enviada. Retorna `201` com o PDF resultante (`
 
 Gera um novo PDF só com as páginas selecionadas, na ordem informada (permite reordenar e repetir páginas). Retorna `201` com o PDF resultante. `400` se `pages` tiver formato inválido, referenciar página fora do intervalo do documento, estiver ausente, ou se o arquivo não tiver assinatura `%PDF-` válida. `500` com mensagem genérica se o PDF de entrada estiver corrompido/criptografado.
 
+    POST /api/v1/pdf/from-image
+    multipart/form-data, campo "file"
+
+Converte uma imagem em PDF de 1 página (A4, imagem centralizada, escalada sem ampliar). **Apenas JPEG e PNG** — `@cantoo/pdf-lib` não sabe incorporar WebP, diferente dos outros endpoints de imagem. `400` se o conteúdo real não for JPEG/PNG válido ou se faltar o arquivo. `413` acima de 10MB.
+
 ## Planejado
 
-Exemplos conceituais: comprimir PDF, PDF↔imagem, transcrição e mídia.
+Exemplos conceituais: comprimir PDF, PDF → imagem, transcrição e mídia.
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

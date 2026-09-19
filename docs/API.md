@@ -20,11 +20,16 @@ Redireciona (`302`) para a URL original e registra o acesso em `link_clicks`. `4
     POST /api/v1/images/upload
     multipart/form-data, campo "file"
 
-Valida e recebe uma imagem (JPEG/PNG/WebP). Retorna `201` com `{ "originalName", "sizeBytes", "detectedType" }`. `400` se o conteúdo real do arquivo não corresponder a um desses formatos (detecção por assinatura binária, não por extensão/Content-Type), se faltar o arquivo, ou se o campo do formulário tiver nome errado. `413` se exceder 10MB. Arquivo fica só em memória durante a requisição — não persiste em disco. Ainda não processa a imagem (OCR é a próxima etapa planejada).
+Valida e recebe uma imagem (JPEG/PNG/WebP). Retorna `201` com `{ "originalName", "sizeBytes", "detectedType" }`. `400` se o conteúdo real do arquivo não corresponder a um desses formatos (detecção por assinatura binária, não por extensão/Content-Type), se faltar o arquivo, ou se o campo do formulário tiver nome errado. `413` se exceder 10MB. Arquivo fica só em memória durante a requisição — não persiste em disco.
+
+    POST /api/v1/images/ocr
+    multipart/form-data, campo "file"
+
+Mesma validação de `/images/upload`. Retorna `201` com `{ "text" }` (Tesseract, português+inglês — ADR-008). `400`/`413` nos mesmos casos do upload. `500` com mensagem genérica se o OCR falhar (ex.: imagem corrompida) — detalhe técnico só no log interno. Timeout de 30s.
 
 ## Planejado
 
-Exemplos conceituais: OCR (processamento da imagem já recebida acima), PDF, transcrição e mídia.
+Exemplos conceituais: PDF, transcrição e mídia.
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.
 

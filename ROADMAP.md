@@ -14,7 +14,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 ## V0.2
 - [x] Encurtador (API + UI)
 - [x] Upload seguro (`POST /api/v1/images/upload`, validação por magic bytes)
-- [ ] OCR
+- [x] OCR (`POST /api/v1/images/ocr`, Tesseract nativo — ADR-008)
 - [ ] TXT
 
 ## V0.3

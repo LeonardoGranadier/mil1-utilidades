@@ -1,0 +1,41 @@
+.pdf-merge-form {
+  max-width: 480px;
+  margin: 32px auto 0;
+  text-align: left;
+}
+
+.pdf-merge-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.pdf-merge-form input[type='file'] {
+  flex: 1;
+  font: inherit;
+}
+
+.pdf-merge-form button {
+  padding: 8px 14px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdf-merge-form .file-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.pdf-merge-form .hint,
+.pdf-merge-form .error {
+  margin: 8px 0 0;
+}
+
+.pdf-merge-form .error {
+  color: #c0392b;
+}
+
+.pdf-merge-form .result {
+  margin-top: 12px;
+}

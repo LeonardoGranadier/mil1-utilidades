@@ -8,10 +8,14 @@ interface ApiErrorBody {
   message?: string;
 }
 
+async function throwForErrorResponse(response: Response, path: string): Promise<never> {
+  const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
+  throw new Error(body?.message ?? `Erro ${response.status} ao chamar ${path}`);
+}
+
 async function handleResponse<T>(response: Response, path: string): Promise<T> {
   if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
-    throw new Error(body?.message ?? `Erro ${response.status} ao chamar ${path}`);
+    await throwForErrorResponse(response, path);
   }
 
   return response.json() as Promise<T>;
@@ -30,6 +34,24 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   });
 
   return handleResponse<T>(response, path);
+}
+
+export async function apiPostFilesForBlob(path: string, fieldName: string, files: File[]): Promise<Blob> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append(fieldName, file);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  if (!response.ok) {
+    await throwForErrorResponse(response, path);
+  }
+
+  return response.blob();
 }
 
 export async function apiPostFile<T>(path: string, file: File): Promise<T> {

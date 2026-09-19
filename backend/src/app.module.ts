@@ -6,6 +6,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
 import { PdfModule } from './modules/pdf/pdf.module.js';
+import { VideoModule } from './modules/video/video.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
 const srcDir = path.dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     LinksModule,
     ImagesModule,
     PdfModule,
+    VideoModule,
   ],
 })
 export class AppModule {}

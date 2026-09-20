@@ -28,7 +28,7 @@ Decisão registrada em ADR-022. Sem domínio próprio ainda — usa os subdomín
      ```
      (`${{Postgres.DATABASE_URL}}`/`${{Redis.REDIS_URL}}` são referências a variáveis de outro serviço no mesmo projeto — conferir o nome exato de cada variável na aba "Variables" do respectivo plugin, pode diferir um pouco da sintaxe acima dependendo da versão do painel.)
      `FRONTEND_URL` fica provisório por enquanto — atualizado no passo 7.
-   - Em Settings → Health Check, configurar o caminho `/api/v1/health`.
+   - Healthcheck path (`/api/v1/health`) já vem configurado via `backend/railway.json` (config-as-code, lido automaticamente pelo Railway) — não precisa achar o campo certo na interface do painel, que muda de versão pra versão.
 5. Em Settings → Networking do serviço backend, gerar um domínio público ("Generate Domain"). Anotar a URL gerada (ex.: `mil1-backend-production.up.railway.app`).
 6. Adicionar outro serviço a partir do mesmo repo para o **frontend**:
    - Root directory: `frontend`

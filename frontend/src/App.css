@@ -9,7 +9,14 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: linear-gradient(160deg, #150b24 0%, #2c1a52 55%, #17102a 100%);
+  /* Os dois radial-gradient extras só dão um brilho suave perto das bordas
+     esquerda/direita — em telas largas, onde sobra fundo vazio dos dois
+     lados de .page, isso evita que pareça um vazio "sem querer" (mesma
+     ideia por trás dos mascotes-estrela mais abaixo). */
+  background:
+    radial-gradient(640px circle at 4% 32%, rgba(167, 139, 250, 0.18), transparent 60%),
+    radial-gradient(640px circle at 96% 72%, rgba(167, 139, 250, 0.18), transparent 60%),
+    linear-gradient(160deg, #150b24 0%, #2c1a52 55%, #17102a 100%);
 }
 
 /* Estrelas em 3 camadas independentes (elemento + ::before + ::after) —
@@ -384,4 +391,118 @@
 .page-footer a:focus-visible {
   color: #fff;
   text-decoration: underline;
+}
+
+/* Mascotes — uma "estrela com carinha" de cada lado, flutuando devagar
+   no espaço vazio ao lado de .page em telas largas. Escondidos por
+   padrão; só aparecem a partir de 1100px de largura, onde já sobra
+   espaço real dos dois lados (abaixo disso, .page já ocupa quase tudo
+   e não haveria onde caber sem sobrepor o conteúdo). Fixos na tela
+   (não rolam com a página) — o espaço ao lado de .page está sempre
+   vazio, então nunca competem com conteúdo de verdade. */
+.mascot {
+  display: none;
+  position: fixed;
+  top: 42vh;
+  width: 72px;
+  height: 72px;
+  pointer-events: none;
+  z-index: 0;
+  animation: mascot-float 5s ease-in-out infinite;
+}
+
+@media (min-width: 1100px) {
+  .mascot {
+    display: block;
+  }
+}
+
+.mascot-left {
+  left: clamp(16px, 6vw, 72px);
+}
+
+.mascot-right {
+  right: clamp(16px, 6vw, 72px);
+  animation-delay: 1.4s;
+}
+
+.mascot-star {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #fff 0%, #e7dbff 55%, #c9b6ff 100%);
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  filter: drop-shadow(0 0 14px rgba(199, 168, 255, 0.55));
+}
+
+.mascot-face {
+  position: absolute;
+  inset: 0;
+}
+
+.mascot-eye {
+  position: absolute;
+  top: 42%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #241539;
+  animation: mascot-blink 4.5s ease-in-out infinite;
+}
+
+.mascot-eye-left {
+  left: 39%;
+}
+
+.mascot-eye-right {
+  left: 55%;
+}
+
+.mascot-mouth {
+  position: absolute;
+  top: 52%;
+  left: 43%;
+  width: 10px;
+  height: 5px;
+  border: 2px solid #241539;
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+}
+
+@keyframes mascot-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  90%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot,
+  .mascot-eye {
+    animation: none;
+  }
 }

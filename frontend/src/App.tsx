@@ -72,6 +72,27 @@ function App() {
       <div className="cosmic-bg" aria-hidden="true">
         <div className="cosmic-stars" />
       </div>
+
+      {/* Mascotes — uma "estrela com carinha" de cada lado, só aparecem em
+          telas largas o bastante pra sobrar espaço de verdade ao lado de
+          .page (ver media query em App.css). Puramente decorativo. */}
+      <div className="mascot mascot-left" aria-hidden="true">
+        <div className="mascot-star" />
+        <div className="mascot-face">
+          <span className="mascot-eye mascot-eye-left" />
+          <span className="mascot-eye mascot-eye-right" />
+          <span className="mascot-mouth" />
+        </div>
+      </div>
+      <div className="mascot mascot-right" aria-hidden="true">
+        <div className="mascot-star" />
+        <div className="mascot-face">
+          <span className="mascot-eye mascot-eye-left" />
+          <span className="mascot-eye mascot-eye-right" />
+          <span className="mascot-mouth" />
+        </div>
+      </div>
+
       <header className="page-header">
         <h1>Mil1 Utilidades</h1>
         <p className="hero-tagline">Ferramentas rápidas de arquivo, sem cadastro.</p>

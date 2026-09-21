@@ -78,6 +78,21 @@ function App() {
         <ConvertAudioForm />
         <TranscribeAudioForm />
       </section>
+
+      <footer className="page-footer">
+        <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/LICENSE" target="_blank" rel="noreferrer">
+          Licença
+        </a>
+        <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/docs/PRIVACY.md" target="_blank" rel="noreferrer">
+          Privacidade
+        </a>
+        <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/docs/TERMS.md" target="_blank" rel="noreferrer">
+          Termos de uso
+        </a>
+        <a href="https://github.com/LeonardoGranadier/mil1-utilidades" target="_blank" rel="noreferrer">
+          Código-fonte
+        </a>
+      </footer>
     </main>
   );
 }

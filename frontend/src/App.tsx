@@ -34,14 +34,18 @@ function App() {
 
   return (
     <main className="page">
-      <header>
-        <h1>Mil1 Utilidades</h1>
-        <p className={`api-status api-status--${apiState.phase}`}>
-          {apiState.phase === 'loading' && 'Conectando à API…'}
-          {apiState.phase === 'ok' && 'API online'}
-          {apiState.phase === 'error' && 'API indisponível'}
-        </p>
-      </header>
+      <div className="hero">
+        <div className="hero-stars" aria-hidden="true" />
+        <header>
+          <h1>Mil1 Utilidades</h1>
+          <p className="hero-tagline">Ferramentas rápidas de arquivo, sem cadastro.</p>
+          <p className={`api-status api-status--${apiState.phase}`}>
+            {apiState.phase === 'loading' && 'Conectando à API…'}
+            {apiState.phase === 'ok' && 'API online'}
+            {apiState.phase === 'error' && 'API indisponível'}
+          </p>
+        </header>
+      </div>
 
       <nav className="tool-nav" aria-label="Categorias de ferramentas">
         {CATEGORIES.map((category) => (

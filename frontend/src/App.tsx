@@ -1,13 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
-import { useHoverCapable } from './hooks/useHoverCapable';
+import { useEffect, useState } from 'react';
 import { getHealth } from './services/health';
 import { CATEGORIES } from './tools';
 import './App.css';
-
-/** Atraso antes de fechar o menu suspenso ao tirar o mouse — evita fechar
- * de vez ao passar pelo pequeno espaço vazio entre a aba e o menu embaixo
- * dela (técnica padrão de mega menu; sem isso, o gap conta como "saiu"). */
-const DROPDOWN_CLOSE_DELAY_MS = 150;
 
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
 type ActiveTool = { categoryId: string; toolId: string };
@@ -23,31 +17,6 @@ function parseHash(): ActiveTool {
 function App() {
   const [apiState, setApiState] = useState<ApiState>({ phase: 'loading' });
   const [active, setActive] = useState<ActiveTool>(parseHash);
-  const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
-  const supportsHover = useHoverCapable();
-  const closeTimeoutRef = useRef<number | null>(null);
-
-  function openDropdown(categoryId: string) {
-    if (closeTimeoutRef.current !== null) {
-      window.clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
-    }
-    setOpenCategoryId(categoryId);
-  }
-
-  function scheduleCloseDropdown() {
-    closeTimeoutRef.current = window.setTimeout(() => {
-      setOpenCategoryId(null);
-    }, DROPDOWN_CLOSE_DELAY_MS);
-  }
-
-  function closeDropdownNow() {
-    if (closeTimeoutRef.current !== null) {
-      window.clearTimeout(closeTimeoutRef.current);
-      closeTimeoutRef.current = null;
-    }
-    setOpenCategoryId(null);
-  }
 
   useEffect(() => {
     getHealth()
@@ -93,85 +62,72 @@ function App() {
         </div>
       </div>
 
-      <header className="page-header">
-        <h1>Mil1 Utilidades</h1>
-        <p className="hero-tagline">Ferramentas rápidas de arquivo, sem cadastro.</p>
-        <p className={`api-status api-status--${apiState.phase}`}>
-          {apiState.phase === 'loading' && 'Conectando à API…'}
-          {apiState.phase === 'ok' && 'API online'}
-          {apiState.phase === 'error' && 'API indisponível'}
-        </p>
+      {/* Cabeçalho compacto (logo + status + GitHub), estilo SaaS — não é
+          mais o hero grande e centralizado de antes. "Sobre nós" e o
+          seletor de idioma do mockup ficaram de fora: não existe página
+          "Sobre" nem troca de idioma implementada, um link que não faz
+          nada ao clicar seria pior do que não ter o link. */}
+      <header className="site-header">
+        <div className="site-header-inner">
+          <div className="site-brand">
+            <span className="site-logo" aria-hidden="true">
+              M1
+            </span>
+            <span className="site-title">Mil1 Utilidades</span>
+          </div>
+          <div className="site-header-right">
+            <span className={`api-status api-status--${apiState.phase}`}>
+              <span className="api-status-dot" aria-hidden="true" />
+              {apiState.phase === 'loading' && 'Conectando…'}
+              {apiState.phase === 'ok' && 'API online'}
+              {apiState.phase === 'error' && 'API indisponível'}
+            </span>
+            <a
+              className="site-header-link"
+              href="https://github.com/LeonardoGranadier"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
       </header>
 
-      {/* Barras de navegação full-bleed (largura inteira da tela) — em vez de
-          ficarem presas à mesma largura máxima do conteúdo, o que sobrava
-          como um retângulo escuro "flutuando" cercado de fundo cósmico vazio
-          dos dois lados em monitores largos. O conteúdo interno (.nav-inner)
-          continua centralizado na mesma largura de .page. */}
+      {/* Duas barras full-bleed (largura inteira da tela — ver App.css),
+          ambas sempre visíveis: categoria (nível 1, texto simples com
+          sublinhado na ativa) e ferramentas da categoria escolhida
+          (nível 2, ícone + texto, atualiza ao clicar numa categoria —
+          sem menu suspenso, sem depender de hover). */}
       <nav className="category-nav" aria-label="Categorias de ferramentas">
         <div className="nav-inner">
-          {CATEGORIES.map((category) => {
-            const hasDropdown = category.tools.length > 1;
-            const isOpen = supportsHover && hasDropdown && openCategoryId === category.id;
-            return (
-              <div
-                key={category.id}
-                className="category-nav-item"
-                onMouseEnter={() => hasDropdown && openDropdown(category.id)}
-                onMouseLeave={scheduleCloseDropdown}
-                onFocus={() => hasDropdown && openDropdown(category.id)}
-                onBlur={scheduleCloseDropdown}
-              >
-                <a
-                  href={`#${category.id}/${category.tools[0].id}`}
-                  className={category.id === activeCategory.id ? 'active' : undefined}
-                  aria-current={category.id === activeCategory.id ? 'true' : undefined}
-                  aria-haspopup={hasDropdown ? 'true' : undefined}
-                  aria-expanded={hasDropdown ? isOpen : undefined}
-                  onClick={closeDropdownNow}
-                >
-                  <span aria-hidden="true">{category.icon}</span> {category.label}
-                </a>
-
-                {isOpen && (
-                  <div className="category-dropdown" role="menu">
-                    {category.tools.map((tool) => (
-                      <a
-                        key={tool.id}
-                        href={`#${category.id}/${tool.id}`}
-                        role="menuitem"
-                        className={
-                          activeCategory.id === category.id && tool.id === activeTool.id ? 'active' : undefined
-                        }
-                        onClick={closeDropdownNow}
-                      >
-                        {tool.label}
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {CATEGORIES.map((category) => (
+            <a
+              key={category.id}
+              href={`#${category.id}/${category.tools[0].id}`}
+              className={category.id === activeCategory.id ? 'active' : undefined}
+              aria-current={category.id === activeCategory.id ? 'true' : undefined}
+            >
+              {category.label}
+            </a>
+          ))}
         </div>
       </nav>
 
-      {!supportsHover && activeCategory.tools.length > 1 && (
-        <nav className="tool-subnav" aria-label={`Ferramentas de ${activeCategory.label}`}>
-          <div className="nav-inner">
-            {activeCategory.tools.map((tool) => (
-              <a
-                key={tool.id}
-                href={`#${activeCategory.id}/${tool.id}`}
-                className={tool.id === activeTool.id ? 'active' : undefined}
-                aria-current={tool.id === activeTool.id ? 'true' : undefined}
-              >
-                {tool.label}
-              </a>
-            ))}
-          </div>
-        </nav>
-      )}
+      <nav className="tool-subnav" aria-label={`Ferramentas de ${activeCategory.label}`}>
+        <div className="nav-inner">
+          {activeCategory.tools.map((tool) => (
+            <a
+              key={tool.id}
+              href={`#${activeCategory.id}/${tool.id}`}
+              className={tool.id === activeTool.id ? 'active' : undefined}
+              aria-current={tool.id === activeTool.id ? 'true' : undefined}
+            >
+              <span aria-hidden="true">{tool.icon}</span> {tool.label}
+            </a>
+          ))}
+        </div>
+      </nav>
 
       <main className="page">
         <section className="tool-spotlight" key={activeTool.id}>

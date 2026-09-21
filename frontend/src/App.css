@@ -122,33 +122,86 @@
   }
 }
 
-.page-header {
-  position: relative;
-  text-align: center;
-  padding: 6svh 24px 0;
+/* Cabeçalho compacto (logo + status + GitHub) — estilo SaaS, não é
+   mais um hero grande centralizado. Não é sticky de propósito: só as
+   duas barras de navegação abaixo dele grudam no topo ao rolar. */
+.site-header {
+  padding: 14px 24px;
 }
 
-@media (max-width: 400px) {
-  .page-header {
-    padding: 4svh 16px 0;
-  }
+.site-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: clamp(640px, 68vw, 980px);
+  margin: 0 auto;
 }
 
-.page-header h1 {
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--accent);
   color: #fff;
-  margin: 0;
-  font-size: clamp(28px, 6vw, 40px);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
-.hero-tagline {
-  margin: 8px 0 0;
-  color: #c9bfe0;
-  font-size: 15px;
+.site-title {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.site-header-link {
+  color: #cbc2e0;
+  text-decoration: none;
+}
+
+.site-header-link:hover,
+.site-header-link:focus-visible {
+  color: #fff;
 }
 
 .api-status {
-  margin-top: 10px;
-  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.api-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.api-status--loading {
+  color: #cbc2e0;
 }
 
 .api-status--ok {
@@ -159,147 +212,108 @@
   color: #ff8a80;
 }
 
-/* Duas camadas de abas: categoria (nível 1) e, dentro dela, ferramenta
-   (nível 2, só aparece se a categoria tiver mais de uma). Ambas viram
-   âncoras reais (href="#categoria/ferramenta") — o próprio navegador já
-   cuida do botão "voltar"; o App só escuta "hashchange" pra atualizar
-   qual card fica visível. Sticky, empilhadas, com fundo translúcido
-   escuro pra combinar com o cósmico.
+@media (max-width: 400px) {
+  .site-header-link {
+    display: none;
+  }
+}
 
-   A barra em si é full-bleed (ocupa a tela inteira, fora de .page — ver
-   App.tsx) — presa à mesma largura máxima do conteúdo, sobrava como um
-   retângulo escuro "flutuando" cercado de fundo cósmico vazio dos dois
-   lados em monitor largo. Só o conteúdo (.nav-inner) fica centralizado
-   na mesma largura de .page, então visualmente as abas continuam
-   alinhadas com o resto — só o fundo escuro da barra é que agora
-   alcança as bordas da tela, como uma barra de ferramentas de verdade. */
+/* Duas barras full-bleed (largura inteira da tela, fora de .page — ver
+   App.tsx), sempre visíveis e sticky uma embaixo da outra: categoria
+   (texto simples, sublinhado na ativa — sem pílula) e, logo abaixo,
+   as ferramentas da categoria escolhida (ícone + texto). Trocar de
+   categoria atualiza a segunda barra na hora, sem depender de hover —
+   funciona igual em mouse e toque. O conteúdo (.nav-inner) fica
+   centralizado na mesma largura de .page; só o fundo de cada barra
+   alcança as bordas da tela. */
 .category-nav,
 .tool-subnav {
   position: sticky;
   z-index: 2;
-  background: rgba(21, 11, 36, 0.85);
   backdrop-filter: blur(6px);
 }
 
 .category-nav {
   top: 0;
-  margin-bottom: 6px;
+  background: rgba(21, 11, 36, 0.85);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .tool-subnav {
   top: 45px;
   z-index: 1;
+  /* Tom levemente diferente da barra de cima — mesma ideia da faixa
+     "off-white" do Evernote se destacando do header branco puro. */
+  background: rgba(35, 22, 58, 0.7);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .nav-inner {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  align-items: center;
   justify-content: center;
   max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
-  padding: 10px 24px;
+  padding: 0 24px;
 }
 
 @media (max-width: 400px) {
   .nav-inner {
-    padding: 10px 16px;
+    padding: 0 16px;
   }
 }
 
-.category-nav a,
-.tool-subnav a {
-  color: #e6defa;
-  text-decoration: none;
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+.category-nav .nav-inner {
+  gap: 26px;
 }
 
-.tool-subnav a {
-  font-size: 13px;
-  padding: 5px 11px;
+.category-nav a {
+  color: #cbc2e0;
+  text-decoration: none;
+  font-size: 14.5px;
+  padding: 12px 0 10px;
+  border-bottom: 2px solid transparent;
 }
 
 .category-nav a:hover,
-.category-nav a:focus-visible,
+.category-nav a:focus-visible {
+  color: #fff;
+}
+
+.category-nav a.active {
+  color: #fff;
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.tool-subnav .nav-inner {
+  gap: 4px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.tool-subnav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #cbc2e0;
+  text-decoration: none;
+  font-size: 13.5px;
+  padding: 7px 12px;
+  border-radius: 10px;
+}
+
 .tool-subnav a:hover,
 .tool-subnav a:focus-visible {
   color: #fff;
-  border-color: #c4b5fd;
+  background: rgba(255, 255, 255, 0.08);
 }
 
-.category-nav a.active,
 .tool-subnav a.active {
+  color: #fff;
   background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.category-nav-item {
-  position: relative;
-}
-
-/* Menu suspenso (estilo Udemy) — só existe em telas com mouse de
-   verdade (useHoverCapable); em toque, a .tool-subnav estática de baixo
-   assume esse papel (ver App.tsx). Posicionado sobre o conteúdo
-   (position: absolute), sem empurrar o resto da página ao abrir. */
-.category-dropdown {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: center;
-  width: max-content;
-  max-width: min(88vw, 420px);
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #17102a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-}
-
-/* Pequena seta apontando pra aba que abriu o menu, mesma ideia do Udemy. */
-.category-dropdown::before {
-  content: '';
-  position: absolute;
-  top: -6px;
-  left: 50%;
-  transform: translateX(-50%) rotate(45deg);
-  width: 12px;
-  height: 12px;
-  background: #17102a;
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-}
-
-.category-dropdown a {
-  color: #e6defa;
-  text-decoration: none;
-  font-size: 13px;
-  padding: 6px 11px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  white-space: nowrap;
-}
-
-.category-dropdown a:hover,
-.category-dropdown a:focus-visible {
-  color: #fff;
-  border-color: #c4b5fd;
-}
-
-.category-dropdown a.active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);
 }
 
 /* Só a ferramenta ativa fica visível — um card "em destaque", ícone +

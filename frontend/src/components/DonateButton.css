@@ -1,0 +1,54 @@
+.donate {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.donate-trigger {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: transparent;
+  color: #cbc2e0;
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.donate-trigger:hover,
+.donate-trigger:focus-visible {
+  color: #fff;
+  border-color: #c4b5fd;
+}
+
+.donate-panel {
+  margin: 20px auto 0;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  text-align: center;
+}
+
+.donate-panel p {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.donate-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.donate-key-row code {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: var(--text-h);
+}

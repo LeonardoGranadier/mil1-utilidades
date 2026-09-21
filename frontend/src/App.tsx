@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DonateButton } from './components/DonateButton';
 import { getHealth } from './services/health';
 import { CATEGORIES } from './tools';
 import './App.css';
@@ -137,12 +138,15 @@ function App() {
         </section>
 
         <footer className="page-footer">
-          <a href="/license.html">Licença</a>
-          <a href="/privacy.html">Privacidade</a>
-          <a href="/terms.html">Termos de uso</a>
-          <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
-            GitHub
-          </a>
+          <div className="page-footer-links">
+            <a href="/license.html">Licença</a>
+            <a href="/privacy.html">Privacidade</a>
+            <a href="/terms.html">Termos de uso</a>
+            <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </div>
+          <DonateButton />
         </footer>
       </main>
     </>

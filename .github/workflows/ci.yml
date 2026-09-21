@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (lint, testes unitários, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      # Dois specs "unitários" (whisper-transcription.service.spec.ts,
+      # transcription-queue.service.spec.ts) rodam uma transcrição REAL
+      # (áudio de fala real em test/fixtures/, esperando "wikipedia" no
+      # texto) — não é mockado. É o único binário nativo que os testes
+      # unitários realmente precisam (confirmado auditando todo `src/` por
+      # uso de fixture real antes de escrever este workflow); os outros
+      # binários (Tesseract/FFmpeg/Ghostscript/poppler-utils) só entram nos
+      # testes e2e, que não rodam aqui — ver ADR-026.
+      - name: Cache do whisper.cpp compilado (mesma versão do Dockerfile, ADR-012/015)
+        id: cache-whisper
+        uses: actions/cache@v4
+        with:
+          path: /usr/local/bin/whisper-cli
+          key: whisper-cli-v1.8.3-${{ runner.os }}
+
+      - name: Compila whisper.cpp v1.8.3
+        if: steps.cache-whisper.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake git
+          git clone --branch v1.8.3 --depth 1 https://github.com/ggerganov/whisper.cpp.git /tmp/whisper.cpp
+          cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+          cmake --build /tmp/whisper.cpp/build --config Release -j"$(nproc)"
+          sudo cp /tmp/whisper.cpp/build/bin/whisper-cli /usr/local/bin/whisper-cli
+
+      - name: Cache do modelo ggml-base.bin (~148MB, mesmo usado em dev — ADR-012)
+        id: cache-model
+        uses: actions/cache@v4
+        with:
+          path: backend/models/ggml-base.bin
+          key: whisper-model-ggml-base
+
+      - name: Baixa o modelo ggml-base.bin
+        if: steps.cache-model.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p models
+          curl -sSL -o models/ggml-base.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
+
+      # --legacy-peer-deps: bug conhecido do npm (arborist) resolvendo peer
+      # deps das versões atuais do Nest/Vite (ver README.md).
+      - run: npm ci --legacy-peer-deps
+
+      # Só lê o schema, não conecta em banco nenhum (confirmado no
+      # backend/Dockerfile) — não precisa de DATABASE_URL real aqui.
+      - run: npx prisma generate --config prisma7.config.ts
+
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  frontend:
+    name: Frontend (lint, testes unitários, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

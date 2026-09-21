@@ -25,5 +25,6 @@
 - ADR-023 — Sentry para rastreamento de erros.
 - ADR-024 — Licença MIT, política de privacidade e termos de uso.
 - ADR-025 — Navegação por ferramenta em destaque (abas de categoria + ferramenta, inspirada no Evernote).
+- ADR-026 — CI no GitHub Actions (lint + testes unitários + build; e2e continua manual).
 
 Novas decisões duradouras devem receber ADR.

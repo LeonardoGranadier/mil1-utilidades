@@ -1,5 +1,7 @@
 # Mil1 Utilidades
 
+[![CI](https://github.com/LeonardoGranadier/mil1-utilidades/actions/workflows/ci.yml/badge.svg)](https://github.com/LeonardoGranadier/mil1-utilidades/actions/workflows/ci.yml)
+
 Starter kit AI-ready do projeto Mil1 Utilidades.
 
 ## Claude Code

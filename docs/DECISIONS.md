@@ -23,5 +23,6 @@
 - ADR-021 — API paga da OpenAI para transcrição em produção (concretiza ADR-012).
 - ADR-022 — Railway como plataforma de hospedagem (V1.0).
 - ADR-023 — Sentry para rastreamento de erros.
+- ADR-024 — Licença MIT, política de privacidade e termos de uso.
 
 Novas decisões duradouras devem receber ADR.

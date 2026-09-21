@@ -44,8 +44,8 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 ## Segurança
 - [x] Primeira revisão dedicada contra `docs/SECURITY.md` (2026-09-19) — 1 gap real encontrado e corrigido (SSRF-via-redirect no encurtador de links, ADR-018); demais seções (uploads, processamento, API, plataformas) já conformes. Ver `docs/SECURITY.md` para o detalhe por seção.
 
-## V1.0 — pré-requisitos (SKILL.md §44, dry-run 2026-09-19)
-Auditoria sem publicar nada ainda — mapa do que falta antes de considerar ir ao ar:
+## V1.0 — pré-requisitos (SKILL.md §44) — ✅ concluído (2026-09-21)
+Checklist auditado em 2026-09-19 (dry-run, sem publicar nada) e fechado por completo em 2026-09-21 — projeto em produção real no Railway (ADR-022), com todos os itens abaixo resolvidos:
 - [x] UX: labels de acessibilidade (`<label>`/`htmlFor`) em todos os 12 formulários — antes só tinham `placeholder`, que some ao digitar e não é lido por leitor de tela.
 - [x] UX: responsividade mobile — `box-sizing: border-box` global (faltava, causa clássica de estouro de container), `flex-wrap: wrap` em todos os formulários, `min-width: 0` em todo `input[type="file"]` (largura intrínseca não encolhível é a causa real mais comum). Testado com Playwright em 320px e 375px, sem rolagem horizontal.
 - [x] Segurança: revisão dedicada feita (ver seção "Segurança" abaixo)
@@ -54,7 +54,7 @@ Auditoria sem publicar nada ainda — mapa do que falta antes de considerar ir a
 - [x] Deploy: em produção no Railway (ADR-022), passo a passo e troubleshooting real em `docs/DEPLOY.md`. Transcrição em produção usando a API paga da OpenAI (`TRANSCRIPTION_PROVIDER=openai` — ADR-021). Testado de ponta a ponta contra os domínios reais: health check, banco de dados (link shortener), e os 7 endpoints de fila (OCR, transcrição, conversão de áudio/vídeo, extração de áudio, compressão/conversão de PDF) — todos confirmados `completed` com resultado real. No caminho, um bug real de produção foi encontrado e corrigido: a conexão do BullMQ com o Redis nunca extraía usuário/senha da URL, então falhava silenciosamente contra o Redis autenticado do Railway (funcionava em dev só porque o Redis local não tem senha) — ver `backend/src/common/queue/redis-connection.ts`. Domínio próprio ainda não decidido (usa subdomínios do Railway).
 - [x] Monitoramento: log de requisições (ADR-017); rastreamento de erros via Sentry (ADR-023, só reporta erros 5xx inesperados) — verificado em produção (erro real disparado e confirmado no painel). Uptime via UptimeRobot monitorando `GET /api/v1/health` a cada 5 min, com alerta por e-mail configurado.
 - [x] Tratamento de erros: `AllExceptionsFilter` + estado de erro consistente em cada formulário
-- [ ] Políticas/termos: nada existe (sem LICENSE, privacidade ou termos de uso)
+- [x] Políticas/termos (ADR-024): `LICENSE` (MIT), `docs/PRIVACY.md` (LGPD, com base no funcionamento real do código) e `docs/TERMS.md`. Só nos arquivos do repositório por enquanto — sem link no frontend (que não tem roteamento hoje).
 
 ## Depois
 - [ ] Contas se justificadas

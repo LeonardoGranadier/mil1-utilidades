@@ -65,3 +65,7 @@ Não roda migrations automaticamente no boot do container — decisão deliberad
 ## Deploy
 
 Hospedado no Railway (ADR-022) — passo a passo completo em `docs/DEPLOY.md`.
+
+## Licença e políticas
+
+Código sob [licença MIT](LICENSE). [Política de privacidade](docs/PRIVACY.md) e [termos de uso](docs/TERMS.md) (ADR-024).

@@ -33,9 +33,11 @@ function App() {
   }, []);
 
   return (
-    <main className="page">
-      <div className="hero">
-        <div className="hero-stars" aria-hidden="true" />
+    <>
+      <div className="cosmic-bg" aria-hidden="true">
+        <div className="cosmic-stars" />
+      </div>
+      <main className="page">
         <header>
           <h1>Mil1 Utilidades</h1>
           <p className="hero-tagline">Ferramentas rápidas de arquivo, sem cadastro.</p>
@@ -45,61 +47,61 @@ function App() {
             {apiState.phase === 'error' && 'API indisponível'}
           </p>
         </header>
-      </div>
 
-      <nav className="tool-nav" aria-label="Categorias de ferramentas">
-        {CATEGORIES.map((category) => (
-          <a key={category.id} href={`#${category.id}`}>
-            <span aria-hidden="true">{category.icon}</span> {category.label}
+        <nav className="tool-nav" aria-label="Categorias de ferramentas">
+          {CATEGORIES.map((category) => (
+            <a key={category.id} href={`#${category.id}`}>
+              <span aria-hidden="true">{category.icon}</span> {category.label}
+            </a>
+          ))}
+        </nav>
+
+        <section className="tool-group" id="links">
+          <h2>
+            <span aria-hidden="true">{CATEGORIES[0].icon}</span> Links
+          </h2>
+          <LinkShortenerForm />
+        </section>
+
+        <section className="tool-group" id="imagens">
+          <h2>
+            <span aria-hidden="true">{CATEGORIES[1].icon}</span> Imagens
+          </h2>
+          <OcrForm />
+        </section>
+
+        <section className="tool-group" id="pdf">
+          <h2>
+            <span aria-hidden="true">{CATEGORIES[2].icon}</span> PDF
+          </h2>
+          <PdfMergeForm />
+          <PdfSelectPagesForm />
+          <PdfSplitForm />
+          <ImageToPdfForm />
+          <PdfToImageForm />
+          <PdfCompressForm />
+        </section>
+
+        <section className="tool-group" id="audio-video">
+          <h2>
+            <span aria-hidden="true">{CATEGORIES[3].icon}</span> Áudio e vídeo
+          </h2>
+          <ExtractAudioForm />
+          <ConvertVideoForm />
+          <ConvertAudioForm />
+          <TranscribeAudioForm />
+        </section>
+
+        <footer className="page-footer">
+          <a href="/license.html">Licença</a>
+          <a href="/privacy.html">Privacidade</a>
+          <a href="/terms.html">Termos de uso</a>
+          <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
+            GitHub
           </a>
-        ))}
-      </nav>
-
-      <section className="tool-group" id="links">
-        <h2>
-          <span aria-hidden="true">{CATEGORIES[0].icon}</span> Links
-        </h2>
-        <LinkShortenerForm />
-      </section>
-
-      <section className="tool-group" id="imagens">
-        <h2>
-          <span aria-hidden="true">{CATEGORIES[1].icon}</span> Imagens
-        </h2>
-        <OcrForm />
-      </section>
-
-      <section className="tool-group" id="pdf">
-        <h2>
-          <span aria-hidden="true">{CATEGORIES[2].icon}</span> PDF
-        </h2>
-        <PdfMergeForm />
-        <PdfSelectPagesForm />
-        <PdfSplitForm />
-        <ImageToPdfForm />
-        <PdfToImageForm />
-        <PdfCompressForm />
-      </section>
-
-      <section className="tool-group" id="audio-video">
-        <h2>
-          <span aria-hidden="true">{CATEGORIES[3].icon}</span> Áudio e vídeo
-        </h2>
-        <ExtractAudioForm />
-        <ConvertVideoForm />
-        <ConvertAudioForm />
-        <TranscribeAudioForm />
-      </section>
-
-      <footer className="page-footer">
-        <a href="/license.html">Licença</a>
-        <a href="/privacy.html">Privacidade</a>
-        <a href="/terms.html">Termos de uso</a>
-        <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
-          GitHub
-        </a>
-      </footer>
-    </main>
+        </footer>
+      </main>
+    </>
   );
 }
 

@@ -1,140 +1,120 @@
-.page {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 0 24px 64px;
-}
-
-@media (max-width: 400px) {
-  .page {
-    padding: 0 16px 48px;
-  }
-
-  .hero {
-    padding: 28px 18px 24px;
-    border-radius: 16px;
-  }
-}
-
-.page header {
-  text-align: center;
-}
-
-.api-status {
-  font-size: 14px;
-}
-
-.api-status--ok {
-  color: #1a7f37;
-}
-
-.api-status--error {
-  color: #c0392b;
-}
-
-/* Hero escuro no topo — gradiente + "estrelas" geradas só com CSS
-   (radial-gradient repetido), sem imagem nenhuma. Fica fixo nesse tom
-   escuro independente do tema claro/escuro do resto do site — é uma
-   escolha de identidade visual, não segue --bg/--text. */
-.hero {
-  position: relative;
+/* Fundo cósmico fixo atrás da página INTEIRA (não só do topo) — cobre o
+   viewport todo e fica parado enquanto o conteúdo rola por cima. Os
+   cards de formulário continuam claros, flutuando sobre esse fundo
+   escuro (ver .tool-group > section mais abaixo, que usa --surface
+   claro). Cor fixa, não segue --bg/--text nem o tema do sistema — ver
+   nota em index.css sobre color-scheme: light. */
+.cosmic-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   overflow: hidden;
-  margin-top: 4svh;
-  padding: 36px 24px 32px;
-  border-radius: 20px;
   background: linear-gradient(160deg, #150b24 0%, #2c1a52 55%, #17102a 100%);
-  color: #f4f2f8;
 }
 
 /* Estrelas em 3 camadas independentes (elemento + ::before + ::after) —
    cada uma com seu próprio subconjunto de pontos, escala de repetição e
    timing de animação, pra "piscar" e derivar de forma assíncrona em vez
    de um único bloco pulsando junto (o que pareceria só um flash). */
-.hero-stars {
+.cosmic-stars {
   position: absolute;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-.hero-stars::before,
-.hero-stars::after {
+.cosmic-stars::before,
+.cosmic-stars::after {
   content: '';
 }
 
-.hero-stars,
-.hero-stars::before,
-.hero-stars::after {
+.cosmic-stars,
+.cosmic-stars::before,
+.cosmic-stars::after {
   position: absolute;
   inset: -12%;
   background-repeat: repeat;
 }
 
-.hero-stars {
+.cosmic-stars {
   background-size: 340px 260px;
   background-image: radial-gradient(1.8px 1.8px at 8% 20%, #fff, transparent 60%),
     radial-gradient(1.6px 1.6px at 22% 65%, #fff, transparent 60%),
     radial-gradient(2px 2px at 38% 12%, #fff, transparent 60%),
     radial-gradient(1.4px 1.4px at 52% 45%, #fff, transparent 60%);
   animation:
-    hero-stars-drift-a 16s ease-in-out infinite alternate,
-    hero-stars-twinkle 2.4s ease-in-out infinite;
+    cosmic-stars-drift-a 16s ease-in-out infinite alternate,
+    cosmic-stars-twinkle 2.4s ease-in-out infinite;
 }
 
-.hero-stars::before {
+.cosmic-stars::before {
   background-size: 300px 220px;
   background-image: radial-gradient(1.7px 1.7px at 68% 78%, #fff, transparent 60%),
     radial-gradient(1.9px 1.9px at 81% 30%, #fff, transparent 60%),
     radial-gradient(1.4px 1.4px at 91% 60%, #fff, transparent 60%);
   animation:
-    hero-stars-drift-b 20s ease-in-out infinite alternate,
-    hero-stars-twinkle 3.2s ease-in-out 0.6s infinite;
+    cosmic-stars-drift-b 20s ease-in-out infinite alternate,
+    cosmic-stars-twinkle 3.2s ease-in-out 0.6s infinite;
 }
 
-.hero-stars::after {
+.cosmic-stars::after {
   background-size: 380px 300px;
   background-image: radial-gradient(1.6px 1.6px at 12% 88%, #fff, transparent 60%),
     radial-gradient(1.8px 1.8px at 45% 92%, #fff, transparent 60%),
     radial-gradient(1.4px 1.4px at 74% 8%, #fff, transparent 60%);
   animation:
-    hero-stars-drift-c 18s ease-in-out infinite alternate,
-    hero-stars-twinkle 2s ease-in-out 1.2s infinite;
+    cosmic-stars-drift-c 18s ease-in-out infinite alternate,
+    cosmic-stars-twinkle 2s ease-in-out 1.2s infinite;
 }
 
-@keyframes hero-stars-drift-a {
+@keyframes cosmic-stars-drift-a {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-70px, -46px, 0); }
 }
 
-@keyframes hero-stars-drift-b {
+@keyframes cosmic-stars-drift-b {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(55px, -60px, 0); }
 }
 
-@keyframes hero-stars-drift-c {
+@keyframes cosmic-stars-drift-c {
   from { transform: translate3d(0, 0, 0); }
   to { transform: translate3d(-40px, 50px, 0); }
 }
 
-@keyframes hero-stars-twinkle {
+@keyframes cosmic-stars-twinkle {
   0%, 100% { opacity: 0.15; }
   50% { opacity: 1; }
 }
 
 /* Quem pediu menos movimento no SO não deve receber animação em loop. */
 @media (prefers-reduced-motion: reduce) {
-  .hero-stars,
-  .hero-stars::before,
-  .hero-stars::after {
+  .cosmic-stars,
+  .cosmic-stars::before,
+  .cosmic-stars::after {
     animation: none;
     opacity: 0.55;
   }
 }
 
-.hero header {
-  position: relative;
+.page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 6svh 24px 64px;
 }
 
-.hero h1 {
+@media (max-width: 400px) {
+  .page {
+    padding: 4svh 16px 48px;
+  }
+}
+
+.page header {
+  position: relative;
+  text-align: center;
+}
+
+.page header h1 {
   color: #fff;
   margin: 0;
   font-size: clamp(28px, 6vw, 40px);
@@ -146,20 +126,23 @@
   font-size: 15px;
 }
 
-.hero .api-status {
+.api-status {
   margin-top: 10px;
+  font-size: 14px;
 }
 
-.hero .api-status--ok {
+.api-status--ok {
   color: #7ee0a8;
 }
 
-.hero .api-status--error {
+.api-status--error {
   color: #ff8a80;
 }
 
 /* Navegação por âncora entre categorias — sticky pra continuar acessível
-   rolando a página, já que não existe roteamento (uma página só). */
+   rolando a página, já que não existe roteamento (uma página só). Fundo
+   translúcido escuro pra combinar com o cósmico e não deixar os cards
+   "vazando" por baixo enquanto ela fica grudada no topo. */
 .tool-nav {
   position: sticky;
   top: 0;
@@ -170,23 +153,24 @@
   justify-content: center;
   padding: 10px 0;
   margin-bottom: 24px;
-  background: var(--bg);
-  border-bottom: 1px solid var(--border);
+  background: rgba(21, 11, 36, 0.85);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .tool-nav a {
-  color: var(--text);
+  color: #e6defa;
   text-decoration: none;
   font-size: 14px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
 .tool-nav a:hover,
 .tool-nav a:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: #fff;
+  border-color: #c4b5fd;
 }
 
 .tool-group {
@@ -195,9 +179,9 @@
 }
 
 .tool-group > h2 {
-  color: var(--text-h);
+  color: #fff;
   font-size: 20px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
   padding-bottom: 8px;
   margin-bottom: 20px;
 }
@@ -224,7 +208,7 @@
 .page-footer {
   margin-top: 48px;
   padding-top: 20px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -233,12 +217,12 @@
 }
 
 .page-footer a {
-  color: var(--text);
+  color: #cbc2e0;
   text-decoration: none;
 }
 
 .page-footer a:hover,
 .page-footer a:focus-visible {
-  color: var(--accent);
+  color: #fff;
   text-decoration: underline;
 }

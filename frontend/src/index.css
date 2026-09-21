@@ -15,21 +15,16 @@
   --accent: #6d28d9;
 
   font: 16px/145% system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --surface: #1d1e26;
-    --border: #2c2d38;
-    --accent: #a78bfa;
-  }
-}
+/* Tema fixo (não segue prefers-color-scheme): o fundo cósmico escuro do
+   App.css fica atrás da página inteira, e os cards de formulário
+   precisam continuar claros por cima dele pra manter contraste — um
+   card escuro (modo escuro do sistema) sobre um fundo já escuro perderia
+   legibilidade. Ver App.css (.cosmic-bg). */
 
 body {
   margin: 0;

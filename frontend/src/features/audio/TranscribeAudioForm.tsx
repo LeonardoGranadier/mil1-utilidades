@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { enqueueTranscription, getTranscriptionJobStatus } from '../../services/audio';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
@@ -65,13 +66,12 @@ export function TranscribeAudioForm() {
       <h3>Áudio para texto (transcrição)</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="transcribe-audio-file" className="sr-only">
-          Arquivo de áudio
-        </label>
-        <input
+        <FileDropZone
           id="transcribe-audio-file"
-          type="file"
+          srLabel="Arquivo de áudio"
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="transcribe-audio-language" className="sr-only">

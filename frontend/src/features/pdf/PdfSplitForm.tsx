@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { splitPdf } from '../../services/pdf';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './PdfSplitForm.css';
@@ -38,13 +39,12 @@ export function PdfSplitForm() {
       <h3>Separar PDF em múltiplos arquivos</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="pdf-split-file" className="sr-only">
-          Arquivo PDF
-        </label>
-        <input
+        <FileDropZone
           id="pdf-split-file"
-          type="file"
+          srLabel="Arquivo PDF"
           accept="application/pdf"
+          disabled={state.phase === 'loading'}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="pdf-split-groups" className="sr-only">

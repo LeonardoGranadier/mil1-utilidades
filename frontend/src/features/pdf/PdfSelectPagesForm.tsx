@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { selectPdfPages } from '../../services/pdf';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './PdfSelectPagesForm.css';
@@ -38,13 +39,12 @@ export function PdfSelectPagesForm() {
       <h3>Selecionar páginas de um PDF</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="pdf-select-pages-file" className="sr-only">
-          Arquivo PDF
-        </label>
-        <input
+        <FileDropZone
           id="pdf-select-pages-file"
-          type="file"
+          srLabel="Arquivo PDF"
           accept="application/pdf"
+          disabled={state.phase === 'loading'}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="pdf-select-pages-pages" className="sr-only">

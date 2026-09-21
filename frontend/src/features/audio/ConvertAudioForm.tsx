@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { enqueueAudioConvert, getAudioConvertJobStatus, getAudioConvertResult, type AudioTargetFormat } from '../../services/audio';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -66,13 +67,12 @@ export function ConvertAudioForm() {
       <h3>Converter áudio</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="convert-audio-file" className="sr-only">
-          Arquivo de áudio
-        </label>
-        <input
+        <FileDropZone
           id="convert-audio-file"
-          type="file"
+          srLabel="Arquivo de áudio"
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="convert-audio-format" className="sr-only">

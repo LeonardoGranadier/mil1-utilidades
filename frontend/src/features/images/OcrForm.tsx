@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { enqueueOcr, getOcrJobStatus } from '../../services/images';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
@@ -64,13 +65,12 @@ export function OcrForm() {
       <h3>Imagem para texto (OCR)</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="ocr-file" className="sr-only">
-          Imagem
-        </label>
-        <input
+        <FileDropZone
           id="ocr-file"
-          type="file"
+          srLabel="Imagem"
           accept="image/jpeg,image/png,image/webp"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <button type="submit" disabled={!file || isBusy}>

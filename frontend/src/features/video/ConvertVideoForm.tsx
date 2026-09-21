@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import {
   enqueueConvertVideo,
   getConvertVideoJobStatus,
@@ -71,13 +72,12 @@ export function ConvertVideoForm() {
       <h3>Converter vídeo</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="convert-video-file" className="sr-only">
-          Arquivo de vídeo
-        </label>
-        <input
+        <FileDropZone
           id="convert-video-file"
-          type="file"
+          srLabel="Arquivo de vídeo"
           accept="video/mp4,video/webm"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="convert-video-format" className="sr-only">

@@ -240,6 +240,37 @@
   margin: 0 0 18px;
 }
 
+/* Layout genérico de dentro do card em destaque, estilo Evernote: campos
+   empilhados verticalmente (em vez da linha horizontal compacta de
+   antes) com o botão de ação em destaque, largura cheia. Por
+   especificidade (.tool-spotlight section form > cada regra antiga tipo
+   ".xxx-form form"), essas regras vencem sem precisar apagar as 11
+   antigas — elas viram efetivamente inertes. */
+.tool-spotlight section form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tool-spotlight section form input[type='text'],
+.tool-spotlight section form input[type='url'],
+.tool-spotlight section form select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+}
+
+.tool-spotlight section form button[type='submit'] {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .page-footer {
   margin-top: 48px;
   padding-top: 20px;

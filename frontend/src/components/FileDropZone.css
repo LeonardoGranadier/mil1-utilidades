@@ -1,0 +1,46 @@
+.file-drop-zone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 16px;
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.file-drop-zone.dragging {
+  border-color: var(--accent);
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.file-drop-zone.disabled {
+  opacity: 0.6;
+}
+
+.file-drop-zone-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.file-drop-zone-button {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.file-drop-zone-hint {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { enqueuePdfToImage, getPdfToImageJobStatus, getPdfToImageResult } from '../../services/pdf';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -63,13 +64,12 @@ export function PdfToImageForm() {
       <h3>PDF para imagem</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="pdf-to-image-file" className="sr-only">
-          Arquivo PDF
-        </label>
-        <input
+        <FileDropZone
           id="pdf-to-image-file"
-          type="file"
+          srLabel="Arquivo PDF"
           accept="application/pdf"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="pdf-to-image-page" className="sr-only">

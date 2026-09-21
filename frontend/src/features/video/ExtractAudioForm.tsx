@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { enqueueExtractAudioFromVideo, getExtractAudioJobStatus, getExtractAudioResult } from '../../services/video';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -62,13 +63,12 @@ export function ExtractAudioForm() {
       <h3>Extrair áudio do vídeo</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="extract-audio-file" className="sr-only">
-          Arquivo de vídeo
-        </label>
-        <input
+        <FileDropZone
           id="extract-audio-file"
-          type="file"
+          srLabel="Arquivo de vídeo"
           accept="video/mp4,video/webm"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <button type="submit" disabled={!file || isBusy}>

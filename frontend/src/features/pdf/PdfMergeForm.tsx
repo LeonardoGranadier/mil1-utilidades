@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { mergePdfs } from '../../services/pdf';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './PdfMergeForm.css';
@@ -42,10 +43,15 @@ export function PdfMergeForm() {
       <h3>Juntar PDFs</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="pdf-merge-files" className="sr-only">
-          Arquivos PDF (pelo menos 2)
-        </label>
-        <input id="pdf-merge-files" type="file" accept="application/pdf" multiple onChange={handleFilesChange} />
+        <FileDropZone
+          id="pdf-merge-files"
+          srLabel="Arquivos PDF (pelo menos 2)"
+          accept="application/pdf"
+          multiple
+          disabled={state.phase === 'loading'}
+          selectedLabel={files.length > 0 ? `${files.length} arquivo(s) selecionado(s)` : undefined}
+          onChange={handleFilesChange}
+        />
         <button type="submit" disabled={files.length < 2 || state.phase === 'loading'}>
           {state.phase === 'loading' ? 'Juntando…' : 'Juntar PDFs'}
         </button>

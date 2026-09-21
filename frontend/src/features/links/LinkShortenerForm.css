@@ -2,17 +2,13 @@
   text-align: left;
 }
 
-.link-shortener form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.link-shortener input {
-  flex: 1;
-  min-width: 200px;
-  padding: 8px 10px;
-  font: inherit;
+/* Sem arquivo pra soltar, então em vez da FileDropZone (usada pelos
+   outros 11 formulários) o destaque aqui é um campo de URL maior — mesma
+   ideia central do Evernote (uma ação grande e óbvia), adaptada pro que
+   essa ferramenta realmente recebe. */
+.link-shortener input[type='url'] {
+  font-size: 16px;
+  padding: 14px 16px;
 }
 
 .link-shortener .error {

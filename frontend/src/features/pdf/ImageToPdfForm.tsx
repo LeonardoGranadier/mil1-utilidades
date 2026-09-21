@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { imageToPdf } from '../../services/pdf';
 import { downloadBlob } from '../../utils/downloadBlob';
 import './ImageToPdfForm.css';
@@ -37,13 +38,12 @@ export function ImageToPdfForm() {
       <h3>Imagem para PDF</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="image-to-pdf-file" className="sr-only">
-          Imagem
-        </label>
-        <input
+        <FileDropZone
           id="image-to-pdf-file"
-          type="file"
+          srLabel="Imagem"
           accept="image/jpeg,image/png"
+          disabled={state.phase === 'loading'}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <button type="submit" disabled={!file || state.phase === 'loading'}>

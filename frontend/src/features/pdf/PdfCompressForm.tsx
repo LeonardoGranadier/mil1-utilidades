@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { FileDropZone } from '../../components/FileDropZone';
 import { enqueuePdfCompress, getPdfCompressJobStatus, getPdfCompressResult, type PdfCompressionQuality } from '../../services/pdf';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -65,13 +66,12 @@ export function PdfCompressForm() {
       <h3>Comprimir PDF</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="pdf-compress-file" className="sr-only">
-          Arquivo PDF
-        </label>
-        <input
+        <FileDropZone
           id="pdf-compress-file"
-          type="file"
+          srLabel="Arquivo PDF"
           accept="application/pdf"
+          disabled={isBusy}
+          selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <label htmlFor="pdf-compress-quality" className="sr-only">

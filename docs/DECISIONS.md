@@ -22,5 +22,6 @@
 - ADR-020 — Redis + BullMQ: generalizar a fila para os outros 6 endpoints (supersede ADR-013).
 - ADR-021 — API paga da OpenAI para transcrição em produção (concretiza ADR-012).
 - ADR-022 — Railway como plataforma de hospedagem (V1.0).
+- ADR-023 — Sentry para rastreamento de erros.
 
 Novas decisões duradouras devem receber ADR.

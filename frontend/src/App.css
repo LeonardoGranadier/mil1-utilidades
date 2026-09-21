@@ -202,6 +202,69 @@
   color: #fff;
 }
 
+.category-nav-item {
+  position: relative;
+}
+
+/* Menu suspenso (estilo Udemy) — só existe em telas com mouse de
+   verdade (useHoverCapable); em toque, a .tool-subnav estática de baixo
+   assume esse papel (ver App.tsx). Posicionado sobre o conteúdo
+   (position: absolute), sem empurrar o resto da página ao abrir. */
+.category-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  width: max-content;
+  max-width: min(88vw, 420px);
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #17102a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Pequena seta apontando pra aba que abriu o menu, mesma ideia do Udemy. */
+.category-dropdown::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 12px;
+  height: 12px;
+  background: #17102a;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.category-dropdown a {
+  color: #e6defa;
+  text-decoration: none;
+  font-size: 13px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  white-space: nowrap;
+}
+
+.category-dropdown a:hover,
+.category-dropdown a:focus-visible {
+  color: #fff;
+  border-color: #c4b5fd;
+}
+
+.category-dropdown a.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 /* Só a ferramenta ativa fica visível — um card "em destaque", ícone +
    subtítulo (registrados em tools.ts) por cima do formulário em si, que
    continua exatamente como cada um dos 12 componentes já era (nenhum

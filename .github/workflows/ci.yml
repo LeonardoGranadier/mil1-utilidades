@@ -12,6 +12,28 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # 3 specs "unitários" rodam contra infraestrutura real, sem mock — não
+    # descoberto por auditoria estática (grep por uso de fixture só achou 2
+    # dos 3), só confirmado pela PRIMEIRA execução real deste workflow
+    # falhando com timeout nos 3 (pdf-compress-queue, pdf-to-image-queue,
+    # transcription-queue): todos precisam de Redis real (comentário no
+    # próprio spec: "não mockar BullMQ, ADR-019/020"), e cada um também de
+    # um binário nativo (gs / pdftoppm / whisper-cli). Sem Redis, o job
+    # nunca sai de "queued", e o teste estoura o timeout esperando por
+    # "completed"/"failed" — não um erro imediato, por isso mascarava se o
+    # binário em si estava certo ou não.
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      REDIS_URL: redis://localhost:6379
     steps:
       - uses: actions/checkout@v4
 
@@ -21,14 +43,16 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
-      # Dois specs "unitários" (whisper-transcription.service.spec.ts,
-      # transcription-queue.service.spec.ts) rodam uma transcrição REAL
-      # (áudio de fala real em test/fixtures/, esperando "wikipedia" no
-      # texto) — não é mockado. É o único binário nativo que os testes
-      # unitários realmente precisam (confirmado auditando todo `src/` por
-      # uso de fixture real antes de escrever este workflow); os outros
-      # binários (Tesseract/FFmpeg/Ghostscript/poppler-utils) só entram nos
-      # testes e2e, que não rodam aqui — ver ADR-026.
+      # Ghostscript (gs) e poppler-utils (pdftoppm): usados de verdade por
+      # pdf-compress-queue.service.spec.ts / pdf-to-image-queue.service.spec.ts
+      # (mesmos binários do backend/Dockerfile). Tesseract/FFmpeg não entram
+      # aqui — nenhum spec "unitário" os invoca de verdade (só o e2e, que
+      # não roda neste workflow — ver ADR-026).
+      - name: Instala Ghostscript e poppler-utils
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ghostscript poppler-utils
+
       - name: Cache do whisper.cpp compilado (mesma versão do Dockerfile, ADR-012/015)
         id: cache-whisper
         uses: actions/cache@v4
@@ -39,7 +63,6 @@ jobs:
       - name: Compila whisper.cpp v1.8.3
         if: steps.cache-whisper.outputs.cache-hit != 'true'
         run: |
-          sudo apt-get update
           sudo apt-get install -y --no-install-recommends build-essential cmake git
           git clone --branch v1.8.3 --depth 1 https://github.com/ggerganov/whisper.cpp.git /tmp/whisper.cpp
           cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
@@ -77,6 +100,13 @@ jobs:
     defaults:
       run:
         working-directory: frontend
+    # src/services/api.ts lança um erro no carregamento do módulo se
+    # VITE_API_URL não estiver definida — em dev isso vem do .env
+    # compartilhado na raiz (nunca commitado); em CI não existe esse
+    # arquivo, então precisa vir de env var mesmo (valor fictício: os
+    # testes mockam fetch, nenhuma chamada de rede real acontece).
+    env:
+      VITE_API_URL: http://localhost:3000/api/v1
     steps:
       - uses: actions/checkout@v4
 

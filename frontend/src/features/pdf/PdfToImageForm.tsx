@@ -60,7 +60,7 @@ export function PdfToImageForm() {
 
   return (
     <section className="pdf-to-image-form">
-      <h2>PDF para imagem</h2>
+      <h3>PDF para imagem</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="pdf-to-image-file" className="sr-only">

@@ -63,7 +63,7 @@ export function ConvertAudioForm() {
 
   return (
     <section className="convert-audio-form">
-      <h2>Converter áudio</h2>
+      <h3>Converter áudio</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="convert-audio-file" className="sr-only">

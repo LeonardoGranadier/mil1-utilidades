@@ -1,18 +1,18 @@
 .page {
   max-width: 640px;
-  margin: 10svh auto 0;
-  padding: 0 24px;
+  margin: 6svh auto 0;
+  padding: 0 24px 64px;
 }
 
 @media (max-width: 400px) {
   .page {
-    padding: 0 16px;
+    padding: 0 16px 48px;
   }
 }
 
 .page header {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
 }
 
 .api-status {
@@ -25,4 +25,67 @@
 
 .api-status--error {
   color: #c0392b;
+}
+
+/* Navegação por âncora entre categorias — sticky pra continuar acessível
+   rolando a página, já que não existe roteamento (uma página só). */
+.tool-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 0;
+  margin-bottom: 24px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.tool-nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+}
+
+.tool-nav a:hover,
+.tool-nav a:focus-visible {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.tool-group {
+  margin-top: 40px;
+  scroll-margin-top: 56px; /* não esconder o título atrás do .tool-nav sticky ao navegar por âncora */
+}
+
+.tool-group > h2 {
+  color: var(--text-h);
+  font-size: 20px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 20px;
+}
+
+/* Cada formulário (<section class="xxx-form">) é filho direto do grupo —
+   estiliza todos de uma vez, sem precisar tocar nos 12 CSS individuais. */
+.tool-group > section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.tool-group > section + section {
+  margin-top: 16px;
+}
+
+.tool-group > section > h3 {
+  color: var(--text-h);
+  font-size: 16px;
+  margin: 0 0 14px;
 }

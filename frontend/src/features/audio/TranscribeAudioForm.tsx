@@ -62,7 +62,7 @@ export function TranscribeAudioForm() {
 
   return (
     <section className="transcribe-audio-form">
-      <h2>Áudio para texto (transcrição)</h2>
+      <h3>Áudio para texto (transcrição)</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="transcribe-audio-file" className="sr-only">

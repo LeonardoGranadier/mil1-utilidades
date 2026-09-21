@@ -61,7 +61,7 @@ export function OcrForm() {
 
   return (
     <section className="ocr-form">
-      <h2>Imagem para texto (OCR)</h2>
+      <h3>Imagem para texto (OCR)</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="ocr-file" className="sr-only">

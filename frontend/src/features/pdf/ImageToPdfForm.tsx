@@ -34,7 +34,7 @@ export function ImageToPdfForm() {
 
   return (
     <section className="image-to-pdf-form">
-      <h2>Imagem para PDF</h2>
+      <h3>Imagem para PDF</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="image-to-pdf-file" className="sr-only">

@@ -41,7 +41,7 @@ export function LinkShortenerForm() {
 
   return (
     <section className="link-shortener">
-      <h2>Encurtador de links</h2>
+      <h3>Encurtador de links</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="link-url" className="sr-only">

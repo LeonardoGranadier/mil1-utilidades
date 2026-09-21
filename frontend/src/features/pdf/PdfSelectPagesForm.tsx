@@ -35,7 +35,7 @@ export function PdfSelectPagesForm() {
 
   return (
     <section className="pdf-select-pages-form">
-      <h2>Selecionar páginas de um PDF</h2>
+      <h3>Selecionar páginas de um PDF</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="pdf-select-pages-file" className="sr-only">

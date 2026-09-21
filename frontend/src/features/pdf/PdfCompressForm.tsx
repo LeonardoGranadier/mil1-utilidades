@@ -62,7 +62,7 @@ export function PdfCompressForm() {
 
   return (
     <section className="pdf-compress-form">
-      <h2>Comprimir PDF</h2>
+      <h3>Comprimir PDF</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="pdf-compress-file" className="sr-only">

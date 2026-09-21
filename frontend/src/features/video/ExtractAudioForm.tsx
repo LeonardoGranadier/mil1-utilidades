@@ -59,7 +59,7 @@ export function ExtractAudioForm() {
 
   return (
     <section className="extract-audio-form">
-      <h2>Extrair áudio do vídeo</h2>
+      <h3>Extrair áudio do vídeo</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="extract-audio-file" className="sr-only">

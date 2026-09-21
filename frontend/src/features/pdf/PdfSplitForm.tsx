@@ -35,7 +35,7 @@ export function PdfSplitForm() {
 
   return (
     <section className="pdf-split-form">
-      <h2>Separar PDF em múltiplos arquivos</h2>
+      <h3>Separar PDF em múltiplos arquivos</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="pdf-split-file" className="sr-only">

@@ -39,7 +39,7 @@ export function PdfMergeForm() {
 
   return (
     <section className="pdf-merge-form">
-      <h2>Juntar PDFs</h2>
+      <h3>Juntar PDFs</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="pdf-merge-files" className="sr-only">

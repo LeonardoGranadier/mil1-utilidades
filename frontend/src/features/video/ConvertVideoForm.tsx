@@ -68,7 +68,7 @@ export function ConvertVideoForm() {
 
   return (
     <section className="convert-video-form">
-      <h2>Converter vídeo</h2>
+      <h3>Converter vídeo</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="convert-video-file" className="sr-only">

@@ -89,8 +89,8 @@ function App() {
         <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/docs/TERMS.md" target="_blank" rel="noreferrer">
           Termos de uso
         </a>
-        <a href="https://github.com/LeonardoGranadier/mil1-utilidades" target="_blank" rel="noreferrer">
-          Código-fonte
+        <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
+          GitHub
         </a>
       </footer>
     </main>

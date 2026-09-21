@@ -11,7 +11,7 @@
 - **`LICENSE`** (raiz do repo): MIT, em nome de Leonardo Granadier Caetano de Almeida.
 - **`docs/PRIVACY.md`**: política de privacidade em português, orientada à LGPD (Lei nº 13.709/2018) — escrita com base no funcionamento **real** do código (verificado no schema do Prisma, no `RequestLoggerMiddleware` e na arquitetura de arquivos temporários já documentada em outros ADRs), não um modelo genérico copiado.
 - **`docs/TERMS.md`**: termos de uso em português — limites de tamanho por ferramenta (retirados diretamente das constantes `MAX_*_UPLOAD_BYTES` do código, não reescritos de memória), uso aceitável, ausência de garantia, limitação de responsabilidade.
-- **Só nos arquivos do repositório por agora** — sem páginas/rotas no frontend (que hoje é uma página única, sem roteamento instalado) linkando pra eles. Decisão explícita do usuário: adicionar isso exigiria instalar `react-router` e criar páginas novas, escopo maior que o necessário para fechar o item do checklist.
+- **Servidos direto pelo site, não só no repositório** (revisão da decisão original — ver `## Revisão` abaixo): `frontend/public/{license,privacy,terms}.html`, arquivos estáticos com o mesmo conteúdo de `LICENSE`/`docs/PRIVACY.md`/`docs/TERMS.md`, linkados no rodapé de `App.tsx`.
 
 ## Motivo
 
@@ -22,4 +22,10 @@
 ## Consequências
 
 - Documentos existem e são precisos hoje — mas precisam ser **revisados** se o projeto mudar de forma relevante (ex.: contas de usuário implementadas, armazenamento de arquivo deixar de ser transitório, novos provedores terceiros adicionados). Não há verificação automática de que os documentos continuam batendo com o código.
-- Sem link visível no site — alguém só encontra estes documentos olhando o repositório GitHub (linkado do README) ou sendo informado diretamente. Se o projeto for divulgado publicamente como produto (não só código-aberto), vale reconsiderar expor isso no frontend.
+- **Conteúdo duplicado em dois formatos** (`docs/*.md`/`LICENSE` para quem lê o repositório, `frontend/public/*.html` para quem visita o site) — uma mudança no texto precisa ser replicada nos dois lugares manualmente; nada garante que ficam sincronizados.
+
+## Revisão (mesmo dia)
+
+Decisão original era manter os documentos só no repositório, sem link no frontend — decisão explícita de não instalar roteamento pra isso. Revisado no mesmo dia quando o usuário considerou tornar o repositório GitHub **privado**: como o rodapé do site (adicionado horas depois, mesmo dia) linkava direto pros arquivos no GitHub, um repositório privado quebraria esses links para qualquer visitante do site — inaceitável especialmente para a política de privacidade, que precisa ser acessível a qualquer um, não só a quem tem acesso ao repositório.
+
+Resolvido sem precisar de roteamento novo: `frontend/nginx.conf` já usa `try_files $uri $uri/ /index.html`, então arquivos estáticos em `frontend/public/` (copiados para a raiz do build pelo Vite) são servidos diretamente, antes mesmo de cair no fallback do app React. Os 3 documentos viram HTML autocontido (com o CSS compartilhado `legal.css`, tokens de cor iguais aos do app, dark mode incluído) — nenhuma dependência nova, nenhuma mudança na arquitetura de rotas.

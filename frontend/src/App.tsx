@@ -80,15 +80,9 @@ function App() {
       </section>
 
       <footer className="page-footer">
-        <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/LICENSE" target="_blank" rel="noreferrer">
-          Licença
-        </a>
-        <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/docs/PRIVACY.md" target="_blank" rel="noreferrer">
-          Privacidade
-        </a>
-        <a href="https://github.com/LeonardoGranadier/mil1-utilidades/blob/main/docs/TERMS.md" target="_blank" rel="noreferrer">
-          Termos de uso
-        </a>
+        <a href="/license.html">Licença</a>
+        <a href="/privacy.html">Privacidade</a>
+        <a href="/terms.html">Termos de uso</a>
         <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
           GitHub
         </a>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Política de Privacidade — Mil1 Utilidades</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/legal.css" />
+  </head>
+  <body>
+    <main>
+      <a class="back-link" href="/">← Voltar ao Mil1 Utilidades</a>
+      <h1>Política de Privacidade</h1>
+      <p class="updated">Última atualização: 21 de setembro de 2026.</p>
+
+      <div class="notice">
+        <strong>Aviso</strong>: este documento foi redigido com base no funcionamento real do código do Mil1
+        Utilidades (não é um modelo genérico) e busca seguir a Lei Geral de Proteção de Dados (LGPD, Lei nº
+        13.709/2018). Ainda assim, <strong>não substitui aconselhamento jurídico profissional</strong> — antes de
+        tratar este projeto como um serviço público/comercial definitivo, recomenda-se revisão por um advogado.
+      </div>
+
+      <h2>O que o Mil1 Utilidades faz</h2>
+      <p>
+        O Mil1 Utilidades é uma coleção de ferramentas web (encurtador de links, OCR, conversão de PDF, conversão
+        de áudio/vídeo, transcrição de áudio). Hoje <strong>não existem contas de usuário</strong> — todas as
+        ferramentas funcionam sem cadastro, login ou identificação pessoal.
+      </p>
+
+      <h2>Dados que coletamos</h2>
+
+      <h3>Arquivos que você envia (imagens, PDFs, áudio, vídeo)</h3>
+      <p>
+        Arquivos enviados para processamento (OCR, conversão, compressão, transcrição etc.) são tratados como
+        <strong>temporários</strong>:
+      </p>
+      <ul>
+        <li>Ficam em memória ou em um arquivo temporário no disco do servidor só durante o processamento.</li>
+        <li>São apagados <strong>imediatamente</strong> após o processamento terminar.</li>
+        <li>
+          Para as ferramentas que processam em fila (assíncronas — a maioria das operações pesadas): o arquivo de
+          entrada é apagado assim que o processamento termina; o <strong>resultado</strong> (ex.: o PDF comprimido,
+          o áudio convertido) fica disponível para download por até <strong>10 minutos</strong>, depois é apagado
+          automaticamente, mesmo que ninguém baixe.
+        </li>
+        <li><strong>Nunca armazenamos seus arquivos de forma permanente</strong>, nem os associamos a você de alguma forma.</li>
+      </ul>
+
+      <h3>Links encurtados</h3>
+      <p>
+        Ao encurtar um link, guardamos permanentemente: a URL original, o código curto gerado e a data de criação.
+        Não pedimos nem guardamos nenhuma informação sobre quem criou o link (sem conta, sem e-mail, sem IP
+        associado ao link).
+      </p>
+      <p>
+        Cada vez que alguém acessa um link encurtado, registramos <strong>apenas a data/hora do acesso</strong> —
+        nenhuma outra informação (não gravamos endereço IP, navegador, localização ou qualquer identificador do
+        visitante).
+      </p>
+
+      <h3>Logs técnicos do servidor</h3>
+      <p>
+        Como qualquer aplicação web, o servidor registra logs básicos de cada requisição (método HTTP, rota,
+        código de status, tempo de resposta) para fins de operação e depuração. Esses logs
+        <strong>não incluem endereço IP nem conteúdo de arquivos enviados</strong>, e ficam retidos pela
+        infraestrutura de hospedagem (Railway) conforme a política própria dela, não em um banco de dados nosso.
+      </p>
+
+      <h3>Rastreamento de erros (Sentry)</h3>
+      <p>
+        Quando algo dá errado de forma inesperada no servidor (um erro real, não um simples "arquivo inválido"),
+        detalhes técnicos do erro (mensagem, stack trace, rota afetada) são enviados a um serviço terceiro, o
+        <a href="https://sentry.io" target="_blank" rel="noreferrer">Sentry</a>, para nos ajudar a identificar e
+        corrigir problemas. Por padrão, o SDK usado não envia informações que identifiquem o visitante (como IP) —
+        essa opção não foi habilitada neste projeto. <strong>O conteúdo dos arquivos que você envia nunca é
+        incluído</strong> nesses relatórios de erro.
+      </p>
+
+      <h3>Transcrição de áudio (produção)</h3>
+      <p>
+        Em produção, a transcrição de áudio (converter fala em texto) é feita por um serviço terceiro pago, a
+        <a href="https://openai.com" target="_blank" rel="noreferrer">OpenAI</a> (API de transcrição). Isso
+        significa que, <strong>só quando você usa especificamente a ferramenta de transcrição</strong>, o
+        conteúdo do seu arquivo de áudio é enviado à OpenAI para processamento, sujeito à
+        <a href="https://openai.com/policies/privacy-policy" target="_blank" rel="noreferrer"
+          >política de privacidade da OpenAI</a
+        >. Nenhuma outra ferramenta (OCR, conversão de PDF, conversão de áudio/vídeo sem transcrição) envia
+        conteúdo a terceiros.
+      </p>
+
+      <h3>Cookies e rastreamento</h3>
+      <p>
+        O Mil1 Utilidades <strong>não usa cookies, não tem contas de usuário, e não tem nenhum tipo de
+        rastreamento/analytics</strong> (como Google Analytics ou pixels de anúncio) no site.
+      </p>
+
+      <h2>Infraestrutura (onde os dados ficam)</h2>
+      <p>
+        O projeto roda no <a href="https://railway.com" target="_blank" rel="noreferrer">Railway</a>, que hospeda
+        o servidor, o banco de dados (PostgreSQL — onde ficam os links encurtados) e a fila de processamento
+        (Redis — dados transitórios, nunca persistidos). Esses provedores têm acesso técnico aos dados que passam
+        pela infraestrutura, como qualquer serviço de hospedagem.
+      </p>
+
+      <h2>Seus direitos (LGPD)</h2>
+      <p>
+        Como não há contas de usuário nem dados pessoais associados diretamente a alguém, a maior parte dos
+        direitos previstos na LGPD (acesso, correção, portabilidade) não se aplica diretamente — não temos como
+        identificar "seus" dados dentre os links encurtados por qualquer visitante. Ainda assim, se você quiser:
+      </p>
+      <ul>
+        <li>Saber se um link específico que você criou ainda está no nosso banco;</li>
+        <li>Pedir a remoção de um link encurtado específico;</li>
+        <li>Tirar qualquer dúvida sobre este documento;</li>
+      </ul>
+      <p>entre em contato: <a href="mailto:leogranadier@gmail.com">leogranadier@gmail.com</a>.</p>
+
+      <h2>Alterações a este documento</h2>
+      <p>
+        Este documento pode ser atualizado conforme o projeto evolui (ex.: se contas de usuário forem
+        implementadas no futuro). A data no topo indica a última revisão.
+      </p>
+    </main>
+  </body>
+</html>

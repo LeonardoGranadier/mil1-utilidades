@@ -23,4 +23,19 @@ Validação, CORS explícito, erros seguros, rate limiting conforme necessidade 
 ## Plataformas
 Não implementar bypass de DRM, paywalls, autenticação ou controles técnicos.
 
-**Revisado (2026-09-19):** nenhuma funcionalidade do tipo existe no código. OK.
+**Revisado (2026-09-19):** nenhuma funcionalidade do tipo existe no código. OK. **Reconfirmado (2026-09-21):** usuário perguntou sobre um "baixador" genérico de YouTube/Instagram/Facebook — recusado por violar esta mesma regra (contornar controles técnicos, ToS de terceiros, risco de direitos autorais). Nada implementado.
+
+## Segredos e infraestrutura (produção, ADR-022/023)
+
+Nunca commitar credenciais; nunca vazar detalhe técnico de erro ao cliente; TLS em trânsito; dados de terceiros só o estritamente necessário.
+
+**Revisado (2026-09-21, primeira revisão pós-deploy):**
+- **Segredos nunca versionados**: `.env` nunca foi commitado em todo o histórico do Git (`git log --all --full-history -- .env` vazio); `.gitignore` cobre `.env`/`.env.*` explicitamente. Buscado por padrões de key real (OpenAI `sk-...`, DSN do Sentry) em todo o histórico — nada encontrado. `DATABASE_URL`/`REDIS_URL`/`OPENAI_API_KEY`/`SENTRY_DSN` reais existem só como variáveis de ambiente no Railway, nunca no repositório. OK.
+- **TLS**: domínios `*.up.railway.app` (backend e frontend) servidos com HTTPS automático pelo Railway. OK — sem ação necessária até um domínio próprio ser configurado (aí conferir que o certificado cobre o domínio novo).
+- **CORS**: `FRONTEND_URL` aponta exatamente para a origem real do frontend em produção (não wildcard `*`), validado testando de verdade contra os domínios do Railway. OK.
+- **Rastreamento de erros (Sentry, ADR-023)**: só erros `>= 500` são reportados (filtro explícito em `AllExceptionsFilter`, não o comportamento padrão do SDK) — `400`/`404` (uso normal da API) nunca saem do servidor. Conteúdo de arquivo enviado pelo usuário nunca entra num relatório de erro. PII (IP) não habilitada. OK.
+- **Transcrição via API paga (OpenAI, ADR-021)**: único ponto onde conteúdo de arquivo do usuário sai da nossa infraestrutura para um terceiro — só o áudio, só no endpoint de transcrição, só em produção. Documentado explicitamente na política de privacidade. Trade-off aceito, não um gap.
+- **Redis**: bug real encontrado e corrigido nesta sessão (`redis-connection.ts`) — a conexão não autenticava contra o Redis do Railway. Não era uma vulnerabilidade de exposição (Redis já não tinha porta pública — `redis.railway.internal`, rede interna do Railway), mas sim uma falha de conectividade; registrado aqui porque a causa raiz (não extrair usuário/senha da URL) poderia mascarar um problema real de autenticação em outro cenário. Corrigido e testado.
+- **Sem autenticação/contas**: continua não se aplicando — nenhuma função privada existe ainda (mesma nota da seção API).
+- **Rate limiting em memória, instância única**: adequado para o estágio atual (Railway confirma 1 réplica). Vira um gap real só se o projeto escalar para múltiplas instâncias — item já registrado no `ROADMAP.md`, condicionado a essa necessidade.
+- **Dependência vulnerável conhecida, não relacionada**: `npm audit` no backend aponta 4 vulnerabilidades "high" em `mysql2`/`deepmerge-ts`, dependências transitivas do Prisma — o projeto usa só PostgreSQL, nunca MySQL, então o código vulnerável nunca é executado. Corrigir exigiria upgrade maior do Prisma (`npm audit fix --force`); não urgente dado que o código afetado é inatingível, mas vale revisitar num upgrade futuro do Prisma.

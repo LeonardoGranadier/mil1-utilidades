@@ -5,6 +5,7 @@ import path from 'node:path';
 import { Logger } from '@nestjs/common';
 import { type Job, Queue, Worker } from 'bullmq';
 import { HeavyJobStore } from './heavy-job-store.service.js';
+import { redisConnectionOptions } from './redis-connection.js';
 
 export interface FileJobResult {
   buffer: Buffer;
@@ -25,16 +26,6 @@ function isTextResult(result: HeavyJobResult): result is TextJobResult {
 interface JobData<TExtra> {
   inputPath: string;
   extra: TExtra;
-}
-
-function redisConnectionOptions() {
-  const url = new URL(process.env.REDIS_URL ?? 'redis://localhost:6379');
-  return {
-    host: url.hostname,
-    port: Number(url.port || 6379),
-    // Exigido pelo BullMQ — ver ADR-019.
-    maxRetriesPerRequest: null,
-  };
 }
 
 /**

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { type Job, Queue, Worker } from 'bullmq';
+import { redisConnectionOptions } from '../../common/queue/redis-connection.js';
 import { TranscriptionService } from '../transcription/transcription.service.js';
 import { TranscriptionJobStore } from './transcription-job-store.service.js';
 
@@ -17,17 +18,6 @@ interface TranscribeJobData {
   // armazenamento compartilhado (mesmo problema do resultado — ver ADR).
   audioPath: string;
   language?: string;
-}
-
-function redisConnectionOptions() {
-  const url = new URL(process.env.REDIS_URL ?? 'redis://localhost:6379');
-  return {
-    host: url.hostname,
-    port: Number(url.port || 6379),
-    // Exigido pelo BullMQ (bloqueia comandos com timeout próprio) — sem
-    // isso, a conexão emite avisos/erros de configuração inválida.
-    maxRetriesPerRequest: null,
-  };
 }
 
 /**

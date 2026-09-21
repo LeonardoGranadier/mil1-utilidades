@@ -1,6 +1,6 @@
 # Deploy (Railway)
 
-Decisão registrada em ADR-022. Sem domínio próprio ainda — usa os subdomínios `*.up.railway.app` gerados pelo Railway. **Já em produção**, testado de ponta a ponta (ver `## Verificação` no final).
+Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https://www.mil1utilidades.com.br` (frontend) e `https://api.mil1utilidades.com.br` (backend) — testado de ponta a ponta (ver `## Verificação` no final).
 
 ## Serviços
 
@@ -66,6 +66,9 @@ Tudo isso aconteceu de verdade configurando este projeto — vale ler antes de r
 - **Erro de digitação em nomes E valores de variável, duas vezes**: `OPNAI_API_KEY` (faltando o "E") em vez de `OPENAI_API_KEY`, e depois o valor certo mas com um erro de digitação também (`opnai` em vez de `openai` em `TRANSCRIPTION_PROVIDER`). Também aconteceu de o **valor** de uma variável acabar contendo `NOME_DA_VARIAVEL=valor` inteiro colado, em vez de só o valor — a OpenAI rejeitou com "Incorrect API key provided: OPENAI_A...", o que expôs o erro (o valor enviado começava com o nome da variável, não com `sk-`). Confira cada nome e valor com atenção depois de digitar.
 - **Nome da variável do Redis ficou `REDIS`, não `REDIS_URL`**: ao usar o autocomplete de referência (`${{`), o campo de **nome** da variável não é preenchido sozinho — só o valor. Escrever o nome errado (mesmo com o valor certo referenciado) faz o código não encontrar a variável (lê `process.env.REDIS_URL`, que fica `undefined`) e cair num padrão (`redis://localhost:6379`) que não existe no container — a fila trava tentando conectar pra sempre, sem erro nem timeout visível pro cliente (esse era, na verdade, **também** um bug real no próprio código: a função de conexão do Redis nunca extraía usuário/senha da URL, então mesmo com o nome certo a autenticação falharia contra o Redis do Railway, que exige senha — corrigido em `backend/src/common/queue/redis-connection.ts`).
 - **Múltiplos projetos com nomes parecidos**: o Railway dá nomes aleatórios aos projetos (`perceptive-renewal`, `kind-inspiration`...) — fácil de perder o fio caso mais de um exista na conta. Conferir sempre o ID do projeto na URL do navegador (`railway.com/project/<id>`) contra o que a CLI reporta, se algo parecer inconsistente.
+- **CNAME no domínio raiz (apex) não é aceito pelo Registro.br**: tentar criar um registro CNAME com o campo "Nome" em branco (representando `seudominio.com.br` puro, sem subdomínio) falha com "o campo 'nome' é obrigatório" — é uma limitação real do protocolo DNS (CNAME não pode coexistir com os registros obrigatórios do apex, como NS/SOA), não um bug do painel. Solução: usar `www.seudominio.com.br` como endereço principal do frontend (CNAME normal, funciona igual a qualquer subdomínio) em vez do domínio raiz puro.
+- **Modo Básico do Registro.br (que tem a opção de redirecionamento de domínio) é incompatível com múltiplos registros CNAME/TXT**: ele exige no máximo 3 entradas no total, nenhum TXT, e nenhum CNAME com nome diferente de "www" — nosso setup (backend em `api.`, frontend em `www.`, mais os TXT de verificação do Railway) usa mais que isso. Habilitar o Modo Básico **remove automaticamente** as entradas em desacordo, quebrando o domínio do backend. Não habilitar se já tiver um CNAME de subdomínio diferente de "www" configurado.
+- **Ao adicionar um domínio customizado no Railway, confirme a "Target Port" que ele preenche sozinho**: no caso do frontend, o Railway preencheu automaticamente `8080` para o domínio customizado, enquanto o domínio padrão (`*.up.railway.app`) já estava correto em `80` (a porta real que o `nginx` do `frontend/Dockerfile` escuta). Isso causa `502 Bad Gateway` só no domínio customizado (o domínio padrão continua funcionando normalmente, o que ajuda a isolar que o problema é de roteamento, não do serviço em si). Edite a porta do domínio customizado para `80` manualmente se isso acontecer.
 
 ## Verificação
 
@@ -84,4 +87,9 @@ Abrir `https://<domínio do frontend>` num navegador e testar um formulário de 
 
 ## Domínio próprio
 
-Ainda não decidido (V1.0). Quando houver um domínio: Settings → Networking → Custom Domain em cada serviço (backend e frontend), apontar o DNS conforme instruído pelo próprio painel do Railway, e atualizar `FRONTEND_URL`/`VITE_API_URL` para os novos domínios.
+Configurado: `mil1utilidades.com.br` (Registro.br). Domínio raiz puro não é usado (limitação de CNAME no apex, ver `## Problemas reais encontrados`) — `www.` é o endereço principal do frontend.
+
+- **backend**: `api.mil1utilidades.com.br` — Settings → Networking → Custom Domain no serviço backend, seguindo o registro CNAME + TXT que o Railway indicar.
+- **frontend**: `www.mil1utilidades.com.br` — mesmo processo no serviço frontend. Depois de adicionar, **conferir a Target Port** (ver `## Problemas reais encontrados`) e atualizar `VITE_API_URL` (build argument) para `https://api.mil1utilidades.com.br/api/v1` — isso exige um rebuild completo do frontend, não só um restart.
+- Depois de configurar o domínio do frontend, **voltar ao backend e atualizar `FRONTEND_URL`** para `https://www.mil1utilidades.com.br` (senão o CORS bloqueia o site novo, mesmo com tudo resolvendo e respondendo `200` — só percebido testando uma requisição OPTIONS de verdade com o header `Origin` do domínio novo).
+- Domínio sem `www` (`mil1utilidades.com.br` puro) não redireciona para `www.` — decisão deliberada por enquanto (o recurso de redirecionamento do Registro.br exigiria remover o setup de DNS atual, ver `## Problemas reais encontrados`). Quem acessa sem `www` simplesmente não encontra o site.

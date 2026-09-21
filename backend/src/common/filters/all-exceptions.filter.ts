@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import type { Request, Response } from 'express';
 import { MulterError } from 'multer';
 
@@ -49,6 +50,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
     // originalUrl (não url) porque setGlobalPrefix monta um sub-router: request.url
     // fica relativo a esse mount point e perderia o prefixo /api/v1.
     const path = request.originalUrl ?? request.url;
+
+    // Só reporta ao Sentry (ADR-023) o que é de fato inesperado — um 400 de
+    // validação ou um 404 de "não encontrado" é comportamento normal da
+    // API, não um erro pra investigar. Sem SENTRY_DSN configurado, esta
+    // chamada é um no-op seguro (ver instrument.ts).
+    if (status >= HttpStatus.INTERNAL_SERVER_ERROR) {
+      Sentry.captureException(exception);
+    }
 
     this.logger.error(
       `${request.method} ${path} -> ${status}: ${exception instanceof Error ? exception.message : String(exception)}`,

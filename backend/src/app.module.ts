@@ -5,6 +5,7 @@ import type { MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { SentryModule } from '@sentry/nestjs/setup';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { HeavyJobModule } from './common/queue/heavy-job.module.js';
 import { AudioModule } from './modules/audio/audio.module.js';
@@ -19,6 +20,9 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
 
 @Module({
   imports: [
+    // Sem SENTRY_DSN (dev local, padrão), Sentry.init() nunca roda
+    // (instrument.ts) — este módulo vira essencialmente um no-op seguro.
+    SentryModule.forRoot(),
     ConfigModule.forRoot({
       isGlobal: true,
       // Mesmo .env compartilhado que o frontend usa (vite.config.ts / prisma7.config.ts).

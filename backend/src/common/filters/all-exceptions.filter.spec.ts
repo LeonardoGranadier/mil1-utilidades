@@ -1,7 +1,10 @@
 import type { ArgumentsHost } from '@nestjs/common';
-import { BadRequestException, HttpStatus } from '@nestjs/common';
+import { BadRequestException, HttpStatus, NotFoundException } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { MulterError } from 'multer';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
+
+vi.mock('@sentry/nestjs', () => ({ captureException: vi.fn() }));
 
 function createHost(): { host: ArgumentsHost; json: (body: unknown) => void; status: (code: number) => unknown } {
   const json = vi.fn();
@@ -21,6 +24,11 @@ function createHost(): { host: ArgumentsHost; json: (body: unknown) => void; sta
 
 describe('AllExceptionsFilter', () => {
   const filter = new AllExceptionsFilter();
+  const captureExceptionMock = vi.mocked(Sentry.captureException);
+
+  afterEach(() => {
+    captureExceptionMock.mockReset();
+  });
 
   it('formats an HttpException without leaking internals', () => {
     const { host, json, status } = createHost();
@@ -63,5 +71,32 @@ describe('AllExceptionsFilter', () => {
         message: 'Erro interno do servidor',
       }),
     );
+  });
+
+  describe('Sentry (ADR-023)', () => {
+    it('reports a genuine 500 to Sentry', () => {
+      const { host } = createHost();
+      const error = new Error('detalhe interno sensível');
+
+      filter.catch(error, host);
+
+      expect(captureExceptionMock).toHaveBeenCalledWith(error);
+    });
+
+    it('does NOT report an expected 400 (validation) to Sentry', () => {
+      const { host } = createHost();
+
+      filter.catch(new BadRequestException('campo inválido'), host);
+
+      expect(captureExceptionMock).not.toHaveBeenCalled();
+    });
+
+    it('does NOT report an expected 404 (not found) to Sentry', () => {
+      const { host } = createHost();
+
+      filter.catch(new NotFoundException('recurso não encontrado'), host);
+
+      expect(captureExceptionMock).not.toHaveBeenCalled();
+    });
   });
 });

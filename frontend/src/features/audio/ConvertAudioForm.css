@@ -20,12 +20,6 @@
   padding: 8px;
 }
 
-.convert-audio-form button {
-  padding: 8px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
 .convert-audio-form .hint {
   margin: 8px 0 0;
   font-size: 13px;

@@ -23,12 +23,6 @@
   box-sizing: border-box;
 }
 
-.transcribe-audio-form button {
-  padding: 8px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
 .transcribe-audio-form .error {
   color: #c0392b;
 }

@@ -15,12 +15,6 @@
   font: inherit;
 }
 
-.ocr-form button {
-  padding: 8px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
 .ocr-form .error {
   color: #c0392b;
 }

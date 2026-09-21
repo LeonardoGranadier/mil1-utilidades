@@ -15,12 +15,6 @@
   font: inherit;
 }
 
-.link-shortener button {
-  padding: 8px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
 .link-shortener .error {
   color: #c0392b;
 }

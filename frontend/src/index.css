@@ -43,6 +43,53 @@ code {
   font-family: ui-monospace, Consolas, monospace;
 }
 
+/* Botões de todo o site (os 12 formulários tinham essa mesma regra
+   duplicada, só sem cor — centralizado aqui). */
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  padding: 9px 16px;
+  transition: opacity 0.15s ease;
+}
+
+button:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Estiliza só o botão nativo "Escolher arquivo"/"Choose File" do input —
+   mais simples e mais confiável no mobile do que recriar uma zona de
+   arrastar-e-soltar (drag & drop não existe em telas de toque). */
+input[type='file'] {
+  font: inherit;
+  color: var(--text);
+}
+
+input[type='file']::file-selector-button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-h);
+  padding: 8px 14px;
+  margin-right: 10px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+input[type='file']::file-selector-button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* Rótulo associado ao input (acessibilidade — leitor de tela), mas fora da
    tela: o placeholder já cobre a dica visual, não precisa duplicar. */
 .sr-only {

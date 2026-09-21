@@ -21,12 +21,6 @@
   font: inherit;
 }
 
-.pdf-split-form button {
-  padding: 8px 14px;
-  font: inherit;
-  cursor: pointer;
-}
-
 .pdf-split-form .hint {
   margin: 8px 0 0;
   font-size: 13px;

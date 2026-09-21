@@ -17,10 +17,10 @@ import './App.css';
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
 
 const CATEGORIES = [
-  { id: 'links', label: 'Links' },
-  { id: 'imagens', label: 'Imagens' },
-  { id: 'pdf', label: 'PDF' },
-  { id: 'audio-video', label: 'Áudio e vídeo' },
+  { id: 'links', label: 'Links', icon: '🔗' },
+  { id: 'imagens', label: 'Imagens', icon: '🖼️' },
+  { id: 'pdf', label: 'PDF', icon: '📄' },
+  { id: 'audio-video', label: 'Áudio e vídeo', icon: '🎬' },
 ] as const;
 
 function App() {
@@ -46,23 +46,29 @@ function App() {
       <nav className="tool-nav" aria-label="Categorias de ferramentas">
         {CATEGORIES.map((category) => (
           <a key={category.id} href={`#${category.id}`}>
-            {category.label}
+            <span aria-hidden="true">{category.icon}</span> {category.label}
           </a>
         ))}
       </nav>
 
       <section className="tool-group" id="links">
-        <h2>Links</h2>
+        <h2>
+          <span aria-hidden="true">{CATEGORIES[0].icon}</span> Links
+        </h2>
         <LinkShortenerForm />
       </section>
 
       <section className="tool-group" id="imagens">
-        <h2>Imagens</h2>
+        <h2>
+          <span aria-hidden="true">{CATEGORIES[1].icon}</span> Imagens
+        </h2>
         <OcrForm />
       </section>
 
       <section className="tool-group" id="pdf">
-        <h2>PDF</h2>
+        <h2>
+          <span aria-hidden="true">{CATEGORIES[2].icon}</span> PDF
+        </h2>
         <PdfMergeForm />
         <PdfSelectPagesForm />
         <PdfSplitForm />
@@ -72,7 +78,9 @@ function App() {
       </section>
 
       <section className="tool-group" id="audio-video">
-        <h2>Áudio e vídeo</h2>
+        <h2>
+          <span aria-hidden="true">{CATEGORIES[3].icon}</span> Áudio e vídeo
+        </h2>
         <ExtractAudioForm />
         <ConvertVideoForm />
         <ConvertAudioForm />

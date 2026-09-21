@@ -106,21 +106,28 @@
 .page {
   max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
-  padding: 6svh 24px 64px;
+  padding: 0 24px 64px;
 }
 
 @media (max-width: 400px) {
   .page {
-    padding: 4svh 16px 48px;
+    padding: 0 16px 48px;
   }
 }
 
-.page header {
+.page-header {
   position: relative;
   text-align: center;
+  padding: 6svh 24px 0;
 }
 
-.page header h1 {
+@media (max-width: 400px) {
+  .page-header {
+    padding: 4svh 16px 0;
+  }
+}
+
+.page-header h1 {
   color: #fff;
   margin: 0;
   font-size: clamp(28px, 6vw, 40px);
@@ -150,32 +157,49 @@
    âncoras reais (href="#categoria/ferramenta") — o próprio navegador já
    cuida do botão "voltar"; o App só escuta "hashchange" pra atualizar
    qual card fica visível. Sticky, empilhadas, com fundo translúcido
-   escuro pra combinar com o cósmico e não deixar o conteúdo "vazando"
-   por baixo ao rolar. */
+   escuro pra combinar com o cósmico.
+
+   A barra em si é full-bleed (ocupa a tela inteira, fora de .page — ver
+   App.tsx) — presa à mesma largura máxima do conteúdo, sobrava como um
+   retângulo escuro "flutuando" cercado de fundo cósmico vazio dos dois
+   lados em monitor largo. Só o conteúdo (.nav-inner) fica centralizado
+   na mesma largura de .page, então visualmente as abas continuam
+   alinhadas com o resto — só o fundo escuro da barra é que agora
+   alcança as bordas da tela, como uma barra de ferramentas de verdade. */
 .category-nav,
 .tool-subnav {
   position: sticky;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  justify-content: center;
-  padding: 10px 0;
   background: rgba(21, 11, 36, 0.85);
   backdrop-filter: blur(6px);
 }
 
 .category-nav {
   top: 0;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .tool-subnav {
   top: 45px;
   z-index: 1;
-  margin-bottom: 24px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.nav-inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  max-width: clamp(640px, 68vw, 980px);
+  margin: 0 auto;
+  padding: 10px 24px;
+}
+
+@media (max-width: 400px) {
+  .nav-inner {
+    padding: 10px 16px;
+  }
 }
 
 .category-nav a,

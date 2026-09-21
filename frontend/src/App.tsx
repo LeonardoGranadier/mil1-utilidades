@@ -72,18 +72,23 @@ function App() {
       <div className="cosmic-bg" aria-hidden="true">
         <div className="cosmic-stars" />
       </div>
-      <main className="page">
-        <header>
-          <h1>Mil1 Utilidades</h1>
-          <p className="hero-tagline">Ferramentas rápidas de arquivo, sem cadastro.</p>
-          <p className={`api-status api-status--${apiState.phase}`}>
-            {apiState.phase === 'loading' && 'Conectando à API…'}
-            {apiState.phase === 'ok' && 'API online'}
-            {apiState.phase === 'error' && 'API indisponível'}
-          </p>
-        </header>
+      <header className="page-header">
+        <h1>Mil1 Utilidades</h1>
+        <p className="hero-tagline">Ferramentas rápidas de arquivo, sem cadastro.</p>
+        <p className={`api-status api-status--${apiState.phase}`}>
+          {apiState.phase === 'loading' && 'Conectando à API…'}
+          {apiState.phase === 'ok' && 'API online'}
+          {apiState.phase === 'error' && 'API indisponível'}
+        </p>
+      </header>
 
-        <nav className="category-nav" aria-label="Categorias de ferramentas">
+      {/* Barras de navegação full-bleed (largura inteira da tela) — em vez de
+          ficarem presas à mesma largura máxima do conteúdo, o que sobrava
+          como um retângulo escuro "flutuando" cercado de fundo cósmico vazio
+          dos dois lados em monitores largos. O conteúdo interno (.nav-inner)
+          continua centralizado na mesma largura de .page. */}
+      <nav className="category-nav" aria-label="Categorias de ferramentas">
+        <div className="nav-inner">
           {CATEGORIES.map((category) => {
             const hasDropdown = category.tools.length > 1;
             const isOpen = supportsHover && hasDropdown && openCategoryId === category.id;
@@ -127,10 +132,12 @@ function App() {
               </div>
             );
           })}
-        </nav>
+        </div>
+      </nav>
 
-        {!supportsHover && activeCategory.tools.length > 1 && (
-          <nav className="tool-subnav" aria-label={`Ferramentas de ${activeCategory.label}`}>
+      {!supportsHover && activeCategory.tools.length > 1 && (
+        <nav className="tool-subnav" aria-label={`Ferramentas de ${activeCategory.label}`}>
+          <div className="nav-inner">
             {activeCategory.tools.map((tool) => (
               <a
                 key={tool.id}
@@ -141,9 +148,11 @@ function App() {
                 {tool.label}
               </a>
             ))}
-          </nav>
-        )}
+          </div>
+        </nav>
+      )}
 
+      <main className="page">
         <section className="tool-spotlight" key={activeTool.id}>
           <div className="tool-spotlight-icon" aria-hidden="true">
             {activeTool.icon}

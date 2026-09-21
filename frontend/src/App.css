@@ -139,26 +139,41 @@
   color: #ff8a80;
 }
 
-/* Navegação por âncora entre categorias — sticky pra continuar acessível
-   rolando a página, já que não existe roteamento (uma página só). Fundo
-   translúcido escuro pra combinar com o cósmico e não deixar os cards
-   "vazando" por baixo enquanto ela fica grudada no topo. */
-.tool-nav {
+/* Duas camadas de abas: categoria (nível 1) e, dentro dela, ferramenta
+   (nível 2, só aparece se a categoria tiver mais de uma). Ambas viram
+   âncoras reais (href="#categoria/ferramenta") — o próprio navegador já
+   cuida do botão "voltar"; o App só escuta "hashchange" pra atualizar
+   qual card fica visível. Sticky, empilhadas, com fundo translúcido
+   escuro pra combinar com o cósmico e não deixar o conteúdo "vazando"
+   por baixo ao rolar. */
+.category-nav,
+.tool-subnav {
   position: sticky;
-  top: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: center;
   padding: 10px 0;
-  margin-bottom: 24px;
   background: rgba(21, 11, 36, 0.85);
   backdrop-filter: blur(6px);
+}
+
+.category-nav {
+  top: 0;
+  margin-bottom: 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-.tool-nav a {
+.tool-subnav {
+  top: 45px;
+  z-index: 1;
+  margin-bottom: 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.category-nav a,
+.tool-subnav a {
   color: #e6defa;
   text-decoration: none;
   font-size: 14px;
@@ -167,42 +182,62 @@
   border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.tool-nav a:hover,
-.tool-nav a:focus-visible {
+.tool-subnav a {
+  font-size: 13px;
+  padding: 5px 11px;
+}
+
+.category-nav a:hover,
+.category-nav a:focus-visible,
+.tool-subnav a:hover,
+.tool-subnav a:focus-visible {
   color: #fff;
   border-color: #c4b5fd;
 }
 
-.tool-group {
-  margin-top: 40px;
-  scroll-margin-top: 56px; /* não esconder o título atrás do .tool-nav sticky ao navegar por âncora */
-}
-
-.tool-group > h2 {
+.category-nav a.active,
+.tool-subnav a.active {
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
-  font-size: 20px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-  padding-bottom: 8px;
-  margin-bottom: 20px;
 }
 
-/* Cada formulário (<section class="xxx-form">) é filho direto do grupo —
-   estiliza todos de uma vez, sem precisar tocar nos 12 CSS individuais. */
-.tool-group > section {
+/* Só a ferramenta ativa fica visível — um card "em destaque", ícone +
+   subtítulo (registrados em tools.ts) por cima do formulário em si, que
+   continua exatamente como cada um dos 12 componentes já era (nenhum
+   deles foi alterado). */
+.tool-spotlight {
+  margin-top: 32px;
+  text-align: center;
+}
+
+.tool-spotlight-icon {
+  font-size: 40px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.tool-spotlight-subtitle {
+  margin: 0 0 20px;
+  color: #cbc2e0;
+  font-size: 14px;
+}
+
+.tool-spotlight > section {
+  max-width: 560px;
+  margin: 0 auto;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px 20px;
+  text-align: left;
 }
 
-.tool-group > section + section {
-  margin-top: 16px;
-}
-
-.tool-group > section > h3 {
+.tool-spotlight > section > h3 {
   color: var(--text-h);
-  font-size: 16px;
-  margin: 0 0 14px;
+  font-size: 20px;
+  text-align: center;
+  margin: 0 0 18px;
 }
 
 .page-footer {

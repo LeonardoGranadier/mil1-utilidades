@@ -1,36 +1,40 @@
 import { useEffect, useState } from 'react';
-import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
-import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
-import { OcrForm } from './features/images/OcrForm';
-import { LinkShortenerForm } from './features/links/LinkShortenerForm';
-import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
-import { PdfCompressForm } from './features/pdf/PdfCompressForm';
-import { PdfMergeForm } from './features/pdf/PdfMergeForm';
-import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
-import { PdfSplitForm } from './features/pdf/PdfSplitForm';
-import { PdfToImageForm } from './features/pdf/PdfToImageForm';
-import { ConvertVideoForm } from './features/video/ConvertVideoForm';
-import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { getHealth } from './services/health';
+import { CATEGORIES } from './tools';
 import './App.css';
 
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
+type ActiveTool = { categoryId: string; toolId: string };
 
-const CATEGORIES = [
-  { id: 'links', label: 'Links', icon: '🔗' },
-  { id: 'imagens', label: 'Imagens', icon: '🖼️' },
-  { id: 'pdf', label: 'PDF', icon: '📄' },
-  { id: 'audio-video', label: 'Áudio e vídeo', icon: '🎬' },
-] as const;
+function parseHash(): ActiveTool {
+  const [categoryId, toolId] = window.location.hash.replace(/^#/, '').split('/');
+  const category = CATEGORIES.find((c) => c.id === categoryId);
+  const tool = category?.tools.find((t) => t.id === toolId);
+  if (category && tool) return { categoryId: category.id, toolId: tool.id };
+  return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id };
+}
 
 function App() {
   const [apiState, setApiState] = useState<ApiState>({ phase: 'loading' });
+  const [active, setActive] = useState<ActiveTool>(parseHash);
 
   useEffect(() => {
     getHealth()
       .then(() => setApiState({ phase: 'ok' }))
       .catch(() => setApiState({ phase: 'error' }));
   }, []);
+
+  useEffect(() => {
+    function onHashChange() {
+      setActive(parseHash());
+    }
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const activeCategory = CATEGORIES.find((c) => c.id === active.categoryId) ?? CATEGORIES[0];
+  const activeTool = activeCategory.tools.find((t) => t.id === active.toolId) ?? activeCategory.tools[0];
+  const ActiveComponent = activeTool.Component;
 
   return (
     <>
@@ -48,48 +52,40 @@ function App() {
           </p>
         </header>
 
-        <nav className="tool-nav" aria-label="Categorias de ferramentas">
+        <nav className="category-nav" aria-label="Categorias de ferramentas">
           {CATEGORIES.map((category) => (
-            <a key={category.id} href={`#${category.id}`}>
+            <a
+              key={category.id}
+              href={`#${category.id}/${category.tools[0].id}`}
+              className={category.id === activeCategory.id ? 'active' : undefined}
+              aria-current={category.id === activeCategory.id ? 'true' : undefined}
+            >
               <span aria-hidden="true">{category.icon}</span> {category.label}
             </a>
           ))}
         </nav>
 
-        <section className="tool-group" id="links">
-          <h2>
-            <span aria-hidden="true">{CATEGORIES[0].icon}</span> Links
-          </h2>
-          <LinkShortenerForm />
-        </section>
+        {activeCategory.tools.length > 1 && (
+          <nav className="tool-subnav" aria-label={`Ferramentas de ${activeCategory.label}`}>
+            {activeCategory.tools.map((tool) => (
+              <a
+                key={tool.id}
+                href={`#${activeCategory.id}/${tool.id}`}
+                className={tool.id === activeTool.id ? 'active' : undefined}
+                aria-current={tool.id === activeTool.id ? 'true' : undefined}
+              >
+                {tool.label}
+              </a>
+            ))}
+          </nav>
+        )}
 
-        <section className="tool-group" id="imagens">
-          <h2>
-            <span aria-hidden="true">{CATEGORIES[1].icon}</span> Imagens
-          </h2>
-          <OcrForm />
-        </section>
-
-        <section className="tool-group" id="pdf">
-          <h2>
-            <span aria-hidden="true">{CATEGORIES[2].icon}</span> PDF
-          </h2>
-          <PdfMergeForm />
-          <PdfSelectPagesForm />
-          <PdfSplitForm />
-          <ImageToPdfForm />
-          <PdfToImageForm />
-          <PdfCompressForm />
-        </section>
-
-        <section className="tool-group" id="audio-video">
-          <h2>
-            <span aria-hidden="true">{CATEGORIES[3].icon}</span> Áudio e vídeo
-          </h2>
-          <ExtractAudioForm />
-          <ConvertVideoForm />
-          <ConvertAudioForm />
-          <TranscribeAudioForm />
+        <section className="tool-spotlight" key={activeTool.id}>
+          <div className="tool-spotlight-icon" aria-hidden="true">
+            {activeTool.icon}
+          </div>
+          <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
+          <ActiveComponent />
         </section>
 
         <footer className="page-footer">

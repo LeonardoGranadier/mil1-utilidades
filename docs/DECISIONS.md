@@ -24,5 +24,6 @@
 - ADR-022 — Railway como plataforma de hospedagem (V1.0).
 - ADR-023 — Sentry para rastreamento de erros.
 - ADR-024 — Licença MIT, política de privacidade e termos de uso.
+- ADR-025 — Navegação por ferramenta em destaque (abas de categoria + ferramenta, inspirada no Evernote).
 
 Novas decisões duradouras devem receber ADR.

@@ -71,53 +71,53 @@
 
 .hero-stars {
   background-size: 340px 260px;
-  background-image: radial-gradient(1.4px 1.4px at 8% 20%, #fff, transparent 60%),
-    radial-gradient(1.2px 1.2px at 22% 65%, #fff, transparent 60%),
-    radial-gradient(1.6px 1.6px at 38% 12%, #fff, transparent 60%),
-    radial-gradient(1px 1px at 52% 45%, #fff, transparent 60%);
+  background-image: radial-gradient(1.8px 1.8px at 8% 20%, #fff, transparent 60%),
+    radial-gradient(1.6px 1.6px at 22% 65%, #fff, transparent 60%),
+    radial-gradient(2px 2px at 38% 12%, #fff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 52% 45%, #fff, transparent 60%);
   animation:
-    hero-stars-drift-a 70s linear infinite alternate,
-    hero-stars-twinkle 4s ease-in-out infinite;
+    hero-stars-drift-a 16s ease-in-out infinite alternate,
+    hero-stars-twinkle 2.4s ease-in-out infinite;
 }
 
 .hero-stars::before {
   background-size: 300px 220px;
-  background-image: radial-gradient(1.3px 1.3px at 68% 78%, #fff, transparent 60%),
-    radial-gradient(1.5px 1.5px at 81% 30%, #fff, transparent 60%),
-    radial-gradient(1px 1px at 91% 60%, #fff, transparent 60%);
+  background-image: radial-gradient(1.7px 1.7px at 68% 78%, #fff, transparent 60%),
+    radial-gradient(1.9px 1.9px at 81% 30%, #fff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 91% 60%, #fff, transparent 60%);
   animation:
-    hero-stars-drift-b 90s linear infinite alternate,
-    hero-stars-twinkle 5.5s ease-in-out 0.8s infinite;
+    hero-stars-drift-b 20s ease-in-out infinite alternate,
+    hero-stars-twinkle 3.2s ease-in-out 0.6s infinite;
 }
 
 .hero-stars::after {
   background-size: 380px 300px;
-  background-image: radial-gradient(1.2px 1.2px at 12% 88%, #fff, transparent 60%),
-    radial-gradient(1.4px 1.4px at 45% 92%, #fff, transparent 60%),
-    radial-gradient(1px 1px at 74% 8%, #fff, transparent 60%);
+  background-image: radial-gradient(1.6px 1.6px at 12% 88%, #fff, transparent 60%),
+    radial-gradient(1.8px 1.8px at 45% 92%, #fff, transparent 60%),
+    radial-gradient(1.4px 1.4px at 74% 8%, #fff, transparent 60%);
   animation:
-    hero-stars-drift-c 80s linear infinite alternate,
-    hero-stars-twinkle 3.2s ease-in-out 1.6s infinite;
+    hero-stars-drift-c 18s ease-in-out infinite alternate,
+    hero-stars-twinkle 2s ease-in-out 1.2s infinite;
 }
 
 @keyframes hero-stars-drift-a {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-30px, -22px, 0); }
+  to { transform: translate3d(-70px, -46px, 0); }
 }
 
 @keyframes hero-stars-drift-b {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(26px, -30px, 0); }
+  to { transform: translate3d(55px, -60px, 0); }
 }
 
 @keyframes hero-stars-drift-c {
   from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-18px, 24px, 0); }
+  to { transform: translate3d(-40px, 50px, 0); }
 }
 
 @keyframes hero-stars-twinkle {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.8; }
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 1; }
 }
 
 /* Quem pediu menos movimento no SO não deve receber animação em loop. */

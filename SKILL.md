@@ -1778,7 +1778,8 @@ Possíveis ideias:
 - notificações;
 - object storage;
 - API pública;
-- mobile.
+- mobile;
+- IA para entendimento de conteúdo (vídeo/PDF/livro/página/áudio, resumo + chat com o conteúdo — ver §105 para o detalhe completo).
 
 Backlog não é compromisso.
 
@@ -1950,6 +1951,79 @@ Ajude a construir a próxima parte correta.
 Explique o que está sendo feito.
 
 Mantenha o projeto simples, seguro, modular e preparado para evoluir.
+
+---
+
+# 105. Ideia futura — IA para entendimento de conteúdo (não iniciada)
+
+Registrado a pedido do usuário (2026-09-21) para avaliação futura. **Nenhuma análise ou implementação foi iniciada** — nada aqui é compromisso, mesmo espírito do §94.
+
+## 105.1 Visão
+
+Ir além de "mais uma ferramenta de resumir texto": permitir que o usuário forneça um conteúdo qualquer e o sistema entenda, resuma e permita interagir com ele — "Envie um conteúdo e deixe a IA entender para você."
+
+## 105.2 Tipos de conteúdo e como cada um seria processado
+
+- **Vídeo por URL** — obter transcrição (quando tecnicamente e legalmente possível, ver §105.6), processar texto, identificar assuntos, gerar resumo, contexto, pontos importantes com timestamp (ex.: "03:42 — Introdução").
+- **PDF** — extrair texto, lidar com documentos longos, identificar capítulos/seções, resumo geral e por capítulo, conceitos importantes, explicação de termos.
+- **Livro/documento grande** — não mandar tudo de uma vez para a IA. Dividir em partes, identificar capítulos, processar por etapas, resumos intermediários → resumo geral, manter contexto entre capítulos (ver §105.5 sobre chunking/RAG).
+- **Página da internet** — extrair conteúdo relevante (não o HTML bruto), resumo, pontos principais, contexto, explicação simplificada.
+- **Áudio** — mesmo pipeline de transcrição que `audio/transcribe` já usa hoje (ADR-012/019/021), depois o mesmo processamento de texto acima.
+- **Texto colado diretamente** — processamento direto, sem etapa de extração.
+
+O sistema identificaria o tipo de entrada automaticamente e roteraria pro processador certo.
+
+## 105.3 Modos de interação (depois do processamento)
+
+- ⚡ **Resumo rápido** — entender rápido.
+- 📚 **Resumo detalhado** — estudar/compreender a fundo.
+- 🧠 **Explique para mim** — linguagem simples.
+- 📝 **Gere anotações** — notas organizadas.
+- 🎓 **Modo estudo** — perguntas, respostas, flashcards, quiz, pontos importantes.
+- ❓ **Pergunte ao conteúdo** — conversar com o vídeo/PDF/livro/áudio/página (chat com contexto do documento).
+
+Saída-tipo esperada pelo usuário: resumo rápido + principais pontos (bullets) + contexto (explicação pra situar o assunto) + momentos importantes (quando houver timeline, ex. vídeo) + campo de pergunta livre.
+
+## 105.4 Base de conhecimento pessoal (ideia, não decisão)
+
+Guardar o conteúdo já processado pra consulta posterior: "o que aquele PDF de semana passada dizia sobre X", comparar capítulos, buscar por assunto entre vários documentos já analisados. Avaliar se faz sentido usar (só na hora de projetar de verdade, não decidido agora): banco de dados para o conteúdo normalizado, embeddings + busca semântica, RAG, armazenamento de documento de origem, histórico de conversas por documento.
+
+Isso implica **contas de usuário** (hoje o site não tem, ver §36/§37) — o que sozinho já é uma decisão grande, anterior a qualquer parte de IA.
+
+## 105.5 Rascunho de arquitetura do usuário (a validar, não assumir como final)
+
+    Entrada de conteúdo → identificação do tipo → processador específico
+      (vídeo→transcrição, PDF→extração/OCR, livro→por capítulo,
+       página→extração, áudio→transcrição, texto→direto)
+    → normalização → divisão em chunks quando necessário
+    → processamento com IA → resumo + contexto + estrutura
+    → armazenamento → interface de consulta → chat com o conteúdo
+
+O usuário pediu explicitamente para **não assumir que é a melhor arquitetura** — reavaliar do zero quando for para implementar de verdade, aproveitando a stack já existente (NestJS + Prisma/Postgres + BullMQ/Redis + React) em vez de propor reconstrução.
+
+## 105.6 Restrições que já valem hoje e continuam valendo aqui
+
+- **§29 (Plataformas externas e direitos)** se aplica integralmente: nada de quebrar DRM, contornar paywall, burlar autenticação ou controles técnicos pra obter transcrição/conteúdo de vídeo. Precedente real: pedido de "baixador" de YouTube/Instagram/Facebook já foi recusado nesta mesma base (ver `docs/SECURITY.md`, seção Plataformas, 2026-09-21) — uma "transcrição automática de vídeo por URL" que dependa de raspar/baixar de plataformas de terceiros cai na mesma regra. Caminho aceitável: transcrição de arquivo que o próprio usuário envia (já existe, `audio/transcribe`), ou APIs oficiais de transcrição/legenda de uma plataforma, quando existirem e permitirem esse uso.
+- **Direitos autorais** (livros, artigos, páginas, vídeos protegidos): o usuário foi explícito — não projetar de forma que incentive pirataria ou redistribuição de conteúdo protegido. Resumo/anotação do que o usuário enviou é diferente de hospedar/redistribuir o conteúdo original.
+- **Segurança**: arquivo malicioso, URL perigosa (mesma checagem SSRF do encurtador, ADR-018), limite de tamanho, abuso de API, rate limiting, exclusão de arquivo depois de processar (mesmo padrão de todo o resto do site, ver §22), prompt injection vindo de documento/página (conteúdo de terceiro nunca deve virar instrução pro sistema).
+- **Overengineering (§62)**: RAG/embeddings/base de conhecimento pessoal são bem mais infraestrutura do que o site tem hoje (que não guarda nada do usuário além de um encurtador de link). Não implementar essa camada toda de uma vez "porque pode ser útil depois".
+
+## 105.7 Ordem de análise pedida pelo usuário, para quando isso for avaliado
+
+1. Analisar o site atual (estrutura, identidade visual, funcionalidades, stack) antes de propor qualquer coisa.
+2. Onde a nova área entraria na estrutura atual (`tools.ts`/categorias, ADR-025).
+3. UX/UI simples — não virar painel complexo.
+4. Arquitetura técnica completa (frontend, backend, processamento de arquivo/URL, transcrição, IA, banco, armazenamento, embeddings, RAG, filas, cache, autenticação se necessário).
+5. Comparar serviços externos (preço, qualidade, velocidade, limites, integração, escalabilidade) — não assumir o mais caro.
+6. Estimativa de custo por tipo de conteúdo (vídeo/PDF/livro/áudio/conversa) e como reduzir.
+7. Segurança (ver §105.6).
+8. Direitos autorais (ver §105.6).
+9. Roadmap em fases (o usuário sugeriu MVP com PDF+texto+resumo primeiro, URL/página/vídeo depois, chat+RAG depois, modo estudo/base de conhecimento por último — mas ajustar conforme a análise real, não seguir cego).
+10. Proposta concreta final, crítica — se alguma parte da ideia não fizer sentido técnico, for cara demais ou tiver alternativa melhor, dizer isso claramente em vez de só concordar.
+
+## 105.8 Status
+
+Ideia registrada. Análise e implementação **não iniciadas** — depende de decisão explícita do usuário pra começar, e mesmo assim começar pela análise (105.7, item 1), não direto pelo código.
 
 ---
 

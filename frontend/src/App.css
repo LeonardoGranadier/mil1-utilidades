@@ -97,8 +97,14 @@
   }
 }
 
+/* Largura fluida: em telas largas (monitor widescreen), 640px fixo
+   sobrava muita área vazia dos dois lados só com o fundo cósmico.
+   clamp() cresce com a tela até um teto (980px) — continua com folga
+   confortável de leitura, sem virar uma coluna full-bleed nem ficar
+   estreito demais no celular (onde o mínimo de 640px nunca entra em
+   jogo, já que a largura real do elemento vem de min(100%, max-width)). */
 .page {
-  max-width: 640px;
+  max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
   padding: 6svh 24px 64px;
 }
@@ -287,7 +293,7 @@
 }
 
 .tool-spotlight > section {
-  max-width: 560px;
+  max-width: 640px;
   margin: 0 auto;
   background: var(--surface);
   border: 1px solid var(--border);

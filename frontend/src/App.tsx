@@ -70,9 +70,7 @@ function App() {
       <header className="site-header">
         <div className="site-header-inner">
           <div className="site-brand">
-            <span className="site-logo" aria-hidden="true">
-              M1
-            </span>
+            <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
             <span className="site-title">Mil1 Utilidades</span>
           </div>
           <div className="site-header-right">

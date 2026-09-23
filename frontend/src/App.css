@@ -375,54 +375,58 @@
   box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);
 }
 
-/* Só a ferramenta ativa fica visível — título grande em destaque (ícone +
-   nome + subtítulo, registrados em tools.ts) acima de um card bem mais
-   espaçoso que antes, estilo referência enviada pelo usuário (zendocs):
-   página com "ar" de verdade em vez de um card compacto. O formulário em
-   si continua exatamente como cada um dos 18 componentes já era (nenhum
-   deles foi alterado) — só ganhou mais espaço ao redor. */
+/* Só a ferramenta ativa fica visível — título enorme em destaque (ícone +
+   nome, registrados em tools.ts) direto sobre o fundo cósmico, igual à
+   referência do usuário (zendocs): título grande, pouco texto entre ele
+   e a zona de upload, bem mais "ar" do que um card compacto. O painel
+   abaixo ocupa quase a largura inteira do conteúdo (mesmo max-width de
+   .page) em vez de um card estreito — lê como uma seção clara da página,
+   não como uma caixa flutuando por cima — mantendo o efeito "janela clara
+   sobre fundo escuro" já usado no resto do site (só ficou bem maior e com
+   borda/sombra bem mais discretas). O formulário em si continua
+   exatamente como cada um dos 18 componentes já era (nenhum deles foi
+   alterado) — só ganhou mais espaço ao redor. */
 .tool-spotlight {
-  margin-top: 56px;
+  margin-top: 72px;
   text-align: center;
 }
 
 @media (max-width: 640px) {
   .tool-spotlight {
-    margin-top: 36px;
+    margin-top: 40px;
   }
 }
 
 .tool-spotlight-icon {
   font-size: 52px;
   line-height: 1;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .tool-spotlight-title {
   color: #fff;
-  font-size: clamp(28px, 4vw, 38px);
+  font-size: clamp(32px, 5vw, 48px);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
 }
 
 .tool-spotlight-subtitle {
-  margin: 0 0 36px;
+  margin: 0 0 40px;
   color: #cbc2e0;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .tool-spotlight > section {
   position: relative;
-  max-width: clamp(640px, 74vw, 760px);
+  max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
   background: var(--surface);
-  border: 1px solid var(--border);
   border-radius: 20px;
-  padding: 48px 40px;
+  padding: 56px 64px;
   text-align: left;
-  box-shadow: 0 24px 64px rgba(9, 4, 20, 0.35);
+  box-shadow: 0 16px 40px rgba(9, 4, 20, 0.22);
 }
 
 @media (max-width: 640px) {

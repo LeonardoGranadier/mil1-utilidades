@@ -41,6 +41,13 @@ import { PdfSplitForm } from './features/pdf/PdfSplitForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
 import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
+import { AgeCalculatorForm } from './features/productivity/AgeCalculatorForm';
+import { BusinessDaysForm } from './features/productivity/BusinessDaysForm';
+import { CountdownForm } from './features/productivity/CountdownForm';
+import { DateDifferenceForm } from './features/productivity/DateDifferenceForm';
+import { PomodoroForm } from './features/productivity/PomodoroForm';
+import { StopwatchForm } from './features/productivity/StopwatchForm';
+import { UnitConverterForm } from './features/productivity/UnitConverterForm';
 import { BarcodeGeneratorForm } from './features/utils/BarcodeGeneratorForm';
 import { CepLookupForm } from './features/utils/CepLookupForm';
 import { CnpjLookupForm } from './features/utils/CnpjLookupForm';
@@ -512,6 +519,67 @@ export const CATEGORIES: Category[] = [
         icon: '🏦',
         subtitle: 'Simule parcelas fixas (Tabela Price) de um financiamento ou empréstimo.',
         Component: LoanAmortizationForm,
+      },
+    ],
+  },
+  {
+    id: 'produtividade',
+    label: 'Produtividade',
+    icon: '⏱️',
+    groups: [
+      { label: 'Temporizadores', toolIds: ['pomodoro', 'cronometro', 'contagem-regressiva'] },
+      { label: 'Datas', toolIds: ['diferenca-datas', 'calculadora-idade', 'dias-uteis'] },
+      { label: 'Conversões', toolIds: ['conversor-unidades'] },
+    ],
+    tools: [
+      {
+        id: 'pomodoro',
+        label: 'Pomodoro',
+        icon: '🍅',
+        subtitle: 'Alterne ciclos de foco e pausa com a técnica Pomodoro.',
+        Component: PomodoroForm,
+      },
+      {
+        id: 'cronometro',
+        label: 'Cronômetro',
+        icon: '⏱️',
+        subtitle: 'Conte o tempo decorrido, com pausar e zerar.',
+        Component: StopwatchForm,
+      },
+      {
+        id: 'contagem-regressiva',
+        label: 'Contagem regressiva',
+        icon: '⏳',
+        subtitle: 'Defina um tempo e acompanhe a contagem até zero.',
+        Component: CountdownForm,
+      },
+      {
+        id: 'diferenca-datas',
+        label: 'Diferença entre datas',
+        icon: '📅',
+        subtitle: 'Calcule quantos anos, meses e dias há entre duas datas.',
+        Component: DateDifferenceForm,
+      },
+      {
+        id: 'calculadora-idade',
+        label: 'Calculadora de idade',
+        icon: '🎂',
+        subtitle: 'Calcule a idade exata a partir da data de nascimento.',
+        Component: AgeCalculatorForm,
+      },
+      {
+        id: 'dias-uteis',
+        label: 'Dias úteis',
+        icon: '🗓️',
+        subtitle: 'Conte os dias úteis (não considera feriados) entre duas datas.',
+        Component: BusinessDaysForm,
+      },
+      {
+        id: 'conversor-unidades',
+        label: 'Conversor de unidades',
+        icon: '📏',
+        subtitle: 'Converta comprimento, peso, volume ou temperatura.',
+        Component: UnitConverterForm,
       },
     ],
   },

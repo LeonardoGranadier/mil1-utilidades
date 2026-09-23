@@ -2075,7 +2075,7 @@ Não são só técnicas — mudam o modelo do produto ou reabrem uma decisão j�
 
 ## 106.4 Status
 
-Prompt externo recebido e triado (2026-09-23). **Dev Tools implementado em 2026-09-23** — 10 ferramentas (ADR-034). **Matemática e Finanças implementado em 2026-09-23** — 8 ferramentas (ADR-035, consolidando financiamento/empréstimo/parcelas numa só ferramenta, e margem/markup/preço-de-venda em outra). Restam de §106.1: geradores adicionais (senha/Lorem Ipsum/cores), produtividade, busca global, favoritos/histórico local, PWA, 404 com busca — bons candidatos pra próxima rodada, mesmo padrão client-side já usado 5× agora (ADR-028/031/032/034/035). §106.2 continua exigindo conversa/decisão do usuário antes de qualquer código; §106.3 não entra no backlog do jeito que veio.
+Prompt externo recebido e triado (2026-09-23). **Dev Tools implementado** — 10 ferramentas (ADR-034). **Matemática e Finanças implementado** — 8 ferramentas (ADR-035, consolidando financiamento/empréstimo/parcelas numa só ferramenta, e margem/markup/preço-de-venda em outra). **Produtividade implementado** — 7 ferramentas (ADR-036: Pomodoro, cronômetro, contagem regressiva, diferença entre datas, calculadora de idade, dias úteis, conversor de unidades). Restam de §106.1: geradores adicionais (senha/Lorem Ipsum/cores), busca global de ferramentas, favoritos/histórico local, PWA, 404 com busca — bons candidatos pra próxima rodada, mesmo padrão client-side já usado 6× agora (ADR-028/031/032/034/035/036). §106.2 continua exigindo conversa/decisão do usuário antes de qualquer código; §106.3 não entra no backlog do jeito que veio.
 
 ---
 

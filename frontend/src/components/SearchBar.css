@@ -1,0 +1,106 @@
+.global-search {
+  position: relative;
+  min-width: 0;
+}
+
+.global-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font: inherit;
+  font-size: 13.5px;
+}
+
+.global-search input::placeholder {
+  color: #a89bc4;
+}
+
+.global-search input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* Some o "x" nativo do Chrome/Safari em input[type=search] — o próprio
+   componente já esvazia a busca ao selecionar um resultado. */
+.global-search input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+.global-search-results {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 5;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 320px;
+  overflow-y: auto;
+  border-radius: 12px;
+  background: #17102a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+}
+
+.global-search-results li + li {
+  margin-top: 2px;
+}
+
+.global-search-results a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: #e6defa;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.global-search-results a:hover,
+.global-search-results a.highlighted {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.global-search-result-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.global-search-result-text small {
+  color: #a89bc4;
+  font-size: 12px;
+}
+
+.global-search-empty {
+  padding: 10px;
+  color: #a89bc4;
+  font-size: 13.5px;
+}
+
+/* Instância do cabeçalho (telas largas) — some abaixo de 720px, mesma
+   quebra do .category-nav (vira o menu lateral, que já tem sua própria
+   busca dentro dele). */
+.global-search-desktop {
+  width: clamp(160px, 18vw, 240px);
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .global-search-desktop {
+    display: none;
+  }
+}
+
+/* Instância dentro do menu lateral (mobile) — o próprio .mobile-menu já
+   fica escondido acima de 720px, não precisa de media query aqui. */
+.mobile-menu-search {
+  padding: 8px 16px 4px;
+}

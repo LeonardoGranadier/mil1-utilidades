@@ -1,0 +1,123 @@
+import { useEffect, useRef, useState } from 'react';
+import { CATEGORIES } from '../tools';
+import { buildSearchIndex, searchTools, type SearchResult } from '../utils/toolSearch';
+import './SearchBar.css';
+
+// Construído uma vez — CATEGORIES é estático em tempo de execução, não
+// precisa recalcular a cada tecla digitada nem a cada instância do
+// componente (ele aparece 2x: cabeçalho desktop e menu lateral mobile).
+const SEARCH_INDEX = buildSearchIndex(CATEGORIES);
+
+interface SearchBarProps {
+  id: string;
+  onNavigate?: () => void;
+}
+
+/** Busca global de ferramentas — usada tanto no cabeçalho (telas largas)
+ * quanto dentro do menu lateral (telas estreitas, ver App.tsx). Navega
+ * mudando `window.location.hash`, mesmo mecanismo dos links de categoria
+ * (ADR-025) — o próprio App.tsx já escuta `hashchange`. */
+export function SearchBar({ id, onNavigate }: SearchBarProps) {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const results = query.trim() ? searchTools(SEARCH_INDEX, query) : [];
+
+  function handleQueryChange(value: string) {
+    setQuery(value);
+    setOpen(true);
+    setHighlightedIndex(0);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onClickOutside(event: MouseEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, [open]);
+
+  function handleSelect(result: SearchResult) {
+    window.location.hash = `${result.categoryId}/${result.tool.id}`;
+    setQuery('');
+    setOpen(false);
+    onNavigate?.();
+  }
+
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Escape') {
+      setOpen(false);
+      return;
+    }
+    if (!open || results.length === 0) return;
+
+    if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setHighlightedIndex((index) => Math.min(index + 1, results.length - 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setHighlightedIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      handleSelect(results[highlightedIndex]);
+    }
+  }
+
+  return (
+    <div className="global-search" ref={containerRef}>
+      <label htmlFor={id} className="sr-only">
+        Buscar ferramenta
+      </label>
+      <input
+        id={id}
+        type="search"
+        placeholder="Buscar ferramenta…"
+        autoComplete="off"
+        value={query}
+        onChange={(event) => handleQueryChange(event.target.value)}
+        onFocus={() => setOpen(true)}
+        onKeyDown={handleKeyDown}
+        role="combobox"
+        aria-expanded={open && results.length > 0}
+        aria-controls={`${id}-results`}
+      />
+
+      {open && query.trim() && (
+        <ul className="global-search-results" role="listbox" id={`${id}-results`}>
+          {results.length === 0 ? (
+            <li className="global-search-empty">Nenhuma ferramenta encontrada.</li>
+          ) : (
+            results.map((result, index) => (
+              <li key={`${result.categoryId}/${result.tool.id}`}>
+                <a
+                  href={`#${result.categoryId}/${result.tool.id}`}
+                  role="option"
+                  aria-selected={index === highlightedIndex}
+                  className={index === highlightedIndex ? 'highlighted' : undefined}
+                  onMouseEnter={() => setHighlightedIndex(index)}
+                  onClick={() => {
+                    setQuery('');
+                    setOpen(false);
+                    onNavigate?.();
+                  }}
+                >
+                  <span aria-hidden="true">{result.tool.icon}</span>
+                  <span className="global-search-result-text">
+                    <strong>{result.tool.label}</strong>
+                    <small>{result.categoryLabel}</small>
+                  </span>
+                </a>
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+import type { Category, Tool } from '../tools';
+
+export interface SearchableTool {
+  categoryId: string;
+  categoryLabel: string;
+  tool: Tool;
+}
+
+export interface SearchResult extends SearchableTool {
+  score: number;
+}
+
+const MAX_RESULTS = 8;
+
+/** Achata as categorias em uma lista plana de ferramentas pesquisáveis —
+ * construída uma vez (as categorias são estáticas em tempo de execução),
+ * não recalculada a cada tecla digitada. */
+export function buildSearchIndex(categories: Category[]): SearchableTool[] {
+  return categories.flatMap((category) => category.tools.map((tool) => ({ categoryId: category.id, categoryLabel: category.label, tool })));
+}
+
+/** Remove acentos e caixa — "codigo" precisa achar "código", sem exigir
+ * que o usuário digite o acento certo. */
+function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** Busca por substring com pontuação simples — nome exato > nome começa
+ * com > nome contém > categoria contém > subtítulo contém. Ordena pela
+ * pontuação e limita a `MAX_RESULTS`, para não despejar as 74 ferramentas
+ * na tela numa busca genérica demais. */
+export function searchTools(index: SearchableTool[], query: string): SearchResult[] {
+  const normalizedQuery = normalize(query);
+  if (!normalizedQuery) return [];
+
+  const results: SearchResult[] = [];
+  for (const item of index) {
+    const label = normalize(item.tool.label);
+    const category = normalize(item.categoryLabel);
+    const subtitle = normalize(item.tool.subtitle);
+
+    let score = 0;
+    if (label === normalizedQuery) score = 100;
+    else if (label.startsWith(normalizedQuery)) score = 80;
+    else if (label.includes(normalizedQuery)) score = 60;
+    else if (category.includes(normalizedQuery)) score = 40;
+    else if (subtitle.includes(normalizedQuery)) score = 20;
+
+    if (score > 0) results.push({ ...item, score });
+  }
+
+  return results.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS);
+}

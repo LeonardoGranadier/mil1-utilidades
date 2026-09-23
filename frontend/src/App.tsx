@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { DonateButton } from './components/DonateButton';
+import { SearchBar } from './components/SearchBar';
 import { getHealth } from './services/health';
 import { CATEGORIES, type Category, type Tool } from './tools';
 import './App.css';
@@ -217,6 +218,12 @@ function App() {
             })}
           </nav>
 
+          {/* Busca global (ADR-038) — some abaixo de 720px (ver SearchBar.css),
+              onde a instância dentro do menu lateral (abaixo) assume. */}
+          <div className="global-search-desktop">
+            <SearchBar id="global-search-desktop" />
+          </div>
+
           <div className="site-header-right">
             <span className={`api-status api-status--${apiState.phase}`}>
               <span className="api-status-dot" aria-hidden="true" />
@@ -255,6 +262,9 @@ function App() {
           <button type="button" className="mobile-menu-close" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)}>
             ✕
           </button>
+        </div>
+        <div className="mobile-menu-search">
+          <SearchBar id="global-search-mobile" onNavigate={() => setMobileMenuOpen(false)} />
         </div>
         <div className="mobile-menu-body">
           {CATEGORIES.map((category) => {

@@ -27,5 +27,6 @@
 - ADR-025 — Navegação por ferramenta em destaque (abas de categoria + ferramenta, inspirada no Evernote).
 - ADR-026 — CI no GitHub Actions (lint + testes unitários + build; e2e continua manual).
 - ADR-027 — heic-convert (WASM, sem binário de sistema) para converter HEIC → JPEG/PNG.
+- ADR-028 — Categoria "Utilitários": primeiras 5 ferramentas rodam 100% no navegador, sem backend.
 
 Novas decisões duradouras devem receber ADR.

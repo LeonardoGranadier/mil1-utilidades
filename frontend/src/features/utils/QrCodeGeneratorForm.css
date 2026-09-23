@@ -1,0 +1,29 @@
+.qrcode-generator-form {
+  text-align: left;
+}
+
+.qrcode-generator-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.qrcode-generator-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.qrcode-generator-form .result img {
+  display: block;
+  max-width: 240px;
+  width: 100%;
+  margin: 0 auto 12px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.qrcode-generator-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

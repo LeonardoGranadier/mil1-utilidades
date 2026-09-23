@@ -1,0 +1,29 @@
+.number-to-words-form {
+  text-align: left;
+}
+
+.number-to-words-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.number-to-words-form .result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.number-to-words-form .result p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--text-h);
+  text-transform: capitalize;
+}
+
+.number-to-words-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

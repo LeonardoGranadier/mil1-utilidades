@@ -15,6 +15,11 @@ import { PdfSplitForm } from './features/pdf/PdfSplitForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
 import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
+import { BarcodeGeneratorForm } from './features/utils/BarcodeGeneratorForm';
+import { CpfCnpjValidatorForm } from './features/utils/CpfCnpjValidatorForm';
+import { EmailValidatorForm } from './features/utils/EmailValidatorForm';
+import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
+import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 
@@ -201,6 +206,48 @@ export const CATEGORIES: Category[] = [
         icon: '📝',
         subtitle: 'Transforme um áudio em texto.',
         Component: TranscribeAudioForm,
+      },
+    ],
+  },
+  {
+    id: 'utilitarios',
+    label: 'Utilitários',
+    icon: '🛠️',
+    tools: [
+      {
+        id: 'validar-cpf-cnpj',
+        label: 'Validador de CPF e CNPJ',
+        icon: '✅',
+        subtitle: 'Confira se um CPF ou CNPJ é válido pelo dígito verificador.',
+        Component: CpfCnpjValidatorForm,
+      },
+      {
+        id: 'numero-por-extenso',
+        label: 'Número por extenso',
+        icon: '🔤',
+        subtitle: 'Converta um número ou valor em reais para texto por extenso.',
+        Component: NumberToWordsForm,
+      },
+      {
+        id: 'validar-email',
+        label: 'Validador de e-mail',
+        icon: '📧',
+        subtitle: 'Confira se um endereço de e-mail está no formato certo.',
+        Component: EmailValidatorForm,
+      },
+      {
+        id: 'codigo-de-barras',
+        label: 'Gerador de código de barras',
+        icon: '🏷️',
+        subtitle: 'Gere um código de barras a partir de um texto ou número.',
+        Component: BarcodeGeneratorForm,
+      },
+      {
+        id: 'qr-code',
+        label: 'Gerador de QR Code',
+        icon: '🔳',
+        subtitle: 'Gere um QR Code a partir de um texto ou link.',
+        Component: QrCodeGeneratorForm,
       },
     ],
   },

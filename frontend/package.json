@@ -13,6 +13,9 @@
     "test:cov": "vitest run --coverage"
   },
   "dependencies": {
+    "extenso": "^3.0.0",
+    "jsbarcode": "^3.12.3",
+    "qrcode": "^1.5.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
@@ -21,11 +24,14 @@
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
+    "@types/jsbarcode": "^3.11.4",
     "@types/node": "^24.13.3",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.0.1",
+    "canvas": "^3.2.3",
     "jsdom": "^30.1.0",
     "oxlint": "^1.81.0",
     "typescript": "~6.0.2",

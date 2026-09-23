@@ -1,0 +1,26 @@
+.email-validator-form {
+  text-align: left;
+}
+
+.email-validator-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.email-validator-form .result.valid {
+  background: rgba(34, 153, 84, 0.12);
+  color: #1f7a43;
+}
+
+.email-validator-form .result.invalid {
+  background: rgba(192, 57, 43, 0.1);
+  color: #c0392b;
+}
+
+.email-validator-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

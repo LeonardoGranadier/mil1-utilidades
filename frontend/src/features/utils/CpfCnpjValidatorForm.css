@@ -1,0 +1,40 @@
+.cpf-cnpj-validator-form {
+  text-align: left;
+}
+
+.cpf-cnpj-validator-form input[type='text'] {
+  font-size: 16px;
+  padding: 14px 16px;
+}
+
+.cpf-cnpj-validator-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.cpf-cnpj-validator-form .result {
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.cpf-cnpj-validator-form .result.valid {
+  background: rgba(34, 153, 84, 0.12);
+  color: #1f7a43;
+}
+
+.cpf-cnpj-validator-form .result.invalid {
+  background: rgba(192, 57, 43, 0.1);
+  color: #c0392b;
+}
+
+.cpf-cnpj-validator-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

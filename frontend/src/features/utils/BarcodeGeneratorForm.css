@@ -1,0 +1,28 @@
+.barcode-generator-form {
+  text-align: left;
+}
+
+.barcode-generator-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.barcode-generator-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.barcode-generator-form .result img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 8px;
+}
+
+.barcode-generator-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

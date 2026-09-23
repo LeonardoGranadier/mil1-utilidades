@@ -55,3 +55,14 @@ export function searchTools(index: SearchableTool[], query: string): SearchResul
 
   return results.sort((a, b) => b.score - a.score).slice(0, MAX_RESULTS);
 }
+
+/** Resolve um ID salvo ("categoriaId/ferramentaId" — favoritos/histórico)
+ * de volta pra ferramenta + categoria reais. `null` quando a ferramenta
+ * não existe mais (ex.: renomeada/removida desde que foi salva). */
+export function resolveToolRef(categories: Category[], id: string): SearchableTool | null {
+  const [categoryId, toolId] = id.split('/');
+  const category = categories.find((c) => c.id === categoryId);
+  const tool = category?.tools.find((t) => t.id === toolId);
+  if (!category || !tool) return null;
+  return { categoryId: category.id, categoryLabel: category.label, tool };
+}

@@ -1,4 +1,5 @@
-import { searchTools, type SearchableTool } from './toolSearch';
+import type { Category } from '../tools';
+import { resolveToolRef, searchTools, type SearchableTool } from './toolSearch';
 
 function tool(id: string, label: string, subtitle: string): SearchableTool['tool'] {
   return { id, label, icon: '🔧', subtitle, Component: () => null };
@@ -69,5 +70,28 @@ describe('searchTools', () => {
 
   it('returns no results when nothing matches', () => {
     expect(searchTools(INDEX, 'xyzxyzxyz')).toEqual([]);
+  });
+});
+
+describe('resolveToolRef', () => {
+  const CATEGORIES: Category[] = [
+    { id: 'pdf', label: 'PDF', icon: '📄', tools: [tool('comprimir', 'Comprimir PDF', 'Reduza o tamanho do arquivo PDF.')] },
+  ];
+
+  it('resolves a valid "categoryId/toolId" into the tool and category', () => {
+    const result = resolveToolRef(CATEGORIES, 'pdf/comprimir');
+    expect(result).toEqual({ categoryId: 'pdf', categoryLabel: 'PDF', tool: expect.objectContaining({ id: 'comprimir' }) });
+  });
+
+  it('returns null for an unknown category', () => {
+    expect(resolveToolRef(CATEGORIES, 'nope/comprimir')).toBeNull();
+  });
+
+  it('returns null for an unknown tool within a known category', () => {
+    expect(resolveToolRef(CATEGORIES, 'pdf/nope')).toBeNull();
+  });
+
+  it('returns null for a malformed id', () => {
+    expect(resolveToolRef(CATEGORIES, 'not-a-valid-id')).toBeNull();
   });
 });

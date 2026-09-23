@@ -1,6 +1,11 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { DonateButton } from './components/DonateButton';
+import { FavoritesPanel } from './components/FavoritesPanel';
+import { FavoriteToggleButton } from './components/FavoriteToggleButton';
+import { HistoryPanel } from './components/HistoryPanel';
 import { SearchBar } from './components/SearchBar';
+import { useFavorites } from './hooks/useFavorites';
+import { useHistory } from './hooks/useHistory';
 import { getHealth } from './services/health';
 import { CATEGORIES, type Category, type Tool } from './tools';
 import './App.css';
@@ -38,6 +43,8 @@ function App() {
   const navRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileExpandedCategoryId, setMobileExpandedCategoryId] = useState<string | null>(null);
+  const { favorites, isFavorite, toggle: toggleFavorite } = useFavorites();
+  const { history, record: recordVisit, clear: clearHistory } = useHistory();
 
   useEffect(() => {
     getHealth()
@@ -95,6 +102,13 @@ function App() {
 
   const activeCategory = CATEGORIES.find((c) => c.id === active.categoryId) ?? CATEGORIES[0];
   const activeTool = activeCategory.tools.find((t) => t.id === active.toolId) ?? activeCategory.tools[0];
+  const activeId = `${activeCategory.id}/${activeTool.id}`;
+
+  // Registra a visita no histórico (ADR-039) — toda vez que a ferramenta
+  // ativa muda, inclusive na carga inicial da página.
+  useEffect(() => {
+    recordVisit(activeId);
+  }, [activeId, recordVisit]);
   const ActiveComponent = activeTool.Component;
 
   return (
@@ -225,6 +239,12 @@ function App() {
           </div>
 
           <div className="site-header-right">
+            {/* Favoritos/Histórico (ADR-039) — some abaixo de 720px junto com
+                a busca desktop; ambos também vivem dentro do menu lateral. */}
+            <div className="header-panels-desktop">
+              <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} />
+              <HistoryPanel history={history} onClear={clearHistory} />
+            </div>
             <span className={`api-status api-status--${apiState.phase}`}>
               <span className="api-status-dot" aria-hidden="true" />
               {apiState.phase === 'loading' && 'Conectando…'}
@@ -265,6 +285,10 @@ function App() {
         </div>
         <div className="mobile-menu-search">
           <SearchBar id="global-search-mobile" onNavigate={() => setMobileMenuOpen(false)} />
+        </div>
+        <div className="mobile-menu-panels">
+          <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} onNavigate={() => setMobileMenuOpen(false)} />
+          <HistoryPanel history={history} onClear={clearHistory} onNavigate={() => setMobileMenuOpen(false)} />
         </div>
         <div className="mobile-menu-body">
           {CATEGORIES.map((category) => {
@@ -333,7 +357,10 @@ function App() {
           <div className="tool-spotlight-icon" aria-hidden="true">
             {activeTool.icon}
           </div>
-          <h1 className="tool-spotlight-title">{activeTool.label}</h1>
+          <h1 className="tool-spotlight-title">
+            {activeTool.label}
+            <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
+          </h1>
           <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
           {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
               ADR-031) — as outras 29 ferramentas renderizam na hora, sem

@@ -1,0 +1,26 @@
+.favorite-toggle-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 8px;
+  border: none;
+  border-radius: 999px;
+  background: none;
+  color: #a89bc4;
+  font-size: 24px;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.favorite-toggle-button:hover,
+.favorite-toggle-button:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.favorite-toggle-button.active {
+  color: #ffd166;
+}

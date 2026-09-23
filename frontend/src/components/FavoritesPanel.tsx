@@ -1,0 +1,94 @@
+import { useEffect, useRef, useState } from 'react';
+import { CATEGORIES } from '../tools';
+import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
+import './HeaderPanels.css';
+
+interface FavoritesPanelProps {
+  favorites: string[];
+  onToggle: (id: string) => void;
+  onNavigate?: () => void;
+}
+
+/** Painel do cabeçalho (ícone ⭐) com a lista de ferramentas favoritadas —
+ * o estado em si (`favorites`) vive no `App.tsx` (`useFavorites`), esse
+ * componente só exibe e navega. Mesmo padrão de abrir/fechar do
+ * `SearchBar` (clique fora, Esc). */
+export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPanelProps) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+
+    function onClickOutside(event: MouseEvent) {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  const resolved = favorites
+    .map((id) => resolveToolRef(CATEGORIES, id))
+    .filter((ref): ref is SearchableTool => ref !== null);
+
+  return (
+    <div className="header-panel" ref={containerRef}>
+      <button
+        type="button"
+        className="header-panel-trigger"
+        aria-haspopup="true"
+        aria-expanded={open}
+        aria-label="Favoritos"
+        onClick={() => setOpen((value) => !value)}
+      >
+        ⭐{favorites.length > 0 && <span className="header-panel-badge">{favorites.length}</span>}
+      </button>
+
+      {open && (
+        <div className="header-panel-dropdown">
+          <h4>Favoritos</h4>
+          {resolved.length === 0 ? (
+            <p className="header-panel-empty">
+              Nenhum favorito ainda. Clique na estrela ao lado do título de uma ferramenta pra adicionar.
+            </p>
+          ) : (
+            <ul>
+              {resolved.map((ref) => (
+                <li key={`${ref.categoryId}/${ref.tool.id}`}>
+                  <a
+                    href={`#${ref.categoryId}/${ref.tool.id}`}
+                    onClick={() => {
+                      setOpen(false);
+                      onNavigate?.();
+                    }}
+                  >
+                    <span aria-hidden="true">{ref.tool.icon}</span>
+                    <span className="header-panel-item-text">
+                      <strong>{ref.tool.label}</strong>
+                      <small>{ref.categoryLabel}</small>
+                    </span>
+                  </a>
+                  <button
+                    type="button"
+                    className="header-panel-remove"
+                    aria-label={`Remover ${ref.tool.label} dos favoritos`}
+                    onClick={() => onToggle(`${ref.categoryId}/${ref.tool.id}`)}
+                  >
+                    ✕
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

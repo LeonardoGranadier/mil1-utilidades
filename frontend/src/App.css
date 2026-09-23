@@ -585,6 +585,12 @@
   font-size: 15px;
 }
 
+.tool-loading {
+  margin: 0;
+  color: var(--text);
+  text-align: center;
+}
+
 .tool-spotlight > section {
   position: relative;
   max-width: clamp(640px, 68vw, 980px);

@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
 import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
 import { HeicToImageForm } from './features/images/HeicToImageForm';
@@ -28,6 +28,15 @@ import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
+
+// `@faker-js/faker` puxa o locale `en` como fallback (parte de como o
+// faker compõe locales — inevitável, não é um jeito errado de importar),
+// somando ~170KB gziped ao bundle. Carregado sob demanda (só quando o
+// usuário abre esta ferramenta específica) em vez de custar isso pra
+// todo mundo que visita qualquer outra ferramenta do site. Ver ADR-031.
+const GeneratePersonForm = lazy(() =>
+  import('./features/utils/GeneratePersonForm').then((module) => ({ default: module.GeneratePersonForm })),
+);
 
 export type Tool = {
   id: string;
@@ -224,6 +233,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Geradores', toolIds: ['numero-por-extenso', 'codigo-de-barras', 'qr-code'] },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
+      { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
     ],
     tools: [
       {
@@ -302,6 +312,13 @@ export const CATEGORIES: Category[] = [
         icon: '🌐',
         subtitle: 'Veja a localização aproximada de um endereço IP.',
         Component: IpLookupForm,
+      },
+      {
+        id: 'gerador-pessoas',
+        label: 'Gerador de pessoas',
+        icon: '🧑',
+        subtitle: 'Gere dados fictícios de uma pessoa para teste (nome, CPF, endereço etc.).',
+        Component: GeneratePersonForm,
       },
     ],
   },

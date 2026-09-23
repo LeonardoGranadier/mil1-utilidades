@@ -30,5 +30,6 @@
 - ADR-028 — Categoria "Utilitários": primeiras 5 ferramentas rodam 100% no navegador, sem backend.
 - ADR-029 — BrasilAPI (proxied pelo backend) para CEP, CNPJ, feriados nacionais e tabela FIPE.
 - ADR-030 — Frankfurter (câmbio) e ipwho.is (IP) para Conversor de Moedas e Localizador de IP.
+- ADR-031 — Gerador de Pessoas (@faker-js/faker); primeira ferramenta do site com carregamento sob demanda.
 
 Novas decisões duradouras devem receber ADR.

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { DonateButton } from './components/DonateButton';
 import { getHealth } from './services/health';
 import { CATEGORIES, type Category, type Tool } from './tools';
@@ -325,7 +325,12 @@ function App() {
           </div>
           <h1 className="tool-spotlight-title">{activeTool.label}</h1>
           <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
-          <ActiveComponent />
+          {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
+              ADR-031) — as outras 29 ferramentas renderizam na hora, sem
+              nenhum estado de carregamento visível. */}
+          <Suspense fallback={<p className="tool-loading">Carregando…</p>}>
+            <ActiveComponent />
+          </Suspense>
         </section>
 
         <footer className="page-footer">

@@ -1,0 +1,45 @@
+.generate-person-form {
+  text-align: left;
+}
+
+.generate-person-form .result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.generate-person-form .nome {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.generate-person-form dl {
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+}
+
+.generate-person-form dt {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.generate-person-form dd {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 14px;
+}
+
+.generate-person-form .result button {
+  width: 100%;
+}
+
+.generate-person-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

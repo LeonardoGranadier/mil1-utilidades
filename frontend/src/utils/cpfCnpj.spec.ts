@@ -1,4 +1,4 @@
-import { formatCnpj, formatCpf, validateCnpj, validateCpf, validateCpfOrCnpj } from './cpfCnpj';
+import { formatCnpj, formatCpf, generateFakeCpf, validateCnpj, validateCpf, validateCpfOrCnpj } from './cpfCnpj';
 
 describe('validateCpf', () => {
   it('accepts a valid CPF (digits calculated from the official mod-11 algorithm)', () => {
@@ -76,5 +76,15 @@ describe('validateCpfOrCnpj', () => {
     const result = validateCpfOrCnpj('123');
     expect(result.kind).toBeNull();
     expect(result.valid).toBe(false);
+  });
+});
+
+describe('generateFakeCpf', () => {
+  it('always generates an 11-digit string that passes validateCpf (repeated to catch flakiness from randomness)', () => {
+    for (let i = 0; i < 50; i++) {
+      const cpf = generateFakeCpf();
+      expect(cpf).toHaveLength(11);
+      expect(validateCpf(cpf)).toBe(true);
+    }
   });
 });

@@ -61,6 +61,21 @@ export function formatCnpj(digits: string): string {
   return digits.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
 }
 
+/** Gera um CPF **fictício**, mas com dígito verificador matematicamente
+ * válido (mesmo algoritmo de `validateCpf`) — para o Gerador de Pessoas
+ * (dados de teste). Os 9 primeiros dígitos são aleatórios; nunca checado
+ * contra uma lista real, então um CPF gerado pode coincidir com um de
+ * verdade só por acaso estatístico (chance desprezível, ~1 em 10⁹) —
+ * mesmo risco que qualquer gerador desse tipo já aceita.
+ */
+export function generateFakeCpf(): string {
+  const base = Array.from({ length: 9 }, () => Math.floor(Math.random() * 10)).join('');
+  const firstCheck = checkDigit(base, [10, 9, 8, 7, 6, 5, 4, 3, 2]);
+  const withFirst = base + firstCheck;
+  const secondCheck = checkDigit(withFirst, [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+  return withFirst + secondCheck;
+}
+
 /** Detecta CPF (11 dígitos) vs CNPJ (14 dígitos) pelo tamanho, único jeito
  * confiável sem contexto adicional (mesma convenção que sites como o da
  * Receita Federal usam). Qualquer outro tamanho não é nenhum dos dois. */

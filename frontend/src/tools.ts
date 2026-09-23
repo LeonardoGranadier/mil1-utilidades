@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
 import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
+import { HeicToImageForm } from './features/images/HeicToImageForm';
 import { OcrForm } from './features/images/OcrForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
@@ -68,6 +69,13 @@ export const CATEGORIES: Category[] = [
         icon: '🖼️',
         subtitle: 'Extraia o texto de uma imagem automaticamente.',
         Component: OcrForm,
+      },
+      {
+        id: 'heic-para-imagem',
+        label: 'HEIC → JPEG/PNG',
+        icon: '📱',
+        subtitle: 'Converta fotos de iPhone (HEIC) para JPEG ou PNG.',
+        Component: HeicToImageForm,
       },
     ],
   },

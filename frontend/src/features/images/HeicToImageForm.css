@@ -1,0 +1,32 @@
+.heic-to-image-form {
+  text-align: left;
+}
+
+.heic-to-image-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.heic-to-image-form .hint {
+  margin: 8px 0 0;
+  color: var(--muted, #6b7280);
+  font-size: 0.9em;
+}
+
+.heic-to-image-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.heic-to-image-form .result {
+  margin-top: 12px;
+}
+
+.heic-to-image-form .result img {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--border, #e5e4e7);
+  margin-bottom: 8px;
+}

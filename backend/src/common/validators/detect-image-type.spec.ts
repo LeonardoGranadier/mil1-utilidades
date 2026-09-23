@@ -22,6 +22,38 @@ describe('detectImageType', () => {
     expect(detectImageType(buffer)).toBe('image/webp');
   });
 
+  it('detects a HEIC by its ftyp box and major brand', () => {
+    const buffer = Buffer.concat([
+      bytes(0x00, 0x00, 0x00, 0x18), // tamanho da caixa (irrelevante para o teste)
+      bytes(0x66, 0x74, 0x79, 0x70), // "ftyp"
+      bytes(0x68, 0x65, 0x69, 0x63), // "heic" (major brand)
+      bytes(0x00, 0x00, 0x00, 0x00),
+    ]);
+    expect(detectImageType(buffer)).toBe('image/heic');
+  });
+
+  it('returns null for a generic HEIF file that is not specifically HEIC (major brand "mif1", no compatible brands)', () => {
+    const buffer = Buffer.concat([
+      bytes(0x00, 0x00, 0x00, 0x18),
+      bytes(0x66, 0x74, 0x79, 0x70), // "ftyp"
+      bytes(0x6d, 0x69, 0x66, 0x31), // "mif1" — HEIF genérico, não HEIC especificamente
+    ]);
+    expect(detectImageType(buffer)).toBeNull();
+  });
+
+  it('detects a HEIC whose major brand is the generic "mif1" but lists "heic" as a compatible brand (real-world case: libheif\'s own example.heic)', () => {
+    const buffer = Buffer.concat([
+      bytes(0x00, 0x00, 0x00, 0x1c), // tamanho da caixa: 28 bytes
+      bytes(0x66, 0x74, 0x79, 0x70), // "ftyp"
+      bytes(0x6d, 0x69, 0x66, 0x31), // major brand: "mif1" (genérico)
+      bytes(0x00, 0x00, 0x00, 0x00), // minor version
+      bytes(0x6d, 0x69, 0x66, 0x31), // compatible brand: "mif1"
+      bytes(0x68, 0x65, 0x69, 0x63), // compatible brand: "heic"
+      bytes(0x68, 0x65, 0x76, 0x63), // compatible brand: "hevc"
+    ]);
+    expect(detectImageType(buffer)).toBe('image/heic');
+  });
+
   it('returns null for a plain text file, even if it were renamed to .png', () => {
     expect(detectImageType(Buffer.from('não sou uma imagem', 'utf-8'))).toBeNull();
   });

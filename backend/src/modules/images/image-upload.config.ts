@@ -21,3 +21,12 @@ export function createImageParseFilePipe(): ParseFilePipe {
     ],
   });
 }
+
+export function createHeicParseFilePipe(): ParseFilePipe {
+  return new ParseFilePipe({
+    validators: [
+      new MaxFileSizeValidator({ maxSize: MAX_IMAGE_UPLOAD_BYTES }),
+      new ImageSignatureValidator({ allowed: ['image/heic'] }),
+    ],
+  });
+}

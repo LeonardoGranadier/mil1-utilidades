@@ -1,0 +1,44 @@
+.color-palette-form {
+  text-align: left;
+}
+
+.color-palette-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.color-palette-form .result {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.color-palette-form .swatch {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.color-palette-form .swatch-color {
+  display: block;
+  height: 56px;
+}
+
+.color-palette-form .swatch-label {
+  padding: 8px;
+  font-size: 12.5px;
+  color: var(--text-h);
+  text-align: center;
+}
+
+.color-palette-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

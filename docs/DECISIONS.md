@@ -31,5 +31,6 @@
 - ADR-029 — BrasilAPI (proxied pelo backend) para CEP, CNPJ, feriados nacionais e tabela FIPE.
 - ADR-030 — Frankfurter (câmbio) e ipwho.is (IP) para Conversor de Moedas e Localizador de IP.
 - ADR-031 — Gerador de Pessoas (@faker-js/faker); primeira ferramenta do site com carregamento sob demanda.
+- ADR-032 — 6 ferramentas novas de edição de imagem (redimensionar, girar/espelhar, cortar, marca d'água, paleta de cores, converter/comprimir), 100% client-side.
 
 Novas decisões duradouras devem receber ADR.

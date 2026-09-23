@@ -1,0 +1,61 @@
+.resize-image-form {
+  text-align: left;
+}
+
+.resize-image-form .original-size {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.resize-image-form .dimensions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.resize-image-form .dimensions > div {
+  flex: 1;
+}
+
+.resize-image-form .dimensions-x {
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.resize-image-form .keep-ratio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.resize-image-form .keep-ratio input {
+  width: auto;
+}
+
+.resize-image-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.resize-image-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.resize-image-form .result img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.resize-image-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

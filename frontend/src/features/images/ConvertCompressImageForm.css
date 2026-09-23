@@ -1,0 +1,46 @@
+.convert-compress-image-form {
+  text-align: left;
+}
+
+.convert-compress-image-form .quality-field {
+  display: block;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.convert-compress-image-form .quality-field input {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.convert-compress-image-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.convert-compress-image-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.convert-compress-image-form .result img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.convert-compress-image-form .reduction {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.convert-compress-image-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

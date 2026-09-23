@@ -1,0 +1,28 @@
+.image-watermark-form {
+  text-align: left;
+}
+
+.image-watermark-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.image-watermark-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.image-watermark-form .result img {
+  display: block;
+  max-width: 100%;
+  max-height: 320px;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.image-watermark-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

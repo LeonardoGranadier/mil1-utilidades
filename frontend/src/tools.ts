@@ -1,8 +1,14 @@
 import { lazy, type ComponentType } from 'react';
 import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
 import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
+import { ColorPaletteForm } from './features/images/ColorPaletteForm';
+import { ConvertCompressImageForm } from './features/images/ConvertCompressImageForm';
+import { CropImageForm } from './features/images/CropImageForm';
 import { HeicToImageForm } from './features/images/HeicToImageForm';
+import { ImageWatermarkForm } from './features/images/ImageWatermarkForm';
 import { OcrForm } from './features/images/OcrForm';
+import { ResizeImageForm } from './features/images/ResizeImageForm';
+import { RotateFlipImageForm } from './features/images/RotateFlipImageForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
 import { PdfCompressForm } from './features/pdf/PdfCompressForm';
@@ -82,6 +88,11 @@ export const CATEGORIES: Category[] = [
     id: 'imagens',
     label: 'Imagens',
     icon: '🖼️',
+    groups: [
+      { label: 'Converter', toolIds: ['heic-para-imagem', 'converter-comprimir-imagem'] },
+      { label: 'Editar', toolIds: ['redimensionar-imagem', 'girar-espelhar-imagem', 'cortar-imagem', 'marca-dagua-imagem'] },
+      { label: 'Extrair', toolIds: ['ocr', 'paleta-de-cores'] },
+    ],
     tools: [
       {
         id: 'ocr',
@@ -96,6 +107,48 @@ export const CATEGORIES: Category[] = [
         icon: '📱',
         subtitle: 'Converta fotos de iPhone (HEIC) para JPEG ou PNG.',
         Component: HeicToImageForm,
+      },
+      {
+        id: 'redimensionar-imagem',
+        label: 'Redimensionar imagem',
+        icon: '📐',
+        subtitle: 'Mude a largura e altura de uma imagem.',
+        Component: ResizeImageForm,
+      },
+      {
+        id: 'girar-espelhar-imagem',
+        label: 'Girar/espelhar imagem',
+        icon: '🔄',
+        subtitle: 'Gire ou espelhe uma imagem.',
+        Component: RotateFlipImageForm,
+      },
+      {
+        id: 'cortar-imagem',
+        label: 'Cortar imagem',
+        icon: '✂️',
+        subtitle: 'Recorte uma área específica de uma imagem.',
+        Component: CropImageForm,
+      },
+      {
+        id: 'marca-dagua-imagem',
+        label: "Marca d'água em imagem",
+        icon: '💧',
+        subtitle: "Adicione uma marca d'água de texto numa imagem.",
+        Component: ImageWatermarkForm,
+      },
+      {
+        id: 'paleta-de-cores',
+        label: 'Paleta de cores',
+        icon: '🎨',
+        subtitle: 'Extraia as cores predominantes de uma imagem.',
+        Component: ColorPaletteForm,
+      },
+      {
+        id: 'converter-comprimir-imagem',
+        label: 'Converter/comprimir imagem',
+        icon: '🗜️',
+        subtitle: 'Troque o formato (JPEG/PNG/WebP) e reduza o tamanho do arquivo.',
+        Component: ConvertCompressImageForm,
       },
     ],
   },

@@ -13,6 +13,7 @@ import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
 import { PdfModule } from './modules/pdf/pdf.module.js';
+import { UtilitiesModule } from './modules/utilities/utilities.module.js';
 import { VideoModule } from './modules/video/video.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 
@@ -48,6 +49,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     PdfModule,
     VideoModule,
     AudioModule,
+    UtilitiesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

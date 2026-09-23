@@ -16,8 +16,12 @@ import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
 import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
 import { BarcodeGeneratorForm } from './features/utils/BarcodeGeneratorForm';
+import { CepLookupForm } from './features/utils/CepLookupForm';
+import { CnpjLookupForm } from './features/utils/CnpjLookupForm';
 import { CpfCnpjValidatorForm } from './features/utils/CpfCnpjValidatorForm';
 import { EmailValidatorForm } from './features/utils/EmailValidatorForm';
+import { FeriadosForm } from './features/utils/FeriadosForm';
+import { FipeLookupForm } from './features/utils/FipeLookupForm';
 import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
@@ -213,6 +217,11 @@ export const CATEGORIES: Category[] = [
     id: 'utilitarios',
     label: 'Utilitários',
     icon: '🛠️',
+    groups: [
+      { label: 'Validadores', toolIds: ['validar-cpf-cnpj', 'validar-email'] },
+      { label: 'Geradores', toolIds: ['numero-por-extenso', 'codigo-de-barras', 'qr-code'] },
+      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
+    ],
     tools: [
       {
         id: 'validar-cpf-cnpj',
@@ -248,6 +257,34 @@ export const CATEGORIES: Category[] = [
         icon: '🔳',
         subtitle: 'Gere um QR Code a partir de um texto ou link.',
         Component: QrCodeGeneratorForm,
+      },
+      {
+        id: 'consultar-cep',
+        label: 'Consulta de CEP',
+        icon: '📮',
+        subtitle: 'Veja o endereço correspondente a um CEP.',
+        Component: CepLookupForm,
+      },
+      {
+        id: 'consultar-cnpj',
+        label: 'Consulta de CNPJ',
+        icon: '🏢',
+        subtitle: 'Veja os dados públicos de uma empresa pelo CNPJ.',
+        Component: CnpjLookupForm,
+      },
+      {
+        id: 'feriados',
+        label: 'Feriados nacionais',
+        icon: '📅',
+        subtitle: 'Veja os feriados nacionais de um ano.',
+        Component: FeriadosForm,
+      },
+      {
+        id: 'tabela-fipe',
+        label: 'Tabela FIPE',
+        icon: '🚗',
+        subtitle: 'Consulte o preço médio de um veículo pela tabela FIPE.',
+        Component: FipeLookupForm,
       },
     ],
   },

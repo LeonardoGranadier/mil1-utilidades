@@ -1,0 +1,46 @@
+.cnpj-lookup-form {
+  text-align: left;
+}
+
+.cnpj-lookup-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.cnpj-lookup-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.cnpj-lookup-form .result p {
+  margin: 0 0 4px;
+  color: var(--text-h);
+}
+
+.cnpj-lookup-form .result p:last-child {
+  margin-bottom: 0;
+}
+
+.cnpj-lookup-form .razao-social {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.cnpj-lookup-form .nome-fantasia {
+  color: var(--text);
+  font-style: italic;
+}
+
+.cnpj-lookup-form .cnae {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.cnpj-lookup-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

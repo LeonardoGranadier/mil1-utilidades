@@ -1,0 +1,53 @@
+.feriados-form {
+  text-align: left;
+}
+
+.feriados-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.feriados-form .result {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.feriados-form .result li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.feriados-form .date {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.feriados-form .name {
+  color: var(--text-h);
+}
+
+.feriados-form .weekday {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 12.5px;
+  color: var(--text);
+  text-transform: capitalize;
+}
+
+.feriados-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

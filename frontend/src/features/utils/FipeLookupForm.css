@@ -1,0 +1,40 @@
+.fipe-lookup-form {
+  text-align: left;
+}
+
+.fipe-lookup-form .error {
+  margin: 4px 0 0;
+  color: #c0392b;
+  font-size: 13px;
+}
+
+.fipe-lookup-form .result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+  text-align: center;
+}
+
+.fipe-lookup-form .result p {
+  margin: 0 0 4px;
+  color: var(--text-h);
+}
+
+.fipe-lookup-form .valor {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.fipe-lookup-form .referencia {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.fipe-lookup-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

@@ -128,6 +128,25 @@ Motor de transcrição configurável via `TRANSCRIPTION_PROVIDER` (ADR-012/ADR-0
 - **Padrão (dev local)**: whisper.cpp local. `whisper-cli` sai com código 0 mesmo falhando — a saída vazia é o sinal real de falha. Timeout de processamento: 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio.
 - **`TRANSCRIPTION_PROVIDER=openai` (produção)**: API paga da OpenAI (`whisper-1`) — requer `OPENAI_API_KEY`. Timeout de processamento: 120s. Custo por uso (~$0.006/minuto de áudio).
 
+    GET /api/v1/utilities/cep/:cep
+
+Consulta de CEP (BrasilAPI — ADR-029). Retorna `200` com `{ "cep", "state", "city", "neighborhood", "street" }`. `400` se não tiver 8 dígitos. `404` se o CEP não existir. `502` se a BrasilAPI estiver indisponível.
+
+    GET /api/v1/utilities/cnpj/:cnpj
+
+Consulta de CNPJ, dados públicos da Receita Federal (BrasilAPI — ADR-029). Retorna `200` com `{ "cnpj", "razao_social", "nome_fantasia", "descricao_situacao_cadastral", "logradouro", "numero", "bairro", "municipio", "uf", "cep", "ddd_telefone_1", "cnae_fiscal_descricao" }` (e outros campos da BrasilAPI, repassados como vêm). `400` se não tiver 14 dígitos. `404` se o CNPJ não existir. `502` se a BrasilAPI estiver indisponível.
+
+    GET /api/v1/utilities/feriados/:ano
+
+Feriados **nacionais** do ano informado (BrasilAPI — ADR-029; não cobre feriados estaduais/municipais, sem fonte gratuita confiável conhecida). Retorna `200` com um array de `{ "date", "name", "type", "weekday" }`. `400` se `ano` não tiver 4 dígitos.
+
+    GET /api/v1/utilities/fipe/marcas/:tipo
+    GET /api/v1/utilities/fipe/modelos/:tipo/:marcaId
+    GET /api/v1/utilities/fipe/anos/:tipo/:marcaId/:modeloId
+    GET /api/v1/utilities/fipe/detalhes/:tipo/:marcaId/:modeloId/:anoId
+
+Consulta em cascata da tabela FIPE (BrasilAPI — ADR-029), `tipo` ∈ `carros`/`motos`/`caminhoes`. Cada passo devolve a lista pro próximo (`marcas` → `{nome, valor}[]`; `modelos` → `{modelo, valor}[]`; `anos` → `{nome, valor}[]`); `detalhes` devolve `{ "valor", "marca", "modelo", "anoModelo", "combustivel", "codigoFipe", "mesReferencia" }`, o preço em si. `400` se `tipo` for inválido ou algum ID tiver caracteres não esperados. `404` se a combinação não existir.
+
 ## Planejado
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.

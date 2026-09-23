@@ -1,0 +1,30 @@
+.cep-lookup-form {
+  text-align: left;
+}
+
+.cep-lookup-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.cep-lookup-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.cep-lookup-form .result p {
+  margin: 0 0 4px;
+  color: var(--text-h);
+}
+
+.cep-lookup-form .result p:last-child {
+  margin-bottom: 0;
+}
+
+.cep-lookup-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

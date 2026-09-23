@@ -1,0 +1,54 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { getCnpj } from '../../services/utilities';
+import { CnpjLookupForm } from './CnpjLookupForm';
+
+vi.mock('../../services/utilities', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../services/utilities')>();
+  return { ...actual, getCnpj: vi.fn() };
+});
+
+const getCnpjMock = vi.mocked(getCnpj);
+
+describe('CnpjLookupForm', () => {
+  afterEach(() => {
+    getCnpjMock.mockReset();
+  });
+
+  it('looks up a CNPJ and shows the company data', async () => {
+    getCnpjMock.mockResolvedValue({
+      cnpj: '00000000000191',
+      razao_social: 'BANCO DO BRASIL SA',
+      nome_fantasia: 'DIRECAO GERAL',
+      descricao_situacao_cadastral: 'ATIVA',
+      logradouro: 'SAUN QUADRA 5',
+      numero: 'SN',
+      bairro: 'ASA NORTE',
+      municipio: 'BRASILIA',
+      uf: 'DF',
+      cep: '70040912',
+      ddd_telefone_1: '6134939002',
+      cnae_fiscal_descricao: 'Bancos múltiplos, com carteira comercial',
+    });
+    const user = userEvent.setup();
+    render(<CnpjLookupForm />);
+
+    await user.type(screen.getByLabelText('CNPJ'), '00000000000191');
+    await user.click(screen.getByRole('button', { name: 'Consultar' }));
+
+    expect(await screen.findByText('BANCO DO BRASIL SA')).toBeInTheDocument();
+    expect(screen.getByText('ATIVA')).toBeInTheDocument();
+    expect(getCnpjMock).toHaveBeenCalledWith('00000000000191');
+  });
+
+  it('shows the backend error message on failure', async () => {
+    getCnpjMock.mockRejectedValue(new Error('CNPJ não encontrado.'));
+    const user = userEvent.setup();
+    render(<CnpjLookupForm />);
+
+    await user.type(screen.getByLabelText('CNPJ'), '11111111111111');
+    await user.click(screen.getByRole('button', { name: 'Consultar' }));
+
+    expect(await screen.findByText('CNPJ não encontrado.')).toBeInTheDocument();
+  });
+});

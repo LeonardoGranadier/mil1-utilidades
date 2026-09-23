@@ -122,20 +122,38 @@
   }
 }
 
-/* Cabeçalho compacto (logo + status + GitHub) — estilo SaaS, não é
-   mais um hero grande centralizado. Não é sticky de propósito: só as
-   duas barras de navegação abaixo dele grudam no topo ao rolar. */
+/* Barra única no topo (logo + categorias + status/GitHub) — uma faixa só,
+   sticky, sem separação visual entre marca e navegação (pedido explícito
+   do usuário a partir de uma referência: zendocs). Em telas largas os 3
+   blocos (marca / categorias / status+GitHub) ficam lado a lado numa
+   linha só; abaixo de 720px as categorias quebram pra própria linha
+   (.category-nav vira flex-basis: 100%, ver abaixo) — mesmo efeito visual
+   de duas barras de antes, mas sem costura (mesmo fundo, sem borda entre
+   elas), já que continuam sendo o mesmo elemento sticky. */
 .site-header {
-  padding: 14px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  backdrop-filter: blur(6px);
+  background: rgba(21, 11, 36, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .site-header-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  column-gap: 28px;
+  row-gap: 4px;
   max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
+  padding: 14px 24px;
+}
+
+@media (max-width: 400px) {
+  .site-header-inner {
+    padding: 14px 16px;
+  }
 }
 
 .site-brand {
@@ -143,6 +161,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .site-logo {
@@ -168,6 +187,7 @@
   gap: 18px;
   font-size: 13px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .site-header-link {
@@ -211,39 +231,33 @@
   }
 }
 
-/* Barra de categoria full-bleed (largura inteira da tela, fora de .page —
-   ver App.tsx), sticky. Categoria com 1 ferramenta é um link direto;
-   categoria com mais de uma é um botão que abre/fecha um menu suspenso
-   abaixo (estilo iLovePDF), organizado em colunas quando a categoria
-   define grupos (ver tools.ts). O conteúdo (.nav-inner) fica centralizado
-   na mesma largura de .page; só o fundo da barra alcança as bordas. */
+/* Categorias — agora dentro da mesma faixa do cabeçalho (.site-header),
+   não mais uma barra separada. Categoria com 1 ferramenta é um link
+   direto; categoria com mais de uma é um botão que abre/fecha um menu
+   suspenso abaixo (estilo iLovePDF), organizado em colunas quando a
+   categoria define grupos (ver tools.ts). Em telas largas fica entre a
+   marca e o status/GitHub, na mesma linha; abaixo de 720px quebra pra
+   linha própria (flex-basis: 100%), já que não cabe tudo numa linha só. */
 .category-nav {
-  position: sticky;
-  top: 0;
-  z-index: 2;
-  backdrop-filter: blur(6px);
-  background: rgba(21, 11, 36, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.nav-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  max-width: clamp(640px, 68vw, 980px);
-  margin: 0 auto;
-  padding: 0 24px;
+  gap: 22px;
+  flex: 1 1 auto;
 }
 
-@media (max-width: 400px) {
-  .nav-inner {
-    padding: 0 16px;
+@media (max-width: 720px) {
+  .category-nav {
+    flex-basis: 100%;
+    order: 3;
+    justify-content: center;
+    gap: 20px;
+    padding-top: 4px;
   }
-}
 
-.category-nav .nav-inner {
-  gap: 26px;
+  .site-header-right {
+    order: 2;
+  }
 }
 
 /* Mesmo visual (texto + sublinhado na ativa) pros dois casos — link direto
@@ -361,42 +375,77 @@
   box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);
 }
 
-/* Só a ferramenta ativa fica visível — um card "em destaque", ícone +
-   subtítulo (registrados em tools.ts) por cima do formulário em si, que
-   continua exatamente como cada um dos 12 componentes já era (nenhum
-   deles foi alterado). */
+/* Só a ferramenta ativa fica visível — título grande em destaque (ícone +
+   nome + subtítulo, registrados em tools.ts) acima de um card bem mais
+   espaçoso que antes, estilo referência enviada pelo usuário (zendocs):
+   página com "ar" de verdade em vez de um card compacto. O formulário em
+   si continua exatamente como cada um dos 18 componentes já era (nenhum
+   deles foi alterado) — só ganhou mais espaço ao redor. */
 .tool-spotlight {
-  margin-top: 32px;
+  margin-top: 56px;
   text-align: center;
+}
+
+@media (max-width: 640px) {
+  .tool-spotlight {
+    margin-top: 36px;
+  }
 }
 
 .tool-spotlight-icon {
-  font-size: 40px;
+  font-size: 52px;
   line-height: 1;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.tool-spotlight-title {
+  color: #fff;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 14px;
 }
 
 .tool-spotlight-subtitle {
-  margin: 0 0 20px;
+  margin: 0 0 36px;
   color: #cbc2e0;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .tool-spotlight > section {
-  max-width: 640px;
+  position: relative;
+  max-width: clamp(640px, 74vw, 760px);
   margin: 0 auto;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px 20px;
+  border-radius: 20px;
+  padding: 48px 40px;
   text-align: left;
+  box-shadow: 0 24px 64px rgba(9, 4, 20, 0.35);
 }
 
+@media (max-width: 640px) {
+  .tool-spotlight > section {
+    border-radius: 16px;
+    padding: 32px 20px;
+  }
+}
+
+/* Cada formulário ainda renderiza seu próprio <h3> com (quase) o mesmo
+   texto do <h1> grande acima — escondido visualmente aqui em vez de
+   editar os 18 componentes, mesma técnica de .sr-only (index.css): some
+   da tela, continua presente pra quem usa leitor de tela. */
 .tool-spotlight > section > h3 {
-  color: var(--text-h);
-  font-size: 20px;
-  text-align: center;
-  margin: 0 0 18px;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Layout genérico de dentro do card em destaque, estilo Evernote: campos
@@ -408,25 +457,25 @@
 .tool-spotlight section form {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 18px;
 }
 
 .tool-spotlight section form input[type='text'],
 .tool-spotlight section form input[type='url'],
 .tool-spotlight section form select {
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 14px;
   font: inherit;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--bg);
   color: var(--text-h);
 }
 
 .tool-spotlight section form button[type='submit'] {
   width: 100%;
-  padding: 12px 16px;
-  font-size: 15px;
+  padding: 15px 18px;
+  font-size: 16px;
   font-weight: 600;
 }
 

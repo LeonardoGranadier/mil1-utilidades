@@ -102,8 +102,9 @@ function App() {
         </div>
       </div>
 
-      {/* Cabeçalho compacto (logo + status + GitHub), estilo SaaS — não é
-          mais o hero grande e centralizado de antes. "Sobre nós" e o
+      {/* Barra única no topo (logo + categorias + status/GitHub), estilo
+          referência enviada pelo usuário (zendocs): uma só faixa, sem
+          separação visual entre marca e navegação. "Sobre nós" e o
           seletor de idioma do mockup ficaram de fora: não existe página
           "Sobre" nem troca de idioma implementada, um link que não faz
           nada ao clicar seria pior do que não ter o link. */}
@@ -113,6 +114,73 @@ function App() {
             <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
             <span className="site-title">Mil1 Utilidades</span>
           </div>
+
+          {/* Categoria com 1 ferramenta só navega direto (link normal); com
+              mais de uma, o clique abre/fecha um menu suspenso abaixo,
+              organizado em colunas quando a categoria define grupos (hoje
+              só PDF) — estilo iLovePDF, mas com nossas cores. Fecha ao
+              clicar fora, apertar Esc, ou escolher uma ferramenta. */}
+          <nav className="category-nav" aria-label="Categorias de ferramentas" ref={navRef}>
+            {CATEGORIES.map((category) => {
+              const hasMenu = category.tools.length > 1;
+              const isOpen = openCategoryId === category.id;
+              const isActiveCategory = category.id === activeCategory.id;
+
+              if (!hasMenu) {
+                return (
+                  <a
+                    key={category.id}
+                    href={`#${category.id}/${category.tools[0].id}`}
+                    className={isActiveCategory ? 'active' : undefined}
+                    aria-current={isActiveCategory ? 'true' : undefined}
+                  >
+                    {category.label}
+                  </a>
+                );
+              }
+
+              return (
+                <div key={category.id} className="category-nav-item">
+                  <button
+                    type="button"
+                    className={isActiveCategory ? 'active' : undefined}
+                    aria-haspopup="true"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenCategoryId(isOpen ? null : category.id)}
+                  >
+                    {category.label}
+                    <span className={`category-nav-chevron${isOpen ? ' open' : ''}`} aria-hidden="true">
+                      ▾
+                    </span>
+                  </button>
+
+                  {isOpen && (
+                    <div className="category-dropdown" role="menu">
+                      {categoryColumns(category).map((column, index) => (
+                        <div className="category-dropdown-column" key={column.label ?? index}>
+                          {column.label && <div className="category-dropdown-label">{column.label}</div>}
+                          {column.tools.map((tool) => (
+                            <a
+                              key={tool.id}
+                              href={`#${category.id}/${tool.id}`}
+                              role="menuitem"
+                              className={
+                                isActiveCategory && tool.id === activeTool.id ? 'active' : undefined
+                              }
+                              onClick={() => setOpenCategoryId(null)}
+                            >
+                              <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                            </a>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
+
           <div className="site-header-right">
             <span className={`api-status api-status--${apiState.phase}`}>
               <span className="api-status-dot" aria-hidden="true" />
@@ -132,80 +200,16 @@ function App() {
         </div>
       </header>
 
-      {/* Barra de categoria full-bleed (largura inteira — ver App.css).
-          Categoria com 1 ferramenta só navega direto (link normal); com
-          mais de uma, o clique abre/fecha um menu suspenso abaixo,
-          organizado em colunas quando a categoria define grupos (hoje só
-          PDF) — estilo iLovePDF, mas com nossas cores. Fecha ao clicar
-          fora, apertar Esc, ou escolher uma ferramenta. */}
-      <nav className="category-nav" aria-label="Categorias de ferramentas" ref={navRef}>
-        <div className="nav-inner">
-          {CATEGORIES.map((category) => {
-            const hasMenu = category.tools.length > 1;
-            const isOpen = openCategoryId === category.id;
-            const isActiveCategory = category.id === activeCategory.id;
-
-            if (!hasMenu) {
-              return (
-                <a
-                  key={category.id}
-                  href={`#${category.id}/${category.tools[0].id}`}
-                  className={isActiveCategory ? 'active' : undefined}
-                  aria-current={isActiveCategory ? 'true' : undefined}
-                >
-                  {category.label}
-                </a>
-              );
-            }
-
-            return (
-              <div key={category.id} className="category-nav-item">
-                <button
-                  type="button"
-                  className={isActiveCategory ? 'active' : undefined}
-                  aria-haspopup="true"
-                  aria-expanded={isOpen}
-                  onClick={() => setOpenCategoryId(isOpen ? null : category.id)}
-                >
-                  {category.label}
-                  <span className={`category-nav-chevron${isOpen ? ' open' : ''}`} aria-hidden="true">
-                    ▾
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div className="category-dropdown" role="menu">
-                    {categoryColumns(category).map((column, index) => (
-                      <div className="category-dropdown-column" key={column.label ?? index}>
-                        {column.label && <div className="category-dropdown-label">{column.label}</div>}
-                        {column.tools.map((tool) => (
-                          <a
-                            key={tool.id}
-                            href={`#${category.id}/${tool.id}`}
-                            role="menuitem"
-                            className={
-                              isActiveCategory && tool.id === activeTool.id ? 'active' : undefined
-                            }
-                            onClick={() => setOpenCategoryId(null)}
-                          >
-                            <span aria-hidden="true">{tool.icon}</span> {tool.label}
-                          </a>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </nav>
-
       <main className="page">
+        {/* Título grande em destaque (estilo referência) em vez do ícone +
+            legenda pequenos de antes — o nome da ferramenta some do card
+            interno (escondido por CSS, ver .tool-spotlight section > h3
+            em App.css) pra não duplicar o mesmo texto duas vezes. */}
         <section className="tool-spotlight" key={activeTool.id}>
           <div className="tool-spotlight-icon" aria-hidden="true">
             {activeTool.icon}
           </div>
+          <h1 className="tool-spotlight-title">{activeTool.label}</h1>
           <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
           <ActiveComponent />
         </section>

@@ -4,14 +4,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 28px 16px;
+  gap: 10px;
+  padding: 56px 24px;
   border: 2px dashed var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   text-align: center;
   transition:
     border-color 0.15s ease,
     background-color 0.15s ease;
+}
+
+@media (max-width: 640px) {
+  .file-drop-zone {
+    padding: 36px 16px;
+  }
 }
 
 .file-drop-zone.dragging {
@@ -24,23 +30,23 @@
 }
 
 .file-drop-zone-icon {
-  font-size: 26px;
+  font-size: 40px;
   line-height: 1;
 }
 
 .file-drop-zone-button {
   display: inline-block;
-  padding: 8px 16px;
+  padding: 13px 28px;
   border-radius: 999px;
   background: var(--accent);
   color: #fff;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   pointer-events: none;
 }
 
 .file-drop-zone-hint {
-  margin: 4px 0 0;
-  font-size: 13px;
+  margin: 6px 0 0;
+  font-size: 14px;
   color: var(--text);
 }

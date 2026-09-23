@@ -20,11 +20,21 @@ export type Tool = {
   Component: ComponentType;
 };
 
+export type ToolGroup = {
+  label: string;
+  toolIds: string[];
+};
+
 export type Category = {
   id: string;
   label: string;
   icon: string;
   tools: Tool[];
+  /** Opcional — organiza o menu da categoria em colunas rotuladas (estilo
+   * iLovePDF) em vez de uma lista simples. Só faz diferença visual quando a
+   * categoria tem ferramentas o bastante pra precisar de organização (hoje,
+   * só PDF). Toda ferramenta da categoria precisa aparecer em algum grupo. */
+  groups?: ToolGroup[];
 };
 
 export const CATEGORIES: Category[] = [
@@ -60,6 +70,11 @@ export const CATEGORIES: Category[] = [
     id: 'pdf',
     label: 'PDF',
     icon: '📄',
+    groups: [
+      { label: 'Juntar/dividir', toolIds: ['juntar', 'paginas', 'separar'] },
+      { label: 'Converter', toolIds: ['imagem-para-pdf', 'pdf-para-imagem'] },
+      { label: 'Comprimir', toolIds: ['comprimir'] },
+    ],
     tools: [
       {
         id: 'juntar',

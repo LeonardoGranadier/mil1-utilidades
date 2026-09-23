@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DonateButton } from './components/DonateButton';
 import { getHealth } from './services/health';
-import { CATEGORIES } from './tools';
+import { CATEGORIES, type Category, type Tool } from './tools';
 import './App.css';
 
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
@@ -15,9 +15,26 @@ function parseHash(): ActiveTool {
   return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id };
 }
 
+/** Colunas do menu suspenso — usa os grupos rotulados da categoria quando
+ * existem (hoje só PDF); senão, uma coluna única sem rótulo com todas as
+ * ferramentas, igual antes. */
+function categoryColumns(category: Category): { label?: string; tools: Tool[] }[] {
+  if (!category.groups) {
+    return [{ tools: category.tools }];
+  }
+  return category.groups.map((group) => ({
+    label: group.label,
+    tools: group.toolIds
+      .map((id) => category.tools.find((t) => t.id === id))
+      .filter((t): t is Tool => t !== undefined),
+  }));
+}
+
 function App() {
   const [apiState, setApiState] = useState<ApiState>({ phase: 'loading' });
   const [active, setActive] = useState<ActiveTool>(parseHash);
+  const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     getHealth()
@@ -32,6 +49,28 @@ function App() {
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
+
+  // Fecha o menu suspenso ao clicar fora dele ou apertar Esc — só liga o
+  // listener enquanto algum menu está de fato aberto.
+  useEffect(() => {
+    if (!openCategoryId) return;
+
+    function onClickOutside(event: MouseEvent) {
+      if (!navRef.current?.contains(event.target as Node)) {
+        setOpenCategoryId(null);
+      }
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setOpenCategoryId(null);
+    }
+
+    document.addEventListener('mousedown', onClickOutside);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onClickOutside);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [openCategoryId]);
 
   const activeCategory = CATEGORIES.find((c) => c.id === active.categoryId) ?? CATEGORIES[0];
   const activeTool = activeCategory.tools.find((t) => t.id === active.toolId) ?? activeCategory.tools[0];
@@ -93,38 +132,72 @@ function App() {
         </div>
       </header>
 
-      {/* Duas barras full-bleed (largura inteira da tela — ver App.css),
-          ambas sempre visíveis: categoria (nível 1, texto simples com
-          sublinhado na ativa) e ferramentas da categoria escolhida
-          (nível 2, ícone + texto, atualiza ao clicar numa categoria —
-          sem menu suspenso, sem depender de hover). */}
-      <nav className="category-nav" aria-label="Categorias de ferramentas">
+      {/* Barra de categoria full-bleed (largura inteira — ver App.css).
+          Categoria com 1 ferramenta só navega direto (link normal); com
+          mais de uma, o clique abre/fecha um menu suspenso abaixo,
+          organizado em colunas quando a categoria define grupos (hoje só
+          PDF) — estilo iLovePDF, mas com nossas cores. Fecha ao clicar
+          fora, apertar Esc, ou escolher uma ferramenta. */}
+      <nav className="category-nav" aria-label="Categorias de ferramentas" ref={navRef}>
         <div className="nav-inner">
-          {CATEGORIES.map((category) => (
-            <a
-              key={category.id}
-              href={`#${category.id}/${category.tools[0].id}`}
-              className={category.id === activeCategory.id ? 'active' : undefined}
-              aria-current={category.id === activeCategory.id ? 'true' : undefined}
-            >
-              {category.label}
-            </a>
-          ))}
-        </div>
-      </nav>
+          {CATEGORIES.map((category) => {
+            const hasMenu = category.tools.length > 1;
+            const isOpen = openCategoryId === category.id;
+            const isActiveCategory = category.id === activeCategory.id;
 
-      <nav className="tool-subnav" aria-label={`Ferramentas de ${activeCategory.label}`}>
-        <div className="nav-inner">
-          {activeCategory.tools.map((tool) => (
-            <a
-              key={tool.id}
-              href={`#${activeCategory.id}/${tool.id}`}
-              className={tool.id === activeTool.id ? 'active' : undefined}
-              aria-current={tool.id === activeTool.id ? 'true' : undefined}
-            >
-              <span aria-hidden="true">{tool.icon}</span> {tool.label}
-            </a>
-          ))}
+            if (!hasMenu) {
+              return (
+                <a
+                  key={category.id}
+                  href={`#${category.id}/${category.tools[0].id}`}
+                  className={isActiveCategory ? 'active' : undefined}
+                  aria-current={isActiveCategory ? 'true' : undefined}
+                >
+                  {category.label}
+                </a>
+              );
+            }
+
+            return (
+              <div key={category.id} className="category-nav-item">
+                <button
+                  type="button"
+                  className={isActiveCategory ? 'active' : undefined}
+                  aria-haspopup="true"
+                  aria-expanded={isOpen}
+                  onClick={() => setOpenCategoryId(isOpen ? null : category.id)}
+                >
+                  {category.label}
+                  <span className={`category-nav-chevron${isOpen ? ' open' : ''}`} aria-hidden="true">
+                    ▾
+                  </span>
+                </button>
+
+                {isOpen && (
+                  <div className="category-dropdown" role="menu">
+                    {categoryColumns(category).map((column, index) => (
+                      <div className="category-dropdown-column" key={column.label ?? index}>
+                        {column.label && <div className="category-dropdown-label">{column.label}</div>}
+                        {column.tools.map((tool) => (
+                          <a
+                            key={tool.id}
+                            href={`#${category.id}/${tool.id}`}
+                            role="menuitem"
+                            className={
+                              isActiveCategory && tool.id === activeTool.id ? 'active' : undefined
+                            }
+                            onClick={() => setOpenCategoryId(null)}
+                          >
+                            <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                          </a>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </nav>
 

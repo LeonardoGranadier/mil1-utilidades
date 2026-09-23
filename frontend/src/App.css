@@ -211,34 +211,19 @@
   }
 }
 
-/* Duas barras full-bleed (largura inteira da tela, fora de .page — ver
-   App.tsx), sempre visíveis e sticky uma embaixo da outra: categoria
-   (texto simples, sublinhado na ativa — sem pílula) e, logo abaixo,
-   as ferramentas da categoria escolhida (ícone + texto). Trocar de
-   categoria atualiza a segunda barra na hora, sem depender de hover —
-   funciona igual em mouse e toque. O conteúdo (.nav-inner) fica
-   centralizado na mesma largura de .page; só o fundo de cada barra
-   alcança as bordas da tela. */
-.category-nav,
-.tool-subnav {
+/* Barra de categoria full-bleed (largura inteira da tela, fora de .page —
+   ver App.tsx), sticky. Categoria com 1 ferramenta é um link direto;
+   categoria com mais de uma é um botão que abre/fecha um menu suspenso
+   abaixo (estilo iLovePDF), organizado em colunas quando a categoria
+   define grupos (ver tools.ts). O conteúdo (.nav-inner) fica centralizado
+   na mesma largura de .page; só o fundo da barra alcança as bordas. */
+.category-nav {
   position: sticky;
+  top: 0;
   z-index: 2;
   backdrop-filter: blur(6px);
-}
-
-.category-nav {
-  top: 0;
   background: rgba(21, 11, 36, 0.85);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.tool-subnav {
-  top: 45px;
-  z-index: 1;
-  /* Tom levemente diferente da barra de cima — mesma ideia da faixa
-     "off-white" do Evernote se destacando do header branco puro. */
-  background: rgba(35, 22, 58, 0.7);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .nav-inner {
@@ -261,49 +246,116 @@
   gap: 26px;
 }
 
-.category-nav a {
+/* Mesmo visual (texto + sublinhado na ativa) pros dois casos — link direto
+   (categoria com 1 ferramenta) e botão de menu (mais de uma). O botão
+   precisa desfazer o estilo global de botão roxo em pílula (index.css). */
+.category-nav a,
+.category-nav-item button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
   color: #cbc2e0;
+  font: inherit;
   text-decoration: none;
   font-size: 14.5px;
   padding: 12px 0 10px;
-  border-bottom: 2px solid transparent;
+  cursor: pointer;
 }
 
 .category-nav a:hover,
-.category-nav a:focus-visible {
+.category-nav a:focus-visible,
+.category-nav-item button:hover,
+.category-nav-item button:focus-visible {
   color: #fff;
 }
 
-.category-nav a.active {
+.category-nav a.active,
+.category-nav-item button.active {
   color: #fff;
   font-weight: 600;
   border-bottom-color: var(--accent);
 }
 
-.tool-subnav .nav-inner {
-  gap: 4px;
-  padding-top: 8px;
-  padding-bottom: 8px;
+.category-nav-item {
+  position: relative;
 }
 
-.tool-subnav a {
+.category-nav-chevron {
+  font-size: 11px;
+  transition: transform 0.15s ease;
+}
+
+.category-nav-chevron.open {
+  transform: rotate(180deg);
+}
+
+/* Menu suspenso — abre ao clicar (não hover), fecha ao clicar fora, Esc,
+   ou escolher uma ferramenta (ver App.tsx). Colunas lado a lado quando a
+   categoria tem grupos; uma coluna só, sem rótulo, quando não tem. */
+.category-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  width: max-content;
+  max-width: min(92vw, 640px);
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: #17102a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 480px) {
+  .category-dropdown {
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+  }
+}
+
+.category-dropdown-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 160px;
+}
+
+.category-dropdown-label {
+  color: #9c8fc2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.category-dropdown a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  color: #cbc2e0;
+  gap: 8px;
+  color: #e6defa;
   text-decoration: none;
   font-size: 13.5px;
-  padding: 7px 12px;
-  border-radius: 10px;
+  padding: 7px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
 }
 
-.tool-subnav a:hover,
-.tool-subnav a:focus-visible {
+.category-dropdown a:hover,
+.category-dropdown a:focus-visible {
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
 }
 
-.tool-subnav a.active {
+.category-dropdown a.active {
   color: #fff;
   background: var(--accent);
   box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);

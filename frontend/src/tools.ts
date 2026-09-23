@@ -22,6 +22,14 @@ import { OcrForm } from './features/images/OcrForm';
 import { ResizeImageForm } from './features/images/ResizeImageForm';
 import { RotateFlipImageForm } from './features/images/RotateFlipImageForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
+import { AverageForm } from './features/mathfinance/AverageForm';
+import { CompoundInterestForm } from './features/mathfinance/CompoundInterestForm';
+import { DiscountForm } from './features/mathfinance/DiscountForm';
+import { LoanAmortizationForm } from './features/mathfinance/LoanAmortizationForm';
+import { PercentageForm } from './features/mathfinance/PercentageForm';
+import { ProfitMarginForm } from './features/mathfinance/ProfitMarginForm';
+import { RuleOfThreeForm } from './features/mathfinance/RuleOfThreeForm';
+import { SimpleInterestForm } from './features/mathfinance/SimpleInterestForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
 import { PdfCompressForm } from './features/pdf/PdfCompressForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
@@ -436,6 +444,74 @@ export const CATEGORIES: Category[] = [
         icon: '🎨',
         subtitle: 'Converta uma cor entre HEX, RGB e HSL.',
         Component: ColorConverterForm,
+      },
+    ],
+  },
+  {
+    id: 'matematica-financas',
+    label: 'Matemática e Finanças',
+    icon: '🧮',
+    groups: [
+      { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media'] },
+      { label: 'Preços', toolIds: ['desconto', 'margem-markup'] },
+      { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento'] },
+    ],
+    tools: [
+      {
+        id: 'porcentagem',
+        label: 'Calculadora de porcentagem',
+        icon: '%',
+        subtitle: 'Quanto é X% de Y, que % X é de Y, ou aumente/diminua um valor em X%.',
+        Component: PercentageForm,
+      },
+      {
+        id: 'regra-de-tres',
+        label: 'Regra de três',
+        icon: '➗',
+        subtitle: 'Resolva uma proporção direta ou inversa.',
+        Component: RuleOfThreeForm,
+      },
+      {
+        id: 'media',
+        label: 'Calculadora de média',
+        icon: '📐',
+        subtitle: 'Calcule a média simples ou ponderada de uma lista de números.',
+        Component: AverageForm,
+      },
+      {
+        id: 'desconto',
+        label: 'Calculadora de desconto',
+        icon: '🏷️',
+        subtitle: 'Calcule o preço final com desconto, ou a % de desconto aplicada.',
+        Component: DiscountForm,
+      },
+      {
+        id: 'margem-markup',
+        label: 'Margem de lucro e markup',
+        icon: '💹',
+        subtitle: 'Calcule margem/markup a partir do custo e preço, ou o preço a partir de uma meta.',
+        Component: ProfitMarginForm,
+      },
+      {
+        id: 'juros-simples',
+        label: 'Juros simples',
+        icon: '💰',
+        subtitle: 'Calcule juros simples sobre um valor inicial.',
+        Component: SimpleInterestForm,
+      },
+      {
+        id: 'juros-compostos',
+        label: 'Juros compostos',
+        icon: '📈',
+        subtitle: 'Calcule juros compostos sobre um valor inicial.',
+        Component: CompoundInterestForm,
+      },
+      {
+        id: 'financiamento',
+        label: 'Financiamento/empréstimo',
+        icon: '🏦',
+        subtitle: 'Simule parcelas fixas (Tabela Price) de um financiamento ou empréstimo.',
+        Component: LoanAmortizationForm,
       },
     ],
   },

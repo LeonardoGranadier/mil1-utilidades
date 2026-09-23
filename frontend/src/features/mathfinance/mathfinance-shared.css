@@ -1,0 +1,82 @@
+/* Compartilhado pelas ferramentas de Matemática e Finanças (ADR-035) —
+   mesmo raciocínio do devtools-shared.css (ADR-034): miolo comum de
+   input/ação/resultado, só o conteúdo interno muda por ferramenta. */
+
+.mathfinance-form {
+  text-align: left;
+}
+
+.mathfinance-form input[type='text'],
+.mathfinance-form input[type='number'],
+.mathfinance-form select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+}
+
+.mathfinance-form label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.mathfinance-form .mathfinance-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.mathfinance-form .mathfinance-row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.mathfinance-form .mathfinance-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mathfinance-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.mathfinance-form .result {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.mathfinance-form .result p {
+  margin: 4px 0;
+}
+
+.mathfinance-form .result strong {
+  color: var(--accent, inherit);
+}
+
+.mathfinance-form .hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.mathfinance-form .list-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.mathfinance-form .list-row input {
+  flex: 1;
+}
+
+.mathfinance-form .list-row button {
+  flex-shrink: 0;
+}

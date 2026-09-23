@@ -34,5 +34,6 @@
 - ADR-032 — 6 ferramentas novas de edição de imagem (redimensionar, girar/espelhar, cortar, marca d'água, paleta de cores, converter/comprimir), 100% client-side.
 - ADR-033 — 8 ferramentas novas de edição de áudio e vídeo (cortar, juntar, remover áudio, velocidade, vídeo→GIF, extrair frame, gerar legenda, normalizar volume), via FFmpeg/backend.
 - ADR-034 — Categoria "Dev Tools", 10 ferramentas (JSON, JSON↔CSV, Base64, URL encode, JWT decoder, UUID, hash, regex, timestamp, cores), 100% client-side, zero dependência nova.
+- ADR-035 — Categoria "Matemática e Finanças", 8 ferramentas (porcentagem, regra de três, média, desconto, margem/markup, juros simples/compostos, financiamento), 100% client-side, zero dependência nova.
 
 Novas decisões duradouras devem receber ADR.

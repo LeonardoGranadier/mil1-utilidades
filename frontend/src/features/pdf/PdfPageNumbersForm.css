@@ -1,0 +1,12 @@
+.pdf-page-numbers-form {
+  text-align: left;
+}
+
+.pdf-page-numbers-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-page-numbers-form .result {
+  margin-top: 12px;
+}

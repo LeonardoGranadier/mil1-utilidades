@@ -1,0 +1,12 @@
+.pdf-unlock-form {
+  text-align: left;
+}
+
+.pdf-unlock-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-unlock-form .result {
+  margin-top: 12px;
+}

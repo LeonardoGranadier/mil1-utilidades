@@ -3,9 +3,13 @@ import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { streamJobResult, toJobStatusResponse, type EnqueuedJob, type JobStatusResponse } from '../../common/queue/job-response.js';
 import { CompressPdfDto } from './dto/compress-pdf.dto.js';
+import { ProtectPdfDto } from './dto/protect-pdf.dto.js';
+import { RotatePdfDto } from './dto/rotate-pdf.dto.js';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
 import { SplitPdfDto } from './dto/split-pdf.dto.js';
 import { ToImageDto } from './dto/to-image.dto.js';
+import { UnlockPdfDto } from './dto/unlock-pdf.dto.js';
+import { WatermarkPdfDto } from './dto/watermark-pdf.dto.js';
 import { createImageToPdfParseFilePipe, imageToPdfMulterOptions } from './image-to-pdf-upload.config.js';
 import { createPdfParseFilePipe, MAX_MERGE_FILES, pdfMulterOptions } from './pdf-upload.config.js';
 import { PdfCompressQueueService } from './pdf-compress-queue.service.js';
@@ -71,6 +75,73 @@ export class PdfController {
     return new StreamableFile(result, {
       type: 'application/pdf',
       disposition: 'attachment; filename="imagem.pdf"',
+    });
+  }
+
+  @Post('rotate')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async rotate(
+    @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: RotatePdfDto,
+  ): Promise<StreamableFile> {
+    const result = await this.pdfService.rotate(file, dto.angle);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="girado.pdf"',
+    });
+  }
+
+  @Post('watermark')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async watermark(
+    @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: WatermarkPdfDto,
+  ): Promise<StreamableFile> {
+    const result = await this.pdfService.watermark(file, dto.text);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="com-marca-dagua.pdf"',
+    });
+  }
+
+  @Post('page-numbers')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async addPageNumbers(@UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File): Promise<StreamableFile> {
+    const result = await this.pdfService.addPageNumbers(file);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="numerado.pdf"',
+    });
+  }
+
+  @Post('protect')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async protect(
+    @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: ProtectPdfDto,
+  ): Promise<StreamableFile> {
+    const result = await this.pdfService.protect(file, dto.password);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="protegido.pdf"',
+    });
+  }
+
+  @Post('unlock')
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async unlock(
+    @UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: UnlockPdfDto,
+  ): Promise<StreamableFile> {
+    const result = await this.pdfService.unlock(file, dto.password);
+
+    return new StreamableFile(result, {
+      type: 'application/pdf',
+      disposition: 'attachment; filename="desbloqueado.pdf"',
     });
   }
 

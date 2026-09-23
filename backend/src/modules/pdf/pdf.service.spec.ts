@@ -305,4 +305,113 @@ describe('PdfService', () => {
       expect(compressQueue.enqueue).not.toHaveBeenCalled();
     });
   });
+
+  describe('rotate', () => {
+    it('adds the given angle to whatever rotation each page already had', async () => {
+      const file = await createTestPdf(2);
+
+      const rotated = await service.rotate(file, '90');
+      const doc = await PDFDocument.load(rotated);
+
+      for (const page of doc.getPages()) {
+        expect(page.getRotation().angle).toBe(90);
+      }
+
+      // Gira de novo: 90 + 90 = 180, não sobrescreve pra 90.
+      const rotatedAgain = await service.rotate({ buffer: Buffer.from(await doc.save()) } as Express.Multer.File, '90');
+      const docAgain = await PDFDocument.load(rotatedAgain);
+      expect(docAgain.getPage(0).getRotation().angle).toBe(180);
+    });
+
+    it('normalizes a negative angle into the 0-359 range', async () => {
+      const file = await createTestPdf(1);
+
+      const rotated = await service.rotate(file, '-90');
+      const doc = await PDFDocument.load(rotated);
+
+      expect(doc.getPage(0).getRotation().angle).toBe(270);
+    });
+
+    it('throws a safe error for a corrupted PDF', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.rotate(corrupted, '90')).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    });
+  });
+
+  describe('watermark', () => {
+    it('adds text to every page without changing the page count', async () => {
+      const file = await createTestPdf(3);
+
+      const result = await service.watermark(file, 'CONFIDENCIAL');
+      const doc = await PDFDocument.load(result);
+
+      expect(doc.getPageCount()).toBe(3);
+    });
+
+    it('throws a safe error for a corrupted PDF', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.watermark(corrupted, 'CONFIDENCIAL')).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    });
+  });
+
+  describe('addPageNumbers', () => {
+    it('adds a number to every page without changing the page count', async () => {
+      const file = await createTestPdf(4);
+
+      const result = await service.addPageNumbers(file);
+      const doc = await PDFDocument.load(result);
+
+      expect(doc.getPageCount()).toBe(4);
+    });
+
+    it('throws a safe error for a corrupted PDF', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.addPageNumbers(corrupted)).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    });
+  });
+
+  describe('protect + unlock', () => {
+    it('encrypts a PDF, then unlock() with the right password removes the protection again', async () => {
+      const file = await createTestPdf(2);
+
+      const protectedBytes = await service.protect(file, 'segredo123');
+      const unlockedBytes = await service.unlock({ buffer: protectedBytes } as Express.Multer.File, 'segredo123');
+
+      // Depois de desbloqueado, abre sem senha nenhuma e mantém as páginas.
+      // (Que o arquivo protegido de fato EXIGE senha pra abrir já é coberto
+      // pelo teste "unlock() rejects a wrong password" logo abaixo.)
+      const unlockedDoc = await PDFDocument.load(unlockedBytes);
+      expect(unlockedDoc.getPageCount()).toBe(2);
+      expect(unlockedDoc.isEncrypted).toBe(false);
+    });
+
+    it('unlock() rejects a wrong password with a 400, not a generic 500', async () => {
+      const file = await createTestPdf(1);
+      const protectedBytes = await service.protect(file, 'senha-certa');
+
+      await expect(service.unlock({ buffer: protectedBytes } as Express.Multer.File, 'senha-errada')).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se a senha está correta.',
+      );
+      await expect(service.unlock({ buffer: protectedBytes } as Express.Multer.File, 'senha-errada')).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+    });
+
+    it('protect() throws a safe error for a corrupted PDF', async () => {
+      const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
+
+      await expect(service.protect(corrupted, 'segredo123')).rejects.toThrow(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou já está protegido por senha.',
+      );
+    });
+  });
 });

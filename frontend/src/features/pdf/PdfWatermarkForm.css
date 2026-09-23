@@ -1,0 +1,12 @@
+.pdf-watermark-form {
+  text-align: left;
+}
+
+.pdf-watermark-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-watermark-form .result {
+  margin-top: 12px;
+}

@@ -6,9 +6,14 @@ import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
 import { PdfCompressForm } from './features/pdf/PdfCompressForm';
 import { PdfMergeForm } from './features/pdf/PdfMergeForm';
+import { PdfPageNumbersForm } from './features/pdf/PdfPageNumbersForm';
+import { PdfProtectForm } from './features/pdf/PdfProtectForm';
+import { PdfRotateForm } from './features/pdf/PdfRotateForm';
 import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
 import { PdfSplitForm } from './features/pdf/PdfSplitForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
+import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
+import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 
@@ -73,6 +78,7 @@ export const CATEGORIES: Category[] = [
     groups: [
       { label: 'Juntar/dividir', toolIds: ['juntar', 'paginas', 'separar'] },
       { label: 'Converter', toolIds: ['imagem-para-pdf', 'pdf-para-imagem'] },
+      { label: 'Editar', toolIds: ['marca-dagua', 'numeracao', 'girar', 'proteger', 'desbloquear'] },
       { label: 'Comprimir', toolIds: ['comprimir'] },
     ],
     tools: [
@@ -117,6 +123,41 @@ export const CATEGORIES: Category[] = [
         icon: '🗜️',
         subtitle: 'Reduza o tamanho do arquivo PDF.',
         Component: PdfCompressForm,
+      },
+      {
+        id: 'marca-dagua',
+        label: "Marca d'água",
+        icon: '💧',
+        subtitle: "Adicione uma marca d'água de texto em todas as páginas.",
+        Component: PdfWatermarkForm,
+      },
+      {
+        id: 'numeracao',
+        label: 'Numeração de páginas',
+        icon: '🔢',
+        subtitle: 'Numere as páginas do PDF automaticamente.',
+        Component: PdfPageNumbersForm,
+      },
+      {
+        id: 'girar',
+        label: 'Girar páginas',
+        icon: '🔄',
+        subtitle: 'Gire todas as páginas do PDF.',
+        Component: PdfRotateForm,
+      },
+      {
+        id: 'proteger',
+        label: 'Proteger PDF',
+        icon: '🔒',
+        subtitle: 'Adicione uma senha para abrir o PDF.',
+        Component: PdfProtectForm,
+      },
+      {
+        id: 'desbloquear',
+        label: 'Desbloquear PDF',
+        icon: '🔓',
+        subtitle: 'Remova a senha de um PDF protegido (você precisa saber a senha atual).',
+        Component: PdfUnlockForm,
       },
     ],
   },

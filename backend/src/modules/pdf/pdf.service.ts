@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { PDFDocument } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, rgb, StandardFonts } from '@cantoo/pdf-lib';
 import JSZip from 'jszip';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
 import type { PdfCompressionQuality } from './compress-pdf.js';
@@ -161,6 +161,175 @@ export class PdfService {
     } catch (error) {
       this.logger.error('Falha ao converter imagem em PDF', error instanceof Error ? error.message : String(error));
       throw new InternalServerErrorException('Não foi possível converter a imagem em PDF.');
+    }
+  }
+
+  async rotate(file: Express.Multer.File, angleSpec: string): Promise<Buffer> {
+    const angle = Number(angleSpec);
+
+    let doc: PDFDocument;
+    try {
+      doc = await PDFDocument.load(file.buffer);
+      doc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para girar páginas', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    }
+
+    try {
+      // Soma ao giro que a página já tinha (em vez de sobrescrever) — um PDF
+      // escaneado já pode ter páginas com rotação própria.
+      for (const page of doc.getPages()) {
+        const current = page.getRotation().angle;
+        page.setRotation(degrees((((current + angle) % 360) + 360) % 360));
+      }
+      const bytes = await doc.save();
+      return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error('Falha ao girar páginas do PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível girar as páginas do PDF.');
+    }
+  }
+
+  async watermark(file: Express.Multer.File, text: string): Promise<Buffer> {
+    let doc: PDFDocument;
+    try {
+      doc = await PDFDocument.load(file.buffer);
+      doc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para marca d\'água', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    }
+
+    try {
+      const font = await doc.embedFont(StandardFonts.HelveticaBold);
+      const angleRad = Math.PI / 4; // 45°, mesmo ângulo do degrees(45) usado no drawText abaixo
+
+      for (const page of doc.getPages()) {
+        const { width, height } = page.getSize();
+        const fontSize = Math.min(width, height) / 9;
+        const textWidth = font.widthOfTextAtSize(text, fontSize);
+
+        // drawText com `rotate` gira em torno do próprio ponto (x, y) — sem
+        // compensar isso, o texto sairia deslocado do centro após girar.
+        // Desloca o ponto de ancoragem "pra trás" na direção do ângulo pra
+        // que o meio do texto (não o início) caia no centro da página.
+        const x = width / 2 - (textWidth / 2) * Math.cos(angleRad);
+        const y = height / 2 - (textWidth / 2) * Math.sin(angleRad);
+
+        page.drawText(text, {
+          x,
+          y,
+          size: fontSize,
+          font,
+          color: rgb(0.55, 0.55, 0.55),
+          opacity: 0.35,
+          rotate: degrees(45),
+        });
+      }
+      const bytes = await doc.save();
+      return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error('Falha ao adicionar marca d\'água ao PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível adicionar a marca d\'água ao PDF.');
+    }
+  }
+
+  async addPageNumbers(file: Express.Multer.File): Promise<Buffer> {
+    let doc: PDFDocument;
+    try {
+      doc = await PDFDocument.load(file.buffer);
+      doc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para numerar páginas', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou protegido por senha.',
+      );
+    }
+
+    try {
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const fontSize = 11;
+
+      doc.getPages().forEach((page, index) => {
+        const { width } = page.getSize();
+        const text = `${index + 1}`;
+        const textWidth = font.widthOfTextAtSize(text, fontSize);
+        page.drawText(text, {
+          x: width / 2 - textWidth / 2,
+          y: 24,
+          size: fontSize,
+          font,
+          color: rgb(0.35, 0.35, 0.35),
+        });
+      });
+
+      const bytes = await doc.save();
+      return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error('Falha ao numerar páginas do PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível numerar as páginas do PDF.');
+    }
+  }
+
+  async protect(file: Express.Multer.File, password: string): Promise<Buffer> {
+    let doc: PDFDocument;
+    try {
+      doc = await PDFDocument.load(file.buffer);
+      doc.getPageCount();
+    } catch (error) {
+      this.logger.error('Falha ao abrir PDF para proteger', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível abrir o PDF. Verifique se o arquivo não está corrompido ou já está protegido por senha.',
+      );
+    }
+
+    try {
+      // Mesma senha para "owner" (acesso total) e "user" (abrir o arquivo) —
+      // mantém a UI simples: um campo de senha só, não dois.
+      doc.encrypt({ ownerPassword: password, userPassword: password });
+      const bytes = await doc.save();
+      return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error('Falha ao proteger PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível proteger o PDF com senha.');
+    }
+  }
+
+  async unlock(file: Express.Multer.File, password: string): Promise<Buffer> {
+    let doc: PDFDocument;
+    try {
+      doc = await PDFDocument.load(file.buffer, { password });
+      doc.getPageCount();
+    } catch (error) {
+      // Diferente das outras operações: aqui SE ESPERA um PDF protegido, então
+      // uma falha ao abrir é sinal mais forte de senha errada (erro do
+      // usuário, 400) do que de arquivo corrompido (erro genérico, 500).
+      this.logger.error('Falha ao abrir PDF protegido para desbloquear', error instanceof Error ? error.message : String(error));
+      throw new BadRequestException('Não foi possível abrir o PDF. Verifique se a senha está correta.');
+    }
+
+    try {
+      // Não basta dar doc.save() sem chamar encrypt() de novo: @cantoo/pdf-lib
+      // deixa um objeto de trailer antigo (com /Encrypt) sobrando no arquivo
+      // resalvo mesmo depois de carregar com a senha certa — confirmado
+      // testando (o resultado ainda pedia senha ao recarregar). Copiar as
+      // páginas para um PDFDocument novo (mesmo padrão de merge/selectPages)
+      // evita esse resíduo por completo.
+      const outputDoc = await PDFDocument.create();
+      const pages = await outputDoc.copyPages(doc, doc.getPageIndices());
+      for (const page of pages) {
+        outputDoc.addPage(page);
+      }
+      const bytes = await outputDoc.save();
+      return Buffer.from(bytes);
+    } catch (error) {
+      this.logger.error('Falha ao desbloquear PDF', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException('Não foi possível desbloquear o PDF.');
     }
   }
 

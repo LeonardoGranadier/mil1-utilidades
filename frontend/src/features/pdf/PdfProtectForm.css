@@ -1,0 +1,12 @@
+.pdf-protect-form {
+  text-align: left;
+}
+
+.pdf-protect-form .error {
+  margin: 8px 0 0;
+  color: #c0392b;
+}
+
+.pdf-protect-form .result {
+  margin-top: 12px;
+}

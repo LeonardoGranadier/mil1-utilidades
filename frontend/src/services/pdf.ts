@@ -17,6 +17,26 @@ export function imageToPdf(file: File): Promise<Blob> {
   return apiPostFileForBlob('/pdf/from-image', 'file', file);
 }
 
+export function rotatePdf(file: File, angle: string): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/rotate', 'file', file, { angle });
+}
+
+export function watermarkPdf(file: File, text: string): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/watermark', 'file', file, { text });
+}
+
+export function addPdfPageNumbers(file: File): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/page-numbers', 'file', file);
+}
+
+export function protectPdf(file: File, password: string): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/protect', 'file', file, { password });
+}
+
+export function unlockPdf(file: File, password: string): Promise<Blob> {
+  return apiPostFileForBlob('/pdf/unlock', 'file', file, { password });
+}
+
 // Fila BullMQ (ADR-020) — pdf/to-image e pdf/compress, diferente dos outros
 // endpoints de PDF acima (que continuam síncronos, sem processo filho pesado).
 export function enqueuePdfToImage(file: File, page: string): Promise<EnqueuedJob> {

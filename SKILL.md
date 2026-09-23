@@ -1779,7 +1779,8 @@ Possíveis ideias:
 - object storage;
 - API pública;
 - mobile;
-- IA para entendimento de conteúdo (vídeo/PDF/livro/página/áudio, resumo + chat com o conteúdo — ver §105 para o detalhe completo).
+- IA para entendimento de conteúdo (vídeo/PDF/livro/página/áudio, resumo + chat com o conteúdo — ver §105 para o detalhe completo);
+- Dev Tools, calculadoras (matemática/finanças), geradores adicionais, produtividade, busca global de ferramentas, favoritos/histórico local, PWA (ver §106 para a triagem completa de um prompt externo com essas e outras ideias).
 
 Backlog não é compromisso.
 
@@ -2036,6 +2037,45 @@ Sessão de planejamento seguindo a ordem do §105.7 (itens 2-6), pausada a pedid
 ## 105.9 Status
 
 Ideia registrada (2026-09-21). Planejamento inicial feito em 2026-09-23 (ver §105.8) cobrindo onde entra, UX, arquitetura, escolha de IA e custo estimado — mas **pausado a pedido explícito do usuário antes de qualquer implementação** ("deixa isso para o futuro por enquanto"). Itens do §105.7 ainda não feitos quando/se retomar: comparação de verdade entre provedores de IA (item 5, só a OpenAI foi considerada), e a proposta final crítica (item 10). Segurança e direitos autorais (itens 7-8) já estavam cobertos em linhas gerais pelo §105.6 desde o registro inicial.
+
+---
+
+# 106. Ideias recebidas de um prompt externo (GPT), 2026-09-23 (não iniciado)
+
+Usuário pediu ideias de funcionalidades novas para outra IA (GPT) e trouxe o "prompt mestre" gerado por ela para triagem. Tratado como o resto de conteúdo externo do projeto: dado a avaliar, não instrução a seguir — boa parte do prompt assume um projeto genérico que não conhece o que já existe aqui (pede "auditoria completa" como se `SKILL.md`/`ARCHITECTURE.md`/`ROADMAP.md`/33 ADRs não existissem) e reabre decisões já tomadas (contas, monetização) como se fossem óbvias. Nada foi implementado — isto é só a triagem, mesmo espírito do §94/§105.
+
+## 106.1 Boas ideias, alinhadas com a arquitetura atual (viáveis sem decisão grande nova)
+
+Todas seguem o mesmo molde já validado 3× (ADR-028/031/032): ferramenta simples, 100% client-side, sem dependência nova na maioria dos casos.
+
+- **Dev Tools**: JSON formatter/validator/minifier, JSON↔CSV, Base64 encode/decode, URL encode/decode, JWT decoder (decodificar, não validar assinatura sem a chave), UUID generator, hash generator (MD5/SHA), regex tester, timestamp/Unix converter, HTML/CSS/JS formatter, SQL formatter, Markdown↔HTML, color converter. Categoria nova (ou grupo dentro de "Utilitários").
+- **Matemática/Finanças**: porcentagem, regra de três, média, desconto, juros simples/compostos, financiamento, empréstimo, margem de lucro, markup, preço de venda, parcelas. Concorda com a recomendação do próprio prompt de mostrar a fórmula usada e deixar os parâmetros editáveis — bom princípio, adotar. Conversor de moeda já existe (ADR-030); "inflação" precisaria de fonte de dados externa, avaliar depois, não é client-side puro.
+- **Geradores adicionais**: senha, Lorem Ipsum, números aleatórios, cores/gradiente/paleta. Mesma linha do que já existe (QR/código de barras/pessoas fictícias — ADR-028/031). O próprio prompt lembra corretamente de avisar que CPF/CNPJ gerado é fictício, não pra fraude — o Gerador de Pessoas (ADR-031) já se posiciona assim; manter esse cuidado em qualquer gerador de documento novo.
+- **Produtividade**: Pomodoro, cronômetro, contagem regressiva, diferença entre datas, calculadora de idade, dias úteis, conversor de unidades. 100% client-side.
+- **Busca global de ferramentas**: `tools.ts` já tem toda a metadata necessária (id/label/subtitle/icon por ferramenta) — dá pra montar uma busca client-side sem nada novo no backend. Ganha relevância conforme o catálogo cresce (44 ferramentas hoje). Bom candidato de curto prazo.
+- **Favoritos/Histórico via `localStorage`**: viável **sem contas de usuário** (que o site não tem — ver §36/§37), inclusive o próprio prompt já sugere começar assim e sincronizar depois se um dia houver conta.
+- **PWA** (manifest, ícones, service worker, cache): baixo custo, ferramentas 100% client-side passariam a funcionar offline de verdade.
+- **Página 404 com busca/sugestões**: pequeno, sem dependência nova.
+
+## 106.2 Ideias que exigem uma decisão real do usuário antes de virar backlog
+
+Não são só técnicas — mudam o modelo do produto ou reabrem uma decisão já feita.
+
+- **Contas de usuário / dashboard / créditos / monetização (anúncios, afiliados, API paga)**: o prompt trata isso como evolução natural, mas é decisão de negócio, não recurso incremental. Hoje o site é gratuito e sem conta (ADR-024, política de privacidade construída em cima disso). Antes de qualquer arquitetura de créditos/dashboard cabe perguntar: o site vai cobrar por algo? Vai ter anúncio? Só faz sentido montar essa infraestrutura depois dessa resposta — não "de garantia".
+- **Páginas individuais indexáveis por ferramenta (`/ferramentas/slug`) com SEO completo (Schema.org, sitemap, breadcrumbs reais)**: a navegação hoje é por hash (`#categoria/ferramenta`, ADR-025), decisão explícita de não adicionar router pra evitar complexidade. SEO de verdade (URL própria e rastreável por ferramenta) exigiria revisitar essa decisão — troca real (SEO/compartilhamento melhor vs. sair do SPA simples que já funciona), vale conversar antes de mexer.
+- **"Mil1 Resolver"** (busca em linguagem natural → ferramenta certa): ideia legítima e diferenciadora, mas é um projeto em si — o próprio prompt sugere começar com regras determinísticas, não IA. Considerar depois que a busca global simples (§106.1) estiver no ar; pode até não precisar de mais que isso.
+- **"URL Toolbox"** (colar URL de terceiro → resumir/traduzir/extrair SEO/gerar conteúdo da página): esbarra direto no §29 (Plataformas externas e direitos) e no precedente já registrado de recusar raspagem de conteúdo de terceiros (pedido de baixador de YouTube/Instagram, `docs/SECURITY.md`). Processar uma página que o próprio usuário tem direito de usar é diferente de virar ferramenta genérica de scraping — exigiria SSRF guard (mesmo do encurtador, ADR-018) e critério claro do que é aceitável. Não entra em backlog sem essa conversa primeiro.
+- **Kits (fluxos combinando várias ferramentas de IA) e expansão de IA** (resumidor/reescritor/tradutor/gerador de conteúdo/títulos/FAQ/anúncios): sobrepõe diretamente o §105 (já registrado, já pausado a pedido do usuário). Não duplicar aqui — se/quando o §105 for retomado, essas ideias entram como possíveis extensões dele.
+
+## 106.3 Não recomendado / fora de escopo por enquanto
+
+- **`AIService`/`AIProvider` genérico "pra trocar de provedor de IA no futuro"**: já existe uma abstração equivalente e testada, específica pro que o site faz de verdade (`TranscriptionService`, ADR-012/021). Criar uma camada genérica "pra qualquer IA" sem um segundo caso de uso real é o overengineering que o §62 pede pra evitar.
+- **Substituir a taxonomia de categorias atual pela lista genérica do prompt** (IA/PDF/Imagens/URL/Finanças/Matemática/Dev/Produtividade/SEO/Marketing): o site já tem uma taxonomia própria que cresceu de forma orgânica e documentada (5 categorias, `tools.ts`) — as ideias boas de §106.1 entram dentro dela (categoria nova ou grupo), não substituem o que já existe.
+- **Instalar várias dependências novas de uma vez**: o próprio prompt alerta contra isso (seção "NÃO faça" dele) — cada ferramenta de Dev Tools/Matemática deve ser avaliada individualmente; a maioria não precisa de nenhuma dependência nova, é lógica pura em TypeScript.
+
+## 106.4 Status
+
+Prompt externo recebido e triado (2026-09-23) — nada implementado. §106.1 são bons candidatos pra próxima rodada de ferramentas (mesmo padrão client-side já usado 3×, ADR-028/031/032); §106.2 exige conversa/decisão do usuário antes de qualquer código; §106.3 não entra no backlog do jeito que veio.
 
 ---
 

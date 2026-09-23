@@ -2075,7 +2075,7 @@ Não são só técnicas — mudam o modelo do produto ou reabrem uma decisão j�
 
 ## 106.4 Status
 
-Prompt externo recebido e triado (2026-09-23) — nada implementado. §106.1 são bons candidatos pra próxima rodada de ferramentas (mesmo padrão client-side já usado 3×, ADR-028/031/032); §106.2 exige conversa/decisão do usuário antes de qualquer código; §106.3 não entra no backlog do jeito que veio.
+Prompt externo recebido e triado (2026-09-23). **Dev Tools (§106.1) implementado em 2026-09-23** — 10 ferramentas (ver ADR-034). Restam de §106.1: Matemática/Finanças, geradores adicionais (senha/Lorem Ipsum/cores), produtividade, busca global, favoritos/histórico local, PWA, 404 com busca — bons candidatos pra próxima rodada, mesmo padrão client-side já usado 4× agora (ADR-028/031/032/034). §106.2 continua exigindo conversa/decisão do usuário antes de qualquer código; §106.3 não entra no backlog do jeito que veio.
 
 ---
 

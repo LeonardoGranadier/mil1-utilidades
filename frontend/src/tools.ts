@@ -3,6 +3,16 @@ import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
 import { NormalizeAudioForm } from './features/audio/NormalizeAudioForm';
 import { SubtitleForm } from './features/audio/SubtitleForm';
 import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
+import { Base64Form } from './features/devtools/Base64Form';
+import { ColorConverterForm } from './features/devtools/ColorConverterForm';
+import { HashGeneratorForm } from './features/devtools/HashGeneratorForm';
+import { JsonCsvForm } from './features/devtools/JsonCsvForm';
+import { JsonFormatterForm } from './features/devtools/JsonFormatterForm';
+import { JwtDecoderForm } from './features/devtools/JwtDecoderForm';
+import { RegexTesterForm } from './features/devtools/RegexTesterForm';
+import { TimestampConverterForm } from './features/devtools/TimestampConverterForm';
+import { UrlEncodeForm } from './features/devtools/UrlEncodeForm';
+import { UuidGeneratorForm } from './features/devtools/UuidGeneratorForm';
 import { ColorPaletteForm } from './features/images/ColorPaletteForm';
 import { ConvertCompressImageForm } from './features/images/ConvertCompressImageForm';
 import { CropImageForm } from './features/images/CropImageForm';
@@ -344,6 +354,88 @@ export const CATEGORIES: Category[] = [
         icon: '🔊',
         subtitle: 'Ajuste o volume de um áudio para um nível padrão.',
         Component: NormalizeAudioForm,
+      },
+    ],
+  },
+  {
+    id: 'dev-tools',
+    label: 'Dev Tools',
+    icon: '👨‍💻',
+    groups: [
+      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'base64', 'url-encode', 'jwt-decoder'] },
+      { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
+      { label: 'Texto e tempo', toolIds: ['regex-tester', 'timestamp-converter', 'color-converter'] },
+    ],
+    tools: [
+      {
+        id: 'json-formatter',
+        label: 'Formatar/validar JSON',
+        icon: '{ }',
+        subtitle: 'Formate, valide ou minifique um JSON.',
+        Component: JsonFormatterForm,
+      },
+      {
+        id: 'json-csv',
+        label: 'JSON ↔ CSV',
+        icon: '📊',
+        subtitle: 'Converta entre JSON (array de objetos) e CSV.',
+        Component: JsonCsvForm,
+      },
+      {
+        id: 'base64',
+        label: 'Base64',
+        icon: '🔤',
+        subtitle: 'Codifique ou decodifique texto em Base64.',
+        Component: Base64Form,
+      },
+      {
+        id: 'url-encode',
+        label: 'Codificar/decodificar URL',
+        icon: '🔗',
+        subtitle: 'Codifique ou decodifique texto para uso em URLs.',
+        Component: UrlEncodeForm,
+      },
+      {
+        id: 'jwt-decoder',
+        label: 'Decodificador de JWT',
+        icon: '🔑',
+        subtitle: 'Veja o header e o payload de um token JWT.',
+        Component: JwtDecoderForm,
+      },
+      {
+        id: 'uuid-generator',
+        label: 'Gerador de UUID',
+        icon: '🆔',
+        subtitle: 'Gere 1 ou mais UUIDs (v4) aleatórios.',
+        Component: UuidGeneratorForm,
+      },
+      {
+        id: 'hash-generator',
+        label: 'Gerador de hash',
+        icon: '#️⃣',
+        subtitle: 'Gere o hash SHA-1/256/384/512 de um texto.',
+        Component: HashGeneratorForm,
+      },
+      {
+        id: 'regex-tester',
+        label: 'Testador de regex',
+        icon: '🔍',
+        subtitle: 'Teste uma expressão regular contra um texto.',
+        Component: RegexTesterForm,
+      },
+      {
+        id: 'timestamp-converter',
+        label: 'Conversor de timestamp',
+        icon: '⏱️',
+        subtitle: 'Converta entre timestamp Unix e data legível.',
+        Component: TimestampConverterForm,
+      },
+      {
+        id: 'color-converter',
+        label: 'Conversor de cores',
+        icon: '🎨',
+        subtitle: 'Converta uma cor entre HEX, RGB e HSL.',
+        Component: ColorConverterForm,
       },
     ],
   },

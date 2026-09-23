@@ -1,0 +1,89 @@
+/* Compartilhado pelas ferramentas de Dev Tools (ADR-034) — todas seguem o
+   mesmo miolo (textarea/input de entrada, ações, resultado, erro, dica),
+   só o conteúdo interno muda por ferramenta. Evita repetir a mesma regra
+   de CSS em 10 arquivos (mesmo raciocínio do index.css já centralizado
+   pros botões — ver CHANGELOG). */
+
+.devtools-form {
+  text-align: left;
+}
+
+.devtools-form textarea,
+.devtools-form input[type='text'],
+.devtools-form select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+  resize: vertical;
+}
+
+.devtools-form textarea {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.devtools-form label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.devtools-form .devtools-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.devtools-form .devtools-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.devtools-form .devtools-row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.devtools-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.devtools-form .result {
+  margin-top: 16px;
+}
+
+.devtools-form .hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.devtools-form table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.devtools-form table th,
+.devtools-form table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.devtools-form .swatch {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  vertical-align: middle;
+  margin-right: 8px;
+}

@@ -36,5 +36,6 @@
 - ADR-034 — Categoria "Dev Tools", 10 ferramentas (JSON, JSON↔CSV, Base64, URL encode, JWT decoder, UUID, hash, regex, timestamp, cores), 100% client-side, zero dependência nova.
 - ADR-035 — Categoria "Matemática e Finanças", 8 ferramentas (porcentagem, regra de três, média, desconto, margem/markup, juros simples/compostos, financiamento), 100% client-side, zero dependência nova.
 - ADR-036 — Categoria "Produtividade", 7 ferramentas (Pomodoro, cronômetro, contagem regressiva, diferença entre datas, calculadora de idade, dias úteis, conversor de unidades), 100% client-side, zero dependência nova.
+- ADR-037 — 5 geradores extras em "Utilitários" (senha, Lorem Ipsum, números aleatórios, paleta de cores, gradiente CSS), 100% client-side, zero dependência nova.
 
 Novas decisões duradouras devem receber ADR.

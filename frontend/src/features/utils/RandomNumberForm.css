@@ -1,0 +1,63 @@
+.random-number-form {
+  text-align: left;
+}
+
+.random-number-form label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.random-number-form input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+}
+
+.random-number-form .random-number-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.random-number-form .random-number-row > div {
+  flex: 1;
+  min-width: 100px;
+}
+
+.random-number-form .random-number-unique {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.random-number-form .random-number-unique input {
+  width: auto;
+}
+
+.random-number-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.random-number-form .result {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.random-number-form .result p {
+  margin: 0 0 8px;
+  word-break: break-word;
+}
+
+.random-number-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

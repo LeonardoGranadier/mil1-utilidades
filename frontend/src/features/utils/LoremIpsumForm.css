@@ -1,0 +1,52 @@
+.lorem-ipsum-form {
+  text-align: left;
+}
+
+.lorem-ipsum-form label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.lorem-ipsum-form input,
+.lorem-ipsum-form select,
+.lorem-ipsum-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+}
+
+.lorem-ipsum-form .lorem-ipsum-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.lorem-ipsum-form .lorem-ipsum-row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.lorem-ipsum-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.lorem-ipsum-form .result {
+  margin-top: 16px;
+}
+
+.lorem-ipsum-form .lorem-ipsum-actions {
+  margin-top: 8px;
+  display: flex;
+  gap: 8px;
+}
+
+.lorem-ipsum-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

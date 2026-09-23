@@ -51,14 +51,19 @@ import { UnitConverterForm } from './features/productivity/UnitConverterForm';
 import { BarcodeGeneratorForm } from './features/utils/BarcodeGeneratorForm';
 import { CepLookupForm } from './features/utils/CepLookupForm';
 import { CnpjLookupForm } from './features/utils/CnpjLookupForm';
+import { ColorPaletteGeneratorForm } from './features/utils/ColorPaletteGeneratorForm';
 import { CpfCnpjValidatorForm } from './features/utils/CpfCnpjValidatorForm';
 import { CurrencyConverterForm } from './features/utils/CurrencyConverterForm';
 import { EmailValidatorForm } from './features/utils/EmailValidatorForm';
 import { FeriadosForm } from './features/utils/FeriadosForm';
 import { FipeLookupForm } from './features/utils/FipeLookupForm';
+import { GradientGeneratorForm } from './features/utils/GradientGeneratorForm';
 import { IpLookupForm } from './features/utils/IpLookupForm';
+import { LoremIpsumForm } from './features/utils/LoremIpsumForm';
 import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
+import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
+import { RandomNumberForm } from './features/utils/RandomNumberForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { ExtractFrameForm } from './features/video/ExtractFrameForm';
@@ -589,7 +594,19 @@ export const CATEGORIES: Category[] = [
     icon: '🛠️',
     groups: [
       { label: 'Validadores', toolIds: ['validar-cpf-cnpj', 'validar-email'] },
-      { label: 'Geradores', toolIds: ['numero-por-extenso', 'codigo-de-barras', 'qr-code'] },
+      {
+        label: 'Geradores',
+        toolIds: [
+          'numero-por-extenso',
+          'codigo-de-barras',
+          'qr-code',
+          'gerador-senha',
+          'lorem-ipsum',
+          'numeros-aleatorios',
+          'paleta-de-cores-gerador',
+          'gradiente-css',
+        ],
+      },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
@@ -629,6 +646,41 @@ export const CATEGORIES: Category[] = [
         icon: '🔳',
         subtitle: 'Gere um QR Code a partir de um texto ou link.',
         Component: QrCodeGeneratorForm,
+      },
+      {
+        id: 'gerador-senha',
+        label: 'Gerador de senha',
+        icon: '🔐',
+        subtitle: 'Gere uma senha aleatória segura, com os critérios que você escolher.',
+        Component: PasswordGeneratorForm,
+      },
+      {
+        id: 'lorem-ipsum',
+        label: 'Gerador de Lorem Ipsum',
+        icon: '📄',
+        subtitle: 'Gere texto placeholder em palavras, frases ou parágrafos.',
+        Component: LoremIpsumForm,
+      },
+      {
+        id: 'numeros-aleatorios',
+        label: 'Gerador de números aleatórios',
+        icon: '🎲',
+        subtitle: 'Sorteie números num intervalo, com ou sem repetição.',
+        Component: RandomNumberForm,
+      },
+      {
+        id: 'paleta-de-cores-gerador',
+        label: 'Gerador de paleta de cores',
+        icon: '🎨',
+        subtitle: 'Gere uma paleta harmônica (complementar, análoga, tríade...) a partir de uma cor.',
+        Component: ColorPaletteGeneratorForm,
+      },
+      {
+        id: 'gradiente-css',
+        label: 'Gerador de gradiente CSS',
+        icon: '🌈',
+        subtitle: 'Monte um gradiente linear ou radial e copie o CSS pronto.',
+        Component: GradientGeneratorForm,
       },
       {
         id: 'consultar-cep',

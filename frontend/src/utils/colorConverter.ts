@@ -30,7 +30,9 @@ function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: n
   return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
-function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
+/** Exportado pra reaproveitar no gerador de paletas (`colorPaletteGenerator.ts`)
+ * — mesma matemática de conversão de espaço de cor, sem duplicar. */
+export function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {
   const sn = s / 100;
   const ln = l / 100;
   const c = (1 - Math.abs(2 * ln - 1)) * sn;
@@ -48,7 +50,7 @@ function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: n
   return { r: Math.round((r + m) * 255), g: Math.round((g + m) * 255), b: Math.round((b + m) * 255) };
 }
 
-function toHex(r: number, g: number, b: number): string {
+export function toHex(r: number, g: number, b: number): string {
   return `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('')}`;
 }
 

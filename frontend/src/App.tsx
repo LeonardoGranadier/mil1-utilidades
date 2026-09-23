@@ -35,6 +35,8 @@ function App() {
   const [active, setActive] = useState<ActiveTool>(parseHash);
   const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileExpandedCategoryId, setMobileExpandedCategoryId] = useState<string | null>(null);
 
   useEffect(() => {
     getHealth()
@@ -71,6 +73,24 @@ function App() {
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [openCategoryId]);
+
+  // Menu lateral (só telas estreitas, ver App.css): fecha com Esc, trava a
+  // rolagem do fundo enquanto aberto — mesmo padrão de qualquer overlay
+  // de tela cheia (evita rolar o conteúdo por trás sem querer no toque).
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   const activeCategory = CATEGORIES.find((c) => c.id === active.categoryId) ?? CATEGORIES[0];
   const activeTool = activeCategory.tools.find((t) => t.id === active.toolId) ?? activeCategory.tools[0];
@@ -111,6 +131,22 @@ function App() {
       <header className="site-header">
         <div className="site-header-inner">
           <div className="site-brand">
+            {/* Só aparece em telas estreitas (ver App.css) — abre o menu
+                lateral abaixo, que substitui a navegação em linha (que
+                quebrava em 2+ linhas mal ajustadas com 5 categorias). */}
+            <button
+              type="button"
+              className="mobile-menu-button"
+              aria-label="Abrir menu de categorias"
+              aria-haspopup="true"
+              aria-expanded={mobileMenuOpen}
+              onClick={() => {
+                setMobileMenuOpen(true);
+                setMobileExpandedCategoryId(activeCategory.id);
+              }}
+            >
+              ☰
+            </button>
             <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
             <span className="site-title">Mil1 Utilidades</span>
           </div>
@@ -199,6 +235,84 @@ function App() {
           </div>
         </div>
       </header>
+
+      {/* Menu lateral estilo Gmail (só telas estreitas — ver App.css),
+          pedido explícito do usuário depois de ver a navegação em linha
+          quebrando mal com 5 categorias no celular. Categoria com 1
+          ferramenta navega direto; com mais de uma, expande/recolhe a
+          lista de ferramentas dentro do próprio menu (acordeão) — sem
+          colunas lado a lado (não cabem numa tela estreita), mas ainda
+          respeitando os grupos rotulados quando a categoria define
+          (`categoryColumns()`, mesma função do menu suspenso do desktop). */}
+      <div
+        className={`mobile-menu-backdrop${mobileMenuOpen ? ' open' : ''}`}
+        onClick={() => setMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+      <nav className={`mobile-menu${mobileMenuOpen ? ' open' : ''}`} aria-label="Categorias de ferramentas (menu lateral)">
+        <div className="mobile-menu-header">
+          <span className="site-title">Mil1 Utilidades</span>
+          <button type="button" className="mobile-menu-close" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)}>
+            ✕
+          </button>
+        </div>
+        <div className="mobile-menu-body">
+          {CATEGORIES.map((category) => {
+            const hasMenu = category.tools.length > 1;
+            const isActiveCategory = category.id === activeCategory.id;
+
+            if (!hasMenu) {
+              return (
+                <a
+                  key={category.id}
+                  className={`mobile-menu-category${isActiveCategory ? ' active' : ''}`}
+                  href={`#${category.id}/${category.tools[0].id}`}
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  <span aria-hidden="true">{category.icon}</span> {category.label}
+                </a>
+              );
+            }
+
+            const isExpanded = mobileExpandedCategoryId === category.id;
+            return (
+              <div key={category.id}>
+                <button
+                  type="button"
+                  className={`mobile-menu-category${isActiveCategory ? ' active' : ''}`}
+                  aria-expanded={isExpanded}
+                  onClick={() => setMobileExpandedCategoryId(isExpanded ? null : category.id)}
+                >
+                  <span aria-hidden="true">{category.icon}</span> {category.label}
+                  <span className={`category-nav-chevron${isExpanded ? ' open' : ''}`} aria-hidden="true">
+                    ▾
+                  </span>
+                </button>
+
+                {isExpanded && (
+                  <div className="mobile-menu-tools">
+                    {categoryColumns(category).map((column, index) => (
+                      <div key={column.label ?? index}>
+                        {column.label && <div className="category-dropdown-label">{column.label}</div>}
+                        {column.tools.map((tool) => (
+                          <a
+                            key={tool.id}
+                            href={`#${category.id}/${tool.id}`}
+                            className={isActiveCategory && tool.id === activeTool.id ? 'active' : undefined}
+                            onClick={() => setMobileMenuOpen(false)}
+                          >
+                            <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                          </a>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </nav>
 
       <main className="page">
         {/* Título grande em destaque (estilo referência) em vez do ícone +

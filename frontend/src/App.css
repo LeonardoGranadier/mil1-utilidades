@@ -246,18 +246,185 @@
   flex: 1 1 auto;
 }
 
+/* Botão de hamburguer — só existe visualmente abaixo de 720px (ver
+   media query mais abaixo). Acima disso a navegação em linha
+   (.category-nav) já cabe numa faixa só; abaixo, 5 categorias quebravam
+   em 2 linhas mal ajustadas (achado real reportado pelo usuário) — vira
+   um menu lateral (.mobile-menu) em vez de tentar espremer mais.  */
+.mobile-menu-button {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.mobile-menu-button:hover,
+.mobile-menu-button:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
 @media (max-width: 720px) {
   .category-nav {
-    flex-basis: 100%;
-    order: 3;
-    justify-content: center;
-    gap: 20px;
-    padding-top: 4px;
+    display: none;
   }
 
-  .site-header-right {
-    order: 2;
+  .mobile-menu-button {
+    display: inline-flex;
   }
+}
+
+/* Menu lateral (estilo Gmail) — some da árvore de acessibilidade/tab
+   acima de 720px (a mesma media query que mostra o botão de abrir).
+   Backdrop escurece o fundo e fecha ao clicar fora; o painel em si
+   desliza da esquerda via transform (evita reflow, só composita). */
+.mobile-menu-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.mobile-menu {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 11;
+  width: min(300px, 85vw);
+  background: #17102a;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+}
+
+@media (max-width: 720px) {
+  .mobile-menu-backdrop,
+  .mobile-menu {
+    display: block;
+  }
+
+  .mobile-menu-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .mobile-menu.open {
+    transform: translateX(0);
+  }
+}
+
+.mobile-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.mobile-menu-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: #cbc2e0;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.mobile-menu-close:hover,
+.mobile-menu-close:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.mobile-menu-body {
+  padding: 8px;
+}
+
+.mobile-menu-category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: #e6defa;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mobile-menu-category:hover,
+.mobile-menu-category:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.mobile-menu-category.active {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.mobile-menu-category .category-nav-chevron {
+  margin-left: auto;
+}
+
+.mobile-menu-tools {
+  padding: 2px 0 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mobile-menu-tools .category-dropdown-label {
+  margin: 10px 0 4px 10px;
+}
+
+.mobile-menu-tools a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  color: #cbc2e0;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.mobile-menu-tools a:hover,
+.mobile-menu-tools a:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.mobile-menu-tools a.active {
+  background: var(--accent);
+  color: #fff;
 }
 
 /* Mesmo visual (texto + sublinhado na ativa) pros dois casos — link direto

@@ -57,6 +57,26 @@ export interface FipeDetalhes {
 
 export type FipeVehicleType = 'carros' | 'motos' | 'caminhoes';
 
+export interface CurrencyConversion {
+  amount: number;
+  base: string;
+  date: string;
+  rates: Record<string, number>;
+}
+
+export interface IpLocation {
+  ip: string;
+  type: string;
+  country: string;
+  countryCode: string;
+  region: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  timezoneId: string;
+  isp: string;
+}
+
 export function getCep(cep: string): Promise<CepResult> {
   return apiGet(`/utilities/cep/${encodeURIComponent(cep)}`);
 }
@@ -85,4 +105,12 @@ export function getFipeDetalhes(tipo: FipeVehicleType, marcaId: string, modeloId
   return apiGet(
     `/utilities/fipe/detalhes/${tipo}/${encodeURIComponent(marcaId)}/${encodeURIComponent(modeloId)}/${encodeURIComponent(anoId)}`,
   );
+}
+
+export function getCurrencyConversion(from: string, to: string, amount: string): Promise<CurrencyConversion> {
+  return apiGet(`/utilities/cambio/${from}/${to}?valor=${encodeURIComponent(amount)}`);
+}
+
+export function getIpLocation(ip: string): Promise<IpLocation> {
+  return apiGet(`/utilities/ip/${encodeURIComponent(ip.trim())}`);
 }

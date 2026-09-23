@@ -55,3 +55,40 @@ export interface FipeDetalhes {
 
 export const FIPE_VEHICLE_TYPES = ['carros', 'motos', 'caminhoes'] as const;
 export type FipeVehicleType = (typeof FIPE_VEHICLE_TYPES)[number];
+
+export interface CurrencyConversion {
+  amount: number;
+  base: string;
+  date: string;
+  rates: Record<string, number>;
+}
+
+// Resposta bruta do ipwho.is — sempre HTTP 200, mesmo em erro (por isso
+// `success` existe: é o único jeito de saber se a consulta deu certo).
+export interface IpLocationRaw {
+  success: boolean;
+  message?: string;
+  ip?: string;
+  type?: string;
+  country?: string;
+  country_code?: string;
+  region?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  timezone?: { id?: string; utc?: string };
+  connection?: { isp?: string; org?: string };
+}
+
+export interface IpLocation {
+  ip: string;
+  type: string;
+  country: string;
+  countryCode: string;
+  region: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  timezoneId: string;
+  isp: string;
+}

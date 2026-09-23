@@ -121,4 +121,98 @@ describe('UtilitiesService', () => {
       expect(fetchMock).toHaveBeenCalledWith('https://brasilapi.com.br/api/fipe/detalhes/v1/carros/6/6293/2013-1', expect.anything());
     });
   });
+
+  describe('getCurrencyConversion', () => {
+    it('calls Frankfurter with uppercased codes and the given amount', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ amount: 100, base: 'USD', date: '2026-09-23', rates: { BRL: 513.22 } }));
+
+      const result = await service.getCurrencyConversion('usd', 'brl', '100');
+
+      expect(result).toEqual({ amount: 100, base: 'USD', date: '2026-09-23', rates: { BRL: 513.22 } });
+      expect(fetchMock).toHaveBeenCalledWith(
+        'https://api.frankfurter.dev/v1/latest?amount=100&from=USD&to=BRL',
+        expect.anything(),
+      );
+    });
+
+    it('defaults amount to 1 when not given', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ amount: 1, base: 'USD', date: '2026-09-23', rates: { BRL: 5.1322 } }));
+
+      await service.getCurrencyConversion('USD', 'BRL', '');
+
+      expect(fetchMock).toHaveBeenCalledWith('https://api.frankfurter.dev/v1/latest?amount=1&from=USD&to=BRL', expect.anything());
+    });
+
+    it('rejects a currency code that is not 3 letters without calling the network', async () => {
+      await expect(service.getCurrencyConversion('DOLLAR', 'BRL', '1')).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects the same currency on both sides without calling the network', async () => {
+      await expect(service.getCurrencyConversion('USD', 'usd', '1')).rejects.toThrow('Escolha duas moedas diferentes.');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects a non-positive amount without calling the network', async () => {
+      await expect(service.getCurrencyConversion('USD', 'BRL', '-5')).rejects.toThrow(BadRequestException);
+      await expect(service.getCurrencyConversion('USD', 'BRL', '0')).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getIpLocation', () => {
+    it('calls ipwho.is and maps the response to our own shape', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          success: true,
+          ip: '8.8.8.8',
+          type: 'IPv4',
+          country: 'United States',
+          country_code: 'US',
+          region: 'California',
+          city: 'San Jose',
+          latitude: 37.33,
+          longitude: -121.89,
+          timezone: { id: 'America/Los_Angeles' },
+          connection: { isp: 'Google LLC' },
+        }),
+      );
+
+      const result = await service.getIpLocation('8.8.8.8');
+
+      expect(result).toEqual({
+        ip: '8.8.8.8',
+        type: 'IPv4',
+        country: 'United States',
+        countryCode: 'US',
+        region: 'California',
+        city: 'San Jose',
+        latitude: 37.33,
+        longitude: -121.89,
+        timezoneId: 'America/Los_Angeles',
+        isp: 'Google LLC',
+      });
+      expect(fetchMock).toHaveBeenCalledWith('https://ipwho.is/8.8.8.8', expect.anything());
+    });
+
+    it('accepts a real IPv6 address (contains colons, still a single path segment)', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ success: true, ip: '2001:4860:4860::8888', country: 'United States' }));
+
+      await service.getIpLocation('2001:4860:4860::8888');
+
+      expect(fetchMock).toHaveBeenCalledWith('https://ipwho.is/2001:4860:4860::8888', expect.anything());
+    });
+
+    it('rejects a malformed IP without calling the network', async () => {
+      await expect(service.getIpLocation('not-an-ip')).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('translates ipwho.is\' body-level error (always HTTP 200) into a BadRequestException', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ success: false, message: 'Reserved range' }));
+
+      await expect(service.getIpLocation('192.168.1.1')).rejects.toThrow(BadRequestException);
+      await expect(service.getIpLocation('192.168.1.1')).rejects.toThrow('Reserved range');
+    });
+  });
 });

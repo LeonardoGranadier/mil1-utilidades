@@ -147,6 +147,14 @@ Feriados **nacionais** do ano informado (BrasilAPI — ADR-029; não cobre feria
 
 Consulta em cascata da tabela FIPE (BrasilAPI — ADR-029), `tipo` ∈ `carros`/`motos`/`caminhoes`. Cada passo devolve a lista pro próximo (`marcas` → `{nome, valor}[]`; `modelos` → `{modelo, valor}[]`; `anos` → `{nome, valor}[]`); `detalhes` devolve `{ "valor", "marca", "modelo", "anoModelo", "combustivel", "codigoFipe", "mesReferencia" }`, o preço em si. `400` se `tipo` for inválido ou algum ID tiver caracteres não esperados. `404` se a combinação não existir.
 
+    GET /api/v1/utilities/cambio/:de/:para?valor=100
+
+Conversão de moedas (Frankfurter, dados do Banco Central Europeu — ADR-030), `de`/`para` são códigos de 3 letras (ex.: `USD`, `BRL`), `valor` opcional (padrão 1). Retorna `200` com `{ "amount", "base", "date", "rates": { "<para>": <valor convertido> } }`. `400` se algum código não tiver 3 letras, se `de` e `para` forem iguais, ou se `valor` não for um número positivo. `404` se o par de moedas não existir. `502` se o Frankfurter estiver indisponível.
+
+    GET /api/v1/utilities/ip/:ip
+
+Localização aproximada de um endereço IP (ipwho.is — ADR-030), IPv4 ou IPv6. Retorna `200` com `{ "ip", "type", "country", "countryCode", "region", "city", "latitude", "longitude", "timezoneId", "isp" }`. `400` se o IP não tiver formato válido, ou se for um IP reservado/privado (mensagem repassada do provedor). `502` se o ipwho.is estiver indisponível.
+
 ## Planejado
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.

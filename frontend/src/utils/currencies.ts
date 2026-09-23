@@ -1,0 +1,36 @@
+/** As 29 moedas suportadas pelo Frankfurter (dados do Banco Central
+ * Europeu — ver ADR-030), com nome em português. Lista fixa (não muda
+ * com frequência) — hardcoded aqui em vez de buscar da API só pra
+ * preencher um <select>, evitando uma chamada de rede desnecessária. */
+export const CURRENCIES: { code: string; name: string }[] = [
+  { code: 'AUD', name: 'Dólar australiano' },
+  { code: 'BRL', name: 'Real brasileiro' },
+  { code: 'CAD', name: 'Dólar canadense' },
+  { code: 'CHF', name: 'Franco suíço' },
+  { code: 'CNY', name: 'Yuan chinês' },
+  { code: 'CZK', name: 'Coroa tcheca' },
+  { code: 'DKK', name: 'Coroa dinamarquesa' },
+  { code: 'EUR', name: 'Euro' },
+  { code: 'GBP', name: 'Libra esterlina' },
+  { code: 'HKD', name: 'Dólar de Hong Kong' },
+  { code: 'HUF', name: 'Florim húngaro' },
+  { code: 'IDR', name: 'Rupia indonésia' },
+  { code: 'ILS', name: 'Novo shekel israelense' },
+  { code: 'INR', name: 'Rupia indiana' },
+  { code: 'ISK', name: 'Coroa islandesa' },
+  { code: 'JPY', name: 'Iene japonês' },
+  { code: 'KRW', name: 'Won sul-coreano' },
+  { code: 'MXN', name: 'Peso mexicano' },
+  { code: 'MYR', name: 'Ringgit malaio' },
+  { code: 'NOK', name: 'Coroa norueguesa' },
+  { code: 'NZD', name: 'Dólar neozelandês' },
+  { code: 'PHP', name: 'Peso filipino' },
+  { code: 'PLN', name: 'Zloty polonês' },
+  { code: 'RON', name: 'Leu romeno' },
+  { code: 'SEK', name: 'Coroa sueca' },
+  { code: 'SGD', name: 'Dólar de Singapura' },
+  { code: 'THB', name: 'Baht tailandês' },
+  { code: 'TRY', name: 'Lira turca' },
+  { code: 'USD', name: 'Dólar americano' },
+  { code: 'ZAR', name: 'Rand sul-africano' },
+];

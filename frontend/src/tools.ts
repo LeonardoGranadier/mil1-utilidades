@@ -19,9 +19,11 @@ import { BarcodeGeneratorForm } from './features/utils/BarcodeGeneratorForm';
 import { CepLookupForm } from './features/utils/CepLookupForm';
 import { CnpjLookupForm } from './features/utils/CnpjLookupForm';
 import { CpfCnpjValidatorForm } from './features/utils/CpfCnpjValidatorForm';
+import { CurrencyConverterForm } from './features/utils/CurrencyConverterForm';
 import { EmailValidatorForm } from './features/utils/EmailValidatorForm';
 import { FeriadosForm } from './features/utils/FeriadosForm';
 import { FipeLookupForm } from './features/utils/FipeLookupForm';
+import { IpLookupForm } from './features/utils/IpLookupForm';
 import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
@@ -221,6 +223,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Validadores', toolIds: ['validar-cpf-cnpj', 'validar-email'] },
       { label: 'Geradores', toolIds: ['numero-por-extenso', 'codigo-de-barras', 'qr-code'] },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
+      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
     ],
     tools: [
       {
@@ -285,6 +288,20 @@ export const CATEGORIES: Category[] = [
         icon: '🚗',
         subtitle: 'Consulte o preço médio de um veículo pela tabela FIPE.',
         Component: FipeLookupForm,
+      },
+      {
+        id: 'conversor-moedas',
+        label: 'Conversor de moedas',
+        icon: '💱',
+        subtitle: 'Converta valores entre moedas com a cotação do dia.',
+        Component: CurrencyConverterForm,
+      },
+      {
+        id: 'localizador-ip',
+        label: 'Localizador de IP',
+        icon: '🌐',
+        subtitle: 'Veja a localização aproximada de um endereço IP.',
+        Component: IpLookupForm,
       },
     ],
   },

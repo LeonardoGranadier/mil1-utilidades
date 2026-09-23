@@ -1,0 +1,64 @@
+.currency-converter-form {
+  text-align: left;
+}
+
+.currency-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.currency-pair > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.currency-swap {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-h);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.currency-swap:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.currency-converter-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.currency-converter-form .result {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+  text-align: center;
+}
+
+.currency-converter-form .valor {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.currency-converter-form .taxa {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.currency-converter-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

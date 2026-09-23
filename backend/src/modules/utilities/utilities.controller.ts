@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { UtilitiesService } from './utilities.service.js';
 
 @Controller('utilities')
@@ -43,5 +43,15 @@ export class UtilitiesController {
     @Param('anoId') anoId: string,
   ) {
     return this.utilitiesService.getFipeDetalhes(tipo, marcaId, modeloId, anoId);
+  }
+
+  @Get('cambio/:de/:para')
+  getCurrencyConversion(@Param('de') de: string, @Param('para') para: string, @Query('valor') valor?: string) {
+    return this.utilitiesService.getCurrencyConversion(de, para, valor ?? '1');
+  }
+
+  @Get('ip/:ip')
+  getIpLocation(@Param('ip') ip: string) {
+    return this.utilitiesService.getIpLocation(ip);
   }
 }

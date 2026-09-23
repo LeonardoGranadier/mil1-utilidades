@@ -1,16 +1,34 @@
+import { isIP } from 'node:net';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { fetchBrasilApi } from './brasil-api.client.js';
+import { fetchExternalJson } from './external-api.client.js';
 import {
   FIPE_VEHICLE_TYPES,
   type CepResult,
   type CnpjResult,
+  type CurrencyConversion,
   type Feriado,
   type FipeAno,
   type FipeDetalhes,
   type FipeMarca,
   type FipeModelo,
   type FipeVehicleType,
+  type IpLocation,
+  type IpLocationRaw,
 } from './utilities.types.js';
+
+// Frankfurter (câmbio, dados do Banco Central Europeu — frankfurter.dev):
+// a v1 tem um header "deprecation" apontando pra v2, mas a v2 tem um
+// contrato bem diferente (sem `amount`/`symbols`, devolveria TODAS as
+// moedas de uma vez, exigindo filtrar e escalar no nosso lado) — testado
+// antes de decidir. v1 continua respondendo normalmente meses depois da
+// data de "deprecation", sem sinal de desligamento forçado; usamos ela.
+const FRANKFURTER_BASE = 'https://api.frankfurter.dev/v1';
+
+// ipwho.is: gratuito, sem chave, HTTPS, CORS liberado — ao contrário de
+// ip-api.com (só HTTP no plano grátis, bloqueado por mixed content num
+// site HTTPS) e outros que exigem cadastro.
+const IPWHOIS_BASE = 'https://ipwho.is';
 
 function onlyDigits(input: string): string {
   return input.replace(/\D/g, '');
@@ -101,5 +119,55 @@ export class UtilitiesService {
       `/fipe/detalhes/v1/${tipo}/${marcaId}/${modeloId}/${anoId}`,
       'Não foi possível encontrar o preço para essa combinação de marca/modelo/ano.',
     );
+  }
+
+  async getCurrencyConversion(from: string, to: string, amount: string): Promise<CurrencyConversion> {
+    const fromCode = from.trim().toUpperCase();
+    const toCode = to.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(fromCode) || !/^[A-Z]{3}$/.test(toCode)) {
+      throw new BadRequestException('Código de moeda deve ter 3 letras (ex.: USD, BRL).');
+    }
+    if (fromCode === toCode) {
+      throw new BadRequestException('Escolha duas moedas diferentes.');
+    }
+
+    const amountNumber = amount ? Number(amount) : 1;
+    if (!Number.isFinite(amountNumber) || amountNumber <= 0) {
+      throw new BadRequestException('Valor deve ser um número maior que zero.');
+    }
+
+    return fetchExternalJson<CurrencyConversion>(
+      `${FRANKFURTER_BASE}/latest?amount=${amountNumber}&from=${fromCode}&to=${toCode}`,
+      'Par de moedas não encontrado.',
+    );
+  }
+
+  async getIpLocation(ip: string): Promise<IpLocation> {
+    const trimmed = ip.trim();
+    if (isIP(trimmed) === 0) {
+      throw new BadRequestException('Endereço IP inválido.');
+    }
+
+    // ipwho.is sempre responde 200 — mesmo em erro (IP reservado/privado,
+    // por exemplo) — sinalizando por `success: false` no corpo, não pelo
+    // status HTTP. fetchExternalJson só cobre os erros de status; este
+    // caso precisa ser conferido aqui, depois da resposta já vir.
+    const raw = await fetchExternalJson<IpLocationRaw>(`${IPWHOIS_BASE}/${trimmed}`, 'IP não encontrado.');
+    if (!raw.success) {
+      throw new BadRequestException(raw.message ?? 'Não foi possível localizar esse IP.');
+    }
+
+    return {
+      ip: raw.ip ?? trimmed,
+      type: raw.type ?? '',
+      country: raw.country ?? '',
+      countryCode: raw.country_code ?? '',
+      region: raw.region ?? '',
+      city: raw.city ?? '',
+      latitude: raw.latitude ?? 0,
+      longitude: raw.longitude ?? 0,
+      timezoneId: raw.timezone?.id ?? '',
+      isp: raw.connection?.isp ?? raw.connection?.org ?? '',
+    };
   }
 }

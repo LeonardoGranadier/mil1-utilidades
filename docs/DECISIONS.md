@@ -29,5 +29,6 @@
 - ADR-027 — heic-convert (WASM, sem binário de sistema) para converter HEIC → JPEG/PNG.
 - ADR-028 — Categoria "Utilitários": primeiras 5 ferramentas rodam 100% no navegador, sem backend.
 - ADR-029 — BrasilAPI (proxied pelo backend) para CEP, CNPJ, feriados nacionais e tabela FIPE.
+- ADR-030 — Frankfurter (câmbio) e ipwho.is (IP) para Conversor de Moedas e Localizador de IP.
 
 Novas decisões duradouras devem receber ADR.

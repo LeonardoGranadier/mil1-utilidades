@@ -1,0 +1,45 @@
+.trim-media-form {
+  text-align: left;
+}
+
+.trim-media-form .trim-times {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.trim-media-form .trim-times label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.trim-media-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.trim-media-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.trim-media-form .result video {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+}
+
+.trim-media-form .result audio {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+}
+
+.trim-media-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

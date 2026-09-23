@@ -32,14 +32,48 @@ export class OpenAiTranscriptionService extends TranscriptionService {
   private readonly logger = new Logger(OpenAiTranscriptionService.name);
 
   async transcribe(audioBuffer: Buffer, language?: string): Promise<string> {
+    try {
+      const response = await this.request(audioBuffer, language, 'json');
+      const result = (await response.json()) as { text?: string };
+      const text = result.text?.trim();
+      if (!text) {
+        throw new Error('OpenAI retornou transcrição vazia');
+      }
+      return text;
+    } catch (error) {
+      this.logger.error('Falha ao transcrever áudio via OpenAI', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível transcrever este áudio. Verifique se o arquivo não está corrompido.',
+      );
+    }
+  }
+
+  // `response_format: 'srt'` faz a própria OpenAI devolver o texto já no
+  // formato de legenda (com timestamps), sem precisar reconstruir isso a
+  // partir do JSON padrão — a API já suporta esse formato nativamente.
+  async transcribeToSrt(audioBuffer: Buffer, language?: string): Promise<string> {
+    try {
+      const response = await this.request(audioBuffer, language, 'srt');
+      const srt = (await response.text()).trim();
+      if (!srt) {
+        throw new Error('OpenAI retornou legenda vazia');
+      }
+      return srt;
+    } catch (error) {
+      this.logger.error('Falha ao gerar legenda via OpenAI', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível gerar a legenda deste áudio. Verifique se o arquivo não está corrompido.',
+      );
+    }
+  }
+
+  private async request(audioBuffer: Buffer, language: string | undefined, responseFormat: 'json' | 'srt'): Promise<Response> {
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
       // Erro de configuração do servidor, não do usuário — nunca expor ao
       // cliente que a key está ausente, só no log interno.
       this.logger.error('OPENAI_API_KEY não configurada, mas TRANSCRIPTION_PROVIDER=openai');
-      throw new InternalServerErrorException(
-        'Não foi possível transcrever este áudio. Verifique se o arquivo não está corrompido.',
-      );
+      throw new Error('OPENAI_API_KEY ausente');
     }
 
     const detectedType = detectAudioType(audioBuffer);
@@ -51,6 +85,7 @@ export class OpenAiTranscriptionService extends TranscriptionService {
     // BlobPart — precisa de um Uint8Array<ArrayBuffer> concreto.
     formData.append('file', new Blob([Uint8Array.from(audioBuffer)]), filename);
     formData.append('model', MODEL);
+    formData.append('response_format', responseFormat);
     if (language && language !== 'auto') {
       formData.append('language', language);
     }
@@ -71,21 +106,7 @@ export class OpenAiTranscriptionService extends TranscriptionService {
         throw new Error(`OpenAI respondeu ${response.status}: ${body}`);
       }
 
-      const result = (await response.json()) as { text?: string };
-      const text = result.text?.trim();
-      if (!text) {
-        throw new Error('OpenAI retornou transcrição vazia');
-      }
-
-      return text;
-    } catch (error) {
-      // Detalhe técnico (status HTTP, corpo do erro da OpenAI) só no log
-      // interno — a API nunca expõe isso ao cliente, mesmo padrão de
-      // WhisperTranscriptionService.
-      this.logger.error('Falha ao transcrever áudio via OpenAI', error instanceof Error ? error.message : String(error));
-      throw new InternalServerErrorException(
-        'Não foi possível transcrever este áudio. Verifique se o arquivo não está corrompido.',
-      );
+      return response;
     } finally {
       clearTimeout(timer);
     }

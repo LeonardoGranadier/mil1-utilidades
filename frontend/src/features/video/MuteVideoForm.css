@@ -1,0 +1,20 @@
+.mute-video-form {
+  text-align: left;
+}
+
+.mute-video-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.mute-video-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.mute-video-form .result video {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+}

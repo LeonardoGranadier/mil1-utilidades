@@ -25,4 +25,19 @@ describe('WhisperTranscriptionService', () => {
       'Não foi possível transcrever este áudio. Verifique se o arquivo não está corrompido.',
     );
   }, 60_000);
+
+  it('generates a real .srt subtitle (with timestamps) from real speech audio', async () => {
+    const srt = await service.transcribeToSrt(SPEECH_SAMPLE, 'en');
+
+    expect(srt).toMatch(/^1\n\d{2}:\d{2}:\d{2},\d{3} --> \d{2}:\d{2}:\d{2},\d{3}/);
+    expect(srt.toLowerCase()).toContain('wikipedia');
+  }, 60_000);
+
+  it('throws a safe error (no raw whisper-cli stderr) generating a subtitle for a corrupted audio file', async () => {
+    const corrupted = Buffer.concat([Buffer.from('RIFF', 'ascii'), Buffer.alloc(4), Buffer.from('WAVE', 'ascii'), Buffer.alloc(100, 1)]);
+
+    await expect(service.transcribeToSrt(corrupted, 'en')).rejects.toThrow(
+      'Não foi possível gerar a legenda deste áudio. Verifique se o arquivo não está corrompido.',
+    );
+  }, 60_000);
 });

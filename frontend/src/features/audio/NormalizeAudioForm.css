@@ -1,0 +1,24 @@
+.normalize-audio-form {
+  text-align: left;
+}
+
+.normalize-audio-form .hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.normalize-audio-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.normalize-audio-form .result {
+  margin-top: 16px;
+}
+
+.normalize-audio-form .result audio {
+  display: block;
+  width: 100%;
+  margin-bottom: 8px;
+}

@@ -123,3 +123,21 @@ export async function apiPostFileForJson<T>(
 
   return handleResponse<T>(response, path);
 }
+
+// Igual apiPostFileForJson, mas para os poucos endpoints (ex.: juntar
+// áudios/vídeos) que recebem múltiplos arquivos no mesmo campo E são
+// assíncronos (respondem { jobId }, não o resultado direto) — diferente
+// de apiPostFilesForBlob, que é só para os síncronos (ex.: juntar PDFs).
+export async function apiPostFilesForJson<T>(path: string, fieldName: string, files: File[]): Promise<T> {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append(fieldName, file);
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    body: formData,
+  });
+
+  return handleResponse<T>(response, path);
+}

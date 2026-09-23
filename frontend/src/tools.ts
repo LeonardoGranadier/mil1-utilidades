@@ -1,5 +1,7 @@
 import { lazy, type ComponentType } from 'react';
 import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
+import { NormalizeAudioForm } from './features/audio/NormalizeAudioForm';
+import { SubtitleForm } from './features/audio/SubtitleForm';
 import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
 import { ColorPaletteForm } from './features/images/ColorPaletteForm';
 import { ConvertCompressImageForm } from './features/images/ConvertCompressImageForm';
@@ -34,6 +36,12 @@ import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
+import { ExtractFrameForm } from './features/video/ExtractFrameForm';
+import { MergeMediaForm } from './features/video/MergeMediaForm';
+import { MuteVideoForm } from './features/video/MuteVideoForm';
+import { SpeedMediaForm } from './features/video/SpeedMediaForm';
+import { TrimMediaForm } from './features/video/TrimMediaForm';
+import { VideoToGifForm } from './features/video/VideoToGifForm';
 
 // `@faker-js/faker` puxa o locale `en` como fallback (parte de como o
 // faker compõe locales — inevitável, não é um jeito errado de importar),
@@ -246,6 +254,12 @@ export const CATEGORIES: Category[] = [
     id: 'audio-video',
     label: 'Áudio e vídeo',
     icon: '🎬',
+    groups: [
+      { label: 'Converter', toolIds: ['extrair-audio', 'converter-video', 'converter-audio', 'video-para-gif'] },
+      { label: 'Editar', toolIds: ['cortar-media', 'juntar-media', 'remover-audio', 'velocidade-media', 'extrair-frame'] },
+      { label: 'Texto', toolIds: ['transcrever', 'gerar-legenda'] },
+      { label: 'Áudio', toolIds: ['normalizar-audio'] },
+    ],
     tools: [
       {
         id: 'extrair-audio',
@@ -269,11 +283,67 @@ export const CATEGORIES: Category[] = [
         Component: ConvertAudioForm,
       },
       {
+        id: 'video-para-gif',
+        label: 'Vídeo para GIF',
+        icon: '🖼️',
+        subtitle: 'Transforme um vídeo em GIF animado.',
+        Component: VideoToGifForm,
+      },
+      {
+        id: 'cortar-media',
+        label: 'Cortar áudio/vídeo',
+        icon: '✂️',
+        subtitle: 'Corte um trecho de um áudio ou vídeo.',
+        Component: TrimMediaForm,
+      },
+      {
+        id: 'juntar-media',
+        label: 'Juntar áudios/vídeos',
+        icon: '📎',
+        subtitle: 'Junte 2 ou mais áudios ou vídeos em um só arquivo.',
+        Component: MergeMediaForm,
+      },
+      {
+        id: 'remover-audio',
+        label: 'Remover áudio do vídeo',
+        icon: '🔇',
+        subtitle: 'Deixe um vídeo mudo, sem faixa de áudio.',
+        Component: MuteVideoForm,
+      },
+      {
+        id: 'velocidade-media',
+        label: 'Velocidade de áudio/vídeo',
+        icon: '⏩',
+        subtitle: 'Acelere ou desacelere um áudio ou vídeo.',
+        Component: SpeedMediaForm,
+      },
+      {
+        id: 'extrair-frame',
+        label: 'Extrair frame do vídeo',
+        icon: '🖼️',
+        subtitle: 'Salve um momento específico do vídeo como imagem.',
+        Component: ExtractFrameForm,
+      },
+      {
         id: 'transcrever',
         label: 'Transcrever áudio',
         icon: '📝',
         subtitle: 'Transforme um áudio em texto.',
         Component: TranscribeAudioForm,
+      },
+      {
+        id: 'gerar-legenda',
+        label: 'Gerar legenda (.srt)',
+        icon: '💬',
+        subtitle: 'Gere um arquivo de legenda a partir de um áudio.',
+        Component: SubtitleForm,
+      },
+      {
+        id: 'normalizar-audio',
+        label: 'Normalizar volume do áudio',
+        icon: '🔊',
+        subtitle: 'Ajuste o volume de um áudio para um nível padrão.',
+        Component: NormalizeAudioForm,
       },
     ],
   },

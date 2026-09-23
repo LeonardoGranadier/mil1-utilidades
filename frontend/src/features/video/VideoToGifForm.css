@@ -1,0 +1,26 @@
+.video-to-gif-form {
+  text-align: left;
+}
+
+.video-to-gif-form .hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.video-to-gif-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.video-to-gif-form .result {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.video-to-gif-form .result img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto 12px;
+  border-radius: 8px;
+}

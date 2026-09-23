@@ -7,6 +7,7 @@ import { audioMulterOptions, createAudioParseFilePipe } from './audio-upload.con
 import { AudioService, type EnqueuedTranscriptionJob, type TranscriptionJobStatusResponse } from './audio.service.js';
 import { ConvertAudioDto } from './dto/convert-audio.dto.js';
 import { TranscribeAudioDto } from './dto/transcribe-audio.dto.js';
+import { NormalizeAudioQueueService } from './normalize-audio-queue.service.js';
 
 // Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
 // lentos — mesmo achado do endpoint de transcrição (ADR-019). Tier próprio
@@ -18,6 +19,7 @@ export class AudioController {
   constructor(
     private readonly audioService: AudioService,
     private readonly audioConvertQueueService: AudioConvertQueueService,
+    private readonly normalizeAudioQueueService: NormalizeAudioQueueService,
   ) {}
 
   // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
@@ -62,5 +64,42 @@ export class AudioController {
   @Throttle(JOB_ENDPOINT_THROTTLE)
   getTranscriptionStatus(@Param('jobId') jobId: string): TranscriptionJobStatusResponse {
     return this.audioService.getTranscriptionJob(jobId);
+  }
+
+  // Mesmo DTO da transcrição (só `language` opcional) — legenda é a mesma
+  // operação, só muda o formato do resultado (ADR-033).
+  @Post('subtitle')
+  @HttpCode(202)
+  @UseInterceptors(FileInterceptor('file', audioMulterOptions))
+  subtitle(
+    @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
+    @Body() dto: TranscribeAudioDto,
+  ): Promise<EnqueuedTranscriptionJob> {
+    return this.audioService.enqueueSubtitle(file, dto.language);
+  }
+
+  @Get('subtitle/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getSubtitleStatus(@Param('jobId') jobId: string): TranscriptionJobStatusResponse {
+    return this.audioService.getSubtitleJob(jobId);
+  }
+
+  @Post('normalize')
+  @HttpCode(202)
+  @UseInterceptors(FileInterceptor('file', audioMulterOptions))
+  normalize(@UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File): Promise<EnqueuedJob> {
+    return this.normalizeAudioQueueService.enqueue(file.buffer).then((jobId) => ({ jobId }));
+  }
+
+  @Get('normalize/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getNormalizeStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.normalizeAudioQueueService.getStatus(jobId));
+  }
+
+  @Get('normalize/:jobId/result')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getNormalizeResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.normalizeAudioQueueService.getStatus(jobId));
   }
 }

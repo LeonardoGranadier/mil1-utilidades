@@ -1,0 +1,34 @@
+.subtitle-form {
+  text-align: left;
+}
+
+.subtitle-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subtitle-form input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 6px 8px;
+}
+
+.subtitle-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.subtitle-form .result {
+  margin-top: 16px;
+}
+
+.subtitle-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+  resize: vertical;
+  margin-bottom: 8px;
+}

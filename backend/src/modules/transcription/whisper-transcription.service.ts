@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { unlink, writeFile } from 'node:fs/promises';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,6 +25,17 @@ export class WhisperTranscriptionService extends TranscriptionService {
       this.logger.error('Falha ao transcrever áudio', error instanceof Error ? error.message : String(error));
       throw new InternalServerErrorException(
         'Não foi possível transcrever este áudio. Verifique se o arquivo não está corrompido.',
+      );
+    }
+  }
+
+  async transcribeToSrt(audioBuffer: Buffer, language = 'auto'): Promise<string> {
+    try {
+      return await runWhisperCliSrt(audioBuffer, language);
+    } catch (error) {
+      this.logger.error('Falha ao gerar legenda', error instanceof Error ? error.message : String(error));
+      throw new InternalServerErrorException(
+        'Não foi possível gerar a legenda deste áudio. Verifique se o arquivo não está corrompido.',
       );
     }
   }
@@ -57,6 +68,32 @@ async function runWhisperCli(audioBuffer: Buffer, language: string): Promise<str
     await unlink(inputPath).catch(() => {
       // Ignorar: arquivo pode já não existir se algo falhou antes de criá-lo.
     });
+  }
+}
+
+/** `-osrt` escreve `<outputBase>.srt` em disco (não em stdout) — `-of`
+ * define o nome base do arquivo de saída, sem extensão. Confirmado
+ * testando: funciona sem `-nt`/`-np` afetarem esse arquivo. */
+async function runWhisperCliSrt(audioBuffer: Buffer, language: string): Promise<string> {
+  const jobId = randomUUID();
+  const inputPath = path.join(tmpdir(), `whisper-input-${jobId}`);
+  const outputBase = path.join(tmpdir(), `whisper-output-${jobId}`);
+  const outputPath = `${outputBase}.srt`;
+  await writeFile(inputPath, audioBuffer);
+
+  try {
+    const modelPath = process.env.WHISPER_MODEL_PATH ?? DEFAULT_MODEL_PATH;
+    await spawnWhisper(['-m', modelPath, '-f', inputPath, '-l', language, '-osrt', '-of', outputBase, '-np']);
+
+    const srt = await readFile(outputPath, 'utf-8').catch(() => '');
+    if (!srt.trim()) {
+      throw new Error('whisper-cli produziu legenda vazia (áudio corrompido ou ilegível)');
+    }
+
+    return srt.trim();
+  } finally {
+    await unlink(inputPath).catch(() => {});
+    await unlink(outputPath).catch(() => {});
   }
 }
 

@@ -115,6 +115,66 @@ Status e resultado (áudio convertido, só quando `completed`) do job — conver
 
 Status e resultado (vídeo transcodificado, só quando `completed`) do job — via FFmpeg (`quality` mapeado para CRF de libx264/libvpx). `message` (mensagem genérica) quando `failed` — ex.: vídeo corrompido. Timeout de processamento: 300s — transcodificação de vídeo é a operação mais pesada do projeto (por isso `VIDEO_CONVERT_QUEUE_CONCURRENCY` tem padrão 1, não 3 — ver `.env.example`).
 
+    POST /api/v1/media/trim
+    multipart/form-data, campo "file" + campos de texto "start"/"end" (segundos ou "HH:MM:SS")
+
+**Assíncrono (ADR-020/ADR-033)**. Aceita áudio OU vídeo no mesmo endpoint — tipo detectado pelo conteúdo real do arquivo (`MediaSignatureValidator`), não por um campo escolhido no formulário. `400` se `start`/`end` faltarem ou o arquivo não for reconhecido como áudio/vídeo válido. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/trim/:jobId
+    GET /api/v1/media/trim/:jobId/result
+
+Status e resultado (MP3 ou MP4, conforme o tipo de entrada, só quando `completed`) do job — corte via FFmpeg. `message` quando `failed`. Timeout de processamento: 180s.
+
+    POST /api/v1/media/merge
+    multipart/form-data, campo "files" (2 a 10 arquivos, todos do mesmo tipo)
+
+**Assíncrono (ADR-020/ADR-033)** — única ferramenta do projeto que enfileira **vários** arquivos de entrada (`HeavyMultiFileJobQueue`, irmã do `HeavyFileJobQueue` original). `400` se enviar menos de 2 arquivos, ou se os arquivos não forem todos do mesmo tipo (só áudios, ou só vídeos) — validado antes de enfileirar. `413` acima de 200MB por arquivo. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/merge/:jobId
+    GET /api/v1/media/merge/:jobId/result
+
+Status e resultado (MP3 ou MP4, só quando `completed`) do job — concatenação via filtro `concat` do FFmpeg. `message` quando `failed`. Timeout de processamento: 180s.
+
+    POST /api/v1/media/mute
+    multipart/form-data, campo "file"
+
+**Assíncrono (ADR-020/ADR-033)**. `400` se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/mute/:jobId
+    GET /api/v1/media/mute/:jobId/result
+
+Status e resultado (`Content-Type: video/mp4`, só quando `completed`) do job — remove a trilha de áudio (`ffmpeg -an`). `message` quando `failed`. Timeout de processamento: 180s.
+
+    POST /api/v1/media/speed
+    multipart/form-data, campo "file" + campo de texto "factor" (0.5 a 2.0)
+
+**Assíncrono (ADR-020/ADR-033)**. Aceita áudio OU vídeo no mesmo endpoint (mesmo princípio de `media/trim`). `400` se `factor` faltar, não for número, estiver fora do intervalo 0.5–2.0 (limite do filtro `atempo` do FFmpeg numa única instância), ou o arquivo não for reconhecido como áudio/vídeo válido. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/speed/:jobId
+    GET /api/v1/media/speed/:jobId/result
+
+Status e resultado (MP3 ou MP4, conforme o tipo de entrada, só quando `completed`) do job. `message` quando `failed`. Timeout de processamento: 180s.
+
+    POST /api/v1/media/to-gif
+    multipart/form-data, campo "file"
+
+**Assíncrono (ADR-020/ADR-033)**. `400` se o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/to-gif/:jobId
+    GET /api/v1/media/to-gif/:jobId/result
+
+Status e resultado (`Content-Type: image/gif`, só quando `completed`) do job — GIF a 10fps, largura máxima 480px (sem esses limites o arquivo fica inviável). `message` quando `failed`. Timeout de processamento: 120s.
+
+    POST /api/v1/media/extract-frame
+    multipart/form-data, campo "file" + campo de texto "timestamp" (segundos ou "HH:MM:SS")
+
+**Assíncrono (ADR-020/ADR-033)**. `400` se `timestamp` faltar ou o arquivo não tiver assinatura de vídeo válida. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/extract-frame/:jobId
+    GET /api/v1/media/extract-frame/:jobId/result
+
+Status e resultado (`Content-Type: image/png`, só quando `completed`) do job — frame no timestamp pedido, via FFmpeg. `message` quando `failed` (ex.: timestamp além da duração do vídeo). Timeout de processamento: 120s.
+
     POST /api/v1/audio/transcribe
     multipart/form-data, campo "file" + campo de texto opcional "language" (ex.: "pt", "en"; padrão: detecção automática)
 
@@ -127,6 +187,25 @@ Consulta o status do job. Retorna `200` com `{ "status": "queued" | "processing"
 Motor de transcrição configurável via `TRANSCRIPTION_PROVIDER` (ADR-012/ADR-021):
 - **Padrão (dev local)**: whisper.cpp local. `whisper-cli` sai com código 0 mesmo falhando — a saída vazia é o sinal real de falha. Timeout de processamento: 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio.
 - **`TRANSCRIPTION_PROVIDER=openai` (produção)**: API paga da OpenAI (`whisper-1`) — requer `OPENAI_API_KEY`. Timeout de processamento: 120s. Custo por uso (~$0.006/minuto de áudio).
+
+    POST /api/v1/audio/subtitle
+    multipart/form-data, campo "file" + campo de texto opcional "language" (ADR-033)
+
+Mesmo DTO/fluxo de `audio/transcribe` — extensão direta dela, cada motor de transcrição decide como conseguir o formato com timestamps a partir da própria fonte (`whisper-cli -osrt`, ou `response_format: 'srt'` na API da OpenAI). Retorna `202` com `{ "jobId" }`. Mesmas validações/limites de `audio/transcribe`.
+
+    GET /api/v1/audio/subtitle/:jobId
+
+Mesmo formato de `audio/transcribe/:jobId` (`text` é o conteúdo do `.srt`, não frase corrida) — sem endpoint `/result` separado, resultado embutido na resposta de status.
+
+    POST /api/v1/audio/normalize
+    multipart/form-data, campo "file"
+
+**Assíncrono (ADR-020/ADR-033)**. Entrada: MP3, WAV, OGG ou FLAC. `400` se o arquivo não tiver assinatura de áudio válida. `413` acima de 50MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/audio/normalize/:jobId
+    GET /api/v1/audio/normalize/:jobId/result
+
+Status e resultado (`Content-Type: audio/mpeg`, só quando `completed`) do job — filtro `loudnorm` (padrão EBU R128) via FFmpeg. `message` quando `failed`. Timeout de processamento: 60s.
 
     GET /api/v1/utilities/cep/:cep
 

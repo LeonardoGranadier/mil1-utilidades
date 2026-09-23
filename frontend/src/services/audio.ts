@@ -36,3 +36,25 @@ export function enqueueTranscription(file: File, language?: string): Promise<Enq
 export function getTranscriptionJobStatus(jobId: string): Promise<TranscriptionJobStatus> {
   return apiGet(`/audio/transcribe/${jobId}`);
 }
+
+// Gera legenda .srt (ADR-033) — mesmo DTO/fluxo da transcrição, só muda o
+// formato do texto devolvido (com timestamps, não frase corrida).
+export function enqueueSubtitle(file: File, language?: string): Promise<EnqueuedTranscriptionJob> {
+  return apiPostFileForJson('/audio/subtitle', 'file', file, language ? { language } : {});
+}
+
+export function getSubtitleJobStatus(jobId: string): Promise<TranscriptionJobStatus> {
+  return apiGet(`/audio/subtitle/${jobId}`);
+}
+
+export function enqueueNormalize(file: File): Promise<EnqueuedJob> {
+  return apiPostFileForJson('/audio/normalize', 'file', file);
+}
+
+export function getNormalizeJobStatus(jobId: string): Promise<JobStatusLike> {
+  return apiGet(`/audio/normalize/${jobId}`);
+}
+
+export function getNormalizeResult(jobId: string): Promise<Blob> {
+  return apiGetForBlob(`/audio/normalize/${jobId}/result`);
+}

@@ -93,4 +93,37 @@ describe('OpenAiTranscriptionService', () => {
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  describe('transcribeToSrt', () => {
+    const SRT_BODY = '1\n00:00:00,000 --> 00:00:02,000\nOlá mundo\n';
+
+    it('requests response_format=srt and returns the raw SRT text (not JSON)', async () => {
+      fetchMock.mockResolvedValue({ ok: true, status: 200, text: () => Promise.resolve(SRT_BODY) } as Response);
+      const service = new OpenAiTranscriptionService();
+
+      const srt = await service.transcribeToSrt(WAV_HEADER, 'pt');
+
+      expect(srt).toBe(SRT_BODY.trim());
+      const body = (fetchMock.mock.calls[0]![1] as RequestInit).body as FormData;
+      expect(body.get('response_format')).toBe('srt');
+    });
+
+    it('throws a safe error when the API returns an empty subtitle', async () => {
+      fetchMock.mockResolvedValue({ ok: true, status: 200, text: () => Promise.resolve('   ') } as Response);
+      const service = new OpenAiTranscriptionService();
+
+      await expect(service.transcribeToSrt(WAV_HEADER)).rejects.toThrow(
+        'Não foi possível gerar a legenda deste áudio. Verifique se o arquivo não está corrompido.',
+      );
+    });
+
+    it('throws a safe error (no OpenAI error body leaked) on a non-2xx status', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ error: { message: 'invalid_api_key: something sensitive' } }, false, 401));
+      const service = new OpenAiTranscriptionService();
+
+      await expect(service.transcribeToSrt(WAV_HEADER)).rejects.toThrow(
+        'Não foi possível gerar a legenda deste áudio. Verifique se o arquivo não está corrompido.',
+      );
+    });
+  });
 });

@@ -5,6 +5,8 @@ import { WhisperTranscriptionService } from '../transcription/whisper-transcript
 import { AudioConvertQueueService } from './audio-convert-queue.service.js';
 import { AudioController } from './audio.controller.js';
 import { AudioService } from './audio.service.js';
+import { NormalizeAudioQueueService } from './normalize-audio-queue.service.js';
+import { SubtitleQueueService } from './subtitle-queue.service.js';
 import { TranscriptionJobStore } from './transcription-job-store.service.js';
 import { TranscriptionQueueService } from './transcription-queue.service.js';
 
@@ -15,6 +17,8 @@ import { TranscriptionQueueService } from './transcription-queue.service.js';
     AudioConvertQueueService,
     TranscriptionJobStore,
     TranscriptionQueueService,
+    SubtitleQueueService,
+    NormalizeAudioQueueService,
     // TRANSCRIPTION_PROVIDER=openai (produção, ADR-021) usa a API paga da
     // OpenAI; qualquer outro valor (padrão, dev local) usa whisper.cpp
     // local (ADR-012) — sem custo por uso enquanto o projeto é desenvolvido.

@@ -39,5 +39,6 @@
 - ADR-037 — 5 geradores extras em "Utilitários" (senha, Lorem Ipsum, números aleatórios, paleta de cores, gradiente CSS), 100% client-side, zero dependência nova.
 - ADR-038 — Busca global de ferramentas (substring, acento-insensível), no cabeçalho e no menu lateral.
 - ADR-039 — Favoritos e histórico local (localStorage, sem conta) — estrela no título + painéis no cabeçalho.
+- ADR-040 — Login opcional com Google, só para sincronizar favoritos/histórico entre aparelhos (JWT em cookie httpOnly, migração automática do localStorage, exclusão de conta).
 
 Novas decisões duradouras devem receber ADR.

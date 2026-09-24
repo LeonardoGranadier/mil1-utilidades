@@ -9,10 +9,12 @@ import { SentryModule } from '@sentry/nestjs/setup';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { HeavyJobModule } from './common/queue/heavy-job.module.js';
 import { AudioModule } from './modules/audio/audio.module.js';
+import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
 import { PdfModule } from './modules/pdf/pdf.module.js';
+import { SyncModule } from './modules/sync/sync.module.js';
 import { UtilitiesModule } from './modules/utilities/utilities.module.js';
 import { VideoModule } from './modules/video/video.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -50,6 +52,8 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     VideoModule,
     AudioModule,
     UtilitiesModule,
+    AuthModule,
+    SyncModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

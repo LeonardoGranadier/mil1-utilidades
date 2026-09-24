@@ -21,8 +21,12 @@ async function handleResponse<T>(response: Response, path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// credentials: 'include' em toda chamada (ADR-040) — necessário pro cookie
+// de sessão (login com Google) ir/voltar em requisições cross-origin
+// (frontend/backend em domínios diferentes); inofensivo pras chamadas que
+// não têm sessão nenhuma, o navegador só não envia cookie que não existe.
 export async function apiGet<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`);
+  const response = await fetch(`${API_URL}${path}`, { credentials: 'include' });
   return handleResponse<T>(response, path);
 }
 
@@ -41,11 +45,36 @@ export async function apiGetForBlob(path: string): Promise<Blob> {
 export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
 
   return handleResponse<T>(response, path);
+}
+
+// Pra rotas POST sem corpo e sem resposta (204) — login/conta (ADR-040): sair.
+export async function apiPostNoBody(path: string): Promise<void> {
+  const response = await fetch(`${API_URL}${path}`, { method: 'POST', credentials: 'include' });
+  if (!response.ok) await throwForErrorResponse(response, path);
+}
+
+// Pra rotas POST **com** corpo mas sem resposta (204) — favoritos/histórico
+// sincronizados (ADR-040): `apiPost` (acima) sempre chama `response.json()`,
+// que quebra ("Unexpected end of JSON input") contra um corpo vazio.
+export async function apiPostVoid(path: string, body: unknown): Promise<void> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) await throwForErrorResponse(response, path);
+}
+
+export async function apiDelete(path: string): Promise<void> {
+  const response = await fetch(`${API_URL}${path}`, { method: 'DELETE', credentials: 'include' });
+  if (!response.ok) await throwForErrorResponse(response, path);
 }
 
 export async function apiPostFilesForBlob(path: string, fieldName: string, files: File[]): Promise<Blob> {

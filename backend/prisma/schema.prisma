@@ -38,3 +38,50 @@ model LinkClick {
 
   @@map("link_clicks")
 }
+
+// Conta de usuário (ADR-040) — só via Google OAuth, só pra sincronizar
+// favoritos/histórico entre aparelhos (SKILL.md §36/§37). Login continua
+// opcional: toda ferramenta do site funciona sem conta nenhuma.
+model User {
+  id        Int      @id @default(autoincrement())
+  googleId  String   @unique @map("google_id")
+  email     String   @unique
+  name      String
+  avatarUrl String?  @map("avatar_url")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  favorites Favorite[]
+  history   HistoryEntry[]
+
+  @@map("users")
+}
+
+// toolId no formato "categoriaId/ferramentaId" — mesmo formato do hash de
+// navegação (ADR-025) e da versão local em localStorage (ADR-039).
+model Favorite {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  toolId    String   @map("tool_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolId])
+  @@map("favorites")
+}
+
+// Um registro por ferramenta visitada (não um por visita) — revisitar só
+// atualiza visitedAt, mesmo comportamento "não duplica, move pro topo" da
+// versão local (ADR-039). Poda pras últimas 15 por usuário fica a cargo do
+// service, não de uma constraint do banco.
+model HistoryEntry {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  toolId    String   @map("tool_id")
+  visitedAt DateTime @map("visited_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, toolId])
+  @@map("history_entries")
+}

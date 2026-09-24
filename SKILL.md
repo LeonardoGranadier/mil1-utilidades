@@ -842,34 +842,25 @@ A interface deve ser:
 
 # 36. Cadastro
 
-Não obrigar cadastro para tudo.
+**Decidido e implementado (ADR-040, 2026-09-24)**: login opcional com Google, só para sincronizar favoritos/histórico entre aparelhos. Continua valendo o princípio original — nenhuma ferramenta exige cadastro, tudo funciona anonimamente.
 
-Ferramentas básicas devem funcionar anonimamente quando razoável.
+Conta hoje libera:
 
-Conta futura pode liberar:
+- ✅ favoritos e histórico sincronizados entre aparelhos (ADR-040);
+- histórico/favoritos sem conta continuam funcionando via `localStorage` (ADR-039), por navegador;
 
-- histórico;
-- favoritos;
-- gerenciamento de links;
+Ainda em aberto, não implementado (não implícito pelo ADR-040 — cada um exigiria sua própria decisão/ADR se e quando for avaliado):
+
+- gerenciamento de links (ver `docs/DATABASE.md`, `short_links.user_id` reservado desde a fundação);
 - configurações;
 - limites maiores;
 - recursos adicionais.
 
 ---
 
-# 37. Autenticação futura
+# 37. Autenticação
 
-Autenticação não é prioridade da primeira fundação.
-
-Quando entrar:
-
-- armazenar senha com hash apropriado;
-- proteger tokens;
-- implementar autorização;
-- validar sessões/tokens;
-- não reinventar criptografia.
-
-Registrar decisão arquitetural quando o mecanismo for escolhido.
+**Decidido e implementado (ADR-040, 2026-09-24)**: OAuth com Google (`@nestjs/passport` + `passport-google-oauth20` — "não reinventar criptografia" seguido à risca, delegando a autenticação inteira ao Google). Sessão via JWT (`@nestjs/jwt`) assinado, num cookie `httpOnly`/`Secure`/`SameSite=Lax` (`mil1_session`) — não em `localStorage`/header, evitando exposição a XSS. Sem senha própria armazenada em nenhum momento. Detalhe completo, incluindo os trade-offs considerados (sem tabela de revogação de sessão, cookie sem `Domain` explícito) em `docs/adr/040-contas-google-sync.md`.
 
 ---
 
@@ -2053,7 +2044,7 @@ Todas seguem o mesmo molde já validado 3× (ADR-028/031/032): ferramenta simple
 - **Geradores adicionais**: senha, Lorem Ipsum, números aleatórios, cores/gradiente/paleta. Mesma linha do que já existe (QR/código de barras/pessoas fictícias — ADR-028/031). O próprio prompt lembra corretamente de avisar que CPF/CNPJ gerado é fictício, não pra fraude — o Gerador de Pessoas (ADR-031) já se posiciona assim; manter esse cuidado em qualquer gerador de documento novo.
 - **Produtividade**: Pomodoro, cronômetro, contagem regressiva, diferença entre datas, calculadora de idade, dias úteis, conversor de unidades. 100% client-side.
 - **Busca global de ferramentas**: `tools.ts` já tem toda a metadata necessária (id/label/subtitle/icon por ferramenta) — dá pra montar uma busca client-side sem nada novo no backend. Ganha relevância conforme o catálogo cresce (44 ferramentas hoje). Bom candidato de curto prazo.
-- **Favoritos/Histórico via `localStorage`**: viável **sem contas de usuário** (que o site não tem — ver §36/§37), inclusive o próprio prompt já sugere começar assim e sincronizar depois se um dia houver conta.
+- **Favoritos/Histórico via `localStorage`**: implementado (ADR-039) sem contas de usuário — e agora também sincronizável via conta opcional (ADR-040, ver §36/§37), exatamente como o próprio prompt sugeriu (começar sem conta, sincronizar depois se um dia houver conta).
 - **PWA** (manifest, ícones, service worker, cache): baixo custo, ferramentas 100% client-side passariam a funcionar offline de verdade.
 - **Página 404 com busca/sugestões**: pequeno, sem dependência nova.
 
@@ -2061,7 +2052,7 @@ Todas seguem o mesmo molde já validado 3× (ADR-028/031/032): ferramenta simple
 
 Não são só técnicas — mudam o modelo do produto ou reabrem uma decisão já feita.
 
-- **Contas de usuário / dashboard / créditos / monetização (anúncios, afiliados, API paga)**: o prompt trata isso como evolução natural, mas é decisão de negócio, não recurso incremental. Hoje o site é gratuito e sem conta (ADR-024, política de privacidade construída em cima disso). Antes de qualquer arquitetura de créditos/dashboard cabe perguntar: o site vai cobrar por algo? Vai ter anúncio? Só faz sentido montar essa infraestrutura depois dessa resposta — não "de garantia".
+- ~~**Contas de usuário**~~ **— decidido e implementado (ADR-040, 2026-09-24)**: login opcional com Google, só para sincronizar favoritos/histórico entre aparelhos (ver §36/§37). **Dashboard/créditos/monetização (anúncios, afiliados, API paga) continuam em aberto** — a decisão tomada foi explicitamente delimitada a sincronização, não a virar modelo de negócio; qualquer coisa além disso ainda exige a mesma conversa que esta ideia teve antes de virar código.
 - **Páginas individuais indexáveis por ferramenta (`/ferramentas/slug`) com SEO completo (Schema.org, sitemap, breadcrumbs reais)**: a navegação hoje é por hash (`#categoria/ferramenta`, ADR-025), decisão explícita de não adicionar router pra evitar complexidade. SEO de verdade (URL própria e rastreável por ferramenta) exigiria revisitar essa decisão — troca real (SEO/compartilhamento melhor vs. sair do SPA simples que já funciona), vale conversar antes de mexer.
 - **"Mil1 Resolver"** (busca em linguagem natural → ferramenta certa): ideia legítima e diferenciadora, mas é um projeto em si — o próprio prompt sugere começar com regras determinísticas, não IA. Considerar depois que a busca global simples (§106.1) estiver no ar; pode até não precisar de mais que isso.
 - **"URL Toolbox"** (colar URL de terceiro → resumir/traduzir/extrair SEO/gerar conteúdo da página): esbarra direto no §29 (Plataformas externas e direitos) e no precedente já registrado de recusar raspagem de conteúdo de terceiros (pedido de baixador de YouTube/Instagram, `docs/SECURITY.md`). Processar uma página que o próprio usuário tem direito de usar é diferente de virar ferramenta genérica de scraping — exigiria SSRF guard (mesmo do encurtador, ADR-018) e critério claro do que é aceitável. Não entra em backlog sem essa conversa primeiro.
@@ -2075,7 +2066,7 @@ Não são só técnicas — mudam o modelo do produto ou reabrem uma decisão j�
 
 ## 106.4 Status
 
-Prompt externo recebido e triado (2026-09-23). **Dev Tools implementado** — 10 ferramentas (ADR-034). **Matemática e Finanças implementado** — 8 ferramentas (ADR-035, consolidando financiamento/empréstimo/parcelas numa só ferramenta, e margem/markup/preço-de-venda em outra). **Produtividade implementado** — 7 ferramentas (ADR-036: Pomodoro, cronômetro, contagem regressiva, diferença entre datas, calculadora de idade, dias úteis, conversor de unidades). **Geradores extras implementado** — 5 ferramentas (ADR-037: senha, Lorem Ipsum, números aleatórios, paleta de cores, gradiente CSS — dentro de "Utilitários", não categoria própria; nomes de usuário/hashtags/favicon deixados de fora, motivo na ADR). **Busca global implementada** (ADR-038: substring, acento-insensível, no cabeçalho e no menu lateral). **Favoritos/histórico local implementado** (ADR-039: localStorage, sem conta — estrela no título + painéis no cabeçalho). Restam de §106.1: PWA, 404 com busca — bons candidatos pra próxima rodada, mesmo padrão client-side já usado nesta série (ADR-028/031/032/034/035/036/037/038/039). §106.2 continua exigindo conversa/decisão do usuário antes de qualquer código; §106.3 não entra no backlog do jeito que veio.
+Prompt externo recebido e triado (2026-09-23). **Dev Tools implementado** — 10 ferramentas (ADR-034). **Matemática e Finanças implementado** — 8 ferramentas (ADR-035, consolidando financiamento/empréstimo/parcelas numa só ferramenta, e margem/markup/preço-de-venda em outra). **Produtividade implementado** — 7 ferramentas (ADR-036: Pomodoro, cronômetro, contagem regressiva, diferença entre datas, calculadora de idade, dias úteis, conversor de unidades). **Geradores extras implementado** — 5 ferramentas (ADR-037: senha, Lorem Ipsum, números aleatórios, paleta de cores, gradiente CSS — dentro de "Utilitários", não categoria própria; nomes de usuário/hashtags/favicon deixados de fora, motivo na ADR). **Busca global implementada** (ADR-038: substring, acento-insensível, no cabeçalho e no menu lateral). **Favoritos/histórico local implementado** (ADR-039: localStorage, sem conta — estrela no título + painéis no cabeçalho). Restam de §106.1: PWA, 404 com busca — bons candidatos pra próxima rodada, mesmo padrão client-side já usado nesta série (ADR-028/031/032/034/035/036/037/038/039). **De §106.2, "Contas de usuário" implementado** (ADR-040, 2026-09-24: login opcional com Google, só para sincronizar favoritos/histórico entre aparelhos — decisão tomada em conversa direta com o usuário, `AskUserQuestion`, antes de qualquer código; ver §36/§37). Dashboard/créditos/monetização e as demais ideias de §106.2 continuam em aberto, exigindo a mesma conversa antes de virar código; §106.3 não entra no backlog do jeito que veio.
 
 ---
 

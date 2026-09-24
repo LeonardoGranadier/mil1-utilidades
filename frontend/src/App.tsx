@@ -1,14 +1,24 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
+import { AccountMenu } from './components/AccountMenu';
 import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
 import { HistoryPanel } from './components/HistoryPanel';
 import { SearchBar } from './components/SearchBar';
+import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
 import { useHistory } from './hooks/useHistory';
+import { useServerFavorites } from './hooks/useServerFavorites';
+import { useServerHistory } from './hooks/useServerHistory';
 import { getHealth } from './services/health';
+import { migrateLocalData } from './services/sync';
 import { CATEGORIES, type Category, type Tool } from './tools';
 import './App.css';
+
+// Hash especial que o backend usa pra sinalizar "acabou de logar" (ver
+// AuthController#googleCallback, ADR-040) — não é uma categoria/ferramenta
+// real; `parseHash()` já cai no padrão sozinho pra qualquer hash desconhecido.
+const JUST_LOGGED_IN_HASH = '#__mil1_just_logged_in';
 
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
 type ActiveTool = { categoryId: string; toolId: string };
@@ -43,8 +53,45 @@ function App() {
   const navRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileExpandedCategoryId, setMobileExpandedCategoryId] = useState<string | null>(null);
-  const { favorites, isFavorite, toggle: toggleFavorite } = useFavorites();
-  const { history, record: recordVisit, clear: clearHistory } = useHistory();
+  const localFavorites = useFavorites();
+  const localHistory = useHistory();
+  const auth = useAuth();
+  const isLoggedIn = !!auth.user;
+  const serverFavorites = useServerFavorites(isLoggedIn);
+  const serverHistory = useServerHistory(isLoggedIn);
+  const { refetch: refetchServerFavorites } = serverFavorites;
+  const { refetch: refetchServerHistory } = serverHistory;
+  const migratedRef = useRef(false);
+
+  // Favoritos/histórico sincronizados por conta quando logado (ADR-040);
+  // senão, a versão local de sempre (localStorage, ADR-039) — sem conta
+  // nenhuma mudança de comportamento.
+  const favorites = isLoggedIn ? serverFavorites.favorites : localFavorites.favorites;
+  const toggleFavorite = isLoggedIn ? serverFavorites.toggle : localFavorites.toggle;
+  const isFavorite = (id: string) => favorites.includes(id);
+  const history = isLoggedIn ? serverHistory.history : localHistory.history;
+  const recordVisit = isLoggedIn ? serverHistory.record : localHistory.record;
+  const clearHistory = isLoggedIn ? serverHistory.clear : localHistory.clear;
+
+  // Migração pro primeiro login (ADR-040): só roda quando o hash especial
+  // do redirecionamento do Google está presente — não numa mudança de
+  // estado genérica, que rodaria de novo (inutilmente) toda vez que uma
+  // sessão já existente recarrega a página.
+  useEffect(() => {
+    if (migratedRef.current) return;
+    if (window.location.hash !== JUST_LOGGED_IN_HASH) return;
+    if (auth.loading || !auth.user) return;
+
+    migratedRef.current = true;
+    migrateLocalData(localFavorites.favorites, localHistory.history)
+      .then(() => {
+        refetchServerFavorites();
+        refetchServerHistory();
+      })
+      .finally(() => {
+        window.location.hash = `${CATEGORIES[0].id}/${CATEGORIES[0].tools[0].id}`;
+      });
+  }, [auth.loading, auth.user, localFavorites.favorites, localHistory.history, refetchServerFavorites, refetchServerHistory]);
 
   useEffect(() => {
     getHealth()
@@ -244,6 +291,7 @@ function App() {
             <div className="header-panels-desktop">
               <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} />
               <HistoryPanel history={history} onClear={clearHistory} />
+              <AccountMenu user={auth.user} loading={auth.loading} loginUrl={auth.loginUrl} onLogout={auth.logout} onDeleteAccount={auth.deleteAccount} />
             </div>
             <span className={`api-status api-status--${apiState.phase}`}>
               <span className="api-status-dot" aria-hidden="true" />
@@ -289,6 +337,7 @@ function App() {
         <div className="mobile-menu-panels">
           <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} onNavigate={() => setMobileMenuOpen(false)} />
           <HistoryPanel history={history} onClear={clearHistory} onNavigate={() => setMobileMenuOpen(false)} />
+          <AccountMenu user={auth.user} loading={auth.loading} loginUrl={auth.loginUrl} onLogout={auth.logout} onDeleteAccount={auth.deleteAccount} />
         </div>
         <div className="mobile-menu-body">
           {CATEGORIES.map((category) => {

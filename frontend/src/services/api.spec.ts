@@ -1,10 +1,13 @@
 import {
+  apiDelete,
   apiGet,
   apiPost,
   apiPostFile,
   apiPostFileForBlob,
   apiPostFileForJson,
   apiPostFilesForBlob,
+  apiPostNoBody,
+  apiPostVoid,
 } from './api';
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
@@ -47,7 +50,10 @@ describe('api', () => {
 
       const result = await apiGet<{ status: string }>('/health');
 
-      expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/health`);
+      // credentials: 'include' (ADR-040) — necessário pro cookie de sessão
+      // ir/voltar em requisição cross-origin; inofensivo pras chamadas sem
+      // sessão nenhuma.
+      expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/health`, { credentials: 'include' });
       expect(result).toEqual({ status: 'ok' });
     });
   });
@@ -61,6 +67,7 @@ describe('api', () => {
 
       expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/links`, {
         method: 'POST',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: 'https://example.com' }),
       });
@@ -121,6 +128,71 @@ describe('api', () => {
       vi.stubGlobal('fetch', fetchMock);
 
       await expect(apiPostFileForBlob('/pdf/compress', 'file', fakeFile())).rejects.toThrow('PDF corrompido.');
+    });
+  });
+
+  describe('apiPostVoid', () => {
+    it('manda o body como JSON, mas não tenta ler a resposta (204 sem corpo)', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await apiPostVoid('/sync/favorites', { toolId: 'pdf/comprimir' });
+
+      expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/sync/favorites`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ toolId: 'pdf/comprimir' }),
+      });
+    });
+
+    it('lança erro com a mensagem do backend em caso de falha', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ message: 'Não autenticado.' }, { status: 401 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(apiPostVoid('/sync/favorites', { toolId: 'pdf/comprimir' })).rejects.toThrow('Não autenticado.');
+    });
+  });
+
+  describe('apiPostNoBody', () => {
+    it('faz POST sem corpo, com credentials', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await apiPostNoBody('/auth/logout');
+
+      expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    });
+
+    it('lança erro com a mensagem do backend em caso de falha', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ message: 'Não autenticado.' }, { status: 401 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(apiPostNoBody('/auth/logout')).rejects.toThrow('Não autenticado.');
+    });
+  });
+
+  describe('apiDelete', () => {
+    it('faz DELETE na URL certa, com credentials', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await apiDelete('/sync/history');
+
+      expect(fetchMock).toHaveBeenCalledWith(`${import.meta.env.VITE_API_URL}/sync/history`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+    });
+
+    it('lança erro com a mensagem do backend em caso de falha', async () => {
+      const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ message: 'Não autenticado.' }, { status: 401 }));
+      vi.stubGlobal('fetch', fetchMock);
+
+      await expect(apiDelete('/sync/history')).rejects.toThrow('Não autenticado.');
     });
   });
 

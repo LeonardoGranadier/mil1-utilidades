@@ -25,7 +25,12 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
      TRANSCRIPTION_PROVIDER=openai
      OPENAI_API_KEY=<só a key, começando com "sk-" — nada de "OPENAI_API_KEY=" na frente>
      FRONTEND_URL=http://localhost
+     GOOGLE_CLIENT_ID=<do OAuth Client ID criado no Google Cloud Console, ver "## Login com Google (ADR-040)">
+     GOOGLE_CLIENT_SECRET=<idem>
+     GOOGLE_CALLBACK_URL=https://<domínio do backend>/api/v1/auth/google/callback
+     JWT_SECRET=<string aleatória longa, ex.: openssl rand -hex 32 — nunca reaproveitar o valor de dev>
      ```
+     Sem `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, o backend sobe normalmente (fallback `'not-configured'`, ver `docs/adr/040-contas-google-sync.md`) — só o login com Google fica inoperante até configurar.
      (`${{Postgres.DATABASE_URL}}`/`${{Redis.REDIS_URL}}` são referências a variáveis de outro serviço no mesmo projeto — digite `${{` no campo de valor e deixe o Railway autocompletar/sugerir; não digite o nome do serviço de cabeça, pode ter mudado.)
      `FRONTEND_URL` fica provisório por enquanto — atualizado no passo 7.
    - **Não mexer em "Start Command"** — deixe em branco, pra usar o `CMD` do `Dockerfile`. Healthcheck path (`/api/v1/health`) já vem configurado via `backend/railway.json` (config-as-code, lido automaticamente).
@@ -50,6 +55,18 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
    Repetir o comando de migrate sempre que uma migration nova for adicionada ao schema.
 10. Verificar (ver `## Verificação` abaixo para os comandos exatos).
 11. Configurar um limite/alerta de gasto no Railway (conta → Usage/Billing) — o plano é cobrado por uso, sem limite padrão.
+
+## Login com Google (ADR-040)
+
+O OAuth Client ID/Secret usado em desenvolvimento (`http://localhost:3000/api/v1/auth/google/callback`) **não funciona em produção** — precisa de um Client separado (ou o mesmo projeto do Google Cloud, com uma segunda URI de redirecionamento autorizada) apontando para o domínio real:
+
+1. [console.cloud.google.com](https://console.cloud.google.com) → mesmo projeto usado em dev (ou um novo).
+2. "APIs e serviços" → "Credenciais" → editar o OAuth Client ID já existente (ou criar um novo, tipo "Aplicativo da Web").
+3. Em "URIs de redirecionamento autorizados", adicionar: `https://api.mil1utilidades.com.br/api/v1/auth/google/callback` (mesma URI que vai em `GOOGLE_CALLBACK_URL`, ver variáveis acima) — **sem apagar** a URI de `localhost` usada em dev, senão o login para de funcionar localmente.
+4. Se a tela de consentimento OAuth ainda estiver em modo "Teste" (comum em projeto novo), só as contas Google cadastradas como testadoras conseguem logar — publicar a tela de consentimento ("Publicar app") quando o login precisar funcionar para qualquer usuário, não só o time de desenvolvimento.
+5. Configurar `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL` e `JWT_SECRET` no serviço backend do Railway (ver passo 4 acima).
+
+**Ainda não verificado contra o domínio real de produção** (só localmente, onde frontend/backend já rodam em portas diferentes de `localhost`, testando o caso cross-origin básico): o cookie de sessão (`mil1_session`) usa `SameSite=Lax` sem `Domain` explícito, pensado para o par de subdomínios reais (`www.`/`api.mil1utilidades.com.br`) — mas isso só é confirmado de fato testando um login real depois do próximo deploy (mesmo espírito da descoberta do bug de autenticação do Redis, abaixo — problemas de configuração cross-serviço só aparecem contra o ambiente real).
 
 ## Transcrição em produção (ADR-021)
 

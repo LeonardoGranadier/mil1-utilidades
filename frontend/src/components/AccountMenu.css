@@ -1,0 +1,108 @@
+.account-menu-loading {
+  display: inline-block;
+  width: 30px;
+  height: 30px;
+}
+
+.account-login-button {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.account-login-button:hover,
+.account-login-button:focus-visible {
+  filter: brightness(1.1);
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-avatar-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.account-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.account-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.account-dropdown {
+  min-width: 200px;
+}
+
+.account-dropdown .account-name {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.account-dropdown .account-email {
+  margin: 2px 0 10px;
+  color: #a89bc4;
+  font-size: 12.5px;
+  word-break: break-all;
+}
+
+.account-dropdown button {
+  display: block;
+  width: 100%;
+  padding: 8px 0;
+  border: none;
+  background: none;
+  color: #e6defa;
+  font: inherit;
+  font-size: 13.5px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-dropdown button:hover,
+.account-dropdown button:focus-visible {
+  color: #fff;
+}
+
+.account-dropdown .account-delete {
+  color: #ff8a80;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: 4px;
+}
+
+.account-dropdown .account-delete:hover,
+.account-dropdown .account-delete:focus-visible {
+  color: #ffb3ab;
+}

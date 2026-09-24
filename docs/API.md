@@ -234,6 +234,65 @@ Conversão de moedas (Frankfurter, dados do Banco Central Europeu — ADR-030), 
 
 Localização aproximada de um endereço IP (ipwho.is — ADR-030), IPv4 ou IPv6. Retorna `200` com `{ "ip", "type", "country", "countryCode", "region", "city", "latitude", "longitude", "timezoneId", "isp" }`. `400` se o IP não tiver formato válido, ou se for um IP reservado/privado (mensagem repassada do provedor). `502` se o ipwho.is estiver indisponível.
 
+## Autenticação (ADR-040)
+
+Login **opcional** via Google OAuth — só pra sincronizar favoritos/histórico entre aparelhos (SKILL.md §36/§37); nenhuma ferramenta do site exige conta. Sessão via cookie `httpOnly`/`Secure` (`mil1_session`, JWT assinado, 30 dias) — não por header `Authorization`. Todo endpoint abaixo (exceto os dois de login em si) exige esse cookie; sem ele, `401`.
+
+    GET /api/v1/auth/google
+
+Redireciona (`302`) pro consentimento do Google. Não é uma chamada de API (`fetch`/XHR) — precisa ser navegação de página inteira do navegador, já que o fluxo OAuth em si depende disso.
+
+    GET /api/v1/auth/google/callback
+
+Só o Google chama esta rota (URI de redirecionamento configurada no Google Cloud Console). Cria a conta no primeiro login ou atualiza nome/e-mail/foto nos seguintes (identidade estável é o `google_id`, não o e-mail). Define o cookie de sessão e redireciona (`302`) pro frontend com um hash especial (`#__mil1_just_logged_in`) que sinaliza pro frontend migrar o que estava no `localStorage` pra conta (ver `POST /sync/migrate`).
+
+    GET /api/v1/auth/me
+
+Retorna `200` com `{ "id", "name", "email", "avatarUrl" }` do usuário logado. `401` sem sessão válida.
+
+    POST /api/v1/auth/logout
+
+Limpa o cookie de sessão. Retorna `204`.
+
+    DELETE /api/v1/auth/me
+
+Exclui a conta — `favorites`/`history_entries` são apagados em cascata (constraint do banco, ver `docs/DATABASE.md`). Sem confirmação por senha (não existe senha nesta conta, só Google) — o próprio cookie de sessão já prova a identidade. Retorna `204`. Direito à exclusão de dados, LGPD.
+
+## Favoritos e histórico sincronizados (ADR-040)
+
+Extensão da versão local em `localStorage` (ADR-039) — exige login (ver seção acima). `toolId` no corpo/URL está sempre no formato `"categoriaId/ferramentaId"` (mesmo formato do hash de navegação, ADR-025).
+
+    GET /api/v1/sync/favorites
+
+Retorna `200` com um array de `toolId` (strings).
+
+    POST /api/v1/sync/favorites
+    Body: { "toolId": "pdf/comprimir" }
+
+Adiciona um favorito (idempotente — favoritar de novo não duplica). Retorna `204`.
+
+    DELETE /api/v1/sync/favorites/:toolId
+
+`:toolId` precisa vir URL-encoded (contém "/", ex.: `pdf%2Fcomprimir`) — o Express decodifica o parâmetro sozinho sem tratar o "/" codificado como separador de rota. Retorna `204` mesmo se o favorito não existia.
+
+    GET /api/v1/sync/history
+
+Retorna `200` com um array de `{ "toolId", "visitedAt" }` (epoch ms), mais recente primeiro, limitado às últimas 15 entradas.
+
+    POST /api/v1/sync/history
+    Body: { "toolId": "pdf/comprimir" }
+
+Registra uma visita — revisitar atualiza `visitedAt` em vez de duplicar. Poda automaticamente pras últimas 15. Retorna `204`.
+
+    DELETE /api/v1/sync/history
+
+Limpa todo o histórico da conta. Retorna `204`.
+
+    POST /api/v1/sync/migrate
+    Body: { "favorites": ["pdf/comprimir"], "history": [{ "toolId": "pdf/comprimir", "visitedAt": 1700000000000 }] }
+
+Chamado uma vez pelo frontend, logo depois do primeiro login (ver hash especial do callback acima) — traz o que já estava só no `localStorage` pra conta, sem perguntar (decisão do usuário). Favoritos são só adicionados (união); histórico mantém a visita mais recente por `toolId` entre a local e a que já existia na conta (nunca "volta no tempo"). Retorna `204`.
+
 ## Planejado
 
 Endpoints documentados no `SKILL.md` são planejamento até existirem no código.

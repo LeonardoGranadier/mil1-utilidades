@@ -1,12 +1,12 @@
 # Política de Privacidade
 
-Última atualização: 21 de setembro de 2026.
+Última atualização: 24 de setembro de 2026.
 
 > **Aviso**: este documento foi redigido com base no funcionamento real do código do Mil1 Utilidades (não é um modelo genérico) e busca seguir a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018). Ainda assim, **não substitui aconselhamento jurídico profissional** — antes de tratar este projeto como um serviço público/comercial definitivo, recomenda-se revisão por um advogado.
 
 ## O que o Mil1 Utilidades faz
 
-O Mil1 Utilidades é uma coleção de ferramentas web (encurtador de links, OCR, conversão de PDF, conversão de áudio/vídeo, transcrição de áudio). Hoje **não existem contas de usuário** — todas as ferramentas funcionam sem cadastro, login ou identificação pessoal.
+O Mil1 Utilidades é uma coleção de ferramentas web (encurtador de links, OCR, conversão de PDF, conversão de áudio/vídeo, transcrição de áudio, e outras que não tocam nosso servidor — rodam inteiras no seu navegador). **Nenhuma ferramenta exige conta** — todas funcionam sem cadastro, login ou identificação pessoal. Existe uma conta **opcional** (login com Google), descrita abaixo, só para quem quer sincronizar favoritos/histórico entre aparelhos.
 
 ## Dados que coletamos
 
@@ -37,9 +37,24 @@ Quando algo dá errado de forma inesperada no servidor (um erro real, não um si
 
 Em produção, a transcrição de áudio (converter fala em texto) é feita por um serviço terceiro pago, a [OpenAI](https://openai.com) (API de transcrição). Isso significa que, **só quando você usa especificamente a ferramenta de transcrição**, o conteúdo do seu arquivo de áudio é enviado à OpenAI para processamento, sujeito à [política de privacidade da OpenAI](https://openai.com/policies/privacy-policy). Nenhuma outra ferramenta (OCR, conversão de PDF, conversão de áudio/vídeo sem transcrição) envia conteúdo a terceiros.
 
-### Cookies e rastreamento
+### Login com Google (opcional)
 
-O Mil1 Utilidades **não usa cookies, não tem contas de usuário, e não tem nenhum tipo de rastreamento/analytics** (como Google Analytics ou pixels de anúncio) no site.
+Se você optar por clicar em "Entrar com Google" (não é obrigatório, nenhuma ferramenta exige isso), coletamos e armazenamos: seu nome, e-mail, foto de perfil (se pública) e um identificador único do Google — usados só para saber quem você é entre uma visita e outra, nada mais. Não pedimos nem recebemos sua senha do Google em nenhum momento (o login é feito inteiramente pelo próprio Google — nós nunca vemos sua senha).
+
+Ao logar, dois dados passam a ser guardados associados à sua conta, pra sincronizar entre aparelhos:
+
+- **Favoritos**: quais ferramentas você marcou com a estrela.
+- **Histórico**: as últimas 15 ferramentas que você usou, com a data/hora de cada uma.
+
+Isso é uma extensão direta do que já acontecia localmente no seu navegador (sem login) — a diferença é que, logado, passa a acompanhar você entre aparelhos diferentes, em vez de ficar preso a um navegador só.
+
+**Você pode excluir sua conta a qualquer momento** (botão "Excluir conta", no menu da sua conta) — isso apaga imediata e permanentemente seu cadastro, favoritos e histórico salvos. Não guardamos nenhuma cópia depois disso.
+
+### Cookies
+
+Usamos **um único cookie**, e só se você logar com Google: um cookie técnico de sessão (`mil1_session`), que serve pra saber que é você em requisições seguintes — não é usado para rastreamento, publicidade ou perfil de navegação, e não é compartilhado com terceiros. Sem login, o site **não usa cookie nenhum**.
+
+Fora isso, o Mil1 Utilidades **não tem nenhum tipo de rastreamento/analytics** (como Google Analytics ou pixels de anúncio) no site.
 
 ## Infraestrutura (onde os dados ficam)
 
@@ -47,7 +62,9 @@ O projeto roda no [Railway](https://railway.com), que hospeda o servidor, o banc
 
 ## Seus direitos (LGPD)
 
-Como não há contas de usuário nem dados pessoais associados diretamente a alguém, a maior parte dos direitos previstos na LGPD (acesso, correção, portabilidade) não se aplica diretamente — não temos como identificar "seus" dados dentre os links encurtados por qualquer visitante. Ainda assim, se você quiser:
+**Se você tem uma conta (logou com Google)**: você pode excluir sua conta e todos os dados associados (favoritos, histórico) a qualquer momento, direto pelo próprio site — botão "Excluir conta" no menu da sua conta. É imediato e definitivo, não guardamos backup depois disso. Você também pode pedir uma cópia dos seus dados, correção de alguma informação, ou tirar dúvidas — nesse caso, entre em contato: **leogranadier@gmail.com**.
+
+**Sem conta (a maioria do uso do site)**: não há dados pessoais associados diretamente a você, então a maior parte dos direitos previstos na LGPD (acesso, correção, portabilidade) não se aplica — não temos como identificar "seus" dados dentre os links encurtados por qualquer visitante anônimo. Ainda assim, se você quiser:
 
 - Saber se um link específico que você criou ainda está no nosso banco;
 - Pedir a remoção de um link encurtado específico;
@@ -57,4 +74,4 @@ entre em contato: **leogranadier@gmail.com**.
 
 ## Alterações a este documento
 
-Este documento pode ser atualizado conforme o projeto evolui (ex.: se contas de usuário forem implementadas no futuro). A data no topo indica a última revisão.
+Este documento pode ser atualizado conforme o projeto evolui. A data no topo indica a última revisão.

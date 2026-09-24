@@ -1,24 +1,59 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
 import { getHealth } from './services/health';
+import * as authService from './services/auth';
+import * as syncService from './services/sync';
 
 // Teste de integração da "cola" entre App.tsx e os componentes que ele
-// conecta (favoritos, histórico, busca) — os testes isolados de cada
-// componente (SearchBar.spec.tsx, FavoritesPanel.spec.tsx etc.) não
-// garantem que o fio entre eles está ligado certo.
+// conecta (favoritos, histórico, busca, conta) — os testes isolados de
+// cada componente (SearchBar.spec.tsx, FavoritesPanel.spec.tsx,
+// AccountMenu.spec.tsx etc.) não garantem que o fio entre eles está
+// ligado certo.
 //
-// SearchBar/FavoritesPanel/HistoryPanel aparecem 2x no DOM (instância do
-// cabeçalho + instância do menu lateral, uma delas só escondida por CSS,
-// ver ADR-038/039) — por isso `getAllBy*` + índice 0 (desktop) em vez de
-// `getBy*` em vários pontos aqui.
+// SearchBar/FavoritesPanel/HistoryPanel/AccountMenu aparecem 2x no DOM
+// (instância do cabeçalho + instância do menu lateral, uma delas só
+// escondida por CSS, ver ADR-038/039/040) — por isso `getAllBy*` + índice
+// 0 (desktop) em vez de `getBy*` em vários pontos aqui.
 vi.mock('./services/health', () => ({ getHealth: vi.fn() }));
+vi.mock('./services/auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./services/auth')>();
+  return { ...actual, getCurrentUser: vi.fn(), logout: vi.fn(), deleteAccount: vi.fn() };
+});
+vi.mock('./services/sync', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./services/sync')>();
+  return {
+    ...actual,
+    getServerFavorites: vi.fn(),
+    addServerFavorite: vi.fn(),
+    removeServerFavorite: vi.fn(),
+    getServerHistory: vi.fn(),
+    recordServerVisit: vi.fn(),
+    clearServerHistory: vi.fn(),
+    migrateLocalData: vi.fn(),
+  };
+});
+
+const FAKE_USER = { id: 1, name: 'Ana Silva', email: 'ana@example.com', avatarUrl: null };
 
 describe('App', () => {
   beforeEach(() => {
     localStorage.clear();
     window.location.hash = '';
     vi.mocked(getHealth).mockResolvedValue({ status: 'ok', timestamp: new Date().toISOString() });
+    // Deslogado por padrão — a maioria dos testes exercita o caminho
+    // anônimo (localStorage, ADR-039), que continua sendo o comportamento
+    // padrão do site mesmo depois do login opcional (ADR-040).
+    vi.mocked(authService.getCurrentUser).mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.mocked(authService.getCurrentUser).mockReset();
+    vi.mocked(authService.logout).mockReset();
+    vi.mocked(authService.deleteAccount).mockReset();
+    vi.mocked(syncService.getServerFavorites).mockReset();
+    vi.mocked(syncService.getServerHistory).mockReset();
+    vi.mocked(syncService.migrateLocalData).mockReset();
   });
 
   it('records the initial tool in the history on load', async () => {
@@ -64,5 +99,65 @@ describe('App', () => {
     // getByRole('heading') aqui sem pegar os dois.
     const title = document.querySelector('.tool-spotlight-title');
     expect(title).toHaveTextContent('Gerador de senha');
+  });
+
+  it('shows a login link when nobody is logged in', async () => {
+    render(<App />);
+
+    const [loginLink] = await screen.findAllByRole('link', { name: 'Entrar com Google' });
+    expect(loginLink).toHaveAttribute('href', expect.stringContaining('/auth/google'));
+  });
+
+  it('shows the account menu (not the login link) once logged in', async () => {
+    vi.mocked(authService.getCurrentUser).mockResolvedValue(FAKE_USER);
+    vi.mocked(syncService.getServerFavorites).mockResolvedValue([]);
+    vi.mocked(syncService.getServerHistory).mockResolvedValue([]);
+
+    render(<App />);
+
+    expect(await screen.findAllByRole('button', { name: 'Conta de Ana Silva' })).not.toHaveLength(0);
+    expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument();
+  });
+
+  it('migrates local favorites/history into the account right after a Google login redirect', async () => {
+    window.location.hash = '#__mil1_just_logged_in';
+    vi.mocked(authService.getCurrentUser).mockResolvedValue(FAKE_USER);
+    vi.mocked(syncService.getServerFavorites).mockResolvedValue([]);
+    vi.mocked(syncService.getServerHistory).mockResolvedValue([]);
+    vi.mocked(syncService.migrateLocalData).mockResolvedValue(undefined);
+
+    // Já tinha favorito local antes de logar (ADR-039) — deveria ser
+    // enviado pra conta automaticamente, sem perguntar (decisão do
+    // usuário registrada na ADR-040).
+    localStorage.setItem('mil1:favorites', JSON.stringify(['pdf/comprimir']));
+
+    render(<App />);
+
+    // O histórico local já registrou a ferramenta padrão (visitada antes
+    // do login terminar de resolver, ver o efeito de `recordVisit` em
+    // App.tsx) — a migração precisa levar isso junto, não só o favorito.
+    await waitFor(() =>
+      expect(syncService.migrateLocalData).toHaveBeenCalledWith(
+        ['pdf/comprimir'],
+        [expect.objectContaining({ id: 'links/encurtar' })],
+      ),
+    );
+    // Depois de migrar, o hash especial não fica preso na URL.
+    await waitFor(() => expect(window.location.hash).not.toBe('#__mil1_just_logged_in'));
+  });
+
+  it('logging in does not lose favorites already visible from localStorage before the switch to server data', async () => {
+    // Antes do GET /auth/me resolver, a UI deveria continuar mostrando os
+    // favoritos locais (não "piscar" pra vazio) — isLoggedIn só vira true
+    // depois que o usuário é conhecido.
+    vi.mocked(authService.getCurrentUser).mockResolvedValue(null);
+    localStorage.setItem('mil1:favorites', JSON.stringify(['pdf/comprimir']));
+
+    render(<App />);
+
+    const [favoritesButton] = await screen.findAllByRole('button', { name: 'Favoritos' });
+    await userEvent.setup().click(favoritesButton);
+    const [dropdown] = document.querySelectorAll('.header-panel-dropdown');
+    expect(within(dropdown as HTMLElement).getByRole('listitem')).toBeInTheDocument();
   });
 });

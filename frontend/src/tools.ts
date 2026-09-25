@@ -66,7 +66,9 @@ import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { RandomNumberForm } from './features/utils/RandomNumberForm';
+import { StockComparisonForm } from './features/utils/StockComparisonForm';
 import { StockQuoteForm } from './features/utils/StockQuoteForm';
+import { StockRankingForm } from './features/utils/StockRankingForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { ExtractFrameForm } from './features/video/ExtractFrameForm';
@@ -685,7 +687,7 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
-      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip', 'cotacao-b3'] },
+      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip', 'cotacao-b3', 'comparador-b3', 'ranking-b3'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
     ],
     tools: [
@@ -807,6 +809,20 @@ export const CATEGORIES: Category[] = [
         icon: '📈',
         subtitle: 'Consulte o preço e a variação de um ativo da B3 pelo ticker.',
         Component: StockQuoteForm,
+      },
+      {
+        id: 'comparador-b3',
+        label: 'Comparador de ações e FIIs',
+        icon: '⚖️',
+        subtitle: 'Compare preço, variação e P/L de até 5 ativos da B3 lado a lado.',
+        Component: StockComparisonForm,
+      },
+      {
+        id: 'ranking-b3',
+        label: 'Ranking do dia — ações da B3',
+        icon: '🏆',
+        subtitle: 'Maiores altas, maiores baixas ou mais negociadas do dia.',
+        Component: StockRankingForm,
       },
       {
         id: 'gerador-pessoas',

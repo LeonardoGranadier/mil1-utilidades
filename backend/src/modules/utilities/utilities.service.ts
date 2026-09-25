@@ -4,6 +4,9 @@ import { fetchBrasilApi } from './brasil-api.client.js';
 import { fetchExternalJson } from './external-api.client.js';
 import {
   FIPE_VEHICLE_TYPES,
+  STOCK_RANKING_TYPES,
+  type BrapiListResponse,
+  type BrapiQuoteRaw,
   type BrapiQuoteResponse,
   type CepResult,
   type CnpjResult,
@@ -17,6 +20,8 @@ import {
   type IpLocation,
   type IpLocationRaw,
   type StockQuote,
+  type StockRankingEntry,
+  type StockRankingType,
 } from './utilities.types.js';
 
 // Frankfurter (câmbio, dados do Banco Central Europeu — frankfurter.dev):
@@ -45,8 +50,42 @@ const BRAPI_BASE = 'https://brapi.dev/api';
 // de verdade, não precisamos adivinhar todas as regras da B3 aqui.
 const TICKER_PATTERN = /^[A-Z0-9]{4,7}$/;
 
+// Máximo de tickers no comparador — arbitrário, mas suficiente pra
+// comparar lado a lado sem virar uma tabela ilegível.
+const MAX_COMPARE_TICKERS = 5;
+
+const MAX_RANKING_LIMIT = 20;
+
+// Quantos itens buscar da brapi.dev antes de filtrar ruído (ver
+// getStockRanking) — maior que MAX_RANKING_LIMIT de propósito, já que
+// parte dos itens brutos é descartada pelo filtro de volume mínimo.
+const RANKING_FETCH_BATCH_SIZE = 50;
+
+// Achado real testando antes de implementar: ordenar só por "maior alta
+// %" sem esse filtro traz ações com volume de 1 dígito no topo (saltos
+// artificiais, sem liquidez real) — 100.000 ações/dia é um piso razoável
+// pra considerar o movimento "de verdade", não um critério oficial da B3.
+const MIN_RANKING_VOLUME = 100_000;
+
 function onlyDigits(input: string): string {
   return input.replace(/\D/g, '');
+}
+
+function mapBrapiQuote(quote: BrapiQuoteRaw): StockQuote {
+  return {
+    symbol: quote.symbol,
+    name: quote.longName ?? quote.shortName ?? quote.symbol,
+    currency: quote.currency,
+    price: quote.regularMarketPrice,
+    changePercent: quote.regularMarketChangePercent,
+    dayLow: quote.regularMarketDayLow,
+    dayHigh: quote.regularMarketDayHigh,
+    previousClose: quote.regularMarketPreviousClose,
+    marketTime: quote.regularMarketTime,
+    priceEarnings: quote.priceEarnings ?? null,
+    earningsPerShare: quote.earningsPerShare ?? null,
+    logoUrl: quote.logourl ?? null,
+  };
 }
 
 /** Os IDs de marca/modelo/ano da FIPE vêm da própria BrasilAPI (nunca
@@ -194,18 +233,7 @@ export class UtilitiesService {
       throw new BadRequestException('Ticker inválido — use o código da B3 (ex.: PETR4, HGLG11).');
     }
 
-    const apiKey = process.env.BRAPI_API_KEY;
-    if (!apiKey) {
-      // Erro de configuração do servidor, não do usuário — mesmo padrão do
-      // OPENAI_API_KEY ausente (transcription): nunca expor ao cliente que
-      // a key está faltando, só no log interno.
-      this.logger.error('BRAPI_API_KEY não configurada — consulta de cotação indisponível.');
-      throw new Error('BRAPI_API_KEY ausente');
-    }
-
-    // Token via header (Authorization: Bearer), não query string — evita
-    // vazar a key nos logs do fetchExternalJson, que loga a URL em caso de
-    // erro (400/422/5xx). Confirmado que a brapi.dev aceita os dois jeitos.
+    const apiKey = this.getBrapiApiKey();
     const raw = await fetchExternalJson<BrapiQuoteResponse>(`${BRAPI_BASE}/quote/${symbol}`, 'Ticker não encontrado.', {
       Authorization: `Bearer ${apiKey}`,
     });
@@ -214,19 +242,83 @@ export class UtilitiesService {
       throw new NotFoundException('Ticker não encontrado.');
     }
 
-    return {
-      symbol: quote.symbol,
-      name: quote.longName ?? quote.shortName ?? quote.symbol,
-      currency: quote.currency,
-      price: quote.regularMarketPrice,
-      changePercent: quote.regularMarketChangePercent,
-      dayLow: quote.regularMarketDayLow,
-      dayHigh: quote.regularMarketDayHigh,
-      previousClose: quote.regularMarketPreviousClose,
-      marketTime: quote.regularMarketTime,
-      priceEarnings: quote.priceEarnings ?? null,
-      earningsPerShare: quote.earningsPerShare ?? null,
-      logoUrl: quote.logourl ?? null,
-    };
+    return mapBrapiQuote(quote);
+  }
+
+  // Compara vários tickers numa consulta só — a brapi.dev já suporta uma
+  // lista separada por vírgula no mesmo endpoint de cotação, sem precisar
+  // de N chamadas separadas (confirmado testando antes de implementar).
+  async getStockComparison(tickers: string[]): Promise<StockQuote[]> {
+    if (tickers.length < 2 || tickers.length > MAX_COMPARE_TICKERS) {
+      throw new BadRequestException(`Escolha entre 2 e ${MAX_COMPARE_TICKERS} tickers pra comparar.`);
+    }
+
+    const symbols = tickers.map((ticker) => {
+      const symbol = ticker.trim().toUpperCase();
+      if (!TICKER_PATTERN.test(symbol)) {
+        throw new BadRequestException(`Ticker inválido: "${ticker}" — use o código da B3 (ex.: PETR4, HGLG11).`);
+      }
+      return symbol;
+    });
+
+    const apiKey = this.getBrapiApiKey();
+    const raw = await fetchExternalJson<BrapiQuoteResponse>(
+      `${BRAPI_BASE}/quote/${symbols.join(',')}`,
+      'Nenhum dos tickers foi encontrado.',
+      { Authorization: `Bearer ${apiKey}` },
+    );
+    if (!raw.results || raw.results.length === 0) {
+      throw new NotFoundException('Nenhum dos tickers foi encontrado.');
+    }
+
+    return raw.results.map(mapBrapiQuote);
+  }
+
+  // Ranking do dia (maiores altas/baixas/mais negociadas) — achado real
+  // testando antes de implementar: ordenar só por "maior alta %" traz
+  // muito ruído (ações com volume de 1 dígito saltam % artificialmente).
+  // Pra "altas"/"baixas", busca um lote maior da brapi.dev e filtra por um
+  // volume mínimo antes de cortar pro `limite` pedido — "volume" já
+  // ordena por liquidez de propósito, não precisa desse filtro.
+  async getStockRanking(tipo: string, limite: number): Promise<StockRankingEntry[]> {
+    if (!STOCK_RANKING_TYPES.includes(tipo as StockRankingType)) {
+      throw new BadRequestException(`Tipo de ranking deve ser um de: ${STOCK_RANKING_TYPES.join(', ')}.`);
+    }
+    if (!Number.isInteger(limite) || limite < 1 || limite > MAX_RANKING_LIMIT) {
+      throw new BadRequestException(`Limite deve ser um número inteiro entre 1 e ${MAX_RANKING_LIMIT}.`);
+    }
+
+    const sortBy = tipo === 'volume' ? 'volume' : 'change';
+    const sortOrder = tipo === 'baixas' ? 'asc' : 'desc';
+    const apiKey = this.getBrapiApiKey();
+
+    const raw = await fetchExternalJson<BrapiListResponse>(
+      `${BRAPI_BASE}/quote/list?type=stock&sortBy=${sortBy}&sortOrder=${sortOrder}&limit=${RANKING_FETCH_BATCH_SIZE}`,
+      'Não foi possível obter o ranking no momento.',
+      { Authorization: `Bearer ${apiKey}` },
+    );
+
+    const entries = raw.stocks ?? [];
+    const filtered = tipo === 'volume' ? entries : entries.filter((entry) => entry.volume >= MIN_RANKING_VOLUME);
+
+    return filtered.slice(0, limite).map((entry) => ({
+      symbol: entry.stock,
+      name: entry.name,
+      price: entry.close,
+      changePercent: entry.change,
+      volume: entry.volume,
+    }));
+  }
+
+  private getBrapiApiKey(): string {
+    const apiKey = process.env.BRAPI_API_KEY;
+    if (!apiKey) {
+      // Erro de configuração do servidor, não do usuário — mesmo padrão do
+      // OPENAI_API_KEY ausente (transcription): nunca expor ao cliente que
+      // a key está faltando, só no log interno.
+      this.logger.error('BRAPI_API_KEY não configurada — consulta de cotação/ranking indisponível.');
+      throw new Error('BRAPI_API_KEY ausente');
+    }
+    return apiKey;
   }
 }

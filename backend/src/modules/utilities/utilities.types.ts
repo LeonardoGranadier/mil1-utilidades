@@ -130,3 +130,30 @@ export interface StockQuote {
   earningsPerShare: number | null;
   logoUrl: string | null;
 }
+
+// Resposta bruta de /api/quote/list (brapi.dev) — usada pro ranking do dia.
+// Formato bem diferente de /api/quote/:ticker (campos mais curtos: `stock`
+// em vez de `symbol`, `close` em vez de `regularMarketPrice`).
+export interface BrapiListResponse {
+  stocks?: BrapiListEntry[];
+}
+
+export interface BrapiListEntry {
+  stock: string;
+  name: string;
+  close: number;
+  change: number;
+  volume: number;
+  type: string;
+}
+
+export const STOCK_RANKING_TYPES = ['altas', 'baixas', 'volume'] as const;
+export type StockRankingType = (typeof STOCK_RANKING_TYPES)[number];
+
+export interface StockRankingEntry {
+  symbol: string;
+  name: string;
+  price: number;
+  changePercent: number;
+  volume: number;
+}

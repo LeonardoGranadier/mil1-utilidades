@@ -59,4 +59,18 @@ export class UtilitiesController {
   getStockQuote(@Param('ticker') ticker: string) {
     return this.utilitiesService.getStockQuote(ticker);
   }
+
+  // Rota própria (não "cotacao/comparar") de propósito — evita colidir
+  // com "cotacao/:ticker" acima, que casaria "comparar" como se fosse um
+  // ticker (ordem de registro de rota importa no Express por baixo do Nest).
+  @Get('cotacoes')
+  getStockComparison(@Query('tickers') tickers?: string) {
+    const list = (tickers ?? '').split(',').map((t) => t.trim()).filter(Boolean);
+    return this.utilitiesService.getStockComparison(list);
+  }
+
+  @Get('ranking/:tipo')
+  getStockRanking(@Param('tipo') tipo: string, @Query('limite') limite?: string) {
+    return this.utilitiesService.getStockRanking(tipo, limite ? Number(limite) : 10);
+  }
 }

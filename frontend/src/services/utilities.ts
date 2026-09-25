@@ -133,3 +133,21 @@ export function getIpLocation(ip: string): Promise<IpLocation> {
 export function getStockQuote(ticker: string): Promise<StockQuote> {
   return apiGet(`/utilities/cotacao/${encodeURIComponent(ticker.trim())}`);
 }
+
+export function getStockComparison(tickers: string[]): Promise<StockQuote[]> {
+  return apiGet(`/utilities/cotacoes?tickers=${encodeURIComponent(tickers.join(','))}`);
+}
+
+export interface StockRankingEntry {
+  symbol: string;
+  name: string;
+  price: number;
+  changePercent: number;
+  volume: number;
+}
+
+export type StockRankingType = 'altas' | 'baixas' | 'volume';
+
+export function getStockRanking(tipo: StockRankingType, limite = 10): Promise<StockRankingEntry[]> {
+  return apiGet(`/utilities/ranking/${tipo}?limite=${limite}`);
+}

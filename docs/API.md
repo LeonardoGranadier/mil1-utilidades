@@ -238,6 +238,14 @@ Localização aproximada de um endereço IP (ipwho.is — ADR-030), IPv4 ou IPv6
 
 Cotação de uma ação ou FII da B3 pelo ticker (brapi.dev — ADR-047), com até 30 minutos de atraso. Exige `BRAPI_API_KEY` configurada no servidor (enviada via header `Authorization: Bearer`, nunca na URL — evita vazar a key em log de erro). Retorna `200` com `{ "symbol", "name", "currency", "price", "changePercent", "dayLow", "dayHigh", "previousClose", "marketTime", "priceEarnings", "earningsPerShare", "logoUrl" }` — `priceEarnings`/`earningsPerShare`/`logoUrl` vêm `null` quando a brapi.dev não tem esse dado (comum em FIIs, que não têm P/L). `400` se o ticker não tiver o formato de um código da B3. `404` se o ticker não existir. `502` se a brapi.dev estiver indisponível.
 
+    GET /api/v1/utilities/cotacoes?tickers=PETR4,VALE3,ITUB4
+
+Cotação de 2 a 5 ativos numa chamada só (comparador — ADR-048), mesmo formato de resposta de `cotacao/:ticker`, mas como array. Rota própria (plural), não `cotacao/comparar` — evita colidir com a rota de ticker único. `400` se `tickers` tiver menos de 2 ou mais de 5 valores, ou se algum não tiver formato válido. `404` se nenhum ticker for encontrado.
+
+    GET /api/v1/utilities/ranking/:tipo?limite=10
+
+Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume" }`. Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
+
 ## Autenticação (ADR-040)
 
 Login **opcional** via Google OAuth — só pra sincronizar favoritos/histórico entre aparelhos (SKILL.md §36/§37); nenhuma ferramenta do site exige conta. Sessão via cookie `httpOnly`/`Secure` (`mil1_session`, JWT assinado, 30 dias) — não por header `Authorization`. Todo endpoint abaixo (exceto os dois de login em si) exige esse cookie; sem ele, `401`.

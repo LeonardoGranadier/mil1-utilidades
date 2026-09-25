@@ -1,0 +1,68 @@
+.stock-comparison-form {
+  text-align: left;
+}
+
+.stock-comparison-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.stock-comparison-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  align-items: center;
+}
+
+.stock-comparison-row input {
+  flex: 1;
+}
+
+.stock-comparison-actions {
+  margin-top: 12px;
+}
+
+.stock-comparison-table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.stock-comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.stock-comparison-table th,
+.stock-comparison-table td {
+  padding: 8px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-h);
+}
+
+.stock-comparison-table th {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.stock-comparison-name {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.stock-comparison-table .stock-quote-up {
+  color: #1a9c56;
+  font-weight: 600;
+}
+
+.stock-comparison-table .stock-quote-down {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+.stock-comparison-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

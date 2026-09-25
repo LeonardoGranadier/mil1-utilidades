@@ -1,0 +1,61 @@
+.stock-ranking-form {
+  text-align: left;
+}
+
+.stock-ranking-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.stock-ranking-actions {
+  margin-top: 12px;
+}
+
+.stock-ranking-list {
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+  list-style: none;
+}
+
+.stock-ranking-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.stock-ranking-list li:last-child {
+  border-bottom: none;
+}
+
+.stock-ranking-list strong {
+  color: var(--text-h);
+  margin-right: 8px;
+}
+
+.stock-ranking-name {
+  color: var(--text);
+  font-size: 12px;
+}
+
+.stock-ranking-list .stock-quote-up {
+  color: #1a9c56;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stock-ranking-list .stock-quote-down {
+  color: #c0392b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stock-ranking-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

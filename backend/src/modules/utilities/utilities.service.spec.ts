@@ -318,4 +318,119 @@ describe('UtilitiesService', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     });
   });
+
+  describe('getStockComparison', () => {
+    const originalApiKey = process.env.BRAPI_API_KEY;
+
+    beforeEach(() => {
+      process.env.BRAPI_API_KEY = 'test-brapi-key';
+    });
+
+    afterEach(() => {
+      process.env.BRAPI_API_KEY = originalApiKey;
+    });
+
+    it('calls brapi.dev with a comma-separated list and maps every result', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          results: [
+            { symbol: 'PETR4', currency: 'BRL', regularMarketPrice: 48.28, regularMarketDayHigh: 1, regularMarketDayLow: 1, regularMarketChangePercent: -1.99, regularMarketPreviousClose: 1, regularMarketTime: 't' },
+            { symbol: 'VALE3', currency: 'BRL', regularMarketPrice: 70.44, regularMarketDayHigh: 1, regularMarketDayLow: 1, regularMarketChangePercent: -0.31, regularMarketPreviousClose: 1, regularMarketTime: 't' },
+          ],
+        }),
+      );
+
+      const result = await service.getStockComparison(['petr4', 'vale3']);
+
+      expect(result.map((r) => r.symbol)).toEqual(['PETR4', 'VALE3']);
+      const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://brapi.dev/api/quote/PETR4,VALE3');
+    });
+
+    it('rejects fewer than 2 or more than the maximum tickers without calling the network', async () => {
+      await expect(service.getStockComparison(['PETR4'])).rejects.toThrow(BadRequestException);
+      await expect(service.getStockComparison(['A', 'B', 'C', 'D', 'E', 'F'])).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects when any ticker has an invalid format, without calling the network', async () => {
+      await expect(service.getStockComparison(['PETR4', 'xy'])).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when brapi.dev returns no results at all', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ results: [] }));
+
+      await expect(service.getStockComparison(['PETR4', 'VALE3'])).rejects.toThrow('Nenhum dos tickers foi encontrado.');
+    });
+  });
+
+  describe('getStockRanking', () => {
+    const originalApiKey = process.env.BRAPI_API_KEY;
+
+    beforeEach(() => {
+      process.env.BRAPI_API_KEY = 'test-brapi-key';
+    });
+
+    afterEach(() => {
+      process.env.BRAPI_API_KEY = originalApiKey;
+    });
+
+    it('rejects an unknown ranking type without calling the network', async () => {
+      await expect(service.getStockRanking('estranho', 10)).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects a limit outside 1-20 without calling the network', async () => {
+      await expect(service.getStockRanking('altas', 0)).rejects.toThrow(BadRequestException);
+      await expect(service.getStockRanking('altas', 21)).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('filters out low-volume noise for "altas", keeping only entries at/above the minimum volume', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          stocks: [
+            { stock: 'TXRX3F', name: 'Textil Renauxview', close: 7.01, change: 33.78, volume: 14, type: 'stock' },
+            { stock: 'SEQL3', name: 'Sequoia Logistica', close: 0.08, change: 14.29, volume: 1_412_200, type: 'stock' },
+          ],
+        }),
+      );
+
+      const result = await service.getStockRanking('altas', 10);
+
+      expect(result).toEqual([{ symbol: 'SEQL3', name: 'Sequoia Logistica', price: 0.08, changePercent: 14.29, volume: 1_412_200 }]);
+      const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://brapi.dev/api/quote/list?type=stock&sortBy=change&sortOrder=desc&limit=50');
+    });
+
+    it('sorts "baixas" ascending and "volume" descending, without the volume filter for "volume"', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ stocks: [] }));
+
+      await service.getStockRanking('baixas', 5);
+      expect((fetchMock.mock.calls[0] as [string])[0]).toContain('sortBy=change&sortOrder=asc');
+
+      await service.getStockRanking('volume', 5);
+      expect((fetchMock.mock.calls[1] as [string])[0]).toContain('sortBy=volume&sortOrder=desc');
+    });
+
+    it('truncates to the requested limit after filtering', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          stocks: Array.from({ length: 5 }, (_, i) => ({
+            stock: `AAA${i}`,
+            name: `Empresa ${i}`,
+            close: 10,
+            change: 5,
+            volume: 500_000,
+            type: 'stock',
+          })),
+        }),
+      );
+
+      const result = await service.getStockRanking('altas', 2);
+
+      expect(result).toHaveLength(2);
+    });
+  });
 });

@@ -1,0 +1,89 @@
+/* Layout de teclado (grade de botões) — diferente do resto de
+   Matemática/Finanças (campos de texto + resultado em texto), uma
+   calculadora científica é fundamentalmente uma UI de botões. Cores
+   seguem os mesmos tokens do resto do site (--surface/--border/--text-h
+   pro card claro, --accent só nos botões de destaque) — não um tema
+   escuro à parte, já que o painel de ferramenta ativa é sempre claro
+   por cima do fundo cósmico (ver index.css). */
+
+.calculator-display {
+  margin: 0 0 12px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  text-align: right;
+}
+
+.calculator-display-mode {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.calculator-display-value {
+  display: block;
+  overflow-x: auto;
+  color: var(--text-h);
+  font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+  font-size: 28px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.calculator-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.calculator-grid button {
+  padding: 12px 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-h);
+  font: inherit;
+  font-size: 14px;
+}
+
+.calculator-grid button:hover,
+.calculator-grid button:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.calculator-grid button.calculator-key-operator,
+.calculator-grid button.calculator-key-equals,
+.calculator-grid button.calculator-key-active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.calculator-grid button.calculator-key-operator:hover,
+.calculator-grid button.calculator-key-equals:hover,
+.calculator-grid button.calculator-key-active:hover,
+.calculator-grid button.calculator-key-operator:focus-visible,
+.calculator-grid button.calculator-key-equals:focus-visible,
+.calculator-grid button.calculator-key-active:focus-visible {
+  color: #fff;
+  opacity: 0.85;
+}
+
+.calculator-grid button.calculator-key-equals {
+  grid-row: span 3;
+  font-weight: 700;
+}
+
+@media (max-width: 400px) {
+  .calculator-display-value {
+    font-size: 22px;
+  }
+
+  .calculator-grid button {
+    padding: 10px 2px;
+    font-size: 12.5px;
+  }
+}

@@ -29,6 +29,7 @@ import { LoanAmortizationForm } from './features/mathfinance/LoanAmortizationFor
 import { PercentageForm } from './features/mathfinance/PercentageForm';
 import { ProfitMarginForm } from './features/mathfinance/ProfitMarginForm';
 import { RuleOfThreeForm } from './features/mathfinance/RuleOfThreeForm';
+import { ScientificCalculatorForm } from './features/mathfinance/ScientificCalculatorForm';
 import { SimpleInterestForm } from './features/mathfinance/SimpleInterestForm';
 import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
 import { PdfCompressForm } from './features/pdf/PdfCompressForm';
@@ -43,6 +44,7 @@ import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
 import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
 import { AgeCalculatorForm } from './features/productivity/AgeCalculatorForm';
 import { BusinessDaysForm } from './features/productivity/BusinessDaysForm';
+import { CalendarForm } from './features/productivity/CalendarForm';
 import { CountdownForm } from './features/productivity/CountdownForm';
 import { DateDifferenceForm } from './features/productivity/DateDifferenceForm';
 import { PomodoroForm } from './features/productivity/PomodoroForm';
@@ -524,7 +526,7 @@ export const CATEGORIES: Category[] = [
     label: 'Matemática e Finanças',
     icon: '🧮',
     groups: [
-      { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media'] },
+      { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media', 'calculadora-cientifica'] },
       { label: 'Preços', toolIds: ['desconto', 'margem-markup'] },
       { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento'] },
     ],
@@ -549,6 +551,13 @@ export const CATEGORIES: Category[] = [
         icon: '📐',
         subtitle: 'Calcule a média simples ou ponderada de uma lista de números.',
         Component: AverageForm,
+      },
+      {
+        id: 'calculadora-cientifica',
+        label: 'Calculadora científica',
+        icon: '🧮',
+        subtitle: 'Operações básicas, trigonometria, log, raiz e potência.',
+        Component: ScientificCalculatorForm,
       },
       {
         id: 'desconto',
@@ -593,7 +602,7 @@ export const CATEGORIES: Category[] = [
     icon: '⏱️',
     groups: [
       { label: 'Temporizadores', toolIds: ['pomodoro', 'cronometro', 'contagem-regressiva'] },
-      { label: 'Datas', toolIds: ['diferenca-datas', 'calculadora-idade', 'dias-uteis'] },
+      { label: 'Datas', toolIds: ['diferenca-datas', 'calculadora-idade', 'dias-uteis', 'calendario'] },
       { label: 'Conversões', toolIds: ['conversor-unidades'] },
     ],
     tools: [
@@ -638,6 +647,13 @@ export const CATEGORIES: Category[] = [
         icon: '🗓️',
         subtitle: 'Conte os dias úteis (não considera feriados) entre duas datas.',
         Component: BusinessDaysForm,
+      },
+      {
+        id: 'calendario',
+        label: 'Calendário',
+        icon: '📅',
+        subtitle: 'Veja um mês em formato de calendário, navegue entre meses.',
+        Component: CalendarForm,
       },
       {
         id: 'conversor-unidades',

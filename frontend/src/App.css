@@ -144,7 +144,7 @@
   align-items: center;
   flex-wrap: wrap;
   column-gap: 28px;
-  row-gap: 4px;
+  row-gap: 10px;
   max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
   padding: 14px 24px;
@@ -231,19 +231,28 @@
   }
 }
 
-/* Categorias — agora dentro da mesma faixa do cabeçalho (.site-header),
-   não mais uma barra separada. Categoria com 1 ferramenta é um link
-   direto; categoria com mais de uma é um botão que abre/fecha um menu
-   suspenso abaixo (estilo iLovePDF), organizado em colunas quando a
-   categoria define grupos (ver tools.ts). Em telas largas fica entre a
-   marca e o status/GitHub, na mesma linha; abaixo de 720px quebra pra
-   linha própria (flex-basis: 100%), já que não cabe tudo numa linha só. */
+/* Categorias — dentro da mesma faixa do cabeçalho (.site-header), mas
+   sempre na SUA PRÓPRIA linha, por baixo de marca/busca/favoritos-
+   histórico-conta/status-GitHub (achado real: com a soma de busca global
+   (ADR-038), favoritos/histórico (ADR-039) e conta (ADR-040) na linha de
+   cima, tentar caber tudo numa linha só — o que dava certo antes, com
+   menos itens — passou a quebrar de forma imprevisível dependendo da
+   largura da tela, às vezes em 3 linhas mal distribuídas). `order` alto
+   força a categoria pro final do fluxo flex (depois dos outros itens,
+   que ficam em ordem de DOM normal), independente de onde ela está no
+   JSX; `flex-basis: 100%` garante que ela nunca dispute espaço com o
+   resto na mesma linha. Categoria com 1 ferramenta é um link direto; com
+   mais de uma, um botão que abre/fecha um menu suspenso abaixo (estilo
+   iLovePDF), organizado em colunas quando a categoria define grupos (ver
+   tools.ts). Abaixo de 720px some de vez (vira o menu lateral/hambúrguer,
+   ver media query abaixo). */
 .category-nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 22px;
-  flex: 1 1 auto;
+  flex: 0 1 100%;
+  order: 10;
 }
 
 /* Botão de hamburguer — só existe visualmente abaixo de 720px (ver

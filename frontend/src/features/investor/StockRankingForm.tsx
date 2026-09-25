@@ -81,8 +81,8 @@ export function StockRankingForm() {
                   <img
                     src={entry.logoUrl}
                     alt=""
-                    width={32}
-                    height={32}
+                    width={48}
+                    height={48}
                     className="stock-ranking-logo"
                     onError={() => setFailedLogos((prev) => new Set(prev).add(entry.symbol))}
                   />

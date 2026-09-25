@@ -13,36 +13,40 @@
 
 .stock-ranking-form .result {
   margin-top: 16px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  background: rgba(109, 40, 217, 0.06);
 }
 
+/* Cada resultado é seu próprio card (sombra + borda), não mais uma linha de
+ * lista separada por um fio — mais contraste entre os itens e com o fundo
+ * ao redor. */
 .stock-ranking-list {
   margin: 0;
   padding: 0;
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .stock-ranking-list li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.stock-ranking-list li:last-child {
-  border-bottom: none;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
 }
 
 .stock-ranking-logo {
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   object-fit: contain;
-  background: var(--surface);
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
 .stock-ranking-logo-fallback {
@@ -51,7 +55,7 @@
   justify-content: center;
   background: var(--border);
   color: var(--text-h);
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 700;
 }
 
@@ -64,6 +68,7 @@
 
 .stock-ranking-info strong {
   color: var(--text-h);
+  font-size: 15px;
 }
 
 .stock-ranking-name {
@@ -76,28 +81,28 @@
 
 .stock-ranking-price {
   color: var(--text-h);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .stock-ranking-pill {
   flex-shrink: 0;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
   white-space: nowrap;
 }
 
 .stock-ranking-pill-up {
-  background: rgba(26, 156, 86, 0.14);
-  color: #1a9c56;
+  background: rgba(26, 156, 86, 0.16);
+  color: #157a45;
 }
 
 .stock-ranking-pill-down {
-  background: rgba(192, 57, 43, 0.14);
-  color: #c0392b;
+  background: rgba(192, 57, 43, 0.16);
+  color: #a3311f;
 }
 
 .stock-ranking-ver-todos {

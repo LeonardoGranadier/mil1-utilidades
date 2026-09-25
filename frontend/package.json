@@ -14,8 +14,10 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
+    "cronstrue": "^3.27.0",
     "extenso": "^3.0.0",
     "js-beautify": "^2.0.3",
+    "js-yaml": "^5.4.2",
     "jsbarcode": "^3.12.3",
     "marked": "^18.0.14",
     "qrcode": "^1.5.4",
@@ -29,6 +31,7 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
     "@types/js-beautify": "^1.14.3",
+    "@types/js-yaml": "^4.0.9",
     "@types/jsbarcode": "^3.11.4",
     "@types/node": "^24.13.3",
     "@types/qrcode": "^1.5.6",

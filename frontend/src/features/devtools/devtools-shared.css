@@ -87,3 +87,36 @@
   vertical-align: middle;
   margin-right: 8px;
 }
+
+.devtools-form .diff-output {
+  margin: 0;
+  padding: 10px 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.03);
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.devtools-form .diff-line {
+  padding: 1px 10px;
+}
+
+.devtools-form .diff-marker {
+  display: inline-block;
+  width: 16px;
+  color: var(--text);
+  user-select: none;
+}
+
+.devtools-form .diff-line-added {
+  background: rgba(26, 156, 86, 0.12);
+  color: #1a9c56;
+}
+
+.devtools-form .diff-line-removed {
+  background: rgba(192, 57, 43, 0.12);
+  color: #c0392b;
+}

@@ -50,5 +50,6 @@
 - ADR-048 — Comparador (2-5 tickers lado a lado) e Ranking do dia (altas/baixas/mais negociadas, com filtro de volume mínimo pra evitar ruído) — continuação do ADR-047, mesmo escopo sem conta/carteira.
 - ADR-049 — Categoria própria "Investidor" (tirada de Utilitários), com tela de "Visão geral" mostrando as 3 ferramentas como cards em vez de abrir direto numa delas — reorganização de navegação, sem mudança de escopo/dado.
 - ADR-050 — Redesign visual do Ranking do dia (logo do ativo, pill de variação verde/vermelha, botão "Ver todos" expandindo de 10 pra 20 resultados) — referência trazida pelo usuário, puramente visual/UX, mesmo dado e filtros do ADR-048.
+- ADR-051 — 4 ferramentas novas em Dev Tools: diff de texto (LCS, zero dependência), conversor de case (zero dependência), YAML↔JSON (`js-yaml`, lazy) e cron→texto legível (`cronstrue` + locale pt_BR, lazy).
 
 Novas decisões duradouras devem receber ADR.

@@ -4,7 +4,9 @@ import { NormalizeAudioForm } from './features/audio/NormalizeAudioForm';
 import { SubtitleForm } from './features/audio/SubtitleForm';
 import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
 import { Base64Form } from './features/devtools/Base64Form';
+import { CaseConverterForm } from './features/devtools/CaseConverterForm';
 import { ColorConverterForm } from './features/devtools/ColorConverterForm';
+import { DiffTextForm } from './features/devtools/DiffTextForm';
 import { HashGeneratorForm } from './features/devtools/HashGeneratorForm';
 import { JsonCsvForm } from './features/devtools/JsonCsvForm';
 import { JsonFormatterForm } from './features/devtools/JsonFormatterForm';
@@ -107,6 +109,16 @@ const SqlFormatterForm = lazy(() =>
 );
 const MarkdownToHtmlForm = lazy(() =>
   import('./features/devtools/MarkdownToHtmlForm').then((module) => ({ default: module.MarkdownToHtmlForm })),
+);
+
+// `js-yaml` e `cronstrue` (+ locale pt_BR) são dependências novas só pra
+// essas 2 ferramentas de nicho dentre quase 90 no catálogo — mesmo
+// raciocínio do lote acima, carregadas sob demanda.
+const YamlJsonForm = lazy(() =>
+  import('./features/devtools/YamlJsonForm').then((module) => ({ default: module.YamlJsonForm })),
+);
+const CronToTextForm = lazy(() =>
+  import('./features/devtools/CronToTextForm').then((module) => ({ default: module.CronToTextForm })),
 );
 
 export type Tool = {
@@ -409,9 +421,12 @@ export const CATEGORIES: Category[] = [
     label: 'Dev Tools',
     icon: '👨‍💻',
     groups: [
-      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'base64', 'url-encode', 'jwt-decoder'] },
+      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'yaml-json', 'base64', 'url-encode', 'jwt-decoder'] },
       { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
-      { label: 'Texto e tempo', toolIds: ['regex-tester', 'timestamp-converter', 'color-converter'] },
+      {
+        label: 'Texto e tempo',
+        toolIds: ['regex-tester', 'timestamp-converter', 'color-converter', 'case-converter', 'cron-to-text', 'diff-texto'],
+      },
       {
         label: 'Formatadores',
         toolIds: ['html-formatter', 'css-formatter', 'js-formatter', 'sql-formatter', 'markdown-to-html'],
@@ -431,6 +446,13 @@ export const CATEGORIES: Category[] = [
         icon: '📊',
         subtitle: 'Converta entre JSON (array de objetos) e CSV.',
         Component: JsonCsvForm,
+      },
+      {
+        id: 'yaml-json',
+        label: 'YAML ↔ JSON',
+        icon: '📄',
+        subtitle: 'Converta entre YAML e JSON.',
+        Component: YamlJsonForm,
       },
       {
         id: 'base64',
@@ -487,6 +509,27 @@ export const CATEGORIES: Category[] = [
         icon: '🎨',
         subtitle: 'Converta uma cor entre HEX, RGB e HSL.',
         Component: ColorConverterForm,
+      },
+      {
+        id: 'case-converter',
+        label: 'Conversor de case',
+        icon: '🔡',
+        subtitle: 'Converta um texto entre camelCase, snake_case, kebab-case e mais.',
+        Component: CaseConverterForm,
+      },
+      {
+        id: 'cron-to-text',
+        label: 'Cron → texto legível',
+        icon: '🕒',
+        subtitle: 'Explique em português o que uma expressão cron significa.',
+        Component: CronToTextForm,
+      },
+      {
+        id: 'diff-texto',
+        label: 'Diff de texto',
+        icon: '🔀',
+        subtitle: 'Compare dois textos e veja o que foi adicionado, removido ou mantido.',
+        Component: DiffTextForm,
       },
       {
         id: 'html-formatter',

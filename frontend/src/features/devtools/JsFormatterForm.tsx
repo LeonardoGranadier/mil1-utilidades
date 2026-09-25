@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { formatJavaScript } from '../../utils/formatJavaScript';
 import { downloadTextFile } from '../../utils/downloadText';
 import './devtools-shared.css';
@@ -7,10 +8,8 @@ export function JsFormatterForm() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function run() {
-    setCopied(false);
     const result = formatJavaScript(input);
     if (result.ok) {
       setOutput(result.output);
@@ -18,15 +17,6 @@ export function JsFormatterForm() {
     } else {
       setOutput('');
       setError(result.error);
-    }
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -57,9 +47,7 @@ export function JsFormatterForm() {
         <div className="result">
           <textarea readOnly rows={8} value={output} />
           <div className="devtools-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={output} text={output} />
             <button type="button" onClick={() => downloadTextFile(output, 'formatado.js')}>
               Baixar .js
             </button>

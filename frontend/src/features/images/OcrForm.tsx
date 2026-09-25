@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { ShareButton } from '../../components/ShareButton';
 import { enqueueOcr, getOcrJobStatus } from '../../services/images';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
@@ -15,7 +16,6 @@ type FormState =
 export function OcrForm() {
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
-  const [copied, setCopied] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
 
   // Fila assíncrona (BullMQ, ADR-020) — resultado é texto, já vem embutido
@@ -34,7 +34,6 @@ export function OcrForm() {
     }
 
     setState({ phase: 'uploading' });
-    setCopied(false);
     setJobId(null);
 
     try {
@@ -46,15 +45,6 @@ export function OcrForm() {
         phase: 'error',
         message: error instanceof Error ? error.message : 'Erro desconhecido',
       });
-    }
-  }
-
-  async function handleCopy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -84,9 +74,7 @@ export function OcrForm() {
         <div className="result">
           <textarea readOnly value={state.text} rows={6} />
           <div className="actions">
-            <button type="button" onClick={() => handleCopy(state.text)}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={state.text} text={state.text} />
             <button type="button" onClick={() => downloadTextFile(state.text, 'texto-extraido.txt')}>
               Baixar .txt
             </button>

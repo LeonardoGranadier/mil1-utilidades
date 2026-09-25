@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { buildShortUrl, createShortLink } from '../../services/links';
 import type { ShortLink } from '../../types/link';
 import './LinkShortenerForm.css';
@@ -12,12 +13,10 @@ type FormState =
 export function LinkShortenerForm() {
   const [url, setUrl] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
-  const [copied, setCopied] = useState(false);
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setState({ phase: 'loading' });
-    setCopied(false);
 
     try {
       const link = await createShortLink(url);
@@ -27,15 +26,6 @@ export function LinkShortenerForm() {
         phase: 'error',
         message: error instanceof Error ? error.message : 'Erro desconhecido',
       });
-    }
-  }
-
-  async function handleCopy(shortUrl: string) {
-    try {
-      await navigator.clipboard.writeText(shortUrl);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -67,9 +57,7 @@ export function LinkShortenerForm() {
           <a href={buildShortUrl(state.link.code)} target="_blank" rel="noreferrer">
             {buildShortUrl(state.link.code)}
           </a>
-          <button type="button" onClick={() => handleCopy(buildShortUrl(state.link.code))}>
-            {copied ? 'Copiado!' : 'Copiar'}
-          </button>
+          <ShareButton key={state.link.code} text={buildShortUrl(state.link.code)} title="Link encurtado" />
         </div>
       )}
     </section>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { decodeBase64, encodeBase64 } from '../../utils/base64';
 import './devtools-shared.css';
 
@@ -9,10 +10,8 @@ export function Base64Form() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function handleConvert() {
-    setCopied(false);
     const result = mode === 'encode' ? encodeBase64(input) : decodeBase64(input);
     if (result.ok) {
       setOutput(result.output);
@@ -20,15 +19,6 @@ export function Base64Form() {
     } else {
       setOutput('');
       setError(result.error);
-    }
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -67,9 +57,7 @@ export function Base64Form() {
         <div className="result">
           <textarea readOnly rows={6} value={output} />
           <div className="devtools-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={output} text={output} />
           </div>
         </div>
       )}

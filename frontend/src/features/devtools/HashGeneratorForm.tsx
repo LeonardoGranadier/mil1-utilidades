@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { HASH_ALGORITHMS, hashText, type HashAlgorithm } from '../../utils/hashText';
 import './devtools-shared.css';
 
@@ -6,20 +7,9 @@ export function HashGeneratorForm() {
   const [input, setInput] = useState('');
   const [algorithm, setAlgorithm] = useState<HashAlgorithm>('SHA-256');
   const [output, setOutput] = useState('');
-  const [copied, setCopied] = useState(false);
 
   async function handleGenerate() {
-    setCopied(false);
     setOutput(await hashText(input, algorithm));
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
-    }
   }
 
   return (
@@ -50,9 +40,7 @@ export function HashGeneratorForm() {
         <div className="result">
           <textarea readOnly rows={2} value={output} />
           <div className="devtools-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={output} text={output} />
           </div>
         </div>
       )}

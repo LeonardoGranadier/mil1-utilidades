@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { generateRandomNumbers } from '../../utils/randomNumberGenerator';
 import './RandomNumberForm.css';
 
@@ -10,10 +11,8 @@ export function RandomNumberForm() {
   const [decimals, setDecimals] = useState('0');
   const [numbers, setNumbers] = useState<number[] | null>(null);
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function handleGenerate() {
-    setCopied(false);
     const result = generateRandomNumbers({
       min: Number(min),
       max: Number(max),
@@ -27,16 +26,6 @@ export function RandomNumberForm() {
     } else {
       setError(result.error);
       setNumbers(null);
-    }
-  }
-
-  async function handleCopy() {
-    if (!numbers) return;
-    try {
-      await navigator.clipboard.writeText(numbers.join(', '));
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -89,9 +78,7 @@ export function RandomNumberForm() {
       {numbers && (
         <div className="result">
           <p>{numbers.join(', ')}</p>
-          <button type="button" onClick={handleCopy}>
-            {copied ? 'Copiado!' : 'Copiar'}
-          </button>
+          <ShareButton key={numbers.join(',')} text={numbers.join(', ')} />
         </div>
       )}
 

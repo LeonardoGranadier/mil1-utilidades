@@ -1,35 +1,26 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { generateFakePerson, type FakePerson } from '../../utils/generateFakePerson';
 import './GeneratePersonForm.css';
 
+function formatPersonAsText(person: FakePerson): string {
+  return [
+    `Nome: ${person.nome}`,
+    `CPF: ${person.cpf}`,
+    `E-mail: ${person.email}`,
+    `Telefone: ${person.telefone}`,
+    `Nascimento: ${person.dataNascimento}`,
+    `Endereço: ${person.endereco}`,
+    `CEP: ${person.cep}`,
+  ].join('\n');
+}
+
 export function GeneratePersonForm() {
   const [person, setPerson] = useState<FakePerson | null>(null);
-  const [copied, setCopied] = useState(false);
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     setPerson(generateFakePerson());
-    setCopied(false);
-  }
-
-  async function handleCopy() {
-    if (!person) return;
-    const text = [
-      `Nome: ${person.nome}`,
-      `CPF: ${person.cpf}`,
-      `E-mail: ${person.email}`,
-      `Telefone: ${person.telefone}`,
-      `Nascimento: ${person.dataNascimento}`,
-      `Endereço: ${person.endereco}`,
-      `CEP: ${person.cep}`,
-    ].join('\n');
-
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
-    }
   }
 
   return (
@@ -57,9 +48,7 @@ export function GeneratePersonForm() {
             <dt>CEP</dt>
             <dd>{person.cep}</dd>
           </dl>
-          <button type="button" onClick={handleCopy}>
-            {copied ? 'Copiado!' : 'Copiar tudo'}
-          </button>
+          <ShareButton key={person.cpf} text={formatPersonAsText(person)} />
         </div>
       )}
 

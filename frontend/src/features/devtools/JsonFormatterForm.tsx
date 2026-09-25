@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { formatJson } from '../../utils/formatJson';
 import { downloadTextFile } from '../../utils/downloadText';
 import './devtools-shared.css';
@@ -7,10 +8,8 @@ export function JsonFormatterForm() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function run(mode: 'pretty' | 'minify') {
-    setCopied(false);
     const result = formatJson(input, mode);
     if (result.ok) {
       setOutput(result.output);
@@ -18,15 +17,6 @@ export function JsonFormatterForm() {
     } else {
       setOutput('');
       setError(result.error);
-    }
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -60,9 +50,7 @@ export function JsonFormatterForm() {
         <div className="result">
           <textarea readOnly rows={8} value={output} />
           <div className="devtools-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={output} text={output} />
             <button type="button" onClick={() => downloadTextFile(output, 'formatado.json')}>
               Baixar .json
             </button>

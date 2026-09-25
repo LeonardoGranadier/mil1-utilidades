@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { downloadTextFile } from '../../utils/downloadText';
 import './devtools-shared.css';
 
@@ -15,22 +16,11 @@ export function UuidGeneratorForm() {
   // o clamp real acontece só ao gerar e ao sair do campo (onBlur).
   const [quantityInput, setQuantityInput] = useState('1');
   const [uuids, setUuids] = useState<string[]>([]);
-  const [copied, setCopied] = useState(false);
 
   function handleGenerate() {
-    setCopied(false);
     const quantity = clampQuantity(quantityInput);
     setQuantityInput(String(quantity));
     setUuids(Array.from({ length: quantity }, () => crypto.randomUUID()));
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(uuids.join('\n'));
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
-    }
   }
 
   return (
@@ -58,9 +48,7 @@ export function UuidGeneratorForm() {
         <div className="result">
           <textarea readOnly rows={Math.min(uuids.length, 10)} value={uuids.join('\n')} />
           <div className="devtools-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={uuids.join('\n')} text={uuids.join('\n')} />
             <button type="button" onClick={() => downloadTextFile(uuids.join('\n'), 'uuids.txt')}>
               Baixar .txt
             </button>

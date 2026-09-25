@@ -27,7 +27,7 @@ describe('GeneratePersonForm', () => {
     render(<GeneratePersonForm />);
 
     await user.click(screen.getByRole('button', { name: 'Gerar pessoa' }));
-    await user.click(screen.getByRole('button', { name: 'Copiar tudo' }));
+    await user.click(screen.getByRole('button', { name: 'Copiar' }));
 
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0]?.[0]).toContain('CPF:');

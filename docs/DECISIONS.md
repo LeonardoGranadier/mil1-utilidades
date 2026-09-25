@@ -42,5 +42,6 @@
 - ADR-040 — Login opcional com Google, só para sincronizar favoritos/histórico entre aparelhos (JWT em cookie httpOnly, migração automática do localStorage, exclusão de conta).
 - ADR-041 — 5 formatadores em "Dev Tools" (HTML/CSS/JS/SQL + Markdown → HTML), primeira vez desde o ADR-031 com dependência nova nessa área do site; lazy-loaded (achado real: ~116KB gzip no bundle principal sem isso).
 - ADR-042 — Calculadora científica (teclado de execução imediata, sem parser de expressão) e Calendário (grade de um mês, navegação, sem feriados/eventos).
+- ADR-043 — `ShareButton` padronizado (Web Share API nativa com fallback pra copiar), substituindo `handleCopy`/`copied` duplicado em 21 ferramentas já existentes.
 
 Novas decisões duradouras devem receber ADR.

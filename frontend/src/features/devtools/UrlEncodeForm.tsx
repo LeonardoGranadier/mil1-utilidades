@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { decodeUrlText, encodeUrlText } from '../../utils/urlEncode';
 import './devtools-shared.css';
 
@@ -9,10 +10,8 @@ export function UrlEncodeForm() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function handleConvert() {
-    setCopied(false);
     const result = mode === 'encode' ? encodeUrlText(input) : decodeUrlText(input);
     if (result.ok) {
       setOutput(result.output);
@@ -20,15 +19,6 @@ export function UrlEncodeForm() {
     } else {
       setOutput('');
       setError(result.error);
-    }
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(output);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -67,9 +57,7 @@ export function UrlEncodeForm() {
         <div className="result">
           <textarea readOnly rows={4} value={output} />
           <div className="devtools-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={output} text={output} />
           </div>
         </div>
       )}

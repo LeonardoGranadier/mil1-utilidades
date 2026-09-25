@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { ShareButton } from '../../components/ShareButton';
 import { enqueueTranscription, getTranscriptionJobStatus } from '../../services/audio';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
@@ -16,7 +17,6 @@ export function TranscribeAudioForm() {
   const [file, setFile] = useState<File | null>(null);
   const [language, setLanguage] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
-  const [copied, setCopied] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
 
   // Fila assíncrona (BullMQ, ADR-019/ADR-020): o POST só devolve um jobId —
@@ -35,7 +35,6 @@ export function TranscribeAudioForm() {
     }
 
     setState({ phase: 'uploading' });
-    setCopied(false);
     setJobId(null);
 
     try {
@@ -47,15 +46,6 @@ export function TranscribeAudioForm() {
         phase: 'error',
         message: error instanceof Error ? error.message : 'Erro desconhecido',
       });
-    }
-  }
-
-  async function handleCopy(text: string) {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -97,9 +87,7 @@ export function TranscribeAudioForm() {
         <div className="result">
           <textarea readOnly value={state.text} rows={6} />
           <div className="actions">
-            <button type="button" onClick={() => handleCopy(state.text)}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={state.text} text={state.text} />
             <button type="button" onClick={() => downloadTextFile(state.text, 'transcricao.txt')}>
               Baixar .txt
             </button>

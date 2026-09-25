@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { generateLoremIpsum, type LoremUnit } from '../../utils/loremIpsum';
 import { downloadTextFile } from '../../utils/downloadText';
 import './LoremIpsumForm.css';
@@ -8,10 +9,8 @@ export function LoremIpsumForm() {
   const [count, setCount] = useState('3');
   const [text, setText] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function handleGenerate() {
-    setCopied(false);
     const numCount = Number(count);
     const result = generateLoremIpsum(unit, numCount);
     if (result.ok) {
@@ -20,15 +19,6 @@ export function LoremIpsumForm() {
     } else {
       setError(result.error);
       setText('');
-    }
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -61,9 +51,7 @@ export function LoremIpsumForm() {
         <div className="result">
           <textarea readOnly rows={8} value={text} />
           <div className="lorem-ipsum-actions">
-            <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar'}
-            </button>
+            <ShareButton key={text} text={text} />
             <button type="button" onClick={() => downloadTextFile(text, 'lorem-ipsum.txt')}>
               Baixar .txt
             </button>

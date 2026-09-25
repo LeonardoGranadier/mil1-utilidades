@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { generatePassword } from '../../utils/passwordGenerator';
 import './PasswordGeneratorForm.css';
 
@@ -10,10 +11,8 @@ export function PasswordGeneratorForm() {
   const [symbols, setSymbols] = useState(false);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function handleGenerate() {
-    setCopied(false);
     const result = generatePassword({ length, lowercase, uppercase, numbers, symbols });
     if (result.ok) {
       setError('');
@@ -21,15 +20,6 @@ export function PasswordGeneratorForm() {
     } else {
       setError(result.error);
       setPassword('');
-    }
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(password);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
     }
   }
 
@@ -75,9 +65,7 @@ export function PasswordGeneratorForm() {
       {password && (
         <div className="result">
           <input type="text" readOnly value={password} aria-label="Senha gerada" />
-          <button type="button" onClick={handleCopy}>
-            {copied ? 'Copiado!' : 'Copiar'}
-          </button>
+          <ShareButton key={password} text={password} />
         </div>
       )}
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ShareButton } from '../../components/ShareButton';
 import { generateGradientCss, type GradientType } from '../../utils/gradientGenerator';
 import './GradientGeneratorForm.css';
 
@@ -8,10 +9,8 @@ export function GradientGeneratorForm() {
   const [angle, setAngle] = useState(90);
   const [css, setCss] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
 
   function handleGenerate() {
-    setCopied(false);
     const result = generateGradientCss(type, colors, angle);
     if (result.ok) {
       setError('');
@@ -32,15 +31,6 @@ export function GradientGeneratorForm() {
 
   function removeColor(index: number) {
     if (colors.length > 2) setColors((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  async function handleCopy() {
-    try {
-      await navigator.clipboard.writeText(`background: ${css};`);
-      setCopied(true);
-    } catch {
-      // Clipboard pode ser bloqueado pelo navegador; falha silenciosa é aceitável aqui.
-    }
   }
 
   return (
@@ -92,9 +82,7 @@ export function GradientGeneratorForm() {
         <div className="result">
           <div className="gradient-preview" style={{ background: css }} />
           <code>{css}</code>
-          <button type="button" onClick={handleCopy}>
-            {copied ? 'Copiado!' : 'Copiar CSS'}
-          </button>
+          <ShareButton key={css} text={`background: ${css};`} />
         </div>
       )}
 

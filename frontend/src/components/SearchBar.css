@@ -87,10 +87,14 @@
 
 /* Instância do cabeçalho (telas largas) — some abaixo de 720px, mesma
    quebra do .category-nav (vira o menu lateral, que já tem sua própria
-   busca dentro dele). */
+   busca dentro dele). Cresce pra preencher o espaço livre entre a marca
+   e o grupo de ícones à direita (referência trazida pelo usuário: busca
+   grande e central, estilo Udemy) — antes era uma caixinha pequena de
+   largura fixa (160-240px), meio perdida encostada nos ícones. */
 .global-search-desktop {
-  width: clamp(160px, 18vw, 240px);
-  flex-shrink: 0;
+  flex: 1 1 240px;
+  min-width: 160px;
+  max-width: 480px;
 }
 
 @media (max-width: 720px) {

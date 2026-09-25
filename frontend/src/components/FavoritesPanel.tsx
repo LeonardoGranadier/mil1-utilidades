@@ -48,7 +48,15 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPan
         aria-label="Favoritos"
         onClick={() => setOpen((value) => !value)}
       >
-        ⭐{favorites.length > 0 && <span className="header-panel-badge">{favorites.length}</span>}
+        <span aria-hidden="true">⭐</span>
+        {/* Rótulo visível só na instância do cabeçalho (telas largas) —
+            some no menu mobile por espaço (ver .mobile-menu-panels em
+            HeaderPanels.css). O aria-label acima garante o nome acessível
+            do botão mesmo com o rótulo escondido via display:none. */}
+        <span className="header-panel-trigger-label" aria-hidden="true">
+          Favoritos
+        </span>
+        {favorites.length > 0 && <span className="header-panel-badge">{favorites.length}</span>}
       </button>
 
       {open && (

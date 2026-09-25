@@ -45,7 +45,14 @@ export function HistoryPanel({ history, onClear, onNavigate }: HistoryPanelProps
         aria-label="Histórico"
         onClick={() => setOpen((value) => !value)}
       >
-        🕐
+        <span aria-hidden="true">🕐</span>
+        {/* Rótulo visível só na instância do cabeçalho (telas largas) —
+            some no menu mobile por espaço (ver .mobile-menu-panels em
+            HeaderPanels.css). O aria-label acima garante o nome acessível
+            do botão mesmo com o rótulo escondido via display:none. */}
+        <span className="header-panel-trigger-label" aria-hidden="true">
+          Histórico
+        </span>
       </button>
 
       {open && (

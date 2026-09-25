@@ -21,7 +21,12 @@
 }
 
 /* Instância dentro do menu lateral (mobile) — o próprio .mobile-menu já
-   fica escondido acima de 720px, não precisa de media query aqui. */
+   fica escondido acima de 720px, não precisa de media query aqui. Volta
+   ao quadrado só-ícone original (30x30px): o rótulo de texto novo (ver
+   .header-panel-trigger-label acima) não cabe no painel estreito
+   (min(300px, 85vw)) ao lado do AccountMenu — o nome acessível do botão
+   continua vindo do aria-label, não do rótulo (que só fica com
+   display:none, fora da árvore de acessibilidade). */
 .mobile-menu-panels {
   display: flex;
   align-items: center;
@@ -29,6 +34,18 @@
   padding: 0 16px 8px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   margin-bottom: 4px;
+}
+
+.mobile-menu-panels .header-panel-trigger {
+  gap: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  justify-content: center;
+}
+
+.mobile-menu-panels .header-panel-trigger-label {
+  display: none;
 }
 
 /* Dentro do menu lateral (painel estreito, min(300px, 85vw) — ver
@@ -41,24 +58,34 @@
   max-width: calc(min(300px, 85vw) - 32px);
 }
 
+/* Ícone + rótulo de texto (referência trazida pelo usuário: Udemy, ex.
+   "Meu aprendizado") na instância do cabeçalho — antes era só um ícone
+   num quadrado fixo de 30x30px. `.mobile-menu-panels` abaixo restaura o
+   quadrado só-ícone original, sem espaço pro rótulo. */
 .header-panel-trigger {
   position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
   border: none;
   border-radius: 8px;
   background: none;
+  color: #cbc2e0;
   font-size: 15px;
+  font-weight: 500;
   cursor: pointer;
 }
 
 .header-panel-trigger:hover,
 .header-panel-trigger:focus-visible {
   background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.header-panel-trigger-label {
+  font-size: 13px;
 }
 
 .header-panel-badge {

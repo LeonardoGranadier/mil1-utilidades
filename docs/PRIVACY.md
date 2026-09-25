@@ -37,6 +37,10 @@ Quando algo dá errado de forma inesperada no servidor (um erro real, não um si
 
 Em produção, a transcrição de áudio (converter fala em texto) é feita por um serviço terceiro pago, a [OpenAI](https://openai.com) (API de transcrição). Isso significa que, **só quando você usa especificamente a ferramenta de transcrição**, o conteúdo do seu arquivo de áudio é enviado à OpenAI para processamento, sujeito à [política de privacidade da OpenAI](https://openai.com/policies/privacy-policy). Nenhuma outra ferramenta (OCR, conversão de PDF, conversão de áudio/vídeo sem transcrição) envia conteúdo a terceiros.
 
+### Remover fundo de imagem
+
+Essa ferramenta roda inteiramente no seu navegador — sua imagem **nunca** é enviada a lugar nenhum, nem para nossos servidores nem para terceiros. A única exceção é técnica, não envolve a sua imagem: na primeira vez que você usa a ferramenta, seu navegador baixa diretamente do [Hugging Face](https://huggingface.co) (~6,6MB) o modelo de inteligência artificial que faz o recorte — um download de dados públicos, na direção contrária de um upload, sujeito à [política de privacidade do Hugging Face](https://huggingface.co/privacy). Esse download fica em cache no seu navegador; visitas seguintes não repetem o download.
+
 ### Login com Google (opcional)
 
 Se você optar por clicar em "Entrar com Google" (não é obrigatório, nenhuma ferramenta exige isso), coletamos e armazenamos: seu nome, e-mail, foto de perfil (se pública) e um identificador único do Google — usados só para saber quem você é entre uma visita e outra, nada mais. Não pedimos nem recebemos sua senha do Google em nenhum momento (o login é feito inteiramente pelo próprio Google — nós nunca vemos sua senha).

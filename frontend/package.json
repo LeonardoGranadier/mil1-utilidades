@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@faker-js/faker": "^10.6.0",
+    "@huggingface/transformers": "^4.3.0",
     "cronstrue": "^3.27.0",
     "extenso": "^3.0.0",
     "js-beautify": "^2.0.3",

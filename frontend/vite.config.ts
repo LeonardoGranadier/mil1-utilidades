@@ -28,22 +28,33 @@ export default defineConfig({
         // quebrada na primeira versão desta ADR).
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webp}'],
         // O precache padrão baixaria TODOS os chunks do build sozinho, em
-        // segundo plano, logo após a primeira visita — inclusive os dois
-        // que foram deliberadamente lazy-loaded por serem desproporcionais
+        // segundo plano, logo após a primeira visita — inclusive os que
+        // foram deliberadamente lazy-loaded por serem desproporcionais
         // (GeneratePersonForm ~166KB gzip por causa do faker, ADR-031;
-        // SqlFormatterForm ~75KB gzip, ADR-041), justamente pra não gastar
-        // banda de quem nunca abre essas duas ferramentas específicas.
-        // Excluídos do precache e cacheados só sob demanda (na primeira
-        // vez que alguém realmente abre uma delas) — mantém a mesma
-        // economia de banda da decisão original, agora também offline.
-        globIgnores: ['**/GeneratePersonForm-*.js', '**/SqlFormatterForm-*.js'],
+        // SqlFormatterForm ~75KB gzip, ADR-041; RemoveBackgroundForm
+        // ~156KB gzip por causa do onnxruntime-web, ADR-052), justamente
+        // pra não gastar banda de quem nunca abre essas ferramentas
+        // específicas. Excluídos do precache e cacheados só sob demanda
+        // (na primeira vez que alguém realmente abre uma delas) — mantém
+        // a mesma economia de banda da decisão original, agora também
+        // offline. O modelo ONNX em si (~6,6MB, baixado do Hugging Face em
+        // tempo de execução) e o binário WASM do onnxruntime (~26,8MB, não
+        // bate nenhuma extensão do globPatterns acima) já ficam fora do
+        // precache por padrão — não cacheados em runtime aqui de propósito,
+        // pra não somar mais complexidade de cache cross-origin a uma
+        // ferramenta só; o cache HTTP normal do navegador já ajuda em
+        // visitas repetidas dentro da mesma sessão de navegação.
+        globIgnores: ['**/GeneratePersonForm-*.js', '**/SqlFormatterForm-*.js', '**/RemoveBackgroundForm-*.js'],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\/assets\/(GeneratePersonForm|SqlFormatterForm)-.*\.js$/.test(url.pathname),
+            urlPattern: ({ url }) => /\/assets\/(GeneratePersonForm|SqlFormatterForm|RemoveBackgroundForm)-.*\.js$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'on-demand-tool-chunks',
-              expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              // maxEntries maior que o número de ferramentas nesta lista (3)
+              // pra sobrar espaço durante a janela de deploy em que a versão
+              // antiga e a nova coexistem (hashes de arquivo diferentes).
+              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
         ],

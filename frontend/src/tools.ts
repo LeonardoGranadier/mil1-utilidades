@@ -121,6 +121,14 @@ const CronToTextForm = lazy(() =>
   import('./features/devtools/CronToTextForm').then((module) => ({ default: module.CronToTextForm })),
 );
 
+// `@huggingface/transformers` sozinha já pesa ~1MB+ minificada (motor de
+// inferência ONNX Runtime Web), fora o modelo em si (~6,6MB, baixado à
+// parte na hora do uso, não faz parte do bundle) — só pra esta única
+// ferramenta de quase 90 no catálogo. Carregada sob demanda.
+const RemoveBackgroundForm = lazy(() =>
+  import('./features/images/RemoveBackgroundForm').then((module) => ({ default: module.RemoveBackgroundForm })),
+);
+
 export type Tool = {
   id: string;
   label: string;
@@ -167,7 +175,10 @@ export const CATEGORIES: Category[] = [
     icon: '🖼️',
     groups: [
       { label: 'Converter', toolIds: ['heic-para-imagem', 'converter-comprimir-imagem'] },
-      { label: 'Editar', toolIds: ['redimensionar-imagem', 'girar-espelhar-imagem', 'cortar-imagem', 'marca-dagua-imagem'] },
+      {
+        label: 'Editar',
+        toolIds: ['redimensionar-imagem', 'girar-espelhar-imagem', 'cortar-imagem', 'marca-dagua-imagem', 'remover-fundo'],
+      },
       { label: 'Extrair', toolIds: ['ocr', 'paleta-de-cores'] },
     ],
     tools: [
@@ -219,6 +230,13 @@ export const CATEGORIES: Category[] = [
         icon: '🎨',
         subtitle: 'Extraia as cores predominantes de uma imagem.',
         Component: ColorPaletteForm,
+      },
+      {
+        id: 'remover-fundo',
+        label: 'Remover fundo de imagem',
+        icon: '🪄',
+        subtitle: 'Remova o fundo de uma foto de pessoa/retrato, direto no navegador.',
+        Component: RemoveBackgroundForm,
       },
       {
         id: 'converter-comprimir-imagem',

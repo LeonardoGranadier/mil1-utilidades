@@ -145,6 +145,7 @@ export interface BrapiListEntry {
   change: number;
   volume: number;
   type: string;
+  logo?: string;
 }
 
 export const STOCK_RANKING_TYPES = ['altas', 'baixas', 'volume'] as const;
@@ -156,4 +157,5 @@ export interface StockRankingEntry {
   price: number;
   changePercent: number;
   volume: number;
+  logoUrl: string | null;
 }

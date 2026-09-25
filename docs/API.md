@@ -244,7 +244,7 @@ Cotação de 2 a 5 ativos numa chamada só (comparador — ADR-048), mesmo forma
 
     GET /api/v1/utilities/ranking/:tipo?limite=10
 
-Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume" }`. Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
+Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume", "logoUrl" }` (`logoUrl` vem `null` quando a brapi.dev não retorna logo pro ativo — ADR-050). Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
 
 ## Autenticação (ADR-040)
 

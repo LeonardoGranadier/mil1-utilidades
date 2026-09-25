@@ -144,6 +144,7 @@ export interface StockRankingEntry {
   price: number;
   changePercent: number;
   volume: number;
+  logoUrl: string | null;
 }
 
 export type StockRankingType = 'altas' | 'baixas' | 'volume';

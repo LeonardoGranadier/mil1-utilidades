@@ -307,6 +307,7 @@ export class UtilitiesService {
       price: entry.close,
       changePercent: entry.change,
       volume: entry.volume,
+      logoUrl: entry.logo ?? null,
     }));
   }
 

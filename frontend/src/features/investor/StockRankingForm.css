@@ -11,20 +11,24 @@
   margin-top: 12px;
 }
 
-.stock-ranking-list {
-  margin: 16px 0 0;
-  padding: 14px 16px;
+.stock-ranking-form .result {
+  margin-top: 16px;
+  padding: 8px 16px;
   border-radius: 10px;
   background: rgba(109, 40, 217, 0.06);
+}
+
+.stock-ranking-list {
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
 .stock-ranking-list li {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
+  gap: 10px;
+  padding: 10px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -32,26 +36,90 @@
   border-bottom: none;
 }
 
-.stock-ranking-list strong {
+.stock-ranking-logo {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: var(--surface);
+}
+
+.stock-ranking-logo-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--border);
   color: var(--text-h);
-  margin-right: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.stock-ranking-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.stock-ranking-info strong {
+  color: var(--text-h);
 }
 
 .stock-ranking-name {
   color: var(--text);
   font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.stock-ranking-list .stock-quote-up {
+.stock-ranking-price {
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.stock-ranking-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.stock-ranking-pill-up {
+  background: rgba(26, 156, 86, 0.14);
   color: #1a9c56;
-  font-weight: 600;
-  white-space: nowrap;
 }
 
-.stock-ranking-list .stock-quote-down {
+.stock-ranking-pill-down {
+  background: rgba(192, 57, 43, 0.14);
   color: #c0392b;
+}
+
+.stock-ranking-ver-todos {
+  display: block;
+  width: 100%;
+  margin: 4px 0 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-h);
   font-weight: 600;
-  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stock-ranking-ver-todos:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.stock-ranking-ver-todos:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .stock-ranking-form .hint {

@@ -392,16 +392,45 @@ describe('UtilitiesService', () => {
         fakeFetchResponse({
           stocks: [
             { stock: 'TXRX3F', name: 'Textil Renauxview', close: 7.01, change: 33.78, volume: 14, type: 'stock' },
-            { stock: 'SEQL3', name: 'Sequoia Logistica', close: 0.08, change: 14.29, volume: 1_412_200, type: 'stock' },
+            {
+              stock: 'SEQL3',
+              name: 'Sequoia Logistica',
+              close: 0.08,
+              change: 14.29,
+              volume: 1_412_200,
+              type: 'stock',
+              logo: 'https://icons.brapi.dev/icons/SEQL3.svg',
+            },
           ],
         }),
       );
 
       const result = await service.getStockRanking('altas', 10);
 
-      expect(result).toEqual([{ symbol: 'SEQL3', name: 'Sequoia Logistica', price: 0.08, changePercent: 14.29, volume: 1_412_200 }]);
+      expect(result).toEqual([
+        {
+          symbol: 'SEQL3',
+          name: 'Sequoia Logistica',
+          price: 0.08,
+          changePercent: 14.29,
+          volume: 1_412_200,
+          logoUrl: 'https://icons.brapi.dev/icons/SEQL3.svg',
+        },
+      ]);
       const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
       expect(url).toBe('https://brapi.dev/api/quote/list?type=stock&sortBy=change&sortOrder=desc&limit=50');
+    });
+
+    it('defaults logoUrl to null when brapi.dev omits it', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          stocks: [{ stock: 'BBAS3', name: 'Banco do Brasil', close: 21.65, change: 0.51, volume: 23_498_900, type: 'stock' }],
+        }),
+      );
+
+      const result = await service.getStockRanking('volume', 1);
+
+      expect(result[0].logoUrl).toBeNull();
     });
 
     it('sorts "baixas" ascending and "volume" descending, without the volume filter for "volume"', async () => {

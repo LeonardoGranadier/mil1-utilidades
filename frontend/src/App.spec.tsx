@@ -90,7 +90,13 @@ describe('App', () => {
 
     const [searchInput] = screen.getAllByLabelText('Buscar ferramenta');
     await user.type(searchInput, 'gerador de senha');
-    await user.click(await screen.findByText('Gerador de senha'));
+    // A seção "Ferramentas populares" da home (ADR-044) também lista
+    // "Gerador de senha" — filtra pelo resultado dentro do dropdown de
+    // busca especificamente, não qualquer ocorrência do texto na página.
+    const matches = await screen.findAllByText('Gerador de senha');
+    const resultLink = matches.find((el) => el.closest('.global-search-results'));
+    if (!resultLink) throw new Error('Resultado da busca não encontrado no dropdown.');
+    await user.click(resultLink);
 
     expect(window.location.hash).toBe('#utilitarios/gerador-senha');
     // O título em destaque (h1) é o único `.tool-spotlight-title` — cada

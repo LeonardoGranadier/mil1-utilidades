@@ -4,6 +4,7 @@ import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
 import { HistoryPanel } from './components/HistoryPanel';
+import { PopularToolsSection } from './components/PopularToolsSection';
 import { SearchBar } from './components/SearchBar';
 import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
@@ -31,6 +32,18 @@ function parseHash(): ActiveTool {
   return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id };
 }
 
+/** "Home" é só a ausência de hash (carga inicial da página, ou depois de
+ * clicar na marca no cabeçalho) — não é um estado próprio de navegação,
+ * já que qualquer hash reconhecido (mesmo o da primeira ferramenta,
+ * `#links/encurtar`) continua contando como "fui direto pra uma
+ * ferramenta", não "home". Controla só a seção de populares (ADR-044,
+ * §107.2) aparecendo acima da ferramenta em destaque — a ferramenta
+ * padrão continua a mesma de sempre, isso não introduz uma tela
+ * separada nova. */
+function isEmptyHash(): boolean {
+  return window.location.hash.replace(/^#/, '') === '';
+}
+
 /** Colunas do menu suspenso — usa os grupos rotulados da categoria quando
  * existem (hoje só PDF); senão, uma coluna única sem rótulo com todas as
  * ferramentas, igual antes. */
@@ -49,6 +62,7 @@ function categoryColumns(category: Category): { label?: string; tools: Tool[] }[
 function App() {
   const [apiState, setApiState] = useState<ApiState>({ phase: 'loading' });
   const [active, setActive] = useState<ActiveTool>(parseHash);
+  const [isHomeView, setIsHomeView] = useState<boolean>(isEmptyHash);
   const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -102,6 +116,7 @@ function App() {
   useEffect(() => {
     function onHashChange() {
       setActive(parseHash());
+      setIsHomeView(isEmptyHash());
     }
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -209,8 +224,13 @@ function App() {
             >
               ☰
             </button>
-            <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
-            <span className="site-title">Mil1 Utilidades</span>
+            {/* Link pra "home" (hash vazio) — único jeito de voltar a ver a
+                seção de populares (ADR-044) depois de navegar pra qualquer
+                ferramenta, já que ela só aparece nesse estado. */}
+            <a className="site-brand-link" href="#" aria-label="Ir para a página inicial">
+              <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
+              <span className="site-title">Mil1 Utilidades</span>
+            </a>
           </div>
 
           {/* Categoria com 1 ferramenta só navega direto (link normal); com
@@ -398,6 +418,11 @@ function App() {
       </nav>
 
       <main className="page">
+        {/* Só na "home" (hash vazio) — some assim que o usuário navega pra
+            qualquer ferramenta (ADR-044, §107.2). Não substitui a
+            ferramenta em destaque abaixo, só aparece por cima dela. */}
+        {isHomeView && <PopularToolsSection onNavigate={() => setMobileMenuOpen(false)} />}
+
         {/* Título grande em destaque (estilo referência) em vez do ícone +
             legenda pequenos de antes — o nome da ferramenta some do card
             interno (escondido por CSS, ver .tool-spotlight section > h3

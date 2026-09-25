@@ -1,0 +1,46 @@
+.popular-tools {
+  margin-bottom: 24px;
+}
+
+.popular-tools h2 {
+  margin: 0 0 12px;
+  color: var(--text-h);
+  font-size: 18px;
+}
+
+.popular-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.popular-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.popular-tool-card:hover,
+.popular-tool-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.popular-tool-icon {
+  font-size: 22px;
+}
+
+.popular-tool-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.popular-tool-category {
+  color: var(--text);
+  font-size: 12px;
+}

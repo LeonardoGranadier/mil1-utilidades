@@ -43,5 +43,6 @@
 - ADR-041 — 5 formatadores em "Dev Tools" (HTML/CSS/JS/SQL + Markdown → HTML), primeira vez desde o ADR-031 com dependência nova nessa área do site; lazy-loaded (achado real: ~116KB gzip no bundle principal sem isso).
 - ADR-042 — Calculadora científica (teclado de execução imediata, sem parser de expressão) e Calendário (grade de um mês, navegação, sem feriados/eventos).
 - ADR-043 — `ShareButton` padronizado (Web Share API nativa com fallback pra copiar), substituindo `handleCopy`/`copied` duplicado em 21 ferramentas já existentes.
+- ADR-044 — Seção "Ferramentas populares" na home (hash vazio), 8 ferramentas curadas à mão; marca do cabeçalho vira link de volta pra esse estado.
 
 Novas decisões duradouras devem receber ADR.

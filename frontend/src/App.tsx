@@ -4,6 +4,7 @@ import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
 import { HistoryPanel } from './components/HistoryPanel';
+import { NotFoundView } from './components/NotFoundView';
 import { PopularToolsSection } from './components/PopularToolsSection';
 import { SearchBar } from './components/SearchBar';
 import { useAuth } from './hooks/useAuth';
@@ -22,14 +23,27 @@ import './App.css';
 const JUST_LOGGED_IN_HASH = '#__mil1_just_logged_in';
 
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
-type ActiveTool = { categoryId: string; toolId: string };
+type ActiveTool = { categoryId: string; toolId: string; notFound: boolean };
 
+/** `notFound` distingue "hash vazio" (home, `notFound: false`, cai no
+ * padrão de propósito) de "hash não vazio mas não bate com nenhuma
+ * categoria/ferramenta real" (link quebrado, digitação errada, favorito
+ * de uma ferramenta removida — `notFound: true`) — antes os dois casos
+ * caíam no mesmo padrão silenciosamente, sem avisar que o segundo caso
+ * era, na real, um erro (ADR-045, §106.1: página 404 com busca). O hash
+ * especial de pós-login (ADR-040) nunca conta como "não encontrado" —
+ * é transitório, redirecionado pelo próprio efeito de migração logo
+ * abaixo antes que o usuário chegue a ver qualquer coisa. */
 function parseHash(): ActiveTool {
-  const [categoryId, toolId] = window.location.hash.replace(/^#/, '').split('/');
+  const raw = window.location.hash.replace(/^#/, '');
+  if (raw === '' || window.location.hash === JUST_LOGGED_IN_HASH) {
+    return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id, notFound: false };
+  }
+  const [categoryId, toolId] = raw.split('/');
   const category = CATEGORIES.find((c) => c.id === categoryId);
   const tool = category?.tools.find((t) => t.id === toolId);
-  if (category && tool) return { categoryId: category.id, toolId: tool.id };
-  return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id };
+  if (category && tool) return { categoryId: category.id, toolId: tool.id, notFound: false };
+  return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id, notFound: true };
 }
 
 /** "Home" é só a ausência de hash (carga inicial da página, ou depois de
@@ -167,10 +181,14 @@ function App() {
   const activeId = `${activeCategory.id}/${activeTool.id}`;
 
   // Registra a visita no histórico (ADR-039) — toda vez que a ferramenta
-  // ativa muda, inclusive na carga inicial da página.
+  // ativa muda, inclusive na carga inicial da página. Não registra em cima
+  // de um hash não encontrado (ADR-045) — a ferramenta padrão usada como
+  // fallback nunca chegou a ser mostrada de verdade, registrar a visita
+  // criaria uma entrada fantasma no histórico do usuário.
   useEffect(() => {
+    if (active.notFound) return;
     recordVisit(activeId);
-  }, [activeId, recordVisit]);
+  }, [activeId, active.notFound, recordVisit]);
   const ActiveComponent = activeTool.Component;
 
   return (
@@ -242,7 +260,7 @@ function App() {
             {CATEGORIES.map((category) => {
               const hasMenu = category.tools.length > 1;
               const isOpen = openCategoryId === category.id;
-              const isActiveCategory = category.id === activeCategory.id;
+              const isActiveCategory = !active.notFound && category.id === activeCategory.id;
 
               if (!hasMenu) {
                 return (
@@ -362,7 +380,7 @@ function App() {
         <div className="mobile-menu-body">
           {CATEGORIES.map((category) => {
             const hasMenu = category.tools.length > 1;
-            const isActiveCategory = category.id === activeCategory.id;
+            const isActiveCategory = !active.notFound && category.id === activeCategory.id;
 
             if (!hasMenu) {
               return (
@@ -423,26 +441,33 @@ function App() {
             ferramenta em destaque abaixo, só aparece por cima dela. */}
         {isHomeView && <PopularToolsSection onNavigate={() => setMobileMenuOpen(false)} />}
 
-        {/* Título grande em destaque (estilo referência) em vez do ícone +
-            legenda pequenos de antes — o nome da ferramenta some do card
-            interno (escondido por CSS, ver .tool-spotlight section > h3
-            em App.css) pra não duplicar o mesmo texto duas vezes. */}
-        <section className="tool-spotlight" key={activeTool.id}>
-          <div className="tool-spotlight-icon" aria-hidden="true">
-            {activeTool.icon}
-          </div>
-          <h1 className="tool-spotlight-title">
-            {activeTool.label}
-            <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
-          </h1>
-          <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
-          {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
-              ADR-031) — as outras 29 ferramentas renderizam na hora, sem
-              nenhum estado de carregamento visível. */}
-          <Suspense fallback={<p className="tool-loading">Carregando…</p>}>
-            <ActiveComponent />
-          </Suspense>
-        </section>
+        {/* Hash não reconhecido (link quebrado, digitação errada) — mostra
+            um 404 de verdade em vez de silenciosamente fingir que a
+            ferramenta padrão era a intenção (ADR-045, §106.1). */}
+        {active.notFound ? (
+          <NotFoundView />
+        ) : (
+          /* Título grande em destaque (estilo referência) em vez do ícone +
+             legenda pequenos de antes — o nome da ferramenta some do card
+             interno (escondido por CSS, ver .tool-spotlight section > h3
+             em App.css) pra não duplicar o mesmo texto duas vezes. */
+          <section className="tool-spotlight" key={activeTool.id}>
+            <div className="tool-spotlight-icon" aria-hidden="true">
+              {activeTool.icon}
+            </div>
+            <h1 className="tool-spotlight-title">
+              {activeTool.label}
+              <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
+            </h1>
+            <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
+            {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
+                ADR-031) — as outras 29 ferramentas renderizam na hora, sem
+                nenhum estado de carregamento visível. */}
+            <Suspense fallback={<p className="tool-loading">Carregando…</p>}>
+              <ActiveComponent />
+            </Suspense>
+          </section>
+        )}
 
         <footer className="page-footer">
           <div className="page-footer-links">

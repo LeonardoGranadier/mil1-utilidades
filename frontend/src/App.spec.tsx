@@ -70,6 +70,29 @@ describe('App', () => {
     expect(within(dropdown as HTMLElement).getByRole('listitem')).toBeInTheDocument();
   });
 
+  it('shows a 404 view for a hash that does not match any real category/tool, instead of silently defaulting', async () => {
+    window.location.hash = '#categoria-inexistente/ferramenta-fake';
+    render(<App />);
+
+    expect(await screen.findByText('Não encontramos essa ferramenta.')).toBeInTheDocument();
+    // Não é a ferramenta padrão silenciosamente mostrada como se fosse a
+    // intenção (ADR-045) — o form de "Encurtar link" não deveria aparecer.
+    expect(screen.queryByPlaceholderText('https://exemplo.com/pagina-com-url-longa')).not.toBeInTheDocument();
+  });
+
+  it('does not record a phantom history entry for a not-found hash', async () => {
+    window.location.hash = '#categoria-inexistente/ferramenta-fake';
+    const user = userEvent.setup();
+    render(<App />);
+
+    await screen.findByText('Não encontramos essa ferramenta.');
+    const [historyButton] = await screen.findAllByRole('button', { name: 'Histórico' });
+    await user.click(historyButton);
+
+    const [dropdown] = document.querySelectorAll('.header-panel-dropdown');
+    expect(within(dropdown as HTMLElement).getByText(/Nenhuma ferramenta visitada/)).toBeInTheDocument();
+  });
+
   it('favoriting the active tool via the star makes it show up in the favorites panel', async () => {
     const user = userEvent.setup();
     render(<App />);

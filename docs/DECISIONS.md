@@ -44,5 +44,6 @@
 - ADR-042 — Calculadora científica (teclado de execução imediata, sem parser de expressão) e Calendário (grade de um mês, navegação, sem feriados/eventos).
 - ADR-043 — `ShareButton` padronizado (Web Share API nativa com fallback pra copiar), substituindo `handleCopy`/`copied` duplicado em 21 ferramentas já existentes.
 - ADR-044 — Seção "Ferramentas populares" na home (hash vazio), 8 ferramentas curadas à mão; marca do cabeçalho vira link de volta pra esse estado.
+- ADR-045 — Página 404 inteligente: hash inválido mostra busca + sugestões em vez de cair silenciosamente na ferramenta padrão; não registra visita fantasma no histórico.
 
 Novas decisões duradouras devem receber ADR.

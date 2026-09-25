@@ -21,6 +21,10 @@ import { ImageWatermarkForm } from './features/images/ImageWatermarkForm';
 import { OcrForm } from './features/images/OcrForm';
 import { ResizeImageForm } from './features/images/ResizeImageForm';
 import { RotateFlipImageForm } from './features/images/RotateFlipImageForm';
+import { InvestorOverview } from './features/investor/InvestorOverview';
+import { StockComparisonForm } from './features/investor/StockComparisonForm';
+import { StockQuoteForm } from './features/investor/StockQuoteForm';
+import { StockRankingForm } from './features/investor/StockRankingForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { AverageForm } from './features/mathfinance/AverageForm';
 import { CompoundInterestForm } from './features/mathfinance/CompoundInterestForm';
@@ -66,9 +70,6 @@ import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { RandomNumberForm } from './features/utils/RandomNumberForm';
-import { StockComparisonForm } from './features/utils/StockComparisonForm';
-import { StockQuoteForm } from './features/utils/StockQuoteForm';
-import { StockRankingForm } from './features/utils/StockRankingForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { ExtractFrameForm } from './features/video/ExtractFrameForm';
@@ -687,7 +688,7 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
-      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip', 'cotacao-b3', 'comparador-b3', 'ranking-b3'] },
+      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
     ],
     tools: [
@@ -804,6 +805,27 @@ export const CATEGORIES: Category[] = [
         Component: IpLookupForm,
       },
       {
+        id: 'gerador-pessoas',
+        label: 'Gerador de pessoas',
+        icon: '🧑',
+        subtitle: 'Gere dados fictícios de uma pessoa para teste (nome, CPF, endereço etc.).',
+        Component: GeneratePersonForm,
+      },
+    ],
+  },
+  {
+    id: 'investidor',
+    label: 'Investidor',
+    icon: '📈',
+    tools: [
+      {
+        id: 'visao-geral',
+        label: 'Visão geral',
+        icon: '📊',
+        subtitle: 'Ferramentas de consulta para ações e FIIs da B3.',
+        Component: InvestorOverview,
+      },
+      {
         id: 'cotacao-b3',
         label: 'Cotação de ações e FIIs',
         icon: '📈',
@@ -823,13 +845,6 @@ export const CATEGORIES: Category[] = [
         icon: '🏆',
         subtitle: 'Maiores altas, maiores baixas ou mais negociadas do dia.',
         Component: StockRankingForm,
-      },
-      {
-        id: 'gerador-pessoas',
-        label: 'Gerador de pessoas',
-        icon: '🧑',
-        subtitle: 'Gere dados fictícios de uma pessoa para teste (nome, CPF, endereço etc.).',
-        Component: GeneratePersonForm,
       },
     ],
   },

@@ -1,0 +1,41 @@
+/* Mesma ideia da PopularToolsSection (home, ADR-044) — grade de cards
+ * claros sobre o fundo cósmico escuro, sem card próprio ao redor (essa
+ * seção vive na mesma zona do .tool-spotlight, sem fundo claro por
+ * baixo — cada card já é, ele mesmo, o elemento claro). */
+.investor-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  text-align: left;
+}
+
+.investor-overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.investor-overview-card:hover,
+.investor-overview-card:focus-visible {
+  border-color: var(--accent);
+}
+
+.investor-overview-icon {
+  font-size: 28px;
+}
+
+.investor-overview-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.investor-overview-subtitle {
+  color: var(--text);
+  font-size: 13px;
+}

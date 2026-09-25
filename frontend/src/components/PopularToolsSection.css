@@ -10,37 +10,63 @@
 
 .popular-tools-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
 }
 
+/* Card horizontal (ícone à esquerda, texto à direita) em vez de empilhado —
+ * no mobile isso já basta pra virar uma lista compacta de linhas curtas em
+ * vez de uma sequência de blocos altos com ícone/título/categoria cada um
+ * na sua própria linha (era assim antes, ADR-053). */
 .popular-tool-card {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--surface);
   color: var(--text-h);
   text-decoration: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .popular-tool-card:hover,
 .popular-tool-card:focus-visible {
   border-color: var(--accent);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px);
 }
 
 .popular-tool-icon {
-  font-size: 22px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 19px;
+}
+
+.popular-tool-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .popular-tool-label {
   font-size: 14px;
   font-weight: 600;
+  line-height: 1.25;
 }
 
 .popular-tool-category {
-  color: var(--text);
   font-size: 12px;
+  font-weight: 600;
 }

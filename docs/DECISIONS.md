@@ -52,5 +52,6 @@
 - ADR-050 — Redesign visual do Ranking do dia (logo do ativo, pill de variação verde/vermelha, botão "Ver todos" expandindo de 10 pra 20 resultados) — referência trazida pelo usuário, puramente visual/UX, mesmo dado e filtros do ADR-048.
 - ADR-051 — 4 ferramentas novas em Dev Tools: diff de texto (LCS, zero dependência), conversor de case (zero dependência), YAML↔JSON (`js-yaml`, lazy) e cron→texto legível (`cronstrue` + locale pt_BR, lazy).
 - ADR-052 — Remover fundo de imagem (`@huggingface/transformers` + MODNet, ambos Apache-2.0), 100% client-side. Pesquisa de licença descartou a lib mais pronta do mercado (AGPLv3) e o modelo mais preciso (BRIA, comercial pago); trade-off aceito: só funciona bem em retrato/pessoa.
+- ADR-053 — Redesign da seção "Ferramentas populares": cards horizontais compactos (em vez de empilhados verticalmente) com selo de cor por categoria — resolve reclamação do usuário sobre cards grandes e visual sem graça no mobile.
 
 Novas decisões duradouras devem receber ADR.

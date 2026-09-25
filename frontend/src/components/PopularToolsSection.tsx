@@ -18,6 +18,23 @@ const POPULAR_TOOL_IDS = [
   'produtividade/pomodoro',
 ];
 
+// Cor de destaque por categoria, só pra dar identidade visual aos cards
+// (ADR-053) — não existe em nenhum outro lugar do site (`tools.ts` não tem
+// campo de cor), de propósito: é um detalhe só desta vitrine, não uma
+// mudança na estrutura de dados usada em todo o catálogo.
+const CATEGORY_ACCENTS: Record<string, { bg: string; fg: string }> = {
+  links: { bg: 'rgba(45, 212, 191, 0.16)', fg: '#0f766e' },
+  imagens: { bg: 'rgba(244, 114, 182, 0.16)', fg: '#be185d' },
+  pdf: { bg: 'rgba(251, 146, 60, 0.16)', fg: '#c2410c' },
+  'audio-video': { bg: 'rgba(56, 189, 248, 0.16)', fg: '#0369a1' },
+  'dev-tools': { bg: 'rgba(167, 139, 250, 0.16)', fg: '#6d28d9' },
+  'matematica-financas': { bg: 'rgba(52, 211, 153, 0.16)', fg: '#047857' },
+  produtividade: { bg: 'rgba(248, 113, 113, 0.16)', fg: '#b91c1c' },
+  utilitarios: { bg: 'rgba(251, 191, 36, 0.16)', fg: '#b45309' },
+  investidor: { bg: 'rgba(96, 165, 250, 0.16)', fg: '#1d4ed8' },
+};
+const DEFAULT_ACCENT = { bg: 'rgba(109, 40, 217, 0.14)', fg: 'var(--accent)' };
+
 interface PopularToolsSectionProps {
   onNavigate?: () => void;
 }
@@ -34,20 +51,27 @@ export function PopularToolsSection({ onNavigate }: PopularToolsSectionProps) {
     <section className="popular-tools">
       <h2>⭐ Ferramentas populares</h2>
       <div className="popular-tools-grid">
-        {tools.map((ref) => (
-          <a
-            key={`${ref.categoryId}/${ref.tool.id}`}
-            className="popular-tool-card"
-            href={`#${ref.categoryId}/${ref.tool.id}`}
-            onClick={onNavigate}
-          >
-            <span className="popular-tool-icon" aria-hidden="true">
-              {ref.tool.icon}
-            </span>
-            <span className="popular-tool-label">{ref.tool.label}</span>
-            <span className="popular-tool-category">{ref.categoryLabel}</span>
-          </a>
-        ))}
+        {tools.map((ref) => {
+          const accent = CATEGORY_ACCENTS[ref.categoryId] ?? DEFAULT_ACCENT;
+          return (
+            <a
+              key={`${ref.categoryId}/${ref.tool.id}`}
+              className="popular-tool-card"
+              href={`#${ref.categoryId}/${ref.tool.id}`}
+              onClick={onNavigate}
+            >
+              <span className="popular-tool-icon" aria-hidden="true" style={{ background: accent.bg }}>
+                {ref.tool.icon}
+              </span>
+              <span className="popular-tool-text">
+                <span className="popular-tool-label">{ref.tool.label}</span>
+                <span className="popular-tool-category" style={{ color: accent.fg }}>
+                  {ref.categoryLabel}
+                </span>
+              </span>
+            </a>
+          );
+        })}
       </div>
     </section>
   );

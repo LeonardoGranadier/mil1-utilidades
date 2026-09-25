@@ -54,4 +54,9 @@ export class UtilitiesController {
   getIpLocation(@Param('ip') ip: string) {
     return this.utilitiesService.getIpLocation(ip);
   }
+
+  @Get('cotacao/:ticker')
+  getStockQuote(@Param('ticker') ticker: string) {
+    return this.utilitiesService.getStockQuote(ticker);
+  }
 }

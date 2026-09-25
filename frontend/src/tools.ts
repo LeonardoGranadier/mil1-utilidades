@@ -66,6 +66,7 @@ import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { RandomNumberForm } from './features/utils/RandomNumberForm';
+import { StockQuoteForm } from './features/utils/StockQuoteForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { ExtractFrameForm } from './features/video/ExtractFrameForm';
@@ -684,7 +685,7 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
-      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
+      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip', 'cotacao-b3'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
     ],
     tools: [
@@ -799,6 +800,13 @@ export const CATEGORIES: Category[] = [
         icon: '🌐',
         subtitle: 'Veja a localização aproximada de um endereço IP.',
         Component: IpLookupForm,
+      },
+      {
+        id: 'cotacao-b3',
+        label: 'Cotação de ações e FIIs',
+        icon: '📈',
+        subtitle: 'Consulte o preço e a variação de um ativo da B3 pelo ticker.',
+        Component: StockQuoteForm,
       },
       {
         id: 'gerador-pessoas',

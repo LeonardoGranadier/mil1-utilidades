@@ -1,0 +1,82 @@
+.stock-quote-form {
+  text-align: left;
+}
+
+.stock-quote-form .error {
+  margin: 12px 0 0;
+  color: #c0392b;
+}
+
+.stock-quote-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(109, 40, 217, 0.06);
+}
+
+.stock-quote-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stock-quote-header img {
+  border-radius: 6px;
+}
+
+.stock-quote-symbol {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.stock-quote-name {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.stock-quote-price {
+  margin: 12px 0 0;
+  color: var(--text-h);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.stock-quote-up {
+  color: #1a9c56;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stock-quote-down {
+  color: #c0392b;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.stock-quote-details {
+  margin: 14px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+}
+
+.stock-quote-details dt {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.stock-quote-details dd {
+  margin: 0;
+  color: var(--text-h);
+  font-size: 13px;
+  text-align: right;
+}
+
+.stock-quote-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

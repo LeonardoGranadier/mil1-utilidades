@@ -2112,6 +2112,8 @@ Perguntado diretamente ao usuário (2026-09-25) se isso é uma direção real ou
 
 Não avaliar, não planejar fases, não criar nenhum arquivo/rota/schema pra isso sem essa conversa acontecer primeiro.
 
+**Atualização (mesmo dia)**: o usuário voltou a trazer a ideia depois da triagem. Perguntado de novo (`AskUserQuestion`) qual escopo fazia sentido — módulo completo, algumas ferramentas de consulta, ou uma única ferramenta pontual — escolheu a menor opção. **Implementado (ADR-047)**: "Cotação de ações e FIIs" (Utilitários), consulta pontual via `brapi.dev`, sem carteira/conta/dado salvo — mesmo espírito de CEP/CNPJ/câmbio/IP. **Isso não muda o status deste item**: o módulo completo (carteira, watchlist, alertas, dados ao vivo, IA financeira) continua parado, exigindo a mesma conversa sobre dados/custo/compliance antes de qualquer coisa além de ferramentas de consulta pontuais e sem estado como esta.
+
 ## 107.6 Não recomendado / fora de escopo
 
 - **Auditoria completa "do zero" + `PROJECT_STATUS.md`/`ROADMAP.md` do jeito do prompt**: pedida de novo como primeiro passo obrigatório — a mesma ideia que o usuário já tinha mandado excluir da §106.3 nesta mesma sessão ("era só pra tirar as ideias do prompt, não pra recomeçar do zero"). Reapareceu, continua rejeitada, pelo mesmo motivo: o projeto já tem `SKILL.md`/`ARCHITECTURE.md`/`ROADMAP.md`/40 ADRs cumprindo esse papel — repetir do zero ignoraria tudo isso.

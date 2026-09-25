@@ -17,13 +17,20 @@ const logger = new Logger('ExternalApiClient');
  * (sempre `200`, com `{ success: false }` no corpo), tratado à parte em
  * cada serviço que usa esse provedor específico.
  */
-export async function fetchExternalJson<T>(url: string, notFoundMessage: string): Promise<T> {
+export async function fetchExternalJson<T>(
+  url: string,
+  notFoundMessage: string,
+  extraHeaders?: Record<string, string>,
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
   let response: Response;
   try {
-    response = await fetch(url, { signal: controller.signal, headers: { 'User-Agent': USER_AGENT } });
+    response = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': USER_AGENT, ...extraHeaders },
+    });
   } catch (error) {
     logger.error(`Falha ao conectar (${url})`, error instanceof Error ? error.message : String(error));
     throw new BadGatewayException('Serviço externo indisponível no momento. Tente novamente em instantes.');

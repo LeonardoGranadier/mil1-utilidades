@@ -29,8 +29,9 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
      GOOGLE_CLIENT_SECRET=<idem>
      GOOGLE_CALLBACK_URL=https://<domínio do backend>/api/v1/auth/google/callback
      JWT_SECRET=<string aleatória longa, ex.: openssl rand -hex 32 — nunca reaproveitar o valor de dev>
+     BRAPI_API_KEY=<key gratuita gerada em https://brapi.dev/dashboard, ver ADR-047>
      ```
-     Sem `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, o backend sobe normalmente (fallback `'not-configured'`, ver `docs/adr/040-contas-google-sync.md`) — só o login com Google fica inoperante até configurar.
+     Sem `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`, o backend sobe normalmente (fallback `'not-configured'`, ver `docs/adr/040-contas-google-sync.md`) — só o login com Google fica inoperante até configurar. Sem `BRAPI_API_KEY`, o backend também sobe normal — só a ferramenta "Cotação de ações e FIIs" fica indisponível.
      (`${{Postgres.DATABASE_URL}}`/`${{Redis.REDIS_URL}}` são referências a variáveis de outro serviço no mesmo projeto — digite `${{` no campo de valor e deixe o Railway autocompletar/sugerir; não digite o nome do serviço de cabeça, pode ter mudado.)
      `FRONTEND_URL` fica provisório por enquanto — atualizado no passo 7.
    - **Não mexer em "Start Command"** — deixe em branco, pra usar o `CMD` do `Dockerfile`. Healthcheck path (`/api/v1/health`) já vem configurado via `backend/railway.json` (config-as-code, lido automaticamente).

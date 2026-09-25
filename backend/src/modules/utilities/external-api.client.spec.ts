@@ -32,6 +32,17 @@ describe('fetchExternalJson', () => {
     expect((init.headers as Record<string, string>)['User-Agent']).toBe('Mil1Utilidades/1.0 (+https://www.mil1utilidades.com.br)');
   });
 
+  it('merges extraHeaders (e.g. Authorization) alongside the User-Agent', async () => {
+    fetchMock.mockResolvedValue(fakeFetchResponse({ results: [] }));
+
+    await fetchExternalJson('https://brapi.dev/api/quote/PETR4', 'não encontrado', { Authorization: 'Bearer secret-token' });
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const headers = init.headers as Record<string, string>;
+    expect(headers.Authorization).toBe('Bearer secret-token');
+    expect(headers['User-Agent']).toBe('Mil1Utilidades/1.0 (+https://www.mil1utilidades.com.br)');
+  });
+
   it('throws NotFoundException on a 404', async () => {
     fetchMock.mockResolvedValue(fakeFetchResponse({ message: 'not found' }, 404));
 

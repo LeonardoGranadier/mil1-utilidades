@@ -77,6 +77,21 @@ export interface IpLocation {
   isp: string;
 }
 
+export interface StockQuote {
+  symbol: string;
+  name: string;
+  currency: string;
+  price: number;
+  changePercent: number;
+  dayLow: number;
+  dayHigh: number;
+  previousClose: number;
+  marketTime: string;
+  priceEarnings: number | null;
+  earningsPerShare: number | null;
+  logoUrl: string | null;
+}
+
 export function getCep(cep: string): Promise<CepResult> {
   return apiGet(`/utilities/cep/${encodeURIComponent(cep)}`);
 }
@@ -113,4 +128,8 @@ export function getCurrencyConversion(from: string, to: string, amount: string):
 
 export function getIpLocation(ip: string): Promise<IpLocation> {
   return apiGet(`/utilities/ip/${encodeURIComponent(ip.trim())}`);
+}
+
+export function getStockQuote(ticker: string): Promise<StockQuote> {
+  return apiGet(`/utilities/cotacao/${encodeURIComponent(ticker.trim())}`);
 }

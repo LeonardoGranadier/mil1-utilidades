@@ -92,3 +92,41 @@ export interface IpLocation {
   timezoneId: string;
   isp: string;
 }
+
+// Resposta bruta da brapi.dev (só os campos que usamos — a resposta real
+// tem bem mais). `priceEarnings`/`earningsPerShare` só existem pra ações;
+// vêm ausentes (não `null`) em FIIs, tratado como opcional aqui.
+export interface BrapiQuoteResponse {
+  results?: BrapiQuoteRaw[];
+}
+
+export interface BrapiQuoteRaw {
+  symbol: string;
+  shortName?: string;
+  longName?: string;
+  currency: string;
+  regularMarketPrice: number;
+  regularMarketDayHigh: number;
+  regularMarketDayLow: number;
+  regularMarketChangePercent: number;
+  regularMarketPreviousClose: number;
+  regularMarketTime: string;
+  priceEarnings?: number | null;
+  earningsPerShare?: number | null;
+  logourl?: string;
+}
+
+export interface StockQuote {
+  symbol: string;
+  name: string;
+  currency: string;
+  price: number;
+  changePercent: number;
+  dayLow: number;
+  dayHigh: number;
+  previousClose: number;
+  marketTime: string;
+  priceEarnings: number | null;
+  earningsPerShare: number | null;
+  logoUrl: string | null;
+}

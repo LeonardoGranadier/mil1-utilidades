@@ -215,4 +215,107 @@ describe('UtilitiesService', () => {
       await expect(service.getIpLocation('192.168.1.1')).rejects.toThrow('Reserved range');
     });
   });
+
+  describe('getStockQuote', () => {
+    const originalApiKey = process.env.BRAPI_API_KEY;
+
+    beforeEach(() => {
+      process.env.BRAPI_API_KEY = 'test-brapi-key';
+    });
+
+    afterEach(() => {
+      process.env.BRAPI_API_KEY = originalApiKey;
+    });
+
+    it('uppercases the ticker, sends the key via Authorization header (not the URL), and maps the response', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          results: [
+            {
+              symbol: 'PETR4',
+              shortName: 'PETR4',
+              longName: 'Petroleo Brasileiro SA Pfd',
+              currency: 'BRL',
+              regularMarketPrice: 48.28,
+              regularMarketDayHigh: 48.87,
+              regularMarketDayLow: 47.92,
+              regularMarketChangePercent: -1.99,
+              regularMarketPreviousClose: 48.28,
+              regularMarketTime: '2026-09-25T15:14:30.000Z',
+              priceEarnings: 4.6655,
+              earningsPerShare: 10.3482633,
+              logourl: 'https://icons.brapi.dev/icons/PETR4.svg',
+            },
+          ],
+        }),
+      );
+
+      const result = await service.getStockQuote('petr4');
+
+      expect(result).toEqual({
+        symbol: 'PETR4',
+        name: 'Petroleo Brasileiro SA Pfd',
+        currency: 'BRL',
+        price: 48.28,
+        changePercent: -1.99,
+        dayLow: 47.92,
+        dayHigh: 48.87,
+        previousClose: 48.28,
+        marketTime: '2026-09-25T15:14:30.000Z',
+        priceEarnings: 4.6655,
+        earningsPerShare: 10.3482633,
+        logoUrl: 'https://icons.brapi.dev/icons/PETR4.svg',
+      });
+
+      const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe('https://brapi.dev/api/quote/PETR4');
+      expect(url).not.toContain('test-brapi-key');
+      expect((init.headers as Record<string, string>).Authorization).toBe('Bearer test-brapi-key');
+    });
+
+    it('defaults name/priceEarnings/earningsPerShare/logoUrl when absent (typical for a FII)', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          results: [
+            {
+              symbol: 'HGLG11',
+              currency: 'BRL',
+              regularMarketPrice: 147.88,
+              regularMarketDayHigh: 148.15,
+              regularMarketDayLow: 147.47,
+              regularMarketChangePercent: -0.03,
+              regularMarketPreviousClose: 147.88,
+              regularMarketTime: '2026-09-25T15:20:30.000Z',
+            },
+          ],
+        }),
+      );
+
+      const result = await service.getStockQuote('HGLG11');
+
+      expect(result.name).toBe('HGLG11');
+      expect(result.priceEarnings).toBeNull();
+      expect(result.earningsPerShare).toBeNull();
+      expect(result.logoUrl).toBeNull();
+    });
+
+    it('rejects a ticker with an invalid format without calling the network', async () => {
+      await expect(service.getStockQuote('ab')).rejects.toThrow(BadRequestException);
+      await expect(service.getStockQuote('')).rejects.toThrow(BadRequestException);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when brapi.dev returns an empty results array', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ results: [] }));
+
+      await expect(service.getStockQuote('XPTO99')).rejects.toThrow('Ticker não encontrado.');
+    });
+
+    it('fails as a server configuration error (not exposed to the client) when BRAPI_API_KEY is missing', async () => {
+      delete process.env.BRAPI_API_KEY;
+
+      await expect(service.getStockQuote('PETR4')).rejects.toThrow('BRAPI_API_KEY ausente');
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+  });
 });

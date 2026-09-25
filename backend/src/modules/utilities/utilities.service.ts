@@ -1,9 +1,10 @@
 import { isIP } from 'node:net';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { fetchBrasilApi } from './brasil-api.client.js';
 import { fetchExternalJson } from './external-api.client.js';
 import {
   FIPE_VEHICLE_TYPES,
+  type BrapiQuoteResponse,
   type CepResult,
   type CnpjResult,
   type CurrencyConversion,
@@ -15,6 +16,7 @@ import {
   type FipeVehicleType,
   type IpLocation,
   type IpLocationRaw,
+  type StockQuote,
 } from './utilities.types.js';
 
 // Frankfurter (câmbio, dados do Banco Central Europeu — frankfurter.dev):
@@ -29,6 +31,19 @@ const FRANKFURTER_BASE = 'https://api.frankfurter.dev/v1';
 // ip-api.com (só HTTP no plano grátis, bloqueado por mixed content num
 // site HTTPS) e outros que exigem cadastro.
 const IPWHOIS_BASE = 'https://ipwho.is';
+
+// brapi.dev (cotações da B3 — comunidade, mesmo espírito da BrasilAPI):
+// diferente das outras fontes deste módulo, exige uma API key própria
+// (plano gratuito real, não só os 4 tickers de demonstração sem chave —
+// conferido testando antes de decidir, ver ADR-047). A key é do
+// servidor, nunca do usuário — mesmo padrão do OPENAI_API_KEY.
+const BRAPI_BASE = 'https://brapi.dev/api';
+
+// Tickers da B3: 4 letras (código da empresa) + 1-2 dígitos (classe da
+// ação/cota) — ex.: PETR4, VALE3, HGLG11, SANB11. Permissivo de propósito
+// (só filtra lixo óbvio); a brapi.dev já responde 404 pra ticker inválido
+// de verdade, não precisamos adivinhar todas as regras da B3 aqui.
+const TICKER_PATTERN = /^[A-Z0-9]{4,7}$/;
 
 function onlyDigits(input: string): string {
   return input.replace(/\D/g, '');
@@ -59,6 +74,8 @@ function assertVehicleType(tipo: string): asserts tipo is FipeVehicleType {
  */
 @Injectable()
 export class UtilitiesService {
+  private readonly logger = new Logger(UtilitiesService.name);
+
   // Todo método é `async` de propósito, mesmo quando o corpo não tem
   // nenhum `await` — sem isso, a validação que lança ANTES do `return
   // fetchBrasilApi(...)` joga uma exceção SÍNCRONA em vez de devolver uma
@@ -168,6 +185,48 @@ export class UtilitiesService {
       longitude: raw.longitude ?? 0,
       timezoneId: raw.timezone?.id ?? '',
       isp: raw.connection?.isp ?? raw.connection?.org ?? '',
+    };
+  }
+
+  async getStockQuote(ticker: string): Promise<StockQuote> {
+    const symbol = ticker.trim().toUpperCase();
+    if (!TICKER_PATTERN.test(symbol)) {
+      throw new BadRequestException('Ticker inválido — use o código da B3 (ex.: PETR4, HGLG11).');
+    }
+
+    const apiKey = process.env.BRAPI_API_KEY;
+    if (!apiKey) {
+      // Erro de configuração do servidor, não do usuário — mesmo padrão do
+      // OPENAI_API_KEY ausente (transcription): nunca expor ao cliente que
+      // a key está faltando, só no log interno.
+      this.logger.error('BRAPI_API_KEY não configurada — consulta de cotação indisponível.');
+      throw new Error('BRAPI_API_KEY ausente');
+    }
+
+    // Token via header (Authorization: Bearer), não query string — evita
+    // vazar a key nos logs do fetchExternalJson, que loga a URL em caso de
+    // erro (400/422/5xx). Confirmado que a brapi.dev aceita os dois jeitos.
+    const raw = await fetchExternalJson<BrapiQuoteResponse>(`${BRAPI_BASE}/quote/${symbol}`, 'Ticker não encontrado.', {
+      Authorization: `Bearer ${apiKey}`,
+    });
+    const quote = raw.results?.[0];
+    if (!quote) {
+      throw new NotFoundException('Ticker não encontrado.');
+    }
+
+    return {
+      symbol: quote.symbol,
+      name: quote.longName ?? quote.shortName ?? quote.symbol,
+      currency: quote.currency,
+      price: quote.regularMarketPrice,
+      changePercent: quote.regularMarketChangePercent,
+      dayLow: quote.regularMarketDayLow,
+      dayHigh: quote.regularMarketDayHigh,
+      previousClose: quote.regularMarketPreviousClose,
+      marketTime: quote.regularMarketTime,
+      priceEarnings: quote.priceEarnings ?? null,
+      earningsPerShare: quote.earningsPerShare ?? null,
+      logoUrl: quote.logourl ?? null,
     };
   }
 }

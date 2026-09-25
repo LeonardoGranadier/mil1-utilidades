@@ -46,5 +46,6 @@
 - ADR-044 — Seção "Ferramentas populares" na home (hash vazio), 8 ferramentas curadas à mão; marca do cabeçalho vira link de volta pra esse estado.
 - ADR-045 — Página 404 inteligente: hash inválido mostra busca + sugestões em vez de cair silenciosamente na ferramenta padrão; não registra visita fantasma no histórico.
 - ADR-046 — PWA (`vite-plugin-pwa`/Workbox): manifest, 3 ícones novos, service worker com precache seletivo (exclui os 2 chunks lazy desproporcionais, cacheados só sob demanda) — fecha o `§106.1` por completo.
+- ADR-047 — Cotação de ações e FIIs (brapi.dev), versão mínima e pontual de "Mil1 Investidor" — sem carteira/conta/dado salvo; o módulo completo continua parado (§107.5).
 
 Novas decisões duradouras devem receber ADR.

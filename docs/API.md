@@ -234,6 +234,10 @@ Conversão de moedas (Frankfurter, dados do Banco Central Europeu — ADR-030), 
 
 Localização aproximada de um endereço IP (ipwho.is — ADR-030), IPv4 ou IPv6. Retorna `200` com `{ "ip", "type", "country", "countryCode", "region", "city", "latitude", "longitude", "timezoneId", "isp" }`. `400` se o IP não tiver formato válido, ou se for um IP reservado/privado (mensagem repassada do provedor). `502` se o ipwho.is estiver indisponível.
 
+    GET /api/v1/utilities/cotacao/:ticker
+
+Cotação de uma ação ou FII da B3 pelo ticker (brapi.dev — ADR-047), com até 30 minutos de atraso. Exige `BRAPI_API_KEY` configurada no servidor (enviada via header `Authorization: Bearer`, nunca na URL — evita vazar a key em log de erro). Retorna `200` com `{ "symbol", "name", "currency", "price", "changePercent", "dayLow", "dayHigh", "previousClose", "marketTime", "priceEarnings", "earningsPerShare", "logoUrl" }` — `priceEarnings`/`earningsPerShare`/`logoUrl` vêm `null` quando a brapi.dev não tem esse dado (comum em FIIs, que não têm P/L). `400` se o ticker não tiver o formato de um código da B3. `404` se o ticker não existir. `502` se a brapi.dev estiver indisponível.
+
 ## Autenticação (ADR-040)
 
 Login **opcional** via Google OAuth — só pra sincronizar favoritos/histórico entre aparelhos (SKILL.md §36/§37); nenhuma ferramenta do site exige conta. Sessão via cookie `httpOnly`/`Secure` (`mil1_session`, JWT assinado, 30 dias) — não por header `Authorization`. Todo endpoint abaixo (exceto os dois de login em si) exige esse cookie; sem ele, `401`.

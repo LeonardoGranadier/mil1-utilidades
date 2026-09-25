@@ -4,39 +4,46 @@
 
 .popular-tools h2 {
   margin: 0 0 12px;
-  color: var(--text-h);
+  /* Zona cósmica escura (mesma do .tool-spotlight, App.css) — não a zona
+   * clara de card, que usaria var(--text-h). Achado real corrigido aqui:
+   * o título usava var(--text-h) (quase preto), quase ilegível sobre o
+   * fundo escuro da home. */
+  color: #fff;
   font-size: 18px;
 }
 
 .popular-tools-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 
-/* Card horizontal (ícone à esquerda, texto à direita) em vez de empilhado —
- * no mobile isso já basta pra virar uma lista compacta de linhas curtas em
- * vez de uma sequência de blocos altos com ícone/título/categoria cada um
- * na sua própria linha (era assim antes, ADR-053). */
+/* Cards "vidro escuro" — fundo semi-transparente + blur sobre o fundo
+ * cósmico da home, brilho/borda na cor da categoria. Substitui as duas
+ * tentativas anteriores de card claro (ADR-053): pensado desde o início
+ * pra zona escura em que a seção vive, não precisa de camada opaca por
+ * baixo pra a cor não "sujar". */
 .popular-tool-card {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text-h);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
   text-decoration: none;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
   transition:
+    background 0.15s ease,
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
 
 .popular-tool-card:hover,
 .popular-tool-card:focus-visible {
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.09);
   transform: translateY(-2px);
 }
 
@@ -45,18 +52,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.65);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  font-size: 22px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-size: 19px;
 }
 
 .popular-tool-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -64,9 +70,12 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
+  color: #fff;
 }
 
 .popular-tool-category {
-  font-size: 12px;
-  font-weight: 600;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }

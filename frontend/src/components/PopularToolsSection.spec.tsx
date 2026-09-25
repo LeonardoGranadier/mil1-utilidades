@@ -11,6 +11,7 @@ describe('PopularToolsSection', () => {
 
     expect(screen.getByRole('link', { name: /Comprimir PDF/ })).toHaveAttribute('href', '#pdf/comprimir');
     expect(screen.getByRole('link', { name: /Pomodoro/ })).toHaveAttribute('href', '#produtividade/pomodoro');
+    expect(screen.getByRole('link', { name: /Remover fundo de imagem/ })).toHaveAttribute('href', '#imagens/remover-fundo');
   });
 
   it('calls onNavigate when a card is clicked (used to close the mobile menu)', async () => {

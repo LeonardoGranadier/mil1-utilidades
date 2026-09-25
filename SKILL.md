@@ -2078,11 +2078,29 @@ Segundo "prompt mestre" do mesmo tipo do §106, bem maior — praticamente uma r
 
 A maior parte do prompt repete itens já triados: Dev Tools, Matemática/Finanças, Produtividade, geradores, busca global, favoritos/histórico, contas de usuário, PWA, 404 inteligente (implementados ou em §106.1); "Mil1 Resolver", "URL Toolbox", Kits/expansão de IA, páginas SEO individuais por ferramenta, dashboard/créditos/monetização/API paga (em §106.2, mesma pendência de conversa de antes — mais detalhe no texto novo, mas nenhuma informação que mude a decisão em aberto).
 
-## 107.2 Novo, mas conflita com uma decisão já tomada
+## 107.2 Itens específicos que a primeira triagem (por tema) deixou passar — viáveis sem decisão grande
 
-- **Analytics** (eventos como `tool_opened`, `tool_used`, `file_uploaded`, `search_performed` etc.): `docs/PRIVACY.md`/ADR-024 afirmam hoje, por escolha deliberada, que o site **não tem nenhum tipo de rastreamento/analytics**. Implementar isso reabriria essa decisão de privacidade — não é um item "livre" tipo §106.1, precisa da mesma conversa explícita que qualquer outra mudança de política de dados exige.
+A primeira passada agrupou por tema e comprimiu demais — estes itens concretos ficaram de fora, mesmo cabendo no molde do §106.1 (client-side, sem decisão de negócio):
 
-## 107.3 "Mil1 Investidor" — visão de longo prazo registrada, fora do backlog ativo
+- **Formatadores de Dev Tools que o próprio §106.1 já descrevia mas o ADR-034 nunca implementou**: HTML formatter, CSS formatter, JS formatter, SQL formatter, Markdown↔HTML. Gap entre "descrito" e "implementado", não uma ideia nova de fato.
+- **Calculadora científica** (Matemática) — não existe hoje.
+- **Calendário** (widget de Produtividade) — não existe hoje.
+- **Botão de compartilhar padronizado** nos painéis de resultado das ferramentas — hoje só copiar/baixar existe em algumas, sem padrão único.
+- **Nova home page com seção "ferramentas populares" curada à mão + "como funciona"**: dá pra fazer sem analytics nenhum (§107.4) — a lista de "populares" seria escolhida manualmente, não calculada por uso real.
+- **Estender `tools.ts`** com campos como `featured`/`keywords` pra alimentar a seção acima — só a parte de `seoTitle`/`canonical` depende da decisão maior de páginas por URL (§106.2).
+
+## 107.3 Itens que exigem pesquisa de viabilidade técnica antes de classificar
+
+Não são "livres" (§106.1/§107.2) nem claramente "decisão de negócio" (§106.2) — são "não sei se dá pra fazer bem sem custo/dependência grande, preciso investigar antes de prometer":
+
+- **Remover fundo de imagem**: pode ser 100% client-side com uma lib WASM (ex.: `@imgly/background-removal`, mesmo espírito do `heic-convert` já usado) ou pode exigir API paga — não avaliado ainda.
+- **PDF → Word (.docx)**: gerar `.docx` de verdade preservando formatação é tecnicamente difícil; não confirmado se existe lib leve e boa o suficiente pra isso.
+
+## 107.4 Novo, mas conflita com uma decisão já tomada
+
+- **Analytics** (eventos como `tool_opened`, `tool_used`, `file_uploaded`, `search_performed` etc.): `docs/PRIVACY.md`/ADR-024 afirmam hoje, por escolha deliberada, que o site **não tem nenhum tipo de rastreamento/analytics**. Implementar isso reabriria essa decisão de privacidade — não é um item "livre" tipo §106.1/§107.2, precisa da mesma conversa explícita que qualquer outra mudança de política de dados exige.
+
+## 107.5 "Mil1 Investidor" — visão de longo prazo registrada, fora do backlog ativo
 
 Módulo à parte, do tamanho do projeto inteiro atual: carteira de investimentos, watchlist, alertas de preço, rankings/comparadores com dados de mercado ao vivo, calendário de dividendos, página por ativo/setor, e uma "Mil1 Investidor AI" para analisar relatórios financeiros — com a exigência (correta) de nunca recomendar um ativo como "o melhor" nem dar recomendação personalizada de compra/venda.
 
@@ -2094,14 +2112,14 @@ Perguntado diretamente ao usuário (2026-09-25) se isso é uma direção real ou
 
 Não avaliar, não planejar fases, não criar nenhum arquivo/rota/schema pra isso sem essa conversa acontecer primeiro.
 
-## 107.4 Não recomendado / fora de escopo
+## 107.6 Não recomendado / fora de escopo
 
 - **Auditoria completa "do zero" + `PROJECT_STATUS.md`/`ROADMAP.md` do jeito do prompt**: pedida de novo como primeiro passo obrigatório — a mesma ideia que o usuário já tinha mandado excluir da §106.3 nesta mesma sessão ("era só pra tirar as ideias do prompt, não pra recomeçar do zero"). Reapareceu, continua rejeitada, pelo mesmo motivo: o projeto já tem `SKILL.md`/`ARCHITECTURE.md`/`ROADMAP.md`/40 ADRs cumprindo esse papel — repetir do zero ignoraria tudo isso.
 - Resto do prompt (design system nomeado, princípios de teste/acessibilidade/performance/segurança, lista de "não faça"): já é a prática corrente do projeto, documentada em várias ADRs — não é novidade acionável, só confirma o que já se faz.
 
-## 107.5 Status
+## 107.7 Status
 
-Nada implementado. Backlog ativo (§94/§106) inalterado por este prompt — nenhum item novo entrou nele. "Mil1 Investidor" fica registrado aqui como visão de longo prazo, deliberadamente fora do backlog, até uma conversa específica sobre dados/custo/compliance acontecer.
+Nada implementado ainda. Triagem revisada em 2026-09-25 depois que o usuário perguntou diretamente "conseguiu pegar todas as ideias do prompt" — a resposta honesta foi não, a primeira passada por tema tinha deixado passar itens concretos (§107.2/§107.3, adicionados nesta revisão). Backlog ativo (§94/§106) ganha os itens de §107.2 como próximos candidatos óbvios (mesmo molde client-side já validado); §107.3 precisa de uma investigação técnica rápida antes de virar backlog de verdade; "Mil1 Investidor" fica registrado como visão de longo prazo, deliberadamente fora do backlog, até uma conversa específica sobre dados/custo/compliance acontecer.
 
 ---
 

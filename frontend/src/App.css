@@ -328,7 +328,10 @@
   bottom: 0;
   z-index: 11;
   width: min(300px, 85vw);
-  background: #17102a;
+  /* Vidro escuro (ADR-055), mesmo raciocínio do .category-dropdown acima. */
+  background: rgba(23, 16, 42, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-right: 1px solid rgba(255, 255, 255, 0.12);
   overflow-y: auto;
   transform: translateX(-100%);
@@ -408,7 +411,7 @@
 }
 
 .mobile-menu-category.active {
-  background: var(--accent);
+  /* background vem inline (App.tsx), na cor da categoria — ver ADR-055 */
   color: #fff;
   font-weight: 600;
 }
@@ -446,7 +449,7 @@
 }
 
 .mobile-menu-tools a.active {
-  background: var(--accent);
+  /* background vem inline (App.tsx), na cor da categoria — ver ADR-055 */
   color: #fff;
 }
 
@@ -511,8 +514,13 @@
   width: max-content;
   max-width: min(92vw, 640px);
   padding: 20px 24px;
-  border-radius: 12px;
-  background: #17102a;
+  border-radius: 14px;
+  /* Vidro escuro (ADR-055) — mesmo tratamento dos cards da home/Investidor:
+   * fundo semi-transparente + blur sobre o que estiver atrás, em vez de
+   * uma cor sólida opaca. Borda/brilho vêm inline, na cor da categoria. */
+  background: rgba(23, 16, 42, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
 }
@@ -560,9 +568,8 @@
 }
 
 .category-dropdown a.active {
+  /* background/box-shadow vêm inline (App.tsx), na cor da categoria — ADR-055 */
   color: #fff;
-  background: var(--accent);
-  box-shadow: 0 4px 14px rgba(109, 40, 217, 0.45);
 }
 
 /* Só a ferramenta ativa fica visível — título enorme em destaque (ícone +

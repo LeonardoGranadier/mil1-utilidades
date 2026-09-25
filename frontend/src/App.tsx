@@ -15,6 +15,7 @@ import { useServerHistory } from './hooks/useServerHistory';
 import { getHealth } from './services/health';
 import { migrateLocalData } from './services/sync';
 import { CATEGORIES, type Category, type Tool } from './tools';
+import { getCategoryAccent, hexToRgba } from './utils/categoryAccents';
 import './App.css';
 
 // Hash especial que o backend usa pra sinalizar "acabou de logar" (ver
@@ -275,6 +276,7 @@ function App() {
                 );
               }
 
+              const accent = getCategoryAccent(category.id);
               return (
                 <div key={category.id} className="category-nav-item">
                   <button
@@ -291,23 +293,40 @@ function App() {
                   </button>
 
                   {isOpen && (
-                    <div className="category-dropdown" role="menu">
+                    <div
+                      className="category-dropdown"
+                      role="menu"
+                      style={{
+                        borderColor: hexToRgba(accent, 0.4),
+                        boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.1)} inset, 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 24px ${hexToRgba(accent, 0.15)}`,
+                      }}
+                    >
                       {categoryColumns(category).map((column, index) => (
                         <div className="category-dropdown-column" key={column.label ?? index}>
-                          {column.label && <div className="category-dropdown-label">{column.label}</div>}
-                          {column.tools.map((tool) => (
-                            <a
-                              key={tool.id}
-                              href={`#${category.id}/${tool.id}`}
-                              role="menuitem"
-                              className={
-                                isActiveCategory && tool.id === activeTool.id ? 'active' : undefined
-                              }
-                              onClick={() => setOpenCategoryId(null)}
-                            >
-                              <span aria-hidden="true">{tool.icon}</span> {tool.label}
-                            </a>
-                          ))}
+                          {column.label && (
+                            <div className="category-dropdown-label" style={{ color: accent }}>
+                              {column.label}
+                            </div>
+                          )}
+                          {column.tools.map((tool) => {
+                            const isActiveTool = isActiveCategory && tool.id === activeTool.id;
+                            return (
+                              <a
+                                key={tool.id}
+                                href={`#${category.id}/${tool.id}`}
+                                role="menuitem"
+                                className={isActiveTool ? 'active' : undefined}
+                                style={
+                                  isActiveTool
+                                    ? { background: hexToRgba(accent, 0.22), boxShadow: `0 4px 14px ${hexToRgba(accent, 0.35)}` }
+                                    : undefined
+                                }
+                                onClick={() => setOpenCategoryId(null)}
+                              >
+                                <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                              </a>
+                            );
+                          })}
                         </div>
                       ))}
                     </div>
@@ -396,6 +415,7 @@ function App() {
             }
 
             const isExpanded = mobileExpandedCategoryId === category.id;
+            const accent = getCategoryAccent(category.id);
             return (
               <div key={category.id}>
                 <button
@@ -403,6 +423,7 @@ function App() {
                   className={`mobile-menu-category${isActiveCategory ? ' active' : ''}`}
                   aria-expanded={isExpanded}
                   onClick={() => setMobileExpandedCategoryId(isExpanded ? null : category.id)}
+                  style={isActiveCategory ? { background: hexToRgba(accent, 0.28) } : undefined}
                 >
                   <span aria-hidden="true">{category.icon}</span> {category.label}
                   <span className={`category-nav-chevron${isExpanded ? ' open' : ''}`} aria-hidden="true">
@@ -414,17 +435,25 @@ function App() {
                   <div className="mobile-menu-tools">
                     {categoryColumns(category).map((column, index) => (
                       <div key={column.label ?? index}>
-                        {column.label && <div className="category-dropdown-label">{column.label}</div>}
-                        {column.tools.map((tool) => (
-                          <a
-                            key={tool.id}
-                            href={`#${category.id}/${tool.id}`}
-                            className={isActiveCategory && tool.id === activeTool.id ? 'active' : undefined}
-                            onClick={() => setMobileMenuOpen(false)}
-                          >
-                            <span aria-hidden="true">{tool.icon}</span> {tool.label}
-                          </a>
-                        ))}
+                        {column.label && (
+                          <div className="category-dropdown-label" style={{ color: accent }}>
+                            {column.label}
+                          </div>
+                        )}
+                        {column.tools.map((tool) => {
+                          const isActiveTool = isActiveCategory && tool.id === activeTool.id;
+                          return (
+                            <a
+                              key={tool.id}
+                              href={`#${category.id}/${tool.id}`}
+                              className={isActiveTool ? 'active' : undefined}
+                              style={isActiveTool ? { background: hexToRgba(accent, 0.28) } : undefined}
+                              onClick={() => setMobileMenuOpen(false)}
+                            >
+                              <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                            </a>
+                          );
+                        })}
                       </div>
                     ))}
                   </div>

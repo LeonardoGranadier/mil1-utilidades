@@ -1,27 +1,52 @@
 import { CATEGORIES } from '../../tools';
+import { hexToRgba } from '../../utils/categoryAccents';
 import { resolveToolRef, type SearchableTool } from '../../utils/toolSearch';
 import './InvestorOverview.css';
 
 // Lista à mão (não "todo tool da categoria menos este") — deixa explícito
 // quais ferramentas aparecem aqui, e em que ordem, em vez de depender da
-// ordem de registro em tools.ts continuar sendo a certa pra sempre.
-const OVERVIEW_TOOL_IDS = ['investidor/cotacao-b3', 'investidor/comparador-b3', 'investidor/ranking-b3'];
+// ordem de registro em tools.ts continuar sendo a certa pra sempre. Cor por
+// ferramenta (não por categoria — as 3 são "investidor") só pra dar
+// variedade visual ao grupo.
+const OVERVIEW_TOOLS: { id: string; accent: string }[] = [
+  { id: 'investidor/cotacao-b3', accent: '#60a5fa' },
+  { id: 'investidor/comparador-b3', accent: '#a78bfa' },
+  { id: 'investidor/ranking-b3', accent: '#fbbf24' },
+];
 
 /** Tela de entrada da categoria "Investidor" — mostra as ferramentas reais
  * como cards, em vez de cair direto numa delas (diferente do resto do
  * site, que sempre abre na primeira ferramenta da categoria, ADR-025).
  * Ela mesma é só mais uma "ferramenta" da categoria (a primeira, ver
- * tools.ts) — não exige nenhuma lógica nova em App.tsx. */
+ * tools.ts) — não exige nenhuma lógica nova em App.tsx.
+ *
+ * Visual "vidro escuro com brilho neon" (ADR-055), mesmo tratamento da
+ * PopularToolsSection (ADR-053) — esta tela vive na mesma zona cósmica
+ * escura da home (`.tool-spotlight`), então o mesmo desenho pensado pra
+ * fundo escuro se aplica sem adaptação. */
 export function InvestorOverview() {
-  const tools = OVERVIEW_TOOL_IDS.map((id) => resolveToolRef(CATEGORIES, id)).filter(
-    (ref): ref is SearchableTool => ref !== null,
-  );
+  const tools = OVERVIEW_TOOLS.map(({ id, accent }) => {
+    const ref = resolveToolRef(CATEGORIES, id);
+    return ref ? { ref, accent } : null;
+  }).filter((entry): entry is { ref: SearchableTool; accent: string } => entry !== null);
 
   return (
     <div className="investor-overview-grid">
-      {tools.map((ref) => (
-        <a key={ref.tool.id} className="investor-overview-card" href={`#${ref.categoryId}/${ref.tool.id}`}>
-          <span className="investor-overview-icon" aria-hidden="true">
+      {tools.map(({ ref, accent }) => (
+        <a
+          key={ref.tool.id}
+          className="investor-overview-card"
+          href={`#${ref.categoryId}/${ref.tool.id}`}
+          style={{
+            borderColor: hexToRgba(accent, 0.45),
+            boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
+          }}
+        >
+          <span
+            className="investor-overview-icon"
+            aria-hidden="true"
+            style={{ background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.5) }}
+          >
             {ref.tool.icon}
           </span>
           <span className="investor-overview-label">{ref.tool.label}</span>

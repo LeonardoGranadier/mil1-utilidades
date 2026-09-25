@@ -1,7 +1,6 @@
-/* Mesma ideia da PopularToolsSection (home, ADR-044) — grade de cards
- * claros sobre o fundo cósmico escuro, sem card próprio ao redor (essa
- * seção vive na mesma zona do .tool-spotlight, sem fundo claro por
- * baixo — cada card já é, ele mesmo, o elemento claro). */
+/* Vidro escuro com brilho neon (ADR-055), mesmo tratamento da
+ * PopularToolsSection (ADR-053) — esta tela vive na mesma zona cósmica
+ * escura da home (.tool-spotlight), sem card claro por baixo. */
 .investor-overview-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -12,30 +11,44 @@
 .investor-overview-card {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
   padding: 20px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text-h);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
   text-decoration: none;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
 }
 
 .investor-overview-card:hover,
 .investor-overview-card:focus-visible {
-  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateY(-2px);
 }
 
 .investor-overview-icon {
-  font-size: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid;
+  font-size: 22px;
 }
 
 .investor-overview-label {
   font-size: 15px;
   font-weight: 700;
+  color: #fff;
 }
 
 .investor-overview-subtitle {
-  color: var(--text);
+  color: #cbc2e0;
   font-size: 13px;
 }

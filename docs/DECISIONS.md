@@ -54,5 +54,6 @@
 - ADR-052 — Remover fundo de imagem (`@huggingface/transformers` + MODNet, ambos Apache-2.0), 100% client-side. Pesquisa de licença descartou a lib mais pronta do mercado (AGPLv3) e o modelo mais preciso (BRIA, comercial pago); trade-off aceito: só funciona bem em retrato/pessoa.
 - ADR-053 — Redesign da seção "Ferramentas populares": cards horizontais compactos (em vez de empilhados verticalmente) com selo de cor por categoria — resolve reclamação do usuário sobre cards grandes e visual sem graça no mobile.
 - ADR-054 — Redesign das linhas do Ranking do dia: cada linha vira um card separado (sombra, cantos arredondados), logo maior (32px→48px) e mais contraste nos preços/pills.
+- ADR-055 — Visual "vidro escuro" (ADR-053) estendido aos menus dropdown de categoria (desktop e mobile) e aos cards da Visão geral do Investidor; cor por categoria extraída pra `utils/categoryAccents.ts`, compartilhada entre os 3 lugares.
 
 Novas decisões duradouras devem receber ADR.

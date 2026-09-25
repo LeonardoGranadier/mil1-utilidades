@@ -1,4 +1,5 @@
 import { CATEGORIES } from '../tools';
+import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
 import './PopularToolsSection.css';
 
@@ -20,30 +21,6 @@ const POPULAR_TOOL_IDS = [
   'matematica-financas/porcentagem',
   'produtividade/pomodoro',
 ];
-
-// Cor de destaque por categoria (ADR-053) — não existe em nenhum outro lugar
-// do site (`tools.ts` não tem campo de cor), de propósito: é um detalhe só
-// desta vitrine, não uma mudança na estrutura de dados usada em todo o
-// catálogo. Usada como cor de brilho/borda dos cards "vidro escuro".
-const CATEGORY_ACCENTS: Record<string, string> = {
-  links: '#22d3ee',
-  imagens: '#f472b6',
-  pdf: '#fb923c',
-  'audio-video': '#38bdf8',
-  'dev-tools': '#a78bfa',
-  'matematica-financas': '#34d399',
-  produtividade: '#f87171',
-  utilitarios: '#fbbf24',
-  investidor: '#60a5fa',
-};
-const DEFAULT_ACCENT = '#8b5cf6';
-
-function hexToRgba(hex: string, alpha: number): string {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
 
 interface PopularToolsSectionProps {
   onNavigate?: () => void;
@@ -71,7 +48,7 @@ export function PopularToolsSection({ onNavigate }: PopularToolsSectionProps) {
       <h2>⭐ Ferramentas populares</h2>
       <div className="popular-tools-grid">
         {tools.map((ref) => {
-          const accent = CATEGORY_ACCENTS[ref.categoryId] ?? DEFAULT_ACCENT;
+          const accent = getCategoryAccent(ref.categoryId);
           return (
             <a
               key={`${ref.categoryId}/${ref.tool.id}`}

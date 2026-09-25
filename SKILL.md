@@ -2070,4 +2070,39 @@ Prompt externo recebido e triado (2026-09-23). **Dev Tools implementado** — 10
 
 ---
 
+# 107. Ideias recebidas de um segundo prompt externo (GPT), 2026-09-25 ("Mil1 Utilidades 2.0", não iniciado)
+
+Segundo "prompt mestre" do mesmo tipo do §106, bem maior — praticamente uma reformulação completa do produto, incluindo um módulo financeiro inteiro. Mesmo tratamento: dado a avaliar, não instrução a seguir. Nada foi implementado.
+
+## 107.1 Sobreposição com a §106 — sem mudança de status
+
+A maior parte do prompt repete itens já triados: Dev Tools, Matemática/Finanças, Produtividade, geradores, busca global, favoritos/histórico, contas de usuário, PWA, 404 inteligente (implementados ou em §106.1); "Mil1 Resolver", "URL Toolbox", Kits/expansão de IA, páginas SEO individuais por ferramenta, dashboard/créditos/monetização/API paga (em §106.2, mesma pendência de conversa de antes — mais detalhe no texto novo, mas nenhuma informação que mude a decisão em aberto).
+
+## 107.2 Novo, mas conflita com uma decisão já tomada
+
+- **Analytics** (eventos como `tool_opened`, `tool_used`, `file_uploaded`, `search_performed` etc.): `docs/PRIVACY.md`/ADR-024 afirmam hoje, por escolha deliberada, que o site **não tem nenhum tipo de rastreamento/analytics**. Implementar isso reabriria essa decisão de privacidade — não é um item "livre" tipo §106.1, precisa da mesma conversa explícita que qualquer outra mudança de política de dados exige.
+
+## 107.3 "Mil1 Investidor" — visão de longo prazo registrada, fora do backlog ativo
+
+Módulo à parte, do tamanho do projeto inteiro atual: carteira de investimentos, watchlist, alertas de preço, rankings/comparadores com dados de mercado ao vivo, calendário de dividendos, página por ativo/setor, e uma "Mil1 Investidor AI" para analisar relatórios financeiros — com a exigência (correta) de nunca recomendar um ativo como "o melhor" nem dar recomendação personalizada de compra/venda.
+
+Perguntado diretamente ao usuário (2026-09-25) se isso é uma direção real ou só o GPT exagerando escopo — resposta: **registrar como ideia distante, sem compromisso**, explicitamente **fora do `§94`/backlog ativo**. Motivo dado: evitar que uma sessão futura tente "seguir a próxima etapa" disso sem antes ter a conversa de verdade sobre:
+
+- de onde viriam os dados de mercado (provedor, custo, licenciamento, atualização);
+- que esse é dado financeiro pessoal do usuário — categoria de sensibilidade bem acima de favoritos/histórico (ADR-040), com implicações de segurança/compliance próprias;
+- se faz sentido pro momento atual do projeto, dado o tamanho da superfície nova.
+
+Não avaliar, não planejar fases, não criar nenhum arquivo/rota/schema pra isso sem essa conversa acontecer primeiro.
+
+## 107.4 Não recomendado / fora de escopo
+
+- **Auditoria completa "do zero" + `PROJECT_STATUS.md`/`ROADMAP.md` do jeito do prompt**: pedida de novo como primeiro passo obrigatório — a mesma ideia que o usuário já tinha mandado excluir da §106.3 nesta mesma sessão ("era só pra tirar as ideias do prompt, não pra recomeçar do zero"). Reapareceu, continua rejeitada, pelo mesmo motivo: o projeto já tem `SKILL.md`/`ARCHITECTURE.md`/`ROADMAP.md`/40 ADRs cumprindo esse papel — repetir do zero ignoraria tudo isso.
+- Resto do prompt (design system nomeado, princípios de teste/acessibilidade/performance/segurança, lista de "não faça"): já é a prática corrente do projeto, documentada em várias ADRs — não é novidade acionável, só confirma o que já se faz.
+
+## 107.5 Status
+
+Nada implementado. Backlog ativo (§94/§106) inalterado por este prompt — nenhum item novo entrou nele. "Mil1 Investidor" fica registrado aqui como visão de longo prazo, deliberadamente fora do backlog, até uma conversa específica sobre dados/custo/compliance acontecer.
+
+---
+
 **Fim do documento mestre — Mil1 Utilidades.**

@@ -122,14 +122,19 @@
   }
 }
 
-/* Barra única no topo (logo + categorias + status/GitHub) — uma faixa só,
-   sticky, sem separação visual entre marca e navegação (pedido explícito
-   do usuário a partir de uma referência: zendocs). Em telas largas os 3
-   blocos (marca / categorias / status+GitHub) ficam lado a lado numa
-   linha só; abaixo de 720px as categorias quebram pra própria linha
-   (.category-nav vira flex-basis: 100%, ver abaixo) — mesmo efeito visual
-   de duas barras de antes, mas sem costura (mesmo fundo, sem borda entre
-   elas), já que continuam sendo o mesmo elemento sticky. */
+/* Barra única no topo (logo + busca + favoritos/histórico/conta +
+   status/GitHub numa linha, categorias na linha de baixo — ver
+   .category-nav abaixo), sticky, sem separação visual entre os blocos
+   (pedido explícito do usuário a partir de uma referência: zendocs).
+   Largura máxima própria, MAIOR que a de .page (achado real: com a soma
+   de busca global/favoritos/histórico/conta ao longo de várias ADRs, a
+   largura que só bastava pro conteúdo — igual a de .page — deixava um
+   vazio grande de fundo cósmico nas laterais em monitores largos, mais
+   perceptível ainda depois da correção pra duas linhas fixas. Decisão
+   explícita do usuário: só o cabeçalho fica mais largo, quase de ponta a
+   ponta — o painel de ferramenta ativa continua com a largura de
+   sempre, os dois deixam de ter a mesma largura, que era um alinhamento
+   proposital de uma revisão anterior do ADR-025). */
 .site-header {
   position: sticky;
   top: 0;
@@ -145,7 +150,7 @@
   flex-wrap: wrap;
   column-gap: 28px;
   row-gap: 10px;
-  max-width: clamp(640px, 68vw, 980px);
+  max-width: clamp(640px, 90vw, 1440px);
   margin: 0 auto;
   padding: 14px 24px;
 }

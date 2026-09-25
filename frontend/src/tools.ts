@@ -82,6 +82,27 @@ const GeneratePersonForm = lazy(() =>
   import('./features/utils/GeneratePersonForm').then((module) => ({ default: module.GeneratePersonForm })),
 );
 
+// Mesmo motivo do GeneratePersonForm acima: `js-beautify` (HTML/CSS/JS),
+// `sql-formatter` e `marked` juntos somavam ~116KB gzip ao bundle
+// principal (medido antes/depois com build real, ADR-041) — pesado
+// demais pra pagar em toda visita por causa de 5 ferramentas de nicho
+// entre quase 80 no catálogo. Carregados sob demanda.
+const HtmlFormatterForm = lazy(() =>
+  import('./features/devtools/HtmlFormatterForm').then((module) => ({ default: module.HtmlFormatterForm })),
+);
+const CssFormatterForm = lazy(() =>
+  import('./features/devtools/CssFormatterForm').then((module) => ({ default: module.CssFormatterForm })),
+);
+const JsFormatterForm = lazy(() =>
+  import('./features/devtools/JsFormatterForm').then((module) => ({ default: module.JsFormatterForm })),
+);
+const SqlFormatterForm = lazy(() =>
+  import('./features/devtools/SqlFormatterForm').then((module) => ({ default: module.SqlFormatterForm })),
+);
+const MarkdownToHtmlForm = lazy(() =>
+  import('./features/devtools/MarkdownToHtmlForm').then((module) => ({ default: module.MarkdownToHtmlForm })),
+);
+
 export type Tool = {
   id: string;
   label: string;
@@ -385,6 +406,10 @@ export const CATEGORIES: Category[] = [
       { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'base64', 'url-encode', 'jwt-decoder'] },
       { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
       { label: 'Texto e tempo', toolIds: ['regex-tester', 'timestamp-converter', 'color-converter'] },
+      {
+        label: 'Formatadores',
+        toolIds: ['html-formatter', 'css-formatter', 'js-formatter', 'sql-formatter', 'markdown-to-html'],
+      },
     ],
     tools: [
       {
@@ -456,6 +481,41 @@ export const CATEGORIES: Category[] = [
         icon: '🎨',
         subtitle: 'Converta uma cor entre HEX, RGB e HSL.',
         Component: ColorConverterForm,
+      },
+      {
+        id: 'html-formatter',
+        label: 'Formatador de HTML',
+        icon: '📐',
+        subtitle: 'Indente e organize um trecho de HTML.',
+        Component: HtmlFormatterForm,
+      },
+      {
+        id: 'css-formatter',
+        label: 'Formatador de CSS',
+        icon: '📐',
+        subtitle: 'Indente e organize um trecho de CSS.',
+        Component: CssFormatterForm,
+      },
+      {
+        id: 'js-formatter',
+        label: 'Formatador de JavaScript',
+        icon: '📐',
+        subtitle: 'Indente e organize um trecho de JavaScript.',
+        Component: JsFormatterForm,
+      },
+      {
+        id: 'sql-formatter',
+        label: 'Formatador de SQL',
+        icon: '📐',
+        subtitle: 'Indente e organize uma consulta SQL.',
+        Component: SqlFormatterForm,
+      },
+      {
+        id: 'markdown-to-html',
+        label: 'Markdown → HTML',
+        icon: '📝',
+        subtitle: 'Converta texto em Markdown para HTML.',
+        Component: MarkdownToHtmlForm,
       },
     ],
   },

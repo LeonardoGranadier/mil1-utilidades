@@ -2082,7 +2082,7 @@ A maior parte do prompt repete itens já triados: Dev Tools, Matemática/Finanç
 
 A primeira passada agrupou por tema e comprimiu demais — estes itens concretos ficaram de fora, mesmo cabendo no molde do §106.1 (client-side, sem decisão de negócio):
 
-- **Formatadores de Dev Tools que o próprio §106.1 já descrevia mas o ADR-034 nunca implementou**: HTML formatter, CSS formatter, JS formatter, SQL formatter, Markdown↔HTML. Gap entre "descrito" e "implementado", não uma ideia nova de fato.
+- ~~**Formatadores de Dev Tools que o próprio §106.1 já descrevia mas o ADR-034 nunca implementou**: HTML formatter, CSS formatter, JS formatter, SQL formatter, Markdown↔HTML.~~ **Implementado (ADR-041, 2026-09-25)** — só Markdown→HTML (não a direção inversa, HTML→Markdown, deixada de fora por simplicidade de escopo).
 - **Calculadora científica** (Matemática) — não existe hoje.
 - **Calendário** (widget de Produtividade) — não existe hoje.
 - **Botão de compartilhar padronizado** nos painéis de resultado das ferramentas — hoje só copiar/baixar existe em algumas, sem padrão único.
@@ -2119,7 +2119,7 @@ Não avaliar, não planejar fases, não criar nenhum arquivo/rota/schema pra iss
 
 ## 107.7 Status
 
-Nada implementado ainda. Triagem revisada em 2026-09-25 depois que o usuário perguntou diretamente "conseguiu pegar todas as ideias do prompt" — a resposta honesta foi não, a primeira passada por tema tinha deixado passar itens concretos (§107.2/§107.3, adicionados nesta revisão). Backlog ativo (§94/§106) ganha os itens de §107.2 como próximos candidatos óbvios (mesmo molde client-side já validado); §107.3 precisa de uma investigação técnica rápida antes de virar backlog de verdade; "Mil1 Investidor" fica registrado como visão de longo prazo, deliberadamente fora do backlog, até uma conversa específica sobre dados/custo/compliance acontecer.
+Triagem revisada em 2026-09-25 depois que o usuário perguntou diretamente "conseguiu pegar todas as ideias do prompt" — a resposta honesta foi não, a primeira passada por tema tinha deixado passar itens concretos (§107.2/§107.3, adicionados nesta revisão). **Formatadores de Dev Tools implementados** (ADR-041: HTML/CSS/JS/SQL + Markdown→HTML, com dependência nova pela primeira vez desde o ADR-031 nessa área — lazy-loaded depois de medir ~116KB gzip de impacto no bundle principal). Restam de §107.2: calculadora científica, calendário, botão de compartilhar padronizado, home page com "populares" curado à mão. §107.3 (remover fundo de imagem, PDF → Word) continua precisando de investigação técnica antes de virar backlog de verdade; "Mil1 Investidor" fica registrado como visão de longo prazo, deliberadamente fora do backlog, até uma conversa específica sobre dados/custo/compliance acontecer.
 
 ---
 

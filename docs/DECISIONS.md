@@ -40,5 +40,6 @@
 - ADR-038 — Busca global de ferramentas (substring, acento-insensível), no cabeçalho e no menu lateral.
 - ADR-039 — Favoritos e histórico local (localStorage, sem conta) — estrela no título + painéis no cabeçalho.
 - ADR-040 — Login opcional com Google, só para sincronizar favoritos/histórico entre aparelhos (JWT em cookie httpOnly, migração automática do localStorage, exclusão de conta).
+- ADR-041 — 5 formatadores em "Dev Tools" (HTML/CSS/JS/SQL + Markdown → HTML), primeira vez desde o ADR-031 com dependência nova nessa área do site; lazy-loaded (achado real: ~116KB gzip no bundle principal sem isso).
 
 Novas decisões duradouras devem receber ADR.

@@ -23,17 +23,17 @@ const POPULAR_TOOL_IDS = [
 // campo de cor), de propósito: é um detalhe só desta vitrine, não uma
 // mudança na estrutura de dados usada em todo o catálogo.
 const CATEGORY_ACCENTS: Record<string, { bg: string; fg: string }> = {
-  links: { bg: 'rgba(45, 212, 191, 0.16)', fg: '#0f766e' },
-  imagens: { bg: 'rgba(244, 114, 182, 0.16)', fg: '#be185d' },
-  pdf: { bg: 'rgba(251, 146, 60, 0.16)', fg: '#c2410c' },
-  'audio-video': { bg: 'rgba(56, 189, 248, 0.16)', fg: '#0369a1' },
-  'dev-tools': { bg: 'rgba(167, 139, 250, 0.16)', fg: '#6d28d9' },
-  'matematica-financas': { bg: 'rgba(52, 211, 153, 0.16)', fg: '#047857' },
-  produtividade: { bg: 'rgba(248, 113, 113, 0.16)', fg: '#b91c1c' },
-  utilitarios: { bg: 'rgba(251, 191, 36, 0.16)', fg: '#b45309' },
-  investidor: { bg: 'rgba(96, 165, 250, 0.16)', fg: '#1d4ed8' },
+  links: { bg: 'rgba(45, 212, 191, 0.28)', fg: '#0f766e' },
+  imagens: { bg: 'rgba(244, 114, 182, 0.28)', fg: '#be185d' },
+  pdf: { bg: 'rgba(251, 146, 60, 0.28)', fg: '#c2410c' },
+  'audio-video': { bg: 'rgba(56, 189, 248, 0.28)', fg: '#0369a1' },
+  'dev-tools': { bg: 'rgba(167, 139, 250, 0.28)', fg: '#6d28d9' },
+  'matematica-financas': { bg: 'rgba(52, 211, 153, 0.28)', fg: '#047857' },
+  produtividade: { bg: 'rgba(248, 113, 113, 0.28)', fg: '#b91c1c' },
+  utilitarios: { bg: 'rgba(251, 191, 36, 0.28)', fg: '#b45309' },
+  investidor: { bg: 'rgba(96, 165, 250, 0.28)', fg: '#1d4ed8' },
 };
-const DEFAULT_ACCENT = { bg: 'rgba(109, 40, 217, 0.14)', fg: 'var(--accent)' };
+const DEFAULT_ACCENT = { bg: 'rgba(109, 40, 217, 0.22)', fg: 'var(--accent)' };
 
 interface PopularToolsSectionProps {
   onNavigate?: () => void;
@@ -59,8 +59,15 @@ export function PopularToolsSection({ onNavigate }: PopularToolsSectionProps) {
               className="popular-tool-card"
               href={`#${ref.categoryId}/${ref.tool.id}`}
               onClick={onNavigate}
+              // Duas camadas: o tom translúcido da categoria por cima de uma
+              // base opaca (`var(--surface)`, na própria CSS) — sem a base,
+              // o `rgba()` mistura com o fundo escuro por trás do card (a
+              // seção "populares" vive na zona cósmica escura da home) em
+              // vez de ficar num pastel claro. Achado só percebido numa
+              // captura de tela real, mesma classe de erro do ADR-042.
+              style={{ backgroundImage: `linear-gradient(${accent.bg}, ${accent.bg})` }}
             >
-              <span className="popular-tool-icon" aria-hidden="true" style={{ background: accent.bg }}>
+              <span className="popular-tool-icon" aria-hidden="true">
                 {ref.tool.icon}
               </span>
               <span className="popular-tool-text">

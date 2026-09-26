@@ -55,5 +55,6 @@
 - ADR-053 — Redesign da seção "Ferramentas populares": cards horizontais compactos (em vez de empilhados verticalmente) com selo de cor por categoria — resolve reclamação do usuário sobre cards grandes e visual sem graça no mobile.
 - ADR-054 — Redesign das linhas do Ranking do dia: cada linha vira um card separado (sombra, cantos arredondados), logo maior (32px→48px) e mais contraste nos preços/pills.
 - ADR-055 — Visual "vidro escuro" (ADR-053) estendido aos menus dropdown de categoria (desktop e mobile) e aos cards da Visão geral do Investidor; cor por categoria extraída pra `utils/categoryAccents.ts`, compartilhada entre os 3 lugares.
+- ADR-056 — Visual "janela de terminal" (fundo escuro opaco + barra de título falsa) nas caixas de resultado das 19 ferramentas de Dev Tools, via CSS compartilhado (`devtools-shared.css`) — nenhuma mudança de JSX.
 
 Novas decisões duradouras devem receber ADR.

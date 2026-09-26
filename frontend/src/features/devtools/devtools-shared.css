@@ -54,8 +54,61 @@
   color: #c0392b;
 }
 
+/* "Janela de terminal" pro resultado (ADR-056) — trade opaco, não translúcido
+ * (diferente do vidro da home/menus, ADR-053/055): não compete com nada por
+ * trás, então funciona dentro do card claro de cada ferramenta sem repetir
+ * o erro de contraste do ADR-042/053. Barra de título falsa (3 "botões",
+ * como uma janela de terminal de verdade) via ::before, sem precisar mudar
+ * o JSX de nenhuma das 19 ferramentas que usam `.result`. */
 .devtools-form .result {
+  position: relative;
   margin-top: 16px;
+  padding: 34px 16px 16px;
+  border-radius: 10px;
+  background: #1a1b26;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  color: #d4d4e0;
+}
+
+.devtools-form .result::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 34px;
+  border-radius: 10px 10px 0 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: rgba(255, 255, 255, 0.03);
+  background-image: radial-gradient(circle 5px at 18px 17px, #ff5f56 100%, transparent 0),
+    radial-gradient(circle 5px at 36px 17px, #ffbd2e 100%, transparent 0),
+    radial-gradient(circle 5px at 54px 17px, #27c93f 100%, transparent 0);
+  background-repeat: no-repeat;
+}
+
+.devtools-form .result textarea {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: #d4d4e0;
+}
+
+.devtools-form .result p {
+  margin: 0 0 8px;
+  color: #d4d4e0;
+}
+
+.devtools-form .result p:last-child {
+  margin-bottom: 0;
+}
+
+.devtools-form .result strong {
+  color: #fff;
+}
+
+.devtools-form .result label {
+  color: #9a9ab0;
 }
 
 .devtools-form .hint {
@@ -78,12 +131,21 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.devtools-form .result table th,
+.devtools-form .result table td {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.devtools-form .result table th {
+  color: #9a9ab0;
+}
+
 .devtools-form .swatch {
   display: inline-block;
   width: 32px;
   height: 32px;
   border-radius: 6px;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   vertical-align: middle;
   margin-right: 8px;
 }
@@ -92,7 +154,6 @@
   margin: 0;
   padding: 10px 0;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.03);
   font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   font-size: 13px;
   overflow-x: auto;
@@ -107,16 +168,16 @@
 .devtools-form .diff-marker {
   display: inline-block;
   width: 16px;
-  color: var(--text);
+  color: #6b6b85;
   user-select: none;
 }
 
 .devtools-form .diff-line-added {
-  background: rgba(26, 156, 86, 0.12);
-  color: #1a9c56;
+  background: rgba(39, 201, 63, 0.14);
+  color: #5fe085;
 }
 
 .devtools-form .diff-line-removed {
-  background: rgba(192, 57, 43, 0.12);
-  color: #c0392b;
+  background: rgba(255, 95, 86, 0.14);
+  color: #ff8781;
 }

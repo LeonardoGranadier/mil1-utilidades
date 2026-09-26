@@ -1,5 +1,7 @@
 .color-palette-form {
   text-align: left;
+  --file-drop-accent: rgba(244, 114, 182, 0.6);
+  --file-drop-tint: rgba(244, 114, 182, 0.08);
 }
 
 .color-palette-form .error {

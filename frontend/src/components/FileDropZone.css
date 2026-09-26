@@ -1,3 +1,8 @@
+/* Cor de destaque na borda vem de `--file-drop-accent`/`--file-drop-tint`,
+ * definidas por cada ferramenta na cor da própria categoria (ADR-060) — o
+ * mesmo componente é reaproveitado por ~32 ferramentas de 3 categorias
+ * diferentes, então a cor não pode ser fixa aqui. Cai pro roxo genérico
+ * (`var(--border)`/`var(--accent)`) se a ferramenta não definir a variável. */
 .file-drop-zone {
   position: relative;
   display: flex;
@@ -6,7 +11,7 @@
   justify-content: center;
   gap: 12px;
   padding: 72px 24px;
-  border: 2px dashed var(--border);
+  border: 2px dashed var(--file-drop-accent, var(--border));
   border-radius: 16px;
   text-align: center;
   transition:
@@ -21,8 +26,8 @@
 }
 
 .file-drop-zone.dragging {
-  border-color: var(--accent);
-  background: rgba(109, 40, 217, 0.06);
+  border-color: var(--file-drop-accent, var(--accent));
+  background: var(--file-drop-tint, rgba(109, 40, 217, 0.06));
 }
 
 .file-drop-zone.disabled {

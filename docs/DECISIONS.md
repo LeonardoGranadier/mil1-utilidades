@@ -60,5 +60,6 @@
 - ADR-058 — Mesmo destaque estendido a Imagens/PDF/Áudio-Vídeo (31 arquivos CSS, sem compartilhamento — editados um por um via script). Falta só Utilitários pra cobrir 100% do catálogo.
 - ADR-059 — Mesmo destaque estendido a Utilitários (17 arquivos), fechando a cobertura em 100% do catálogo (~90 ferramentas).
 - ADR-060 — Destaque de cor por categoria também na área de upload (`FileDropZone`, componente compartilhado por 32 ferramentas de Imagens/PDF/Áudio-Vídeo) via variáveis CSS (`--file-drop-accent`/`--file-drop-tint`), sem mudar nenhum `.tsx`.
+- ADR-061 — Reforço do destaque do ADR-060 (usuário achou fraco): fundo colorido permanente (não só ao arrastar), brilho e selo circular atrás do ícone.
 
 Novas decisões duradouras devem receber ADR.

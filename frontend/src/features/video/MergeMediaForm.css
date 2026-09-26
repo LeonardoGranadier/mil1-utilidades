@@ -1,7 +1,8 @@
 .merge-media-form {
   text-align: left;
   --file-drop-accent: rgba(56, 189, 248, 0.6);
-  --file-drop-tint: rgba(56, 189, 248, 0.08);
+  --file-drop-tint: rgba(56, 189, 248, 0.1);
+  --file-drop-tint-strong: rgba(56, 189, 248, 0.2);
 }
 
 .merge-media-form .file-list {

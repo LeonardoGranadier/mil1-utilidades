@@ -1,8 +1,11 @@
-/* Cor de destaque na borda vem de `--file-drop-accent`/`--file-drop-tint`,
- * definidas por cada ferramenta na cor da própria categoria (ADR-060) — o
- * mesmo componente é reaproveitado por ~32 ferramentas de 3 categorias
- * diferentes, então a cor não pode ser fixa aqui. Cai pro roxo genérico
- * (`var(--border)`/`var(--accent)`) se a ferramenta não definir a variável. */
+/* Cor de destaque vem de `--file-drop-accent`/`--file-drop-tint`/
+ * `--file-drop-tint-strong`, definidas por cada ferramenta na cor da
+ * própria categoria (ADR-060/061) — o mesmo componente é reaproveitado por
+ * ~32 ferramentas de 3 categorias diferentes, então a cor não pode ser
+ * fixa aqui. Cai pro roxo genérico (`var(--border)`/`var(--accent)`) se a
+ * ferramenta não definir a variável. Fundo/brilho sempre visíveis (não só
+ * ao arrastar um arquivo) — versão anterior só mudava a cor da borda
+ * tracejada, destaque fraco demais pra perceber à primeira vista. */
 .file-drop-zone {
   position: relative;
   display: flex;
@@ -13,10 +16,13 @@
   padding: 72px 24px;
   border: 2px dashed var(--file-drop-accent, var(--border));
   border-radius: 16px;
+  background: var(--file-drop-tint, transparent);
+  box-shadow: 0 4px 16px var(--file-drop-tint, transparent);
   text-align: center;
   transition:
     border-color 0.15s ease,
-    background-color 0.15s ease;
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 @media (max-width: 640px) {
@@ -27,7 +33,7 @@
 
 .file-drop-zone.dragging {
   border-color: var(--file-drop-accent, var(--accent));
-  background: var(--file-drop-tint, rgba(109, 40, 217, 0.06));
+  background: var(--file-drop-tint-strong, rgba(109, 40, 217, 0.06));
 }
 
 .file-drop-zone.disabled {
@@ -35,7 +41,15 @@
 }
 
 .file-drop-zone-icon {
-  font-size: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--file-drop-tint-strong, rgba(109, 40, 217, 0.1));
+  font-size: 32px;
   line-height: 1;
 }
 

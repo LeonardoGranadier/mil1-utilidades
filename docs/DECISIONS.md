@@ -57,5 +57,6 @@
 - ADR-055 — Visual "vidro escuro" (ADR-053) estendido aos menus dropdown de categoria (desktop e mobile) e aos cards da Visão geral do Investidor; cor por categoria extraída pra `utils/categoryAccents.ts`, compartilhada entre os 3 lugares.
 - ADR-056 — Visual "janela de terminal" (fundo escuro opaco + barra de título falsa) nas caixas de resultado das 19 ferramentas de Dev Tools, via CSS compartilhado (`devtools-shared.css`) — nenhuma mudança de JSX.
 - ADR-057 — Destaque (borda + brilho) na cor da categoria nas caixas de resultado de Matemática e Finanças, Produtividade e Dev Tools — mesma paleta de `utils/categoryAccents.ts`. Utilitários/Imagens/PDF/Áudio-Vídeo ficam pendentes (sem CSS compartilhado, exige trabalho arquivo por arquivo).
+- ADR-058 — Mesmo destaque estendido a Imagens/PDF/Áudio-Vídeo (31 arquivos CSS, sem compartilhamento — editados um por um via script). Falta só Utilitários pra cobrir 100% do catálogo.
 
 Novas decisões duradouras devem receber ADR.

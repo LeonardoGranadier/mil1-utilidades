@@ -12,6 +12,11 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  box-shadow: 0 4px 16px rgba(244, 114, 182, 0.18);
 }
 
 .color-palette-form .swatch {

@@ -9,4 +9,9 @@
 
 .pdf-watermark-form .result {
   margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  box-shadow: 0 4px 16px rgba(251, 146, 60, 0.18);
 }

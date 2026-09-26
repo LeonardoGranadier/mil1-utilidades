@@ -33,6 +33,11 @@
 
 .convert-video-form .result {
   margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
 }
 
 .convert-video-form .result video {

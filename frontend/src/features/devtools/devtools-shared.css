@@ -60,14 +60,17 @@
  * o erro de contraste do ADR-042/053. Barra de título falsa (3 "botões",
  * como uma janela de terminal de verdade) via ::before, sem precisar mudar
  * o JSX de nenhuma das 19 ferramentas que usam `.result`. */
+/* Borda/brilho na cor da categoria (ADR-057, Dev Tools é #a78bfa — mesma
+   paleta de utils/categoryAccents.ts) — mesmo raciocínio do "destaque por
+   categoria" aplicado às demais categorias com resultado em zona clara. */
 .devtools-form .result {
   position: relative;
   margin-top: 16px;
   padding: 34px 16px 16px;
   border-radius: 10px;
   background: #1a1b26;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 20px rgba(167, 139, 250, 0.12);
   color: #d4d4e0;
 }
 

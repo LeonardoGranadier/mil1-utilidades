@@ -45,11 +45,17 @@
   color: #c0392b;
 }
 
+/* Destaque na cor da categoria (ADR-057, mesma paleta de
+   utils/categoryAccents.ts — Matemática e Finanças é #34d399) — borda e
+   brilho, não fundo translúcido: funciona dentro do card claro da
+   ferramenta sem repetir o erro de contraste do ADR-042/053. */
 .mathfinance-form .result {
   margin-top: 16px;
   padding: 12px 16px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.04);
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  box-shadow: 0 4px 16px rgba(52, 211, 153, 0.18);
 }
 
 .mathfinance-form .result p {
@@ -57,7 +63,7 @@
 }
 
 .mathfinance-form .result strong {
-  color: var(--accent, inherit);
+  color: #047857;
 }
 
 .mathfinance-form .hint {

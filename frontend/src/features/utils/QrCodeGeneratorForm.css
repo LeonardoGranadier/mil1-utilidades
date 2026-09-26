@@ -10,6 +10,11 @@
 .qrcode-generator-form .result {
   margin-top: 16px;
   text-align: center;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
 }
 
 .qrcode-generator-form .result img {

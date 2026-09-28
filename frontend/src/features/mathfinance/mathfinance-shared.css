@@ -4,6 +4,8 @@
 
 .mathfinance-form {
   text-align: left;
+  --tool-accent: rgba(52, 211, 153, 0.55);
+  --tool-glow: rgba(52, 211, 153, 0.3);
 }
 
 .mathfinance-form input[type='text'],

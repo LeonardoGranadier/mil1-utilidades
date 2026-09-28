@@ -621,15 +621,24 @@
   text-align: center;
 }
 
+/* Borda/brilho na cor da categoria vêm de `--tool-accent`/`--tool-glow`,
+ * definidas por cada ferramenta (ou pelo CSS compartilhado de Dev Tools/
+ * Matemática/Produtividade) na própria classe raiz — ADR-062. Esta regra
+ * é genérica (bate com QUALQUER <section> dentro de `.tool-spotlight`,
+ * ou seja, toda ferramenta do site, ~90 ao todo), não pode fixar uma cor
+ * só; cai pro cinza neutro de sempre se a ferramenta não definir. */
 .tool-spotlight > section {
   position: relative;
   max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
   background: var(--surface);
+  border: 2px solid var(--tool-accent, var(--border));
   border-radius: 20px;
   padding: 56px 64px;
   text-align: left;
-  box-shadow: 0 16px 40px rgba(9, 4, 20, 0.22);
+  box-shadow:
+    0 16px 40px rgba(9, 4, 20, 0.22),
+    0 0 48px var(--tool-glow, transparent);
 }
 
 @media (max-width: 640px) {

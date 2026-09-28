@@ -6,6 +6,8 @@
 
 .devtools-form {
   text-align: left;
+  --tool-accent: rgba(167, 139, 250, 0.55);
+  --tool-glow: rgba(167, 139, 250, 0.3);
 }
 
 .devtools-form textarea,

@@ -3,6 +3,8 @@
   --file-drop-accent: rgba(244, 114, 182, 0.6);
   --file-drop-tint: rgba(244, 114, 182, 0.1);
   --file-drop-tint-strong: rgba(244, 114, 182, 0.2);
+  --tool-accent: rgba(244, 114, 182, 0.55);
+  --tool-glow: rgba(244, 114, 182, 0.3);
 }
 
 .ocr-form form {

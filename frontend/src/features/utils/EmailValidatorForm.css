@@ -1,5 +1,7 @@
 .email-validator-form {
   text-align: left;
+  --tool-accent: rgba(251, 191, 36, 0.55);
+  --tool-glow: rgba(251, 191, 36, 0.3);
 }
 
 .email-validator-form .result {

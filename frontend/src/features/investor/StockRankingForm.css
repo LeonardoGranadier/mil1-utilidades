@@ -1,5 +1,7 @@
 .stock-ranking-form {
   text-align: left;
+  --tool-accent: rgba(96, 165, 250, 0.55);
+  --tool-glow: rgba(96, 165, 250, 0.3);
 }
 
 .stock-ranking-form .error {

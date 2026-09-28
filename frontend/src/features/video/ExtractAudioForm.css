@@ -3,6 +3,8 @@
   --file-drop-accent: rgba(56, 189, 248, 0.6);
   --file-drop-tint: rgba(56, 189, 248, 0.1);
   --file-drop-tint-strong: rgba(56, 189, 248, 0.2);
+  --tool-accent: rgba(56, 189, 248, 0.55);
+  --tool-glow: rgba(56, 189, 248, 0.3);
 }
 
 .extract-audio-form form {

@@ -1,4 +1,4 @@
-import { useLanguage } from '../context/languageContextCore';
+import { useLanguage } from '../context/useLanguage';
 import './FavoriteToggleButton.css';
 
 interface FavoriteToggleButtonProps {

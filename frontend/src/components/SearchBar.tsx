@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../context/languageContextCore';
+import { useLanguage } from '../context/useLanguage';
 import { CATEGORIES } from '../tools';
 import { translateCategoryLabel } from '../utils/i18n';
 import { navigate, toolPath } from '../utils/routes';

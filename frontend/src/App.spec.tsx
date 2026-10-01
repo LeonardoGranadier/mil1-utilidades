@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
-import { LanguageProvider } from './context/LanguageContext';
+import { LanguageProvider } from './context/LanguageProvider';
 import { getHealth } from './services/health';
 import * as authService from './services/auth';
 import * as syncService from './services/sync';

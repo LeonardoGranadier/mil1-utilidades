@@ -1,4 +1,4 @@
-import { useLanguage } from '../context/languageContextCore';
+import { useLanguage } from '../context/useLanguage';
 import { PopularToolsSection } from './PopularToolsSection';
 import { SearchBar } from './SearchBar';
 import './NotFoundView.css';

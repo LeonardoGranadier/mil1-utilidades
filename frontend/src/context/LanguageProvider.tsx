@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { getLanguage, setLanguage as persistLanguage, TRANSLATIONS, type Language } from '../utils/i18n';
-import { LanguageContext, type LanguageContextValue } from './languageContextCore';
+import { LanguageContext, type LanguageContextValue } from './useLanguage';
 
 /** Provedor único de idioma (ADR-067) — antes (`hooks/useLanguage.ts`,
  * ADR-064) cada chamada do hook tinha seu próprio `useState` local, o que

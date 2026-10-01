@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useLanguage } from '../context/languageContextCore';
+import { useLanguage } from '../context/useLanguage';
 import type { AuthUser } from '../services/auth';
 import './AccountMenu.css';
 

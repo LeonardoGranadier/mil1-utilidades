@@ -9,7 +9,7 @@ import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
 import { ToolLink } from './components/ToolLink';
-import { useLanguage } from './context/languageContextCore';
+import { useLanguage } from './context/useLanguage';
 import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
 import { useHistory } from './hooks/useHistory';

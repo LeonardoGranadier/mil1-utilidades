@@ -1,4 +1,4 @@
-import { useLanguage } from '../context/languageContextCore';
+import { useLanguage } from '../context/useLanguage';
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { translateCategoryLabel } from '../utils/i18n';

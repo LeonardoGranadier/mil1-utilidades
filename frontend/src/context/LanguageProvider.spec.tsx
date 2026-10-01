@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
-import { LanguageProvider } from './LanguageContext';
-import { useLanguage } from './languageContextCore';
+import { LanguageProvider } from './LanguageProvider';
+import { useLanguage } from './useLanguage';
 
-describe('LanguageContext', () => {
+describe('LanguageProvider/useLanguage', () => {
   beforeEach(() => {
     localStorage.clear();
   });

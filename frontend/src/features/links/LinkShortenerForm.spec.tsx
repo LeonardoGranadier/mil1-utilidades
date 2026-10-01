@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { createShortLink } from '../../services/links';
 import { LinkShortenerForm } from './LinkShortenerForm';
 
@@ -13,6 +14,7 @@ const createShortLinkMock = vi.mocked(createShortLink);
 describe('LinkShortenerForm', () => {
   afterEach(() => {
     createShortLinkMock.mockReset();
+    localStorage.clear();
   });
 
   it('creates a short link and shows the result', async () => {
@@ -60,5 +62,28 @@ describe('LinkShortenerForm', () => {
 
     resolveRequest!({ code: 'abc1234', originalUrl: 'https://example.com', createdAt: new Date().toISOString() });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Encurtar' })).not.toBeDisabled());
+  });
+
+  it('shows English text when the language is "en" (ADR-068)', async () => {
+    createShortLinkMock.mockResolvedValue({
+      code: 'abc1234',
+      originalUrl: 'https://example.com',
+      createdAt: new Date().toISOString(),
+    });
+    localStorage.setItem('mil1:language', 'en');
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <LinkShortenerForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Link shortener' })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('https://example.com/a-very-long-page-url')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('URL to shorten'), 'https://example.com');
+    await user.click(screen.getByRole('button', { name: 'Shorten' }));
+
+    expect(await screen.findByRole('link')).toHaveTextContent('/links/abc1234');
   });
 });

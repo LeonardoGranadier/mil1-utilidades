@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { LanguageProvider } from './context/LanguageContext.tsx'
+import { LanguageProvider } from './context/LanguageProvider.tsx'
 import './index.css'
 import App from './App.tsx'
 

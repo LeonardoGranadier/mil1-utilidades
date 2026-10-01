@@ -53,6 +53,7 @@ export interface Translations {
   popularTools: {
     title: string;
   };
+  loading: string;
 }
 
 /** Preparação de infraestrutura de i18n (ADR-064) — traduz só o "chrome"
@@ -125,6 +126,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     popularTools: {
       title: '⭐ Ferramentas populares',
     },
+    loading: 'Carregando…',
   },
   en: {
     categories: {
@@ -187,6 +189,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     popularTools: {
       title: '⭐ Popular tools',
     },
+    loading: 'Loading…',
   },
 };
 

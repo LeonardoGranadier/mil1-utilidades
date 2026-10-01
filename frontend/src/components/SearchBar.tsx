@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/languageContextCore';
 import { CATEGORIES } from '../tools';
-import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { translateCategoryLabel } from '../utils/i18n';
 import { navigate, toolPath } from '../utils/routes';
 import { buildSearchIndex, searchTools, type SearchResult } from '../utils/toolSearch';
+import { translateToolLabel } from '../utils/toolTranslations';
 import { ToolLink } from './ToolLink';
 import './SearchBar.css';
 
@@ -14,21 +16,21 @@ const SEARCH_INDEX = buildSearchIndex(CATEGORIES);
 interface SearchBarProps {
   id: string;
   onNavigate?: () => void;
-  language?: Language;
 }
 
 /** Busca global de ferramentas — usada tanto no cabeçalho (telas largas)
  * quanto dentro do menu lateral (telas estreitas, ver App.tsx). Navega via
  * `navigate()`/`ToolLink` (ADR-065), mesmo mecanismo de qualquer link
  * interno do site. */
-export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
-  const t = TRANSLATIONS[language].search;
+export function SearchBar({ id, onNavigate }: SearchBarProps) {
+  const { language, t: translations } = useLanguage();
+  const t = translations.search;
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const results = query.trim() ? searchTools(SEARCH_INDEX, query) : [];
+  const results = query.trim() ? searchTools(SEARCH_INDEX, query, language) : [];
 
   function handleQueryChange(value: string) {
     setQuery(value);
@@ -114,7 +116,7 @@ export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
                 >
                   <span aria-hidden="true">{result.tool.icon}</span>
                   <span className="global-search-result-text">
-                    <strong>{result.tool.label}</strong>
+                    <strong>{translateToolLabel(language, result.categoryId, result.tool.id, result.tool.label)}</strong>
                     <small>{translateCategoryLabel(language, result.categoryId, result.categoryLabel)}</small>
                   </span>
                 </ToolLink>

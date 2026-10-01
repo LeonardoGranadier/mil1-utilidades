@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/languageContextCore';
 import { CATEGORIES } from '../tools';
-import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { translateCategoryLabel } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
+import { translateToolLabel } from '../utils/toolTranslations';
 import { ToolLink } from './ToolLink';
 import './HeaderPanels.css';
 
@@ -10,15 +12,15 @@ interface FavoritesPanelProps {
   favorites: string[];
   onToggle: (id: string) => void;
   onNavigate?: () => void;
-  language?: Language;
 }
 
 /** Painel do cabeçalho (ícone ⭐) com a lista de ferramentas favoritadas —
  * o estado em si (`favorites`) vive no `App.tsx` (`useFavorites`), esse
  * componente só exibe e navega. Mesmo padrão de abrir/fechar do
  * `SearchBar` (clique fora, Esc). */
-export function FavoritesPanel({ favorites, onToggle, onNavigate, language = 'pt' }: FavoritesPanelProps) {
-  const t = TRANSLATIONS[language].favoritesPanel;
+export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPanelProps) {
+  const { language, t: translations } = useLanguage();
+  const t = translations.favoritesPanel;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -71,31 +73,34 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate, language = 'pt
             <p className="header-panel-empty">{t.empty}</p>
           ) : (
             <ul>
-              {resolved.map((ref) => (
-                <li key={`${ref.categoryId}/${ref.tool.id}`}>
-                  <ToolLink
-                    to={toolPath(ref.categoryId, ref.tool.id)}
-                    onNavigate={() => {
-                      setOpen(false);
-                      onNavigate?.();
-                    }}
-                  >
-                    <span aria-hidden="true">{ref.tool.icon}</span>
-                    <span className="header-panel-item-text">
-                      <strong>{ref.tool.label}</strong>
-                      <small>{translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}</small>
-                    </span>
-                  </ToolLink>
-                  <button
-                    type="button"
-                    className="header-panel-remove"
-                    aria-label={t.removeAria(ref.tool.label)}
-                    onClick={() => onToggle(`${ref.categoryId}/${ref.tool.id}`)}
-                  >
-                    ✕
-                  </button>
-                </li>
-              ))}
+              {resolved.map((ref) => {
+                const toolLabel = translateToolLabel(language, ref.categoryId, ref.tool.id, ref.tool.label);
+                return (
+                  <li key={`${ref.categoryId}/${ref.tool.id}`}>
+                    <ToolLink
+                      to={toolPath(ref.categoryId, ref.tool.id)}
+                      onNavigate={() => {
+                        setOpen(false);
+                        onNavigate?.();
+                      }}
+                    >
+                      <span aria-hidden="true">{ref.tool.icon}</span>
+                      <span className="header-panel-item-text">
+                        <strong>{toolLabel}</strong>
+                        <small>{translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}</small>
+                      </span>
+                    </ToolLink>
+                    <button
+                      type="button"
+                      className="header-panel-remove"
+                      aria-label={t.removeAria(toolLabel)}
+                      onClick={() => onToggle(`${ref.categoryId}/${ref.tool.id}`)}
+                    >
+                      ✕
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

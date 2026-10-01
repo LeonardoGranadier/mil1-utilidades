@@ -25,4 +25,12 @@ describe('formatRelativeTime', () => {
   it('shows days for 2+ days', () => {
     expect(formatRelativeTime(NOW - 5 * 86_400_000, NOW)).toBe('há 5 dias');
   });
+
+  it('shows the English equivalents when language is "en" (ADR-067)', () => {
+    expect(formatRelativeTime(NOW, NOW, 'en')).toBe('now');
+    expect(formatRelativeTime(NOW - 5 * 60_000, NOW, 'en')).toBe('5 min ago');
+    expect(formatRelativeTime(NOW - 3 * 3_600_000, NOW, 'en')).toBe('3h ago');
+    expect(formatRelativeTime(NOW - 25 * 3_600_000, NOW, 'en')).toBe('yesterday');
+    expect(formatRelativeTime(NOW - 5 * 86_400_000, NOW, 'en')).toBe('5 days ago');
+  });
 });

@@ -1,4 +1,6 @@
 import type { Category, Tool } from '../tools';
+import { translateCategoryLabel, type Language } from './i18n';
+import { translateToolLabel, translateToolSubtitle } from './toolTranslations';
 
 export interface SearchableTool {
   categoryId: string;
@@ -32,16 +34,21 @@ function normalize(text: string): string {
 /** Busca por substring com pontuação simples — nome exato > nome começa
  * com > nome contém > categoria contém > subtítulo contém. Ordena pela
  * pontuação e limita a `MAX_RESULTS`, para não despejar as 74 ferramentas
- * na tela numa busca genérica demais. */
-export function searchTools(index: SearchableTool[], query: string): SearchResult[] {
+ * na tela numa busca genérica demais.
+ *
+ * `language` (ADR-067) — busca contra o texto *exibido* (nome/subtítulo/
+ * categoria traduzidos quando `language === 'en'`, não o original em PT) —
+ * sem isso, digitar "compress" com o site em EN não acharia "Compress PDF"
+ * porque o índice só conhecia o nome em PT ("Comprimir PDF"). */
+export function searchTools(index: SearchableTool[], query: string, language: Language = 'pt'): SearchResult[] {
   const normalizedQuery = normalize(query);
   if (!normalizedQuery) return [];
 
   const results: SearchResult[] = [];
   for (const item of index) {
-    const label = normalize(item.tool.label);
-    const category = normalize(item.categoryLabel);
-    const subtitle = normalize(item.tool.subtitle);
+    const label = normalize(translateToolLabel(language, item.categoryId, item.tool.id, item.tool.label));
+    const category = normalize(translateCategoryLabel(language, item.categoryId, item.categoryLabel));
+    const subtitle = normalize(translateToolSubtitle(language, item.categoryId, item.tool.id, item.tool.subtitle));
 
     let score = 0;
     if (label === normalizedQuery) score = 100;

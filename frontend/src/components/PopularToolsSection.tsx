@@ -1,8 +1,10 @@
+import { useLanguage } from '../context/languageContextCore';
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
-import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { translateCategoryLabel } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
+import { translateToolLabel } from '../utils/toolTranslations';
 import { ToolLink } from './ToolLink';
 import './PopularToolsSection.css';
 
@@ -27,7 +29,6 @@ const POPULAR_TOOL_IDS = [
 
 interface PopularToolsSectionProps {
   onNavigate?: () => void;
-  language?: Language;
 }
 
 /** Só aparece na "home" (hash vazio, ver App.tsx `isHomeView`) — some
@@ -42,8 +43,9 @@ interface PopularToolsSectionProps {
  * na borda/brilho/selo — não precisa de nenhuma camada opaca por baixo,
  * porque a cor nunca precisa competir com um fundo claro que não existe
  * aqui. */
-export function PopularToolsSection({ onNavigate, language = 'pt' }: PopularToolsSectionProps) {
-  const t = TRANSLATIONS[language].popularTools;
+export function PopularToolsSection({ onNavigate }: PopularToolsSectionProps) {
+  const { language, t: translations } = useLanguage();
+  const t = translations.popularTools;
   const tools = POPULAR_TOOL_IDS.map((id) => resolveToolRef(CATEGORIES, id)).filter(
     (ref): ref is SearchableTool => ref !== null,
   );
@@ -73,7 +75,7 @@ export function PopularToolsSection({ onNavigate, language = 'pt' }: PopularTool
                 {ref.tool.icon}
               </span>
               <span className="popular-tool-text">
-                <span className="popular-tool-label">{ref.tool.label}</span>
+                <span className="popular-tool-label">{translateToolLabel(language, ref.categoryId, ref.tool.id, ref.tool.label)}</span>
                 <span className="popular-tool-category" style={{ color: accent }}>
                   {translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}
                 </span>

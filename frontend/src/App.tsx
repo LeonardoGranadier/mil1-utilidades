@@ -9,10 +9,10 @@ import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
 import { ToolLink } from './components/ToolLink';
+import { useLanguage } from './context/languageContextCore';
 import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
 import { useHistory } from './hooks/useHistory';
-import { useLanguage } from './hooks/useLanguage';
 import { useServerFavorites } from './hooks/useServerFavorites';
 import { useServerHistory } from './hooks/useServerHistory';
 import { getHealth } from './services/health';
@@ -21,6 +21,7 @@ import { CATEGORIES, type Category, type Tool } from './tools';
 import { getCategoryAccent, hexToRgba } from './utils/categoryAccents';
 import { translateCategoryLabel } from './utils/i18n';
 import { HOME_PATH, navigate, parseToolPath, toolPath } from './utils/routes';
+import { translateToolLabel, translateToolSubtitle } from './utils/toolTranslations';
 import './App.css';
 
 // Hash especial que o backend usa pra sinalizar "acabou de logar" (ver
@@ -348,7 +349,7 @@ function App() {
                                 }
                                 onNavigate={() => setOpenCategoryId(null)}
                               >
-                                <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                                <span aria-hidden="true">{tool.icon}</span> {translateToolLabel(language, category.id, tool.id, tool.label)}
                               </ToolLink>
                             );
                           })}
@@ -364,22 +365,21 @@ function App() {
           {/* Busca global (ADR-038) — some abaixo de 720px (ver SearchBar.css),
               onde a instância dentro do menu lateral (abaixo) assume. */}
           <div className="global-search-desktop">
-            <SearchBar id="global-search-desktop" language={language} />
+            <SearchBar id="global-search-desktop" />
           </div>
 
           <div className="site-header-right">
             {/* Favoritos/Histórico (ADR-039) — some abaixo de 720px junto com
                 a busca desktop; ambos também vivem dentro do menu lateral. */}
             <div className="header-panels-desktop">
-              <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} language={language} />
-              <HistoryPanel history={history} onClear={clearHistory} language={language} />
+              <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} />
+              <HistoryPanel history={history} onClear={clearHistory} />
               <AccountMenu
                 user={auth.user}
                 loading={auth.loading}
                 loginUrl={auth.loginUrl}
                 onLogout={auth.logout}
                 onDeleteAccount={auth.deleteAccount}
-                language={language}
               />
             </div>
             <LanguageToggle language={language} onChange={setLanguage} />
@@ -422,18 +422,17 @@ function App() {
           </button>
         </div>
         <div className="mobile-menu-search">
-          <SearchBar id="global-search-mobile" onNavigate={() => setMobileMenuOpen(false)} language={language} />
+          <SearchBar id="global-search-mobile" onNavigate={() => setMobileMenuOpen(false)} />
         </div>
         <div className="mobile-menu-panels">
-          <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} onNavigate={() => setMobileMenuOpen(false)} language={language} />
-          <HistoryPanel history={history} onClear={clearHistory} onNavigate={() => setMobileMenuOpen(false)} language={language} />
+          <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} onNavigate={() => setMobileMenuOpen(false)} />
+          <HistoryPanel history={history} onClear={clearHistory} onNavigate={() => setMobileMenuOpen(false)} />
           <AccountMenu
             user={auth.user}
             loading={auth.loading}
             loginUrl={auth.loginUrl}
             onLogout={auth.logout}
             onDeleteAccount={auth.deleteAccount}
-            language={language}
           />
           <LanguageToggle language={language} onChange={setLanguage} />
         </div>
@@ -492,7 +491,7 @@ function App() {
                               style={isActiveTool ? { background: hexToRgba(accent, 0.28) } : undefined}
                               onNavigate={() => setMobileMenuOpen(false)}
                             >
-                              <span aria-hidden="true">{tool.icon}</span> {tool.label}
+                              <span aria-hidden="true">{tool.icon}</span> {translateToolLabel(language, category.id, tool.id, tool.label)}
                             </ToolLink>
                           );
                         })}
@@ -515,9 +514,9 @@ function App() {
             silenciosamente fingir que a ferramenta padrão era a intenção
             (ADR-045, §106.1). */}
         {isHomeView ? (
-          <AllToolsDirectory onNavigate={() => setMobileMenuOpen(false)} language={language} />
+          <AllToolsDirectory onNavigate={() => setMobileMenuOpen(false)} />
         ) : active.notFound ? (
-          <NotFoundView language={language} />
+          <NotFoundView />
         ) : (
           /* Título grande em destaque (estilo referência) em vez do ícone +
              legenda pequenos de antes — o nome da ferramenta some do card
@@ -528,14 +527,14 @@ function App() {
               {activeTool.icon}
             </div>
             <h1 className="tool-spotlight-title">
-              {activeTool.label}
-              <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} language={language} />
+              {translateToolLabel(language, activeCategory.id, activeTool.id, activeTool.label)}
+              <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
             </h1>
-            <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
+            <p className="tool-spotlight-subtitle">{translateToolSubtitle(language, activeCategory.id, activeTool.id, activeTool.subtitle)}</p>
             {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
                 ADR-031) — as outras 29 ferramentas renderizam na hora, sem
                 nenhum estado de carregamento visível. */}
-            <Suspense fallback={<p className="tool-loading">Carregando…</p>}>
+            <Suspense fallback={<p className="tool-loading">{t.loading}</p>}>
               <ActiveComponent />
             </Suspense>
           </section>

@@ -1,9 +1,22 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from './App';
+import { LanguageProvider } from './context/LanguageContext';
 import { getHealth } from './services/health';
 import * as authService from './services/auth';
 import * as syncService from './services/sync';
+
+// `main.tsx` sempre envolve `<App />` num `<LanguageProvider>` de verdade
+// (ADR-067) — sem isso aqui, `useLanguage()` cairia no valor padrão (PT,
+// `setLanguage` um no-op), e o teste do toggle de idioma passaria mesmo
+// que o toggle estivesse quebrado de verdade.
+function renderApp() {
+  return render(
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>,
+  );
+}
 
 // Teste de integração da "cola" entre App.tsx e os componentes que ele
 // conecta (favoritos, histórico, busca, conta) — os testes isolados de
@@ -58,7 +71,7 @@ describe('App', () => {
 
   it('records the initial tool in the history on load', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     const [historyButton] = await screen.findAllByRole('button', { name: 'Histórico' });
     await user.click(historyButton);
@@ -72,7 +85,7 @@ describe('App', () => {
 
   it('opens the right tool directly from a real path on first load (deep link)', async () => {
     window.history.pushState(null, '', '/ferramentas/pdf/comprimir');
-    render(<App />);
+    renderApp();
 
     const title = await screen.findByText('Comprimir PDF', { selector: '.tool-spotlight-title' });
     expect(title).toBeInTheDocument();
@@ -81,7 +94,7 @@ describe('App', () => {
   it('redirects an old hash-format link (#categoria/ferramenta, pre-ADR-065) to its real path equivalent', async () => {
     window.history.pushState(null, '', '/');
     window.location.hash = '#pdf/comprimir';
-    render(<App />);
+    renderApp();
 
     await screen.findByText('Comprimir PDF', { selector: '.tool-spotlight-title' });
     expect(window.location.pathname).toBe('/ferramentas/pdf/comprimir');
@@ -89,7 +102,7 @@ describe('App', () => {
 
   it('shows a 404 view for a path that does not match any real category/tool, instead of silently defaulting', async () => {
     window.history.pushState(null, '', '/ferramentas/categoria-inexistente/ferramenta-fake');
-    render(<App />);
+    renderApp();
 
     expect(await screen.findByText('Não encontramos essa ferramenta.')).toBeInTheDocument();
     // Não é a ferramenta padrão silenciosamente mostrada como se fosse a
@@ -100,7 +113,7 @@ describe('App', () => {
   it('does not record a phantom history entry for a not-found path', async () => {
     window.history.pushState(null, '', '/ferramentas/categoria-inexistente/ferramenta-fake');
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     await screen.findByText('Não encontramos essa ferramenta.');
     const [historyButton] = await screen.findAllByRole('button', { name: 'Histórico' });
@@ -117,7 +130,7 @@ describe('App', () => {
     // verdade, então precisa navegar pra uma antes de testar o toggle.
     window.history.pushState(null, '', '/ferramentas/links/encurtar');
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     await user.click(await screen.findByRole('button', { name: 'Adicionar aos favoritos' }));
     expect(await screen.findByRole('button', { name: 'Remover dos favoritos' })).toBeInTheDocument();
@@ -129,33 +142,38 @@ describe('App', () => {
     expect(within(dropdown as HTMLElement).getByRole('listitem')).toBeInTheDocument();
   });
 
-  it('switching the language toggle translates the fixed chrome and persists the choice', async () => {
+  it('switching the language toggle translates chrome, category names, and tool names/subtitles', async () => {
+    window.history.pushState(null, '', '/ferramentas/pdf/comprimir');
     const user = userEvent.setup();
-    const { unmount } = render(<App />);
+    const { unmount } = renderApp();
 
     // Chrome fixo (ADR-064): nomes de categoria no menu (categoria com mais
     // de uma ferramenta vira botão de menu suspenso, não link — ver
-    // `App.tsx` `hasMenu`), cabeçalho — não o conteúdo de uma ferramenta
-    // específica, que continua só em PT por decisão explícita do usuário.
+    // `App.tsx` `hasMenu`). Nome/subtítulo da ferramenta ativa (ADR-067) —
+    // o conteúdo de *dentro* do formulário da ferramenta continua só em PT,
+    // tradução ainda não feita (ver ADR-067, "Fora de escopo").
     expect(screen.getAllByRole('button', { name: 'Imagens' }).length).toBeGreaterThan(0);
+    expect(document.querySelector('.tool-spotlight-title')).toHaveTextContent('Comprimir PDF');
 
     const [enButton] = screen.getAllByRole('button', { name: 'EN' });
     await user.click(enButton);
 
     expect(screen.getAllByRole('button', { name: 'Images' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: 'Favorites' }).length).toBeGreaterThan(0);
+    expect(document.querySelector('.tool-spotlight-title')).toHaveTextContent('Compress PDF');
+    expect(document.querySelector('.tool-spotlight-subtitle')).toHaveTextContent('Reduce the PDF file size.');
     expect(localStorage.getItem('mil1:language')).toBe('en');
     unmount();
 
     // A escolha sobrevive a um novo mount (mesma aba recarregada) — lida
     // de volta do localStorage, não de um estado em memória que se perderia.
-    render(<App />);
+    renderApp();
     expect(screen.getAllByRole('button', { name: 'Images' }).length).toBeGreaterThan(0);
   });
 
   it('navigating via the global search updates the active tool and the URL path', async () => {
     const user = userEvent.setup();
-    render(<App />);
+    renderApp();
 
     const [searchInput] = screen.getAllByLabelText('Buscar ferramenta');
     await user.type(searchInput, 'gerador de senha');
@@ -177,7 +195,7 @@ describe('App', () => {
   });
 
   it('shows a login link when nobody is logged in', async () => {
-    render(<App />);
+    renderApp();
 
     const [loginLink] = await screen.findAllByRole('link', { name: 'Entrar com Google' });
     expect(loginLink).toHaveAttribute('href', expect.stringContaining('/auth/google'));
@@ -188,7 +206,7 @@ describe('App', () => {
     vi.mocked(syncService.getServerFavorites).mockResolvedValue([]);
     vi.mocked(syncService.getServerHistory).mockResolvedValue([]);
 
-    render(<App />);
+    renderApp();
 
     expect(await screen.findAllByRole('button', { name: 'Conta de Ana Silva' })).not.toHaveLength(0);
     expect(screen.queryByRole('link', { name: 'Entrar com Google' })).not.toBeInTheDocument();
@@ -206,7 +224,7 @@ describe('App', () => {
     // usuário registrada na ADR-040).
     localStorage.setItem('mil1:favorites', JSON.stringify(['pdf/comprimir']));
 
-    render(<App />);
+    renderApp();
 
     // O histórico local já registrou a ferramenta padrão (visitada antes
     // do login terminar de resolver, ver o efeito de `recordVisit` em
@@ -228,7 +246,7 @@ describe('App', () => {
     vi.mocked(authService.getCurrentUser).mockResolvedValue(null);
     localStorage.setItem('mil1:favorites', JSON.stringify(['pdf/comprimir']));
 
-    render(<App />);
+    renderApp();
 
     const [favoritesButton] = await screen.findAllByRole('button', { name: 'Favoritos' });
     await userEvent.setup().click(favoritesButton);

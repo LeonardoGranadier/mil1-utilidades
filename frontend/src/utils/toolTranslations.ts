@@ -1,0 +1,260 @@
+import type { Language } from './i18n';
+
+export interface ToolTranslation {
+  label: string;
+  subtitle: string;
+}
+
+/** Traduções EN do nome/subtítulo das ~90 ferramentas (ADR-067) — chave no
+ * formato `categoriaId/ferramentaId`, o mesmo já usado por favoritos/
+ * histórico (ADR-039) e pelo roteamento (`toolPath`, ADR-065). PT nunca
+ * aparece aqui: o texto de `tools.ts` já É o PT, fonte única de verdade —
+ * só guardamos o que falta (EN).
+ *
+ * Cobre só o que aparece *fora* de cada ferramenta (menu, busca, diretório
+ * da home, favoritos, histórico) — o texto de dentro do formulário de cada
+ * ferramenta (labels de campo, botões, resultado) é tradução à parte,
+ * ainda não feita aqui (ver ADR-067, "Fora de escopo"). Uma ferramenta sem
+ * entrada aqui cai no fallback (texto original de `tools.ts`, sempre em
+ * PT) mesmo com o site em EN — não deveria acontecer, as 90 estão listadas
+ * abaixo, mas existe como rede de segurança caso uma ferramenta nova seja
+ * adicionada a `tools.ts` sem entrada correspondente aqui ainda. */
+export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
+  // Links
+  'links/encurtar': { label: 'Shorten link', subtitle: 'Create a short, easy-to-share link.' },
+
+  // Imagens
+  'imagens/ocr': { label: 'Image to text (OCR)', subtitle: 'Extract text from an image automatically.' },
+  'imagens/heic-para-imagem': { label: 'HEIC → JPEG/PNG', subtitle: 'Convert iPhone photos (HEIC) to JPEG or PNG.' },
+  'imagens/redimensionar-imagem': { label: 'Resize image', subtitle: "Change an image's width and height." },
+  'imagens/girar-espelhar-imagem': { label: 'Rotate/flip image', subtitle: 'Rotate or flip an image.' },
+  'imagens/cortar-imagem': { label: 'Crop image', subtitle: 'Crop a specific area of an image.' },
+  'imagens/marca-dagua-imagem': { label: 'Image watermark', subtitle: 'Add a text watermark to an image.' },
+  'imagens/paleta-de-cores': { label: 'Color palette', subtitle: 'Extract the dominant colors from an image.' },
+  'imagens/remover-fundo': {
+    label: 'Remove image background',
+    subtitle: 'Remove the background from a portrait photo, right in your browser.',
+  },
+  'imagens/converter-comprimir-imagem': {
+    label: 'Convert/compress image',
+    subtitle: 'Change the format (JPEG/PNG/WebP) and reduce the file size.',
+  },
+
+  // PDF
+  'pdf/juntar': { label: 'Merge PDFs', subtitle: 'Combine several PDFs into a single file.' },
+  'pdf/paginas': { label: 'Select pages', subtitle: 'Create a new PDF with only the chosen pages.' },
+  'pdf/separar': { label: 'Split PDF', subtitle: 'Split a PDF into several smaller files.' },
+  'pdf/imagem-para-pdf': { label: 'Image → PDF', subtitle: 'Turn a JPEG or PNG image into a PDF.' },
+  'pdf/pdf-para-imagem': { label: 'PDF → Image', subtitle: 'Convert a PDF page into an image.' },
+  'pdf/comprimir': { label: 'Compress PDF', subtitle: 'Reduce the PDF file size.' },
+  'pdf/marca-dagua': { label: 'Watermark', subtitle: 'Add a text watermark to every page.' },
+  'pdf/numeracao': { label: 'Page numbering', subtitle: "Automatically number the PDF's pages." },
+  'pdf/girar': { label: 'Rotate pages', subtitle: 'Rotate every page of the PDF.' },
+  'pdf/proteger': { label: 'Protect PDF', subtitle: 'Add a password to open the PDF.' },
+  'pdf/desbloquear': {
+    label: 'Unlock PDF',
+    subtitle: 'Remove the password from a protected PDF (you need to know the current password).',
+  },
+
+  // Áudio e vídeo
+  'audio-video/extrair-audio': { label: 'Extract audio', subtitle: 'Extract just the audio from a video.' },
+  'audio-video/converter-video': { label: 'Convert video', subtitle: 'Convert a video to another format and quality.' },
+  'audio-video/converter-audio': { label: 'Convert audio', subtitle: 'Convert audio to another format.' },
+  'audio-video/video-para-gif': { label: 'Video to GIF', subtitle: 'Turn a video into an animated GIF.' },
+  'audio-video/cortar-media': { label: 'Trim audio/video', subtitle: 'Cut a section out of an audio or video file.' },
+  'audio-video/juntar-media': { label: 'Merge audio/video', subtitle: 'Merge 2 or more audio or video files into one.' },
+  'audio-video/remover-audio': { label: 'Remove video audio', subtitle: 'Make a video silent, with no audio track.' },
+  'audio-video/velocidade-media': { label: 'Audio/video speed', subtitle: 'Speed up or slow down an audio or video file.' },
+  'audio-video/extrair-frame': {
+    label: 'Extract video frame',
+    subtitle: 'Save a specific moment of the video as an image.',
+  },
+  'audio-video/transcrever': { label: 'Transcribe audio', subtitle: 'Turn audio into text.' },
+  'audio-video/gerar-legenda': {
+    label: 'Generate subtitles (.srt)',
+    subtitle: 'Generate a subtitle file from an audio track.',
+  },
+  'audio-video/normalizar-audio': {
+    label: 'Normalize audio volume',
+    subtitle: "Adjust an audio file's volume to a standard level.",
+  },
+
+  // Dev Tools
+  'dev-tools/json-formatter': { label: 'Format/validate JSON', subtitle: 'Format, validate, or minify JSON.' },
+  'dev-tools/json-csv': { label: 'JSON ↔ CSV', subtitle: 'Convert between JSON (array of objects) and CSV.' },
+  'dev-tools/yaml-json': { label: 'YAML ↔ JSON', subtitle: 'Convert between YAML and JSON.' },
+  'dev-tools/base64': { label: 'Base64', subtitle: 'Encode or decode text as Base64.' },
+  'dev-tools/url-encode': { label: 'URL encode/decode', subtitle: 'Encode or decode text for use in URLs.' },
+  'dev-tools/jwt-decoder': { label: 'JWT decoder', subtitle: 'View the header and payload of a JWT token.' },
+  'dev-tools/uuid-generator': { label: 'UUID generator', subtitle: 'Generate one or more random UUIDs (v4).' },
+  'dev-tools/hash-generator': { label: 'Hash generator', subtitle: 'Generate the SHA-1/256/384/512 hash of a text.' },
+  'dev-tools/regex-tester': { label: 'Regex tester', subtitle: 'Test a regular expression against a text.' },
+  'dev-tools/timestamp-converter': {
+    label: 'Timestamp converter',
+    subtitle: 'Convert between a Unix timestamp and a readable date.',
+  },
+  'dev-tools/color-converter': { label: 'Color converter', subtitle: 'Convert a color between HEX, RGB, and HSL.' },
+  'dev-tools/case-converter': {
+    label: 'Case converter',
+    subtitle: 'Convert text between camelCase, snake_case, kebab-case, and more.',
+  },
+  'dev-tools/cron-to-text': {
+    label: 'Cron → plain text',
+    subtitle: 'Explain what a cron expression means in plain language.',
+  },
+  'dev-tools/diff-texto': {
+    label: 'Text diff',
+    subtitle: 'Compare two texts and see what was added, removed, or kept.',
+  },
+  'dev-tools/html-formatter': { label: 'HTML formatter', subtitle: 'Indent and tidy up a snippet of HTML.' },
+  'dev-tools/css-formatter': { label: 'CSS formatter', subtitle: 'Indent and tidy up a snippet of CSS.' },
+  'dev-tools/js-formatter': { label: 'JavaScript formatter', subtitle: 'Indent and tidy up a snippet of JavaScript.' },
+  'dev-tools/sql-formatter': { label: 'SQL formatter', subtitle: 'Indent and tidy up a SQL query.' },
+  'dev-tools/markdown-to-html': { label: 'Markdown → HTML', subtitle: 'Convert Markdown text to HTML.' },
+
+  // Matemática e Finanças
+  'matematica-financas/porcentagem': {
+    label: 'Percentage calculator',
+    subtitle: "Find X% of Y, what % X is of Y, or increase/decrease a value by X%.",
+  },
+  'matematica-financas/regra-de-tres': { label: 'Rule of three', subtitle: 'Solve a direct or inverse proportion.' },
+  'matematica-financas/media': {
+    label: 'Average calculator',
+    subtitle: 'Calculate the simple or weighted average of a list of numbers.',
+  },
+  'matematica-financas/calculadora-cientifica': {
+    label: 'Scientific calculator',
+    subtitle: 'Basic operations, trigonometry, log, root, and power.',
+  },
+  'matematica-financas/desconto': {
+    label: 'Discount calculator',
+    subtitle: 'Calculate the final discounted price, or the % discount applied.',
+  },
+  'matematica-financas/margem-markup': {
+    label: 'Profit margin and markup',
+    subtitle: 'Calculate margin/markup from cost and price, or the price from a target.',
+  },
+  'matematica-financas/juros-simples': {
+    label: 'Simple interest',
+    subtitle: 'Calculate simple interest on an initial amount.',
+  },
+  'matematica-financas/juros-compostos': {
+    label: 'Compound interest',
+    subtitle: 'Calculate compound interest on an initial amount.',
+  },
+  'matematica-financas/financiamento': {
+    label: 'Financing/loan',
+    subtitle: 'Simulate fixed installments (Price Table amortization) for financing or a loan.',
+  },
+
+  // Produtividade
+  'produtividade/pomodoro': { label: 'Pomodoro', subtitle: 'Alternate focus and break cycles with the Pomodoro technique.' },
+  'produtividade/cronometro': { label: 'Stopwatch', subtitle: 'Track elapsed time, with pause and reset.' },
+  'produtividade/contagem-regressiva': {
+    label: 'Countdown timer',
+    subtitle: 'Set a time and watch the countdown to zero.',
+  },
+  'produtividade/diferenca-datas': {
+    label: 'Date difference',
+    subtitle: 'Calculate how many years, months, and days are between two dates.',
+  },
+  'produtividade/calculadora-idade': { label: 'Age calculator', subtitle: 'Calculate exact age from a birth date.' },
+  'produtividade/dias-uteis': {
+    label: 'Business days',
+    subtitle: 'Count business days (holidays not considered) between two dates.',
+  },
+  'produtividade/calendario': { label: 'Calendar', subtitle: 'View a month as a calendar, navigate between months.' },
+  'produtividade/conversor-unidades': {
+    label: 'Unit converter',
+    subtitle: 'Convert length, weight, volume, or temperature.',
+  },
+
+  // Utilitários
+  'utilitarios/validar-cpf-cnpj': {
+    label: 'CPF/CNPJ validator',
+    subtitle: 'Check whether a CPF or CNPJ (Brazilian tax IDs) is valid by its check digit.',
+  },
+  'utilitarios/numero-por-extenso': {
+    label: 'Number to words',
+    subtitle: 'Convert a number or a Brazilian Real amount into written-out text (in Portuguese).',
+  },
+  'utilitarios/validar-email': {
+    label: 'Email validator',
+    subtitle: 'Check whether an email address is in the correct format.',
+  },
+  'utilitarios/codigo-de-barras': { label: 'Barcode generator', subtitle: 'Generate a barcode from a text or number.' },
+  'utilitarios/qr-code': { label: 'QR code generator', subtitle: 'Generate a QR code from a text or link.' },
+  'utilitarios/gerador-senha': {
+    label: 'Password generator',
+    subtitle: 'Generate a secure random password with the criteria you choose.',
+  },
+  'utilitarios/lorem-ipsum': {
+    label: 'Lorem Ipsum generator',
+    subtitle: 'Generate placeholder text in words, sentences, or paragraphs.',
+  },
+  'utilitarios/numeros-aleatorios': {
+    label: 'Random number generator',
+    subtitle: 'Draw numbers within a range, with or without repetition.',
+  },
+  'utilitarios/paleta-de-cores-gerador': {
+    label: 'Color palette generator',
+    subtitle: 'Generate a harmonious palette (complementary, analogous, triad...) from a color.',
+  },
+  'utilitarios/gradiente-css': {
+    label: 'CSS gradient generator',
+    subtitle: 'Build a linear or radial gradient and copy the ready-made CSS.',
+  },
+  'utilitarios/consultar-cep': {
+    label: 'CEP lookup',
+    subtitle: 'Look up the address for a Brazilian postal code (CEP).',
+  },
+  'utilitarios/consultar-cnpj': {
+    label: 'CNPJ lookup',
+    subtitle: "Look up a Brazilian company's public data by its CNPJ.",
+  },
+  'utilitarios/feriados': { label: 'National holidays', subtitle: "View Brazil's national holidays for a year." },
+  'utilitarios/tabela-fipe': {
+    label: 'FIPE table',
+    subtitle: "Look up a vehicle's average price via Brazil's FIPE table.",
+  },
+  'utilitarios/conversor-moedas': {
+    label: 'Currency converter',
+    subtitle: "Convert amounts between currencies using today's exchange rate.",
+  },
+  'utilitarios/localizador-ip': {
+    label: 'IP locator',
+    subtitle: 'View the approximate location of an IP address.',
+  },
+  'utilitarios/gerador-pessoas': {
+    label: 'Fake person generator',
+    subtitle: 'Generate fictitious personal data for testing (name, CPF, address, etc.).',
+  },
+
+  // Investidor
+  'investidor/visao-geral': {
+    label: 'Overview',
+    subtitle: 'Lookup tools for B3 (Brazilian stock exchange) stocks and REITs.',
+  },
+  'investidor/cotacao-b3': {
+    label: 'B3 stock/REIT quote',
+    subtitle: 'Look up the price and change of a B3 asset by its ticker.',
+  },
+  'investidor/comparador-b3': {
+    label: 'B3 stock/REIT comparator',
+    subtitle: 'Compare price, change, and P/E of up to 5 B3 assets side by side.',
+  },
+  'investidor/ranking-b3': {
+    label: 'Daily ranking — B3 stocks',
+    subtitle: "Today's top gainers, top losers, or most traded.",
+  },
+};
+
+export function translateToolLabel(language: Language, categoryId: string, toolId: string, fallback: string): string {
+  if (language === 'pt') return fallback;
+  return TOOL_TRANSLATIONS[`${categoryId}/${toolId}`]?.label ?? fallback;
+}
+
+export function translateToolSubtitle(language: Language, categoryId: string, toolId: string, fallback: string): string {
+  if (language === 'pt') return fallback;
+  return TOOL_TRANSLATIONS[`${categoryId}/${toolId}`]?.subtitle ?? fallback;
+}

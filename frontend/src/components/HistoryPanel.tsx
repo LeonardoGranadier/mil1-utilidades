@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/languageContextCore';
 import { CATEGORIES } from '../tools';
 import { formatRelativeTime } from '../utils/formatRelativeTime';
 import type { HistoryEntry } from '../utils/history';
-import { TRANSLATIONS, type Language } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
 import { resolveToolRef } from '../utils/toolSearch';
+import { translateToolLabel } from '../utils/toolTranslations';
 import { ToolLink } from './ToolLink';
 import './HeaderPanels.css';
 
@@ -12,14 +13,14 @@ interface HistoryPanelProps {
   history: HistoryEntry[];
   onClear: () => void;
   onNavigate?: () => void;
-  language?: Language;
 }
 
 /** Painel do cabeçalho (ícone 🕐) com as últimas ferramentas visitadas —
  * mesmo padrão do `FavoritesPanel`/`SearchBar` (estado vem de fora, só
  * exibe/navega; abre/fecha com clique fora ou Esc). */
-export function HistoryPanel({ history, onClear, onNavigate, language = 'pt' }: HistoryPanelProps) {
-  const t = TRANSLATIONS[language].historyPanel;
+export function HistoryPanel({ history, onClear, onNavigate }: HistoryPanelProps) {
+  const { language, t: translations } = useLanguage();
+  const t = translations.historyPanel;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -88,8 +89,8 @@ export function HistoryPanel({ history, onClear, onNavigate, language = 'pt' }: 
                     >
                       <span aria-hidden="true">{ref.tool.icon}</span>
                       <span className="header-panel-item-text">
-                        <strong>{ref.tool.label}</strong>
-                        <small>{formatRelativeTime(entry.visitedAt)}</small>
+                        <strong>{translateToolLabel(language, ref.categoryId, ref.tool.id, ref.tool.label)}</strong>
+                        <small>{formatRelativeTime(entry.visitedAt, undefined, language)}</small>
                       </span>
                     </ToolLink>
                   </li>

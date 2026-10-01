@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../context/languageContextCore';
 import type { AuthUser } from '../services/auth';
-import { TRANSLATIONS, type Language } from '../utils/i18n';
 import './AccountMenu.css';
 
 interface AccountMenuProps {
@@ -9,7 +9,6 @@ interface AccountMenuProps {
   loginUrl: string;
   onLogout: () => void;
   onDeleteAccount: () => void;
-  language?: Language;
 }
 
 /** Login opcional (ADR-040) — só pra sincronizar favoritos/histórico entre
@@ -17,8 +16,9 @@ interface AccountMenuProps {
  * (localStorage, ADR-039). Sem usuário: botão de login (navegação de
  * página inteira pro Google, não um clique que abre modal). Com usuário:
  * avatar + menu (Sair / Excluir conta). */
-export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount, language = 'pt' }: AccountMenuProps) {
-  const t = TRANSLATIONS[language].account;
+export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount }: AccountMenuProps) {
+  const { t: translations } = useLanguage();
+  const t = translations.account;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 

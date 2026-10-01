@@ -71,6 +71,20 @@ describe('searchTools', () => {
   it('returns no results when nothing matches', () => {
     expect(searchTools(INDEX, 'xyzxyzxyz')).toEqual([]);
   });
+
+  it('defaults to matching Portuguese text when no language is given', () => {
+    const results = searchTools(INDEX, 'comprimir');
+    expect(results.map((r) => r.tool.id)).toContain('comprimir');
+  });
+
+  it('matches the English translation when language is "en" (ADR-067)', () => {
+    // "comprimir" (PT) não acharia nada aqui — o índice inteiro passa a ser
+    // buscado pelo texto traduzido quando o site está em EN, não o original.
+    const results = searchTools(INDEX, 'compress', 'en');
+    expect(results.map((r) => r.tool.id)).toContain('comprimir');
+
+    expect(searchTools(INDEX, 'comprimir', 'en')).toEqual([]);
+  });
 });
 
 describe('resolveToolRef', () => {

@@ -1,13 +1,14 @@
+import { useLanguage } from '../context/languageContextCore';
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
-import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { translateCategoryLabel } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
+import { translateToolLabel, translateToolSubtitle } from '../utils/toolTranslations';
 import { ToolLink } from './ToolLink';
 import './AllToolsDirectory.css';
 
 interface AllToolsDirectoryProps {
   onNavigate?: () => void;
-  language?: Language;
 }
 
 /** Página inicial (hash vazio, ver App.tsx `isHomeView`) — substitui a
@@ -19,8 +20,9 @@ interface AllToolsDirectoryProps {
  * escuro com brilho neon" (ADR-053/055), só reaproveitado pro catálogo
  * inteiro em vez de uma curadoria pequena — cada categoria já tem sua cor
  * em `utils/categoryAccents.ts`, nenhuma decisão de cor nova aqui. */
-export function AllToolsDirectory({ onNavigate, language = 'pt' }: AllToolsDirectoryProps) {
-  const t = TRANSLATIONS[language].home;
+export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
+  const { language, t: translations } = useLanguage();
+  const t = translations.home;
   return (
     <div className="all-tools-directory">
       <header className="all-tools-hero">
@@ -57,8 +59,8 @@ export function AllToolsDirectory({ onNavigate, language = 'pt' }: AllToolsDirec
                     {tool.icon}
                   </span>
                   <span className="all-tools-text">
-                    <span className="all-tools-label">{tool.label}</span>
-                    <span className="all-tools-subtitle">{tool.subtitle}</span>
+                    <span className="all-tools-label">{translateToolLabel(language, category.id, tool.id, tool.label)}</span>
+                    <span className="all-tools-subtitle">{translateToolSubtitle(language, category.id, tool.id, tool.subtitle)}</span>
                   </span>
                 </ToolLink>
               ))}

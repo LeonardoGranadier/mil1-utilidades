@@ -8,6 +8,6 @@ describe('NotFoundView', () => {
     expect(screen.getByText('Não encontramos essa ferramenta.')).toBeInTheDocument();
     expect(screen.getByLabelText('Buscar ferramenta')).toBeInTheDocument();
     expect(screen.getByText('⭐ Ferramentas populares')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Encurtar link/ })).toHaveAttribute('href', '#links/encurtar');
+    expect(screen.getByRole('link', { name: /Encurtar link/ })).toHaveAttribute('href', '/ferramentas/links/encurtar');
   });
 });

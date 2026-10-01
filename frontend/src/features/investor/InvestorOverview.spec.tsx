@@ -7,12 +7,15 @@ describe('InvestorOverview', () => {
 
     expect(screen.getByRole('link', { name: /Cotação de ações e FIIs/ })).toHaveAttribute(
       'href',
-      '#investidor/cotacao-b3',
+      '/ferramentas/investidor/cotacao-b3',
     );
     expect(screen.getByRole('link', { name: /Comparador de ações e FIIs/ })).toHaveAttribute(
       'href',
-      '#investidor/comparador-b3',
+      '/ferramentas/investidor/comparador-b3',
     );
-    expect(screen.getByRole('link', { name: /Ranking do dia/ })).toHaveAttribute('href', '#investidor/ranking-b3');
+    expect(screen.getByRole('link', { name: /Ranking do dia/ })).toHaveAttribute(
+      'href',
+      '/ferramentas/investidor/ranking-b3',
+    );
   });
 });

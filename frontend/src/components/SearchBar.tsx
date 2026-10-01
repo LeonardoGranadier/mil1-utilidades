@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../tools';
 import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { navigate, toolPath } from '../utils/routes';
 import { buildSearchIndex, searchTools, type SearchResult } from '../utils/toolSearch';
+import { ToolLink } from './ToolLink';
 import './SearchBar.css';
 
 // Construído uma vez — CATEGORIES é estático em tempo de execução, não
@@ -16,9 +18,9 @@ interface SearchBarProps {
 }
 
 /** Busca global de ferramentas — usada tanto no cabeçalho (telas largas)
- * quanto dentro do menu lateral (telas estreitas, ver App.tsx). Navega
- * mudando `window.location.hash`, mesmo mecanismo dos links de categoria
- * (ADR-025) — o próprio App.tsx já escuta `hashchange`. */
+ * quanto dentro do menu lateral (telas estreitas, ver App.tsx). Navega via
+ * `navigate()`/`ToolLink` (ADR-065), mesmo mecanismo de qualquer link
+ * interno do site. */
 export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
   const t = TRANSLATIONS[language].search;
   const [query, setQuery] = useState('');
@@ -47,7 +49,7 @@ export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
   }, [open]);
 
   function handleSelect(result: SearchResult) {
-    window.location.hash = `${result.categoryId}/${result.tool.id}`;
+    navigate(toolPath(result.categoryId, result.tool.id));
     setQuery('');
     setOpen(false);
     onNavigate?.();
@@ -98,13 +100,13 @@ export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
           ) : (
             results.map((result, index) => (
               <li key={`${result.categoryId}/${result.tool.id}`}>
-                <a
-                  href={`#${result.categoryId}/${result.tool.id}`}
+                <ToolLink
+                  to={toolPath(result.categoryId, result.tool.id)}
                   role="option"
                   aria-selected={index === highlightedIndex}
                   className={index === highlightedIndex ? 'highlighted' : undefined}
                   onMouseEnter={() => setHighlightedIndex(index)}
-                  onClick={() => {
+                  onNavigate={() => {
                     setQuery('');
                     setOpen(false);
                     onNavigate?.();
@@ -115,7 +117,7 @@ export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
                     <strong>{result.tool.label}</strong>
                     <small>{translateCategoryLabel(language, result.categoryId, result.categoryLabel)}</small>
                   </span>
-                </a>
+                </ToolLink>
               </li>
             ))
           )}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../tools';
 import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { toolPath } from '../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
+import { ToolLink } from './ToolLink';
 import './HeaderPanels.css';
 
 interface FavoritesPanelProps {
@@ -71,9 +73,9 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate, language = 'pt
             <ul>
               {resolved.map((ref) => (
                 <li key={`${ref.categoryId}/${ref.tool.id}`}>
-                  <a
-                    href={`#${ref.categoryId}/${ref.tool.id}`}
-                    onClick={() => {
+                  <ToolLink
+                    to={toolPath(ref.categoryId, ref.tool.id)}
+                    onNavigate={() => {
                       setOpen(false);
                       onNavigate?.();
                     }}
@@ -83,7 +85,7 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate, language = 'pt
                       <strong>{ref.tool.label}</strong>
                       <small>{translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}</small>
                     </span>
-                  </a>
+                  </ToolLink>
                   <button
                     type="button"
                     className="header-panel-remove"

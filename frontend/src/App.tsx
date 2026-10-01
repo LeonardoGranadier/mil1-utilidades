@@ -8,6 +8,7 @@ import { HistoryPanel } from './components/HistoryPanel';
 import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
+import { ToolLink } from './components/ToolLink';
 import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
 import { useHistory } from './hooks/useHistory';
@@ -19,47 +20,62 @@ import { migrateLocalData } from './services/sync';
 import { CATEGORIES, type Category, type Tool } from './tools';
 import { getCategoryAccent, hexToRgba } from './utils/categoryAccents';
 import { translateCategoryLabel } from './utils/i18n';
+import { HOME_PATH, navigate, parseToolPath, toolPath } from './utils/routes';
 import './App.css';
 
 // Hash especial que o backend usa pra sinalizar "acabou de logar" (ver
 // AuthController#googleCallback, ADR-040) — não é uma categoria/ferramenta
-// real; `parseHash()` já cai no padrão sozinho pra qualquer hash desconhecido.
+// real, é independente do path (ADR-065): convive com qualquer caminho sem
+// conflito, já que fragmento e path são partes separadas da URL.
 const JUST_LOGGED_IN_HASH = '#__mil1_just_logged_in';
 
 type ApiState = { phase: 'loading' } | { phase: 'ok' } | { phase: 'error' };
 type ActiveTool = { categoryId: string; toolId: string; notFound: boolean };
 
-/** `notFound` distingue "hash vazio" (home, `notFound: false`, cai no
- * padrão de propósito) de "hash não vazio mas não bate com nenhuma
- * categoria/ferramenta real" (link quebrado, digitação errada, favorito
- * de uma ferramenta removida — `notFound: true`) — antes os dois casos
- * caíam no mesmo padrão silenciosamente, sem avisar que o segundo caso
- * era, na real, um erro (ADR-045, §106.1: página 404 com busca). O hash
- * especial de pós-login (ADR-040) nunca conta como "não encontrado" —
- * é transitório, redirecionado pelo próprio efeito de migração logo
- * abaixo antes que o usuário chegue a ver qualquer coisa. */
-function parseHash(): ActiveTool {
-  const raw = window.location.hash.replace(/^#/, '');
-  if (raw === '' || window.location.hash === JUST_LOGGED_IN_HASH) {
+/** `notFound` distingue "home" (`/`, `notFound: false`, cai no padrão de
+ * propósito) de "path não vazio mas não bate com nenhuma categoria/
+ * ferramenta real" (link quebrado, digitação errada, favorito de uma
+ * ferramenta removida — `notFound: true`) — ver ADR-045/§106.1 (página
+ * 404 com busca). */
+function parseActive(): ActiveTool {
+  const pathname = window.location.pathname;
+  if (pathname === HOME_PATH) {
     return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id, notFound: false };
   }
-  const [categoryId, toolId] = raw.split('/');
-  const category = CATEGORIES.find((c) => c.id === categoryId);
-  const tool = category?.tools.find((t) => t.id === toolId);
+  const parsed = parseToolPath(pathname);
+  const category = parsed && CATEGORIES.find((c) => c.id === parsed.categoryId);
+  const tool = category?.tools.find((t) => t.id === parsed?.toolId);
   if (category && tool) return { categoryId: category.id, toolId: tool.id, notFound: false };
   return { categoryId: CATEGORIES[0].id, toolId: CATEGORIES[0].tools[0].id, notFound: true };
 }
 
-/** "Home" é só a ausência de hash (carga inicial da página, ou depois de
- * clicar na marca no cabeçalho) — não é um estado próprio de navegação,
- * já que qualquer hash reconhecido (mesmo o da primeira ferramenta,
- * `#links/encurtar`) continua contando como "fui direto pra uma
- * ferramenta", não "home". Controla só a seção de populares (ADR-044,
- * §107.2) aparecendo acima da ferramenta em destaque — a ferramenta
- * padrão continua a mesma de sempre, isso não introduz uma tela
- * separada nova. */
-function isEmptyHash(): boolean {
-  return window.location.hash.replace(/^#/, '') === '';
+/** "Home" é só a raiz do site (`/`, carga inicial ou clique na marca no
+ * cabeçalho) — não é um estado próprio de navegação, já que qualquer
+ * caminho de ferramenta reconhecido (mesmo o da primeira, `/ferramentas/
+ * links/encurtar`) continua contando como "fui direto pra uma
+ * ferramenta", não "home". Controla o diretório do catálogo (ADR-063)
+ * aparecendo no lugar da ferramenta em destaque. */
+function isHomePath(): boolean {
+  return window.location.pathname === HOME_PATH;
+}
+
+/** Compat com links/favoritos salvos no formato hash antigo (`#categoria/
+ * ferramenta`, ADR-025) — reescreve pra URL de caminho real equivalente
+ * (ADR-065) antes do primeiro parse, assim quem tinha um link/favorito
+ * salvo de antes continua caindo no lugar certo em vez de tomar 404. Só
+ * age numa carga fresca na raiz (nunca pisa num path real já presente na
+ * URL) e ignora de propósito o hash especial de pós-login, tratado à
+ * parte. `replaceState` (não `pushState`): é uma correção silenciosa de
+ * endereço, não deveria virar uma entrada extra no histórico do navegador. */
+function redirectLegacyHash(): void {
+  if (window.location.pathname !== HOME_PATH) return;
+  const raw = window.location.hash.replace(/^#/, '');
+  if (!raw || window.location.hash === JUST_LOGGED_IN_HASH) return;
+  const [categoryId, toolId] = raw.split('/');
+  const category = CATEGORIES.find((c) => c.id === categoryId);
+  const tool = category?.tools.find((t) => t.id === toolId);
+  if (!category || !tool) return;
+  window.history.replaceState(null, '', toolPath(category.id, tool.id));
 }
 
 /** Colunas do menu suspenso — usa os grupos rotulados da categoria quando
@@ -79,8 +95,11 @@ function categoryColumns(category: Category): { label?: string; tools: Tool[] }[
 
 function App() {
   const [apiState, setApiState] = useState<ApiState>({ phase: 'loading' });
-  const [active, setActive] = useState<ActiveTool>(parseHash);
-  const [isHomeView, setIsHomeView] = useState<boolean>(isEmptyHash);
+  const [active, setActive] = useState<ActiveTool>(() => {
+    redirectLegacyHash();
+    return parseActive();
+  });
+  const [isHomeView, setIsHomeView] = useState<boolean>(isHomePath);
   const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -122,7 +141,7 @@ function App() {
         refetchServerHistory();
       })
       .finally(() => {
-        window.location.hash = `${CATEGORIES[0].id}/${CATEGORIES[0].tools[0].id}`;
+        navigate(HOME_PATH);
       });
   }, [auth.loading, auth.user, localFavorites.favorites, localHistory.history, refetchServerFavorites, refetchServerHistory]);
 
@@ -133,12 +152,12 @@ function App() {
   }, []);
 
   useEffect(() => {
-    function onHashChange() {
-      setActive(parseHash());
-      setIsHomeView(isEmptyHash());
+    function onPopState() {
+      setActive(parseActive());
+      setIsHomeView(isHomePath());
     }
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
   // Fecha o menu suspenso ao clicar fora dele ou apertar Esc — só liga o
@@ -248,13 +267,13 @@ function App() {
             >
               ☰
             </button>
-            {/* Link pra "home" (hash vazio) — único jeito de voltar a ver o
+            {/* Link pra "home" (`/`) — único jeito de voltar a ver o
                 diretório do catálogo inteiro (ADR-063) depois de navegar pra
                 qualquer ferramenta, já que ele só aparece nesse estado. */}
-            <a className="site-brand-link" href="#" aria-label={t.header.homeLink}>
+            <ToolLink to={HOME_PATH} className="site-brand-link" aria-label={t.header.homeLink}>
               <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
               <span className="site-title">Mil1 Utilidades</span>
-            </a>
+            </ToolLink>
           </div>
 
           {/* Categoria com 1 ferramenta só navega direto (link normal); com
@@ -271,14 +290,14 @@ function App() {
 
               if (!hasMenu) {
                 return (
-                  <a
+                  <ToolLink
                     key={category.id}
-                    href={`#${category.id}/${category.tools[0].id}`}
+                    to={toolPath(category.id, category.tools[0].id)}
                     className={isActiveCategory ? 'active' : undefined}
                     aria-current={isActiveCategory ? 'true' : undefined}
                   >
                     {categoryLabel}
-                  </a>
+                  </ToolLink>
                 );
               }
 
@@ -317,9 +336,9 @@ function App() {
                           {column.tools.map((tool) => {
                             const isActiveTool = isActiveCategory && tool.id === activeTool.id;
                             return (
-                              <a
+                              <ToolLink
                                 key={tool.id}
-                                href={`#${category.id}/${tool.id}`}
+                                to={toolPath(category.id, tool.id)}
                                 role="menuitem"
                                 className={isActiveTool ? 'active' : undefined}
                                 style={
@@ -327,10 +346,10 @@ function App() {
                                     ? { background: hexToRgba(accent, 0.22), boxShadow: `0 4px 14px ${hexToRgba(accent, 0.35)}` }
                                     : undefined
                                 }
-                                onClick={() => setOpenCategoryId(null)}
+                                onNavigate={() => setOpenCategoryId(null)}
                               >
                                 <span aria-hidden="true">{tool.icon}</span> {tool.label}
-                              </a>
+                              </ToolLink>
                             );
                           })}
                         </div>
@@ -426,14 +445,14 @@ function App() {
 
             if (!hasMenu) {
               return (
-                <a
+                <ToolLink
                   key={category.id}
                   className={`mobile-menu-category${isActiveCategory ? ' active' : ''}`}
-                  href={`#${category.id}/${category.tools[0].id}`}
-                  onClick={() => setMobileMenuOpen(false)}
+                  to={toolPath(category.id, category.tools[0].id)}
+                  onNavigate={() => setMobileMenuOpen(false)}
                 >
                   <span aria-hidden="true">{category.icon}</span> {categoryLabel}
-                </a>
+                </ToolLink>
               );
             }
 
@@ -466,15 +485,15 @@ function App() {
                         {column.tools.map((tool) => {
                           const isActiveTool = isActiveCategory && tool.id === activeTool.id;
                           return (
-                            <a
+                            <ToolLink
                               key={tool.id}
-                              href={`#${category.id}/${tool.id}`}
+                              to={toolPath(category.id, tool.id)}
                               className={isActiveTool ? 'active' : undefined}
                               style={isActiveTool ? { background: hexToRgba(accent, 0.28) } : undefined}
-                              onClick={() => setMobileMenuOpen(false)}
+                              onNavigate={() => setMobileMenuOpen(false)}
                             >
                               <span aria-hidden="true">{tool.icon}</span> {tool.label}
-                            </a>
+                            </ToolLink>
                           );
                         })}
                       </div>

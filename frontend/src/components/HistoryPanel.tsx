@@ -3,7 +3,9 @@ import { CATEGORIES } from '../tools';
 import { formatRelativeTime } from '../utils/formatRelativeTime';
 import type { HistoryEntry } from '../utils/history';
 import { TRANSLATIONS, type Language } from '../utils/i18n';
+import { toolPath } from '../utils/routes';
 import { resolveToolRef } from '../utils/toolSearch';
+import { ToolLink } from './ToolLink';
 import './HeaderPanels.css';
 
 interface HistoryPanelProps {
@@ -77,9 +79,9 @@ export function HistoryPanel({ history, onClear, onNavigate, language = 'pt' }: 
                 if (!ref) return null;
                 return (
                   <li key={entry.id}>
-                    <a
-                      href={`#${ref.categoryId}/${ref.tool.id}`}
-                      onClick={() => {
+                    <ToolLink
+                      to={toolPath(ref.categoryId, ref.tool.id)}
+                      onNavigate={() => {
                         setOpen(false);
                         onNavigate?.();
                       }}
@@ -89,7 +91,7 @@ export function HistoryPanel({ history, onClear, onNavigate, language = 'pt' }: 
                         <strong>{ref.tool.label}</strong>
                         <small>{formatRelativeTime(entry.visitedAt)}</small>
                       </span>
-                    </a>
+                    </ToolLink>
                   </li>
                 );
               })}

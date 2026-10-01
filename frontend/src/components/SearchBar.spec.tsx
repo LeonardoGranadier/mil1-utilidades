@@ -4,7 +4,7 @@ import { SearchBar } from './SearchBar';
 
 describe('SearchBar', () => {
   afterEach(() => {
-    window.location.hash = '';
+    window.history.pushState(null, '', '/');
   });
 
   it('shows nothing before typing', () => {
@@ -38,7 +38,7 @@ describe('SearchBar', () => {
     await user.type(screen.getByLabelText('Buscar ferramenta'), 'juros simples');
     await user.click(await screen.findByText('Juros simples'));
 
-    expect(window.location.hash).toBe('#matematica-financas/juros-simples');
+    expect(window.location.pathname).toBe('/ferramentas/matematica-financas/juros-simples');
     expect(screen.getByLabelText('Buscar ferramenta')).toHaveValue('');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
@@ -50,7 +50,7 @@ describe('SearchBar', () => {
     await user.type(screen.getByLabelText('Buscar ferramenta'), 'juros simples');
     await user.keyboard('{Enter}');
 
-    expect(window.location.hash).toBe('#matematica-financas/juros-simples');
+    expect(window.location.pathname).toBe('/ferramentas/matematica-financas/juros-simples');
   });
 
   it('moves the highlight with arrow keys before selecting', async () => {
@@ -61,7 +61,7 @@ describe('SearchBar', () => {
     await user.keyboard('{ArrowDown}{Enter}');
 
     // A segunda opção da lista (índice 1) deveria ter sido selecionada.
-    expect(window.location.hash).not.toBe('');
+    expect(window.location.pathname).not.toBe('/');
   });
 
   it('closes the results on Escape', async () => {

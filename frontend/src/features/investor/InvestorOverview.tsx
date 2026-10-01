@@ -1,5 +1,7 @@
+import { ToolLink } from '../../components/ToolLink';
 import { CATEGORIES } from '../../tools';
 import { hexToRgba } from '../../utils/categoryAccents';
+import { toolPath } from '../../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../../utils/toolSearch';
 import './InvestorOverview.css';
 
@@ -33,10 +35,10 @@ export function InvestorOverview() {
   return (
     <div className="investor-overview-grid">
       {tools.map(({ ref, accent }) => (
-        <a
+        <ToolLink
           key={ref.tool.id}
           className="investor-overview-card"
-          href={`#${ref.categoryId}/${ref.tool.id}`}
+          to={toolPath(ref.categoryId, ref.tool.id)}
           style={{
             borderColor: hexToRgba(accent, 0.45),
             boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
@@ -51,7 +53,7 @@ export function InvestorOverview() {
           </span>
           <span className="investor-overview-label">{ref.tool.label}</span>
           <span className="investor-overview-subtitle">{ref.tool.subtitle}</span>
-        </a>
+        </ToolLink>
       ))}
     </div>
   );

@@ -19,10 +19,13 @@ describe('AllToolsDirectory', () => {
   it('renders a link for every tool, pointing at its hash', () => {
     render(<AllToolsDirectory />);
 
-    expect(screen.getByRole('link', { name: /Encurtar link/ })).toHaveAttribute('href', '#links/encurtar');
-    expect(screen.getByRole('link', { name: /Comprimir PDF/ })).toHaveAttribute('href', '#pdf/comprimir');
-    expect(screen.getByRole('link', { name: /Pomodoro/ })).toHaveAttribute('href', '#produtividade/pomodoro');
-    expect(screen.getByRole('link', { name: /Remover fundo de imagem/ })).toHaveAttribute('href', '#imagens/remover-fundo');
+    expect(screen.getByRole('link', { name: /Encurtar link/ })).toHaveAttribute('href', '/ferramentas/links/encurtar');
+    expect(screen.getByRole('link', { name: /Comprimir PDF/ })).toHaveAttribute('href', '/ferramentas/pdf/comprimir');
+    expect(screen.getByRole('link', { name: /Pomodoro/ })).toHaveAttribute('href', '/ferramentas/produtividade/pomodoro');
+    expect(screen.getByRole('link', { name: /Remover fundo de imagem/ })).toHaveAttribute(
+      'href',
+      '/ferramentas/imagens/remover-fundo',
+    );
 
     const totalTools = CATEGORIES.reduce((sum, category) => sum + category.tools.length, 0);
     expect(screen.getAllByRole('link')).toHaveLength(totalTools);

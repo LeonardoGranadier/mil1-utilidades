@@ -1,7 +1,9 @@
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { toolPath } from '../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
+import { ToolLink } from './ToolLink';
 import './PopularToolsSection.css';
 
 /** Curadoria manual (não calculada por uso real — o site não tem
@@ -53,11 +55,11 @@ export function PopularToolsSection({ onNavigate, language = 'pt' }: PopularTool
         {tools.map((ref) => {
           const accent = getCategoryAccent(ref.categoryId);
           return (
-            <a
+            <ToolLink
               key={`${ref.categoryId}/${ref.tool.id}`}
               className="popular-tool-card"
-              href={`#${ref.categoryId}/${ref.tool.id}`}
-              onClick={onNavigate}
+              to={toolPath(ref.categoryId, ref.tool.id)}
+              onNavigate={onNavigate}
               style={{
                 borderColor: hexToRgba(accent, 0.45),
                 boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
@@ -76,7 +78,7 @@ export function PopularToolsSection({ onNavigate, language = 'pt' }: PopularTool
                   {translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}
                 </span>
               </span>
-            </a>
+            </ToolLink>
           );
         })}
       </div>

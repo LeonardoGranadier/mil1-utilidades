@@ -39,7 +39,7 @@ const FAKE_USER = { id: 1, name: 'Ana Silva', email: 'ana@example.com', avatarUr
 describe('App', () => {
   beforeEach(() => {
     localStorage.clear();
-    window.location.hash = '';
+    window.history.pushState(null, '', '/');
     vi.mocked(getHealth).mockResolvedValue({ status: 'ok', timestamp: new Date().toISOString() });
     // Deslogado por padrão — a maioria dos testes exercita o caminho
     // anônimo (localStorage, ADR-039), que continua sendo o comportamento
@@ -63,15 +63,32 @@ describe('App', () => {
     const [historyButton] = await screen.findAllByRole('button', { name: 'Histórico' });
     await user.click(historyButton);
 
-    // Sem hash na URL, a primeira ferramenta da primeira categoria é a
-    // ativa por padrão (ver parseHash em App.tsx) — deveria aparecer no
-    // histórico assim que a página carrega, sem precisar navegar antes.
+    // Em "/", a primeira ferramenta da primeira categoria é a ativa por
+    // padrão (ver parseActive em App.tsx) — deveria aparecer no histórico
+    // assim que a página carrega, sem precisar navegar antes.
     const [dropdown] = document.querySelectorAll('.header-panel-dropdown');
     expect(within(dropdown as HTMLElement).getByRole('listitem')).toBeInTheDocument();
   });
 
-  it('shows a 404 view for a hash that does not match any real category/tool, instead of silently defaulting', async () => {
-    window.location.hash = '#categoria-inexistente/ferramenta-fake';
+  it('opens the right tool directly from a real path on first load (deep link)', async () => {
+    window.history.pushState(null, '', '/ferramentas/pdf/comprimir');
+    render(<App />);
+
+    const title = await screen.findByText('Comprimir PDF', { selector: '.tool-spotlight-title' });
+    expect(title).toBeInTheDocument();
+  });
+
+  it('redirects an old hash-format link (#categoria/ferramenta, pre-ADR-065) to its real path equivalent', async () => {
+    window.history.pushState(null, '', '/');
+    window.location.hash = '#pdf/comprimir';
+    render(<App />);
+
+    await screen.findByText('Comprimir PDF', { selector: '.tool-spotlight-title' });
+    expect(window.location.pathname).toBe('/ferramentas/pdf/comprimir');
+  });
+
+  it('shows a 404 view for a path that does not match any real category/tool, instead of silently defaulting', async () => {
+    window.history.pushState(null, '', '/ferramentas/categoria-inexistente/ferramenta-fake');
     render(<App />);
 
     expect(await screen.findByText('Não encontramos essa ferramenta.')).toBeInTheDocument();
@@ -80,8 +97,8 @@ describe('App', () => {
     expect(screen.queryByPlaceholderText('https://exemplo.com/pagina-com-url-longa')).not.toBeInTheDocument();
   });
 
-  it('does not record a phantom history entry for a not-found hash', async () => {
-    window.location.hash = '#categoria-inexistente/ferramenta-fake';
+  it('does not record a phantom history entry for a not-found path', async () => {
+    window.history.pushState(null, '', '/ferramentas/categoria-inexistente/ferramenta-fake');
     const user = userEvent.setup();
     render(<App />);
 
@@ -94,11 +111,11 @@ describe('App', () => {
   });
 
   it('favoriting the active tool via the star makes it show up in the favorites panel', async () => {
-    // A home (hash vazio) virou o diretório com o catálogo inteiro
-    // (ADR-063) e não abre mais nenhuma ferramenta específica por baixo —
-    // o botão de favoritar só existe dentro do spotlight de uma ferramenta
-    // de verdade, então precisa navegar pra uma antes de testar o toggle.
-    window.location.hash = '#links/encurtar';
+    // A home ("/") virou o diretório com o catálogo inteiro (ADR-063) e
+    // não abre mais nenhuma ferramenta específica por baixo — o botão de
+    // favoritar só existe dentro do spotlight de uma ferramenta de
+    // verdade, então precisa navegar pra uma antes de testar o toggle.
+    window.history.pushState(null, '', '/ferramentas/links/encurtar');
     const user = userEvent.setup();
     render(<App />);
 
@@ -136,7 +153,7 @@ describe('App', () => {
     expect(screen.getAllByRole('button', { name: 'Images' }).length).toBeGreaterThan(0);
   });
 
-  it('navigating via the global search updates the active tool and the URL hash', async () => {
+  it('navigating via the global search updates the active tool and the URL path', async () => {
     const user = userEvent.setup();
     render(<App />);
 
@@ -150,7 +167,7 @@ describe('App', () => {
     if (!resultLink) throw new Error('Resultado da busca não encontrado no dropdown.');
     await user.click(resultLink);
 
-    expect(window.location.hash).toBe('#utilitarios/gerador-senha');
+    expect(window.location.pathname).toBe('/ferramentas/utilitarios/gerador-senha');
     // O título em destaque (h1) é o único `.tool-spotlight-title` — cada
     // formulário também tem seu próprio <h3> interno com o mesmo texto,
     // escondido visualmente por CSS (ver ADR-025), então não dá pra usar

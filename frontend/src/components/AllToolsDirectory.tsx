@@ -1,6 +1,8 @@
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
+import { toolPath } from '../utils/routes';
+import { ToolLink } from './ToolLink';
 import './AllToolsDirectory.css';
 
 interface AllToolsDirectoryProps {
@@ -37,11 +39,11 @@ export function AllToolsDirectory({ onNavigate, language = 'pt' }: AllToolsDirec
             </h2>
             <div className="all-tools-grid">
               {category.tools.map((tool) => (
-                <a
+                <ToolLink
                   key={tool.id}
                   className="all-tools-card"
-                  href={`#${category.id}/${tool.id}`}
-                  onClick={onNavigate}
+                  to={toolPath(category.id, tool.id)}
+                  onNavigate={onNavigate}
                   style={{
                     borderColor: hexToRgba(accent, 0.45),
                     boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
@@ -58,7 +60,7 @@ export function AllToolsDirectory({ onNavigate, language = 'pt' }: AllToolsDirec
                     <span className="all-tools-label">{tool.label}</span>
                     <span className="all-tools-subtitle">{tool.subtitle}</span>
                   </span>
-                </a>
+                </ToolLink>
               ))}
             </div>
           </section>

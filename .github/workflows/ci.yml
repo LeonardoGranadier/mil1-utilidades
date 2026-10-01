@@ -43,15 +43,22 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
 
-      # Ghostscript (gs) e poppler-utils (pdftoppm): usados de verdade por
-      # pdf-compress-queue.service.spec.ts / pdf-to-image-queue.service.spec.ts
-      # (mesmos binários do backend/Dockerfile). Tesseract/FFmpeg não entram
-      # aqui — nenhum spec "unitário" os invoca de verdade (só o e2e, que
-      # não roda neste workflow — ver ADR-026).
-      - name: Instala Ghostscript e poppler-utils
+      # Ghostscript (gs), poppler-utils (pdftoppm) e ffmpeg: usados de
+      # verdade por specs "unitários" que não mockam o binário (mesma
+      # política de não mockar BullMQ/processos externos — ADR-019/020),
+      # mesmos pacotes do backend/Dockerfile. `ffmpeg` virou dependência de
+      # verdade aqui quando os specs de áudio/vídeo (normalize-audio,
+      # merge-media, mute-video, speed-media, trim-media, video-to-gif,
+      # extract-video-frame, merge-media-queue) passaram a chamar o binário
+      # real em vez de mock (achado 2026-10-01: CI vermelho desde pelo menos
+      # 2026-09-25, `spawn ffmpeg ENOENT` — o comentário antigo deste passo
+      # nunca foi atualizado quando esses specs chegaram).
+      # Tesseract não entra aqui — nenhum spec unitário o invoca de verdade
+      # (só o e2e, que não roda neste workflow, ver ADR-026).
+      - name: Instala Ghostscript, poppler-utils e ffmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ghostscript poppler-utils
+          sudo apt-get install -y --no-install-recommends ghostscript poppler-utils ffmpeg
 
       - name: Cache do whisper.cpp compilado (mesma versão do Dockerfile, ADR-012/015)
         id: cache-whisper

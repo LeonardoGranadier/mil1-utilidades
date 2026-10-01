@@ -1,0 +1,40 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { CATEGORIES } from '../tools';
+import { AllToolsDirectory } from './AllToolsDirectory';
+
+describe('AllToolsDirectory', () => {
+  it('renders the hero title', () => {
+    render(<AllToolsDirectory />);
+    expect(screen.getByRole('heading', { level: 1, name: 'Mil1 Utilidades' })).toBeInTheDocument();
+  });
+
+  it('renders a heading for every category', () => {
+    render(<AllToolsDirectory />);
+    for (const category of CATEGORIES) {
+      expect(screen.getByRole('heading', { level: 2, name: new RegExp(category.label) })).toBeInTheDocument();
+    }
+  });
+
+  it('renders a link for every tool, pointing at its hash', () => {
+    render(<AllToolsDirectory />);
+
+    expect(screen.getByRole('link', { name: /Encurtar link/ })).toHaveAttribute('href', '#links/encurtar');
+    expect(screen.getByRole('link', { name: /Comprimir PDF/ })).toHaveAttribute('href', '#pdf/comprimir');
+    expect(screen.getByRole('link', { name: /Pomodoro/ })).toHaveAttribute('href', '#produtividade/pomodoro');
+    expect(screen.getByRole('link', { name: /Remover fundo de imagem/ })).toHaveAttribute('href', '#imagens/remover-fundo');
+
+    const totalTools = CATEGORIES.reduce((sum, category) => sum + category.tools.length, 0);
+    expect(screen.getAllByRole('link')).toHaveLength(totalTools);
+  });
+
+  it('calls onNavigate when a card is clicked (used to close the mobile menu)', async () => {
+    const user = userEvent.setup();
+    const onNavigate = vi.fn();
+    render(<AllToolsDirectory onNavigate={onNavigate} />);
+
+    await user.click(screen.getByRole('link', { name: /Encurtar link/ }));
+
+    expect(onNavigate).toHaveBeenCalled();
+  });
+});

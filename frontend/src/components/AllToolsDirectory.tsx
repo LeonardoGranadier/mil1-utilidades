@@ -1,0 +1,65 @@
+import { CATEGORIES } from '../tools';
+import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
+import './AllToolsDirectory.css';
+
+interface AllToolsDirectoryProps {
+  onNavigate?: () => void;
+}
+
+/** Página inicial (hash vazio, ver App.tsx `isHomeView`) — substitui a
+ * antiga dupla "Ferramentas populares" (curadoria de 9) + ferramenta
+ * padrão aberta (ADR-063): agora lista o catálogo inteiro, agrupado por
+ * categoria, como um diretório — pedido do usuário com uma referência
+ * visual (123apps) de um site de ferramentas que mostra tudo de cara em
+ * vez de abrir direto numa ferramenta específica. Mantém o visual "vidro
+ * escuro com brilho neon" (ADR-053/055), só reaproveitado pro catálogo
+ * inteiro em vez de uma curadoria pequena — cada categoria já tem sua cor
+ * em `utils/categoryAccents.ts`, nenhuma decisão de cor nova aqui. */
+export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
+  return (
+    <div className="all-tools-directory">
+      <header className="all-tools-hero">
+        <img className="all-tools-hero-logo" src="/logo-mark.png" alt="" width={48} height={48} aria-hidden="true" />
+        <h1>Mil1 Utilidades</h1>
+        <p>Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.</p>
+      </header>
+
+      {CATEGORIES.map((category) => {
+        const accent = getCategoryAccent(category.id);
+        return (
+          <section key={category.id} className="all-tools-category">
+            <h2 className="all-tools-category-title" style={{ color: accent, borderColor: hexToRgba(accent, 0.4) }}>
+              <span aria-hidden="true">{category.icon}</span> {category.label}
+            </h2>
+            <div className="all-tools-grid">
+              {category.tools.map((tool) => (
+                <a
+                  key={tool.id}
+                  className="all-tools-card"
+                  href={`#${category.id}/${tool.id}`}
+                  onClick={onNavigate}
+                  style={{
+                    borderColor: hexToRgba(accent, 0.45),
+                    boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
+                  }}
+                >
+                  <span
+                    className="all-tools-icon"
+                    aria-hidden="true"
+                    style={{ background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.5) }}
+                  >
+                    {tool.icon}
+                  </span>
+                  <span className="all-tools-text">
+                    <span className="all-tools-label">{tool.label}</span>
+                    <span className="all-tools-subtitle">{tool.subtitle}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}

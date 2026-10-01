@@ -1,11 +1,11 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { AccountMenu } from './components/AccountMenu';
+import { AllToolsDirectory } from './components/AllToolsDirectory';
 import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
 import { HistoryPanel } from './components/HistoryPanel';
 import { NotFoundView } from './components/NotFoundView';
-import { PopularToolsSection } from './components/PopularToolsSection';
 import { SearchBar } from './components/SearchBar';
 import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
@@ -465,15 +465,16 @@ function App() {
       </nav>
 
       <main className="page">
-        {/* Só na "home" (hash vazio) — some assim que o usuário navega pra
-            qualquer ferramenta (ADR-044, §107.2). Não substitui a
-            ferramenta em destaque abaixo, só aparece por cima dela. */}
-        {isHomeView && <PopularToolsSection onNavigate={() => setMobileMenuOpen(false)} />}
-
-        {/* Hash não reconhecido (link quebrado, digitação errada) — mostra
-            um 404 de verdade em vez de silenciosamente fingir que a
-            ferramenta padrão era a intenção (ADR-045, §106.1). */}
-        {active.notFound ? (
+        {/* Home (hash vazio) agora é um diretório com o catálogo inteiro
+            agrupado por categoria (ADR-063) — substitui a dupla antiga
+            "Ferramentas populares" + ferramenta padrão aberta por baixo
+            (ADR-044/§107.2). Hash não reconhecido (link quebrado,
+            digitação errada) mostra um 404 de verdade em vez de
+            silenciosamente fingir que a ferramenta padrão era a intenção
+            (ADR-045, §106.1). */}
+        {isHomeView ? (
+          <AllToolsDirectory onNavigate={() => setMobileMenuOpen(false)} />
+        ) : active.notFound ? (
           <NotFoundView />
         ) : (
           /* Título grande em destaque (estilo referência) em vez do ícone +

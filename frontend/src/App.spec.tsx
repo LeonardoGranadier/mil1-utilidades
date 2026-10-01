@@ -94,6 +94,11 @@ describe('App', () => {
   });
 
   it('favoriting the active tool via the star makes it show up in the favorites panel', async () => {
+    // A home (hash vazio) virou o diretório com o catálogo inteiro
+    // (ADR-063) e não abre mais nenhuma ferramenta específica por baixo —
+    // o botão de favoritar só existe dentro do spotlight de uma ferramenta
+    // de verdade, então precisa navegar pra uma antes de testar o toggle.
+    window.location.hash = '#links/encurtar';
     const user = userEvent.setup();
     render(<App />);
 

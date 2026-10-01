@@ -1,0 +1,111 @@
+.all-tools-directory {
+  padding-bottom: 24px;
+}
+
+.all-tools-hero {
+  text-align: center;
+  margin: 24px 0 48px;
+}
+
+.all-tools-hero-logo {
+  margin-bottom: 12px;
+}
+
+.all-tools-hero h1 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: clamp(28px, 4.5vw, 40px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.all-tools-hero p {
+  margin: 0 auto;
+  max-width: 560px;
+  color: #cbc2e0;
+  font-size: 15px;
+}
+
+.all-tools-category {
+  margin-bottom: 36px;
+}
+
+.all-tools-category-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.all-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+/* Cards "vidro escuro" (ADR-053/055, reaproveitados aqui pro catálogo
+ * inteiro em vez de só uma curadoria) — fundo semi-transparente + blur
+ * sobre o fundo cósmico da home, brilho/borda na cor da categoria. */
+.all-tools-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.all-tools-card:hover,
+.all-tools-card:focus-visible {
+  background: rgba(255, 255, 255, 0.09);
+  transform: translateY(-2px);
+}
+
+.all-tools-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-size: 19px;
+}
+
+.all-tools-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.all-tools-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
+}
+
+.all-tools-subtitle {
+  font-size: 12px;
+  color: #cbc2e0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}

@@ -1,5 +1,6 @@
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
+import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
 import './PopularToolsSection.css';
 
@@ -24,6 +25,7 @@ const POPULAR_TOOL_IDS = [
 
 interface PopularToolsSectionProps {
   onNavigate?: () => void;
+  language?: Language;
 }
 
 /** Só aparece na "home" (hash vazio, ver App.tsx `isHomeView`) — some
@@ -38,14 +40,15 @@ interface PopularToolsSectionProps {
  * na borda/brilho/selo — não precisa de nenhuma camada opaca por baixo,
  * porque a cor nunca precisa competir com um fundo claro que não existe
  * aqui. */
-export function PopularToolsSection({ onNavigate }: PopularToolsSectionProps) {
+export function PopularToolsSection({ onNavigate, language = 'pt' }: PopularToolsSectionProps) {
+  const t = TRANSLATIONS[language].popularTools;
   const tools = POPULAR_TOOL_IDS.map((id) => resolveToolRef(CATEGORIES, id)).filter(
     (ref): ref is SearchableTool => ref !== null,
   );
 
   return (
     <section className="popular-tools">
-      <h2>⭐ Ferramentas populares</h2>
+      <h2>{t.title}</h2>
       <div className="popular-tools-grid">
         {tools.map((ref) => {
           const accent = getCategoryAccent(ref.categoryId);
@@ -70,7 +73,7 @@ export function PopularToolsSection({ onNavigate }: PopularToolsSectionProps) {
               <span className="popular-tool-text">
                 <span className="popular-tool-label">{ref.tool.label}</span>
                 <span className="popular-tool-category" style={{ color: accent }}>
-                  {ref.categoryLabel}
+                  {translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}
                 </span>
               </span>
             </a>

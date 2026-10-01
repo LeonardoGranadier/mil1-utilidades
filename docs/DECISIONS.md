@@ -63,5 +63,6 @@
 - ADR-061 — Reforço do destaque do ADR-060 (usuário achou fraco): fundo colorido permanente (não só ao arrastar), brilho e selo circular atrás do ícone.
 - ADR-062 — Destaque de cor por categoria no card branco principal de cada ferramenta (`.tool-spotlight > section`, App.css) — a regra mais genérica de todas, cobre as ~90 ferramentas do site; 56 arquivos tocados, reforço de intensidade já aplicado de saída.
 - ADR-063 — Home vira um diretório com o catálogo inteiro (`AllToolsDirectory`, agrupado por categoria, cor por categoria), substituindo por completo a antiga dupla "Ferramentas populares" + ferramenta padrão aberta — pedido do usuário com referência visual (123apps), tema escuro mantido. `PopularToolsSection` sobrevive só como sugestões da página 404. PT/EN (pedido na mesma rodada) fica para uma ADR futura separada.
+- ADR-064 — Infraestrutura de i18n PT/EN (`utils/i18n.ts` + `useLanguage` + `LanguageToggle`), sem biblioteca nova, mesmo padrão de `localStorage` já usado por favoritos/histórico. Traduz só o "chrome" fixo (cabeçalho, painéis, 404) e os nomes das 9 categorias (decisão confirmada via `AskUserQuestion`). Conteúdo das ~90 ferramentas e rótulos de subgrupo continuam só em PT, fica para rodada futura.
 
 Novas decisões duradouras devem receber ADR.

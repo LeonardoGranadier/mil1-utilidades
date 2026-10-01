@@ -112,14 +112,38 @@ describe('App', () => {
     expect(within(dropdown as HTMLElement).getByRole('listitem')).toBeInTheDocument();
   });
 
+  it('switching the language toggle translates the fixed chrome and persists the choice', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+
+    // Chrome fixo (ADR-064): nomes de categoria no menu (categoria com mais
+    // de uma ferramenta vira botão de menu suspenso, não link — ver
+    // `App.tsx` `hasMenu`), cabeçalho — não o conteúdo de uma ferramenta
+    // específica, que continua só em PT por decisão explícita do usuário.
+    expect(screen.getAllByRole('button', { name: 'Imagens' }).length).toBeGreaterThan(0);
+
+    const [enButton] = screen.getAllByRole('button', { name: 'EN' });
+    await user.click(enButton);
+
+    expect(screen.getAllByRole('button', { name: 'Images' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Favorites' }).length).toBeGreaterThan(0);
+    expect(localStorage.getItem('mil1:language')).toBe('en');
+    unmount();
+
+    // A escolha sobrevive a um novo mount (mesma aba recarregada) — lida
+    // de volta do localStorage, não de um estado em memória que se perderia.
+    render(<App />);
+    expect(screen.getAllByRole('button', { name: 'Images' }).length).toBeGreaterThan(0);
+  });
+
   it('navigating via the global search updates the active tool and the URL hash', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     const [searchInput] = screen.getAllByLabelText('Buscar ferramenta');
     await user.type(searchInput, 'gerador de senha');
-    // A seção "Ferramentas populares" da home (ADR-044) também lista
-    // "Gerador de senha" — filtra pelo resultado dentro do dropdown de
+    // O diretório da home (ADR-063) também lista "Gerador de senha" (lista
+    // o catálogo inteiro) — filtra pelo resultado dentro do dropdown de
     // busca especificamente, não qualquer ocorrência do texto na página.
     const matches = await screen.findAllByText('Gerador de senha');
     const resultLink = matches.find((el) => el.closest('.global-search-results'));

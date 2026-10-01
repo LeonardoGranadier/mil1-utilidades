@@ -5,17 +5,20 @@ import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
 import { HistoryPanel } from './components/HistoryPanel';
+import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
 import { useAuth } from './hooks/useAuth';
 import { useFavorites } from './hooks/useFavorites';
 import { useHistory } from './hooks/useHistory';
+import { useLanguage } from './hooks/useLanguage';
 import { useServerFavorites } from './hooks/useServerFavorites';
 import { useServerHistory } from './hooks/useServerHistory';
 import { getHealth } from './services/health';
 import { migrateLocalData } from './services/sync';
 import { CATEGORIES, type Category, type Tool } from './tools';
 import { getCategoryAccent, hexToRgba } from './utils/categoryAccents';
+import { translateCategoryLabel } from './utils/i18n';
 import './App.css';
 
 // Hash especial que o backend usa pra sinalizar "acabou de logar" (ver
@@ -84,6 +87,7 @@ function App() {
   const [mobileExpandedCategoryId, setMobileExpandedCategoryId] = useState<string | null>(null);
   const localFavorites = useFavorites();
   const localHistory = useHistory();
+  const { language, setLanguage, t } = useLanguage();
   const auth = useAuth();
   const isLoggedIn = !!auth.user;
   const serverFavorites = useServerFavorites(isLoggedIn);
@@ -220,10 +224,11 @@ function App() {
 
       {/* Barra única no topo (logo + categorias + status/GitHub), estilo
           referência enviada pelo usuário (zendocs): uma só faixa, sem
-          separação visual entre marca e navegação. "Sobre nós" e o
-          seletor de idioma do mockup ficaram de fora: não existe página
-          "Sobre" nem troca de idioma implementada, um link que não faz
-          nada ao clicar seria pior do que não ter o link. */}
+          separação visual entre marca e navegação. "Sobre nós" do mockup
+          ficou de fora: não existe página "Sobre", um link que não faz
+          nada ao clicar seria pior do que não ter o link. O seletor de
+          idioma (PT/EN, ADR-064) foi implementado — ver `LanguageToggle`
+          abaixo. */}
       <header className="site-header">
         <div className="site-header-inner">
           <div className="site-brand">
@@ -233,7 +238,7 @@ function App() {
             <button
               type="button"
               className="mobile-menu-button"
-              aria-label="Abrir menu de categorias"
+              aria-label={t.header.openMenu}
               aria-haspopup="true"
               aria-expanded={mobileMenuOpen}
               onClick={() => {
@@ -243,10 +248,10 @@ function App() {
             >
               ☰
             </button>
-            {/* Link pra "home" (hash vazio) — único jeito de voltar a ver a
-                seção de populares (ADR-044) depois de navegar pra qualquer
-                ferramenta, já que ela só aparece nesse estado. */}
-            <a className="site-brand-link" href="#" aria-label="Ir para a página inicial">
+            {/* Link pra "home" (hash vazio) — único jeito de voltar a ver o
+                diretório do catálogo inteiro (ADR-063) depois de navegar pra
+                qualquer ferramenta, já que ele só aparece nesse estado. */}
+            <a className="site-brand-link" href="#" aria-label={t.header.homeLink}>
               <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
               <span className="site-title">Mil1 Utilidades</span>
             </a>
@@ -257,11 +262,12 @@ function App() {
               organizado em colunas quando a categoria define grupos (hoje
               só PDF) — estilo iLovePDF, mas com nossas cores. Fecha ao
               clicar fora, apertar Esc, ou escolher uma ferramenta. */}
-          <nav className="category-nav" aria-label="Categorias de ferramentas" ref={navRef}>
+          <nav className="category-nav" aria-label={t.header.categoriesNav} ref={navRef}>
             {CATEGORIES.map((category) => {
               const hasMenu = category.tools.length > 1;
               const isOpen = openCategoryId === category.id;
               const isActiveCategory = !active.notFound && category.id === activeCategory.id;
+              const categoryLabel = translateCategoryLabel(language, category.id, category.label);
 
               if (!hasMenu) {
                 return (
@@ -271,7 +277,7 @@ function App() {
                     className={isActiveCategory ? 'active' : undefined}
                     aria-current={isActiveCategory ? 'true' : undefined}
                   >
-                    {category.label}
+                    {categoryLabel}
                   </a>
                 );
               }
@@ -286,7 +292,7 @@ function App() {
                     aria-expanded={isOpen}
                     onClick={() => setOpenCategoryId(isOpen ? null : category.id)}
                   >
-                    {category.label}
+                    {categoryLabel}
                     <span className={`category-nav-chevron${isOpen ? ' open' : ''}`} aria-hidden="true">
                       ▾
                     </span>
@@ -339,22 +345,30 @@ function App() {
           {/* Busca global (ADR-038) — some abaixo de 720px (ver SearchBar.css),
               onde a instância dentro do menu lateral (abaixo) assume. */}
           <div className="global-search-desktop">
-            <SearchBar id="global-search-desktop" />
+            <SearchBar id="global-search-desktop" language={language} />
           </div>
 
           <div className="site-header-right">
             {/* Favoritos/Histórico (ADR-039) — some abaixo de 720px junto com
                 a busca desktop; ambos também vivem dentro do menu lateral. */}
             <div className="header-panels-desktop">
-              <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} />
-              <HistoryPanel history={history} onClear={clearHistory} />
-              <AccountMenu user={auth.user} loading={auth.loading} loginUrl={auth.loginUrl} onLogout={auth.logout} onDeleteAccount={auth.deleteAccount} />
+              <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} language={language} />
+              <HistoryPanel history={history} onClear={clearHistory} language={language} />
+              <AccountMenu
+                user={auth.user}
+                loading={auth.loading}
+                loginUrl={auth.loginUrl}
+                onLogout={auth.logout}
+                onDeleteAccount={auth.deleteAccount}
+                language={language}
+              />
             </div>
+            <LanguageToggle language={language} onChange={setLanguage} />
             <span className={`api-status api-status--${apiState.phase}`}>
               <span className="api-status-dot" aria-hidden="true" />
-              {apiState.phase === 'loading' && 'Conectando…'}
-              {apiState.phase === 'ok' && 'API online'}
-              {apiState.phase === 'error' && 'API indisponível'}
+              {apiState.phase === 'loading' && t.header.apiLoading}
+              {apiState.phase === 'ok' && t.header.apiOk}
+              {apiState.phase === 'error' && t.header.apiError}
             </span>
             <a
               className="site-header-link"
@@ -381,25 +395,34 @@ function App() {
         onClick={() => setMobileMenuOpen(false)}
         aria-hidden="true"
       />
-      <nav className={`mobile-menu${mobileMenuOpen ? ' open' : ''}`} aria-label="Categorias de ferramentas (menu lateral)">
+      <nav className={`mobile-menu${mobileMenuOpen ? ' open' : ''}`} aria-label={t.header.mobileCategoriesNav}>
         <div className="mobile-menu-header">
           <span className="site-title">Mil1 Utilidades</span>
-          <button type="button" className="mobile-menu-close" aria-label="Fechar menu" onClick={() => setMobileMenuOpen(false)}>
+          <button type="button" className="mobile-menu-close" aria-label={t.header.closeMenu} onClick={() => setMobileMenuOpen(false)}>
             ✕
           </button>
         </div>
         <div className="mobile-menu-search">
-          <SearchBar id="global-search-mobile" onNavigate={() => setMobileMenuOpen(false)} />
+          <SearchBar id="global-search-mobile" onNavigate={() => setMobileMenuOpen(false)} language={language} />
         </div>
         <div className="mobile-menu-panels">
-          <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} onNavigate={() => setMobileMenuOpen(false)} />
-          <HistoryPanel history={history} onClear={clearHistory} onNavigate={() => setMobileMenuOpen(false)} />
-          <AccountMenu user={auth.user} loading={auth.loading} loginUrl={auth.loginUrl} onLogout={auth.logout} onDeleteAccount={auth.deleteAccount} />
+          <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} onNavigate={() => setMobileMenuOpen(false)} language={language} />
+          <HistoryPanel history={history} onClear={clearHistory} onNavigate={() => setMobileMenuOpen(false)} language={language} />
+          <AccountMenu
+            user={auth.user}
+            loading={auth.loading}
+            loginUrl={auth.loginUrl}
+            onLogout={auth.logout}
+            onDeleteAccount={auth.deleteAccount}
+            language={language}
+          />
+          <LanguageToggle language={language} onChange={setLanguage} />
         </div>
         <div className="mobile-menu-body">
           {CATEGORIES.map((category) => {
             const hasMenu = category.tools.length > 1;
             const isActiveCategory = !active.notFound && category.id === activeCategory.id;
+            const categoryLabel = translateCategoryLabel(language, category.id, category.label);
 
             if (!hasMenu) {
               return (
@@ -409,7 +432,7 @@ function App() {
                   href={`#${category.id}/${category.tools[0].id}`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span aria-hidden="true">{category.icon}</span> {category.label}
+                  <span aria-hidden="true">{category.icon}</span> {categoryLabel}
                 </a>
               );
             }
@@ -425,7 +448,7 @@ function App() {
                   onClick={() => setMobileExpandedCategoryId(isExpanded ? null : category.id)}
                   style={isActiveCategory ? { background: hexToRgba(accent, 0.28) } : undefined}
                 >
-                  <span aria-hidden="true">{category.icon}</span> {category.label}
+                  <span aria-hidden="true">{category.icon}</span> {categoryLabel}
                   <span className={`category-nav-chevron${isExpanded ? ' open' : ''}`} aria-hidden="true">
                     ▾
                   </span>
@@ -473,9 +496,9 @@ function App() {
             silenciosamente fingir que a ferramenta padrão era a intenção
             (ADR-045, §106.1). */}
         {isHomeView ? (
-          <AllToolsDirectory onNavigate={() => setMobileMenuOpen(false)} />
+          <AllToolsDirectory onNavigate={() => setMobileMenuOpen(false)} language={language} />
         ) : active.notFound ? (
-          <NotFoundView />
+          <NotFoundView language={language} />
         ) : (
           /* Título grande em destaque (estilo referência) em vez do ícone +
              legenda pequenos de antes — o nome da ferramenta some do card
@@ -487,7 +510,7 @@ function App() {
             </div>
             <h1 className="tool-spotlight-title">
               {activeTool.label}
-              <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
+              <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} language={language} />
             </h1>
             <p className="tool-spotlight-subtitle">{activeTool.subtitle}</p>
             {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,

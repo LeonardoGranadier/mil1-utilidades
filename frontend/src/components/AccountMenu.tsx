@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AuthUser } from '../services/auth';
+import { TRANSLATIONS, type Language } from '../utils/i18n';
 import './AccountMenu.css';
 
 interface AccountMenuProps {
@@ -8,6 +9,7 @@ interface AccountMenuProps {
   loginUrl: string;
   onLogout: () => void;
   onDeleteAccount: () => void;
+  language?: Language;
 }
 
 /** Login opcional (ADR-040) — só pra sincronizar favoritos/histórico entre
@@ -15,7 +17,8 @@ interface AccountMenuProps {
  * (localStorage, ADR-039). Sem usuário: botão de login (navegação de
  * página inteira pro Google, não um clique que abre modal). Com usuário:
  * avatar + menu (Sair / Excluir conta). */
-export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount }: AccountMenuProps) {
+export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount, language = 'pt' }: AccountMenuProps) {
+  const t = TRANSLATIONS[language].account;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -37,9 +40,7 @@ export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount
   }, [open]);
 
   function handleDeleteClick() {
-    const confirmed = window.confirm(
-      'Tem certeza que deseja excluir sua conta? Isso apaga também seus favoritos e histórico salvos — não dá pra desfazer.',
-    );
+    const confirmed = window.confirm(t.deleteConfirm);
     if (confirmed) {
       setOpen(false);
       onDeleteAccount();
@@ -53,7 +54,7 @@ export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount
   if (!user) {
     return (
       <a className="account-login-button" href={loginUrl}>
-        Entrar com Google
+        {t.loginWithGoogle}
       </a>
     );
   }
@@ -65,7 +66,7 @@ export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount
         className="account-avatar-button"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label={`Conta de ${user.name}`}
+        aria-label={t.accountOfAria(user.name)}
         onClick={() => setOpen((value) => !value)}
       >
         {user.avatarUrl ? (
@@ -88,10 +89,10 @@ export function AccountMenu({ user, loading, loginUrl, onLogout, onDeleteAccount
               onLogout();
             }}
           >
-            Sair
+            {t.signOut}
           </button>
           <button type="button" className="account-delete" onClick={handleDeleteClick}>
-            Excluir conta
+            {t.deleteAccount}
           </button>
         </div>
       )}

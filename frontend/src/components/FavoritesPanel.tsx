@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../tools';
+import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
 import { resolveToolRef, type SearchableTool } from '../utils/toolSearch';
 import './HeaderPanels.css';
 
@@ -7,13 +8,15 @@ interface FavoritesPanelProps {
   favorites: string[];
   onToggle: (id: string) => void;
   onNavigate?: () => void;
+  language?: Language;
 }
 
 /** Painel do cabeçalho (ícone ⭐) com a lista de ferramentas favoritadas —
  * o estado em si (`favorites`) vive no `App.tsx` (`useFavorites`), esse
  * componente só exibe e navega. Mesmo padrão de abrir/fechar do
  * `SearchBar` (clique fora, Esc). */
-export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPanelProps) {
+export function FavoritesPanel({ favorites, onToggle, onNavigate, language = 'pt' }: FavoritesPanelProps) {
+  const t = TRANSLATIONS[language].favoritesPanel;
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -45,7 +48,7 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPan
         className="header-panel-trigger"
         aria-haspopup="true"
         aria-expanded={open}
-        aria-label="Favoritos"
+        aria-label={t.title}
         onClick={() => setOpen((value) => !value)}
       >
         <span aria-hidden="true">⭐</span>
@@ -54,18 +57,16 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPan
             HeaderPanels.css). O aria-label acima garante o nome acessível
             do botão mesmo com o rótulo escondido via display:none. */}
         <span className="header-panel-trigger-label" aria-hidden="true">
-          Favoritos
+          {t.title}
         </span>
         {favorites.length > 0 && <span className="header-panel-badge">{favorites.length}</span>}
       </button>
 
       {open && (
         <div className="header-panel-dropdown">
-          <h4>Favoritos</h4>
+          <h4>{t.title}</h4>
           {resolved.length === 0 ? (
-            <p className="header-panel-empty">
-              Nenhum favorito ainda. Clique na estrela ao lado do título de uma ferramenta pra adicionar.
-            </p>
+            <p className="header-panel-empty">{t.empty}</p>
           ) : (
             <ul>
               {resolved.map((ref) => (
@@ -80,13 +81,13 @@ export function FavoritesPanel({ favorites, onToggle, onNavigate }: FavoritesPan
                     <span aria-hidden="true">{ref.tool.icon}</span>
                     <span className="header-panel-item-text">
                       <strong>{ref.tool.label}</strong>
-                      <small>{ref.categoryLabel}</small>
+                      <small>{translateCategoryLabel(language, ref.categoryId, ref.categoryLabel)}</small>
                     </span>
                   </a>
                   <button
                     type="button"
                     className="header-panel-remove"
-                    aria-label={`Remover ${ref.tool.label} dos favoritos`}
+                    aria-label={t.removeAria(ref.tool.label)}
                     onClick={() => onToggle(`${ref.categoryId}/${ref.tool.id}`)}
                   >
                     ✕

@@ -1,0 +1,219 @@
+const STORAGE_KEY = 'mil1:language';
+const DEFAULT_LANGUAGE: Language = 'pt';
+
+export type Language = 'pt' | 'en';
+
+export interface Translations {
+  categories: Record<string, string>;
+  search: {
+    label: string;
+    placeholder: string;
+    noResults: string;
+  };
+  header: {
+    favorites: string;
+    history: string;
+    apiLoading: string;
+    apiOk: string;
+    apiError: string;
+    openMenu: string;
+    closeMenu: string;
+    categoriesNav: string;
+    mobileCategoriesNav: string;
+    homeLink: string;
+  };
+  favoritesPanel: {
+    title: string;
+    empty: string;
+    removeAria: (label: string) => string;
+  };
+  historyPanel: {
+    title: string;
+    empty: string;
+    clear: string;
+  };
+  favoriteToggle: {
+    add: string;
+    remove: string;
+  };
+  account: {
+    loginWithGoogle: string;
+    signOut: string;
+    deleteAccount: string;
+    deleteConfirm: string;
+    accountOfAria: (name: string) => string;
+  };
+  notFound: {
+    title: string;
+    message: string;
+  };
+  home: {
+    subtitle: string;
+  };
+  popularTools: {
+    title: string;
+  };
+}
+
+/** Preparação de infraestrutura de i18n (ADR-064) — traduz só o "chrome"
+ * fixo do site (cabeçalho, painéis, 404, nomes das 9 categorias). O
+ * conteúdo das ~90 ferramentas (labels, subtítulos, textos de formulário)
+ * continua só em português por decisão explícita do usuário, fica pra uma
+ * rodada futura separada. Nomes de categoria duplicam a string já usada em
+ * `tools.ts` (campo `label`, só em PT) — pequena duplicação deliberada
+ * (9 strings) pra manter esse dicionário autocontido e com os dois
+ * idiomas sempre explícitos lado a lado. */
+export const TRANSLATIONS: Record<Language, Translations> = {
+  pt: {
+    categories: {
+      links: 'Links',
+      imagens: 'Imagens',
+      pdf: 'PDF',
+      'audio-video': 'Áudio e vídeo',
+      'dev-tools': 'Dev Tools',
+      'matematica-financas': 'Matemática e Finanças',
+      produtividade: 'Produtividade',
+      utilitarios: 'Utilitários',
+      investidor: 'Investidor',
+    },
+    search: {
+      label: 'Buscar ferramenta',
+      placeholder: 'Buscar ferramenta…',
+      noResults: 'Nenhuma ferramenta encontrada.',
+    },
+    header: {
+      favorites: 'Favoritos',
+      history: 'Histórico',
+      apiLoading: 'Conectando…',
+      apiOk: 'API online',
+      apiError: 'API indisponível',
+      openMenu: 'Abrir menu de categorias',
+      closeMenu: 'Fechar menu',
+      categoriesNav: 'Categorias de ferramentas',
+      mobileCategoriesNav: 'Categorias de ferramentas (menu lateral)',
+      homeLink: 'Ir para a página inicial',
+    },
+    favoritesPanel: {
+      title: 'Favoritos',
+      empty: 'Nenhum favorito ainda. Clique na estrela ao lado do título de uma ferramenta pra adicionar.',
+      removeAria: (label) => `Remover ${label} dos favoritos`,
+    },
+    historyPanel: {
+      title: 'Histórico',
+      empty: 'Nenhuma ferramenta visitada ainda nesta sessão.',
+      clear: 'Limpar',
+    },
+    favoriteToggle: {
+      add: 'Adicionar aos favoritos',
+      remove: 'Remover dos favoritos',
+    },
+    account: {
+      loginWithGoogle: 'Entrar com Google',
+      signOut: 'Sair',
+      deleteAccount: 'Excluir conta',
+      deleteConfirm:
+        'Tem certeza que deseja excluir sua conta? Isso apaga também seus favoritos e histórico salvos — não dá pra desfazer.',
+      accountOfAria: (name) => `Conta de ${name}`,
+    },
+    notFound: {
+      title: 'Não encontramos essa ferramenta.',
+      message: 'O link pode estar quebrado, digitado errado, ou a ferramenta pode não existir mais.',
+    },
+    home: {
+      subtitle: 'Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.',
+    },
+    popularTools: {
+      title: '⭐ Ferramentas populares',
+    },
+  },
+  en: {
+    categories: {
+      links: 'Links',
+      imagens: 'Images',
+      pdf: 'PDF',
+      'audio-video': 'Audio & Video',
+      'dev-tools': 'Dev Tools',
+      'matematica-financas': 'Math & Finance',
+      produtividade: 'Productivity',
+      utilitarios: 'Utilities',
+      investidor: 'Investor',
+    },
+    search: {
+      label: 'Search tools',
+      placeholder: 'Search tools…',
+      noResults: 'No tools found.',
+    },
+    header: {
+      favorites: 'Favorites',
+      history: 'History',
+      apiLoading: 'Connecting…',
+      apiOk: 'API online',
+      apiError: 'API unavailable',
+      openMenu: 'Open category menu',
+      closeMenu: 'Close menu',
+      categoriesNav: 'Tool categories',
+      mobileCategoriesNav: 'Tool categories (side menu)',
+      homeLink: 'Go to homepage',
+    },
+    favoritesPanel: {
+      title: 'Favorites',
+      empty: "No favorites yet. Click the star next to a tool's title to add one.",
+      removeAria: (label) => `Remove ${label} from favorites`,
+    },
+    historyPanel: {
+      title: 'History',
+      empty: 'No tools visited yet this session.',
+      clear: 'Clear',
+    },
+    favoriteToggle: {
+      add: 'Add to favorites',
+      remove: 'Remove from favorites',
+    },
+    account: {
+      loginWithGoogle: 'Sign in with Google',
+      signOut: 'Sign out',
+      deleteAccount: 'Delete account',
+      deleteConfirm:
+        "Are you sure you want to delete your account? This also erases your saved favorites and history — this can't be undone.",
+      accountOfAria: (name) => `Account for ${name}`,
+    },
+    notFound: {
+      title: "We couldn't find that tool.",
+      message: 'The link might be broken, mistyped, or the tool may no longer exist.',
+    },
+    home: {
+      subtitle: 'Fast file tools — shorten links, PDF, images, audio and video — no sign-up.',
+    },
+    popularTools: {
+      title: '⭐ Popular tools',
+    },
+  },
+};
+
+/** Nomes de categoria (os 9 topos de navegação) são traduzidos — são
+ * estrutura de navegação, não conteúdo de uma ferramenta específica (ver
+ * ADR-064). `fallback` é o `category.label` de `tools.ts`, usado se algum
+ * id de categoria não tiver entrada no dicionário (não deveria acontecer,
+ * só por segurança). */
+export function translateCategoryLabel(language: Language, categoryId: string, fallback: string): string {
+  return TRANSLATIONS[language].categories[categoryId] ?? fallback;
+}
+
+export function getLanguage(): Language {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw === 'en' ? 'en' : DEFAULT_LANGUAGE;
+  } catch {
+    // localStorage bloqueado (modo privado/config do navegador) — mesmo
+    // tratamento de favorites/history: degrada pro padrão, não quebra.
+    return DEFAULT_LANGUAGE;
+  }
+}
+
+export function setLanguage(language: Language): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, language);
+  } catch {
+    // Mesmo caso acima — falha silenciosa.
+  }
+}

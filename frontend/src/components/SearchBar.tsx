@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CATEGORIES } from '../tools';
+import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
 import { buildSearchIndex, searchTools, type SearchResult } from '../utils/toolSearch';
 import './SearchBar.css';
 
@@ -11,13 +12,15 @@ const SEARCH_INDEX = buildSearchIndex(CATEGORIES);
 interface SearchBarProps {
   id: string;
   onNavigate?: () => void;
+  language?: Language;
 }
 
 /** Busca global de ferramentas — usada tanto no cabeçalho (telas largas)
  * quanto dentro do menu lateral (telas estreitas, ver App.tsx). Navega
  * mudando `window.location.hash`, mesmo mecanismo dos links de categoria
  * (ADR-025) — o próprio App.tsx já escuta `hashchange`. */
-export function SearchBar({ id, onNavigate }: SearchBarProps) {
+export function SearchBar({ id, onNavigate, language = 'pt' }: SearchBarProps) {
+  const t = TRANSLATIONS[language].search;
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
@@ -72,12 +75,12 @@ export function SearchBar({ id, onNavigate }: SearchBarProps) {
   return (
     <div className="global-search" ref={containerRef}>
       <label htmlFor={id} className="sr-only">
-        Buscar ferramenta
+        {t.label}
       </label>
       <input
         id={id}
         type="search"
-        placeholder="Buscar ferramenta…"
+        placeholder={t.placeholder}
         autoComplete="off"
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}
@@ -91,7 +94,7 @@ export function SearchBar({ id, onNavigate }: SearchBarProps) {
       {open && query.trim() && (
         <ul className="global-search-results" role="listbox" id={`${id}-results`}>
           {results.length === 0 ? (
-            <li className="global-search-empty">Nenhuma ferramenta encontrada.</li>
+            <li className="global-search-empty">{t.noResults}</li>
           ) : (
             results.map((result, index) => (
               <li key={`${result.categoryId}/${result.tool.id}`}>
@@ -110,7 +113,7 @@ export function SearchBar({ id, onNavigate }: SearchBarProps) {
                   <span aria-hidden="true">{result.tool.icon}</span>
                   <span className="global-search-result-text">
                     <strong>{result.tool.label}</strong>
-                    <small>{result.categoryLabel}</small>
+                    <small>{translateCategoryLabel(language, result.categoryId, result.categoryLabel)}</small>
                   </span>
                 </a>
               </li>

@@ -1,9 +1,11 @@
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
+import { TRANSLATIONS, translateCategoryLabel, type Language } from '../utils/i18n';
 import './AllToolsDirectory.css';
 
 interface AllToolsDirectoryProps {
   onNavigate?: () => void;
+  language?: Language;
 }
 
 /** Página inicial (hash vazio, ver App.tsx `isHomeView`) — substitui a
@@ -15,21 +17,23 @@ interface AllToolsDirectoryProps {
  * escuro com brilho neon" (ADR-053/055), só reaproveitado pro catálogo
  * inteiro em vez de uma curadoria pequena — cada categoria já tem sua cor
  * em `utils/categoryAccents.ts`, nenhuma decisão de cor nova aqui. */
-export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
+export function AllToolsDirectory({ onNavigate, language = 'pt' }: AllToolsDirectoryProps) {
+  const t = TRANSLATIONS[language].home;
   return (
     <div className="all-tools-directory">
       <header className="all-tools-hero">
         <img className="all-tools-hero-logo" src="/logo-mark.png" alt="" width={48} height={48} aria-hidden="true" />
         <h1>Mil1 Utilidades</h1>
-        <p>Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.</p>
+        <p>{t.subtitle}</p>
       </header>
 
       {CATEGORIES.map((category) => {
         const accent = getCategoryAccent(category.id);
+        const categoryLabel = translateCategoryLabel(language, category.id, category.label);
         return (
           <section key={category.id} className="all-tools-category">
             <h2 className="all-tools-category-title" style={{ color: accent, borderColor: hexToRgba(accent, 0.4) }}>
-              <span aria-hidden="true">{category.icon}</span> {category.label}
+              <span aria-hidden="true">{category.icon}</span> {categoryLabel}
             </h2>
             <div className="all-tools-grid">
               {category.tools.map((tool) => (

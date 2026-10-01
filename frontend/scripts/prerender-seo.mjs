@@ -1,0 +1,142 @@
+// Passo de build (ADR-066) que roda depois de `vite build` — gera um
+// `index.html` próprio por ferramenta (título/descrição/Open Graph/
+// canonical/JSON-LD corretos), mais `sitemap.xml`/`robots.txt`. Não é SSR
+// de verdade: o `<body>` continua igual (`<div id="root">` + o script da
+// SPA), só o `<head>` muda por URL — suficiente pra crawlers que não
+// executam JS (preview de link no WhatsApp/Twitter, a maioria dos
+// buscadores) verem o título/descrição certos sem precisar de um servidor
+// Node rodando React em produção (o nginx continua servindo só arquivos
+// estáticos, ADR-025/065).
+//
+// Usa `vite.ssrLoadModule` só pra ler os metadados de `tools.ts` (id/
+// label/subtitle por ferramenta) dentro de um script Node puro, sem
+// precisar duplicar esse catálogo em outro arquivo — `lazy()` nos
+// componentes mais pesados (ADR-031/041/052) garante que nenhum deles é
+// de fato executado aqui, só a lista de categorias/ferramentas é lida.
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import react from '@vitejs/plugin-react';
+import { createServer } from 'vite';
+
+const ROOT = path.resolve(import.meta.dirname, '..');
+const DIST_DIR = path.join(ROOT, 'dist');
+const SITE_URL = 'https://www.mil1utilidades.com.br';
+const HOME_DESCRIPTION = 'Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.';
+
+async function loadCategories() {
+  const server = await createServer({
+    root: ROOT,
+    configFile: false,
+    envDir: path.resolve(ROOT, '..'),
+    plugins: [react()],
+    server: { middlewareMode: true },
+    appType: 'custom',
+    logLevel: 'error',
+  });
+  try {
+    const mod = await server.ssrLoadModule('/src/tools.ts');
+    return mod.CATEGORIES;
+  } finally {
+    await server.close();
+  }
+}
+
+function escapeHtml(value) {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function buildHead(template, { title, description, canonical, jsonLdList }) {
+  let html = template;
+  const replacements = [
+    [/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`],
+    [/<meta name="description" content=".*?" \/>/, `<meta name="description" content="${escapeHtml(description)}" />`],
+    [/<meta property="og:title" content=".*?" \/>/, `<meta property="og:title" content="${escapeHtml(title)}" />`],
+    [/<meta property="og:description" content=".*?" \/>/, `<meta property="og:description" content="${escapeHtml(description)}" />`],
+    [/<meta property="og:url" content=".*?" \/>/, `<meta property="og:url" content="${canonical}" />`],
+    [/<meta name="twitter:title" content=".*?" \/>/, `<meta name="twitter:title" content="${escapeHtml(title)}" />`],
+    [/<meta name="twitter:description" content=".*?" \/>/, `<meta name="twitter:description" content="${escapeHtml(description)}" />`],
+  ];
+  for (const [pattern, value] of replacements) {
+    html = html.replace(pattern, value);
+  }
+  const jsonLdScripts = jsonLdList.map((entry) => `    <script type="application/ld+json">${JSON.stringify(entry)}</script>`).join('\n');
+  const extra = `    <link rel="canonical" href="${canonical}" />\n${jsonLdScripts}\n`;
+  return html.replace('</head>', `${extra}  </head>`);
+}
+
+function toolJsonLd(category, tool, canonical) {
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: tool.label,
+      description: tool.subtitle,
+      url: canonical,
+      applicationCategory: 'UtilityApplication',
+      operatingSystem: 'Qualquer um (roda no navegador)',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'BRL' },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      // A categoria ainda não tem URL própria (só a ferramenta e a home) —
+      // aponta pro canonical da própria ferramenta, mesmo padrão usado por
+      // sites que têm categoria só como filtro, não como página separada.
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Mil1 Utilidades', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: category.label, item: canonical },
+        { '@type': 'ListItem', position: 3, name: tool.label, item: canonical },
+      ],
+    },
+  ];
+}
+
+async function main() {
+  const categories = await loadCategories();
+  const template = await readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
+
+  const homeHtml = buildHead(template, {
+    title: 'Mil1 Utilidades',
+    description: HOME_DESCRIPTION,
+    canonical: `${SITE_URL}/`,
+    jsonLdList: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'Mil1 Utilidades', url: `${SITE_URL}/` }],
+  });
+  await writeFile(path.join(DIST_DIR, 'index.html'), homeHtml, 'utf8');
+
+  const urls = [`${SITE_URL}/`];
+
+  for (const category of categories) {
+    for (const tool of category.tools) {
+      const canonical = `${SITE_URL}/ferramentas/${category.id}/${tool.id}`;
+      urls.push(canonical);
+      const html = buildHead(template, {
+        title: `${tool.label} — Mil1 Utilidades`,
+        description: tool.subtitle,
+        canonical,
+        jsonLdList: toolJsonLd(category, tool, canonical),
+      });
+      // Arquivo plano (`ferramentas/categoria/ferramenta.html`), não
+      // `.../ferramenta/index.html` — bate com `$uri.html` no nginx.conf
+      // sem precisar de barra no final (sem isso, o nginx devolveria um
+      // 301 pra virar diretório antes de servir o `index.html` de dentro).
+      const outDir = path.join(DIST_DIR, 'ferramentas', category.id);
+      await mkdir(outDir, { recursive: true });
+      await writeFile(path.join(outDir, `${tool.id}.html`), html, 'utf8');
+    }
+  }
+
+  const sitemap = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...urls.map((url) => `  <url><loc>${url}</loc></url>`), '</urlset>', ''].join(
+    '\n',
+  );
+  await writeFile(path.join(DIST_DIR, 'sitemap.xml'), sitemap, 'utf8');
+
+  const robots = ['User-agent: *', 'Allow: /', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n');
+  await writeFile(path.join(DIST_DIR, 'robots.txt'), robots, 'utf8');
+
+  console.log(`SEO prerender: ${urls.length - 1} ferramentas + home, sitemap.xml (${urls.length} URLs) e robots.txt gerados.`);
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exitCode = 1;
+});

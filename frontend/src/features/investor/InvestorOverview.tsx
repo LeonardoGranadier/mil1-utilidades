@@ -1,8 +1,10 @@
 import { ToolLink } from '../../components/ToolLink';
+import { useLanguage } from '../../context/useLanguage';
 import { CATEGORIES } from '../../tools';
 import { hexToRgba } from '../../utils/categoryAccents';
 import { toolPath } from '../../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../../utils/toolSearch';
+import { translateToolLabel, translateToolSubtitle } from '../../utils/toolTranslations';
 import './InvestorOverview.css';
 
 // Lista à mão (não "todo tool da categoria menos este") — deixa explícito
@@ -27,6 +29,7 @@ const OVERVIEW_TOOLS: { id: string; accent: string }[] = [
  * escura da home (`.tool-spotlight`), então o mesmo desenho pensado pra
  * fundo escuro se aplica sem adaptação. */
 export function InvestorOverview() {
+  const { language } = useLanguage();
   const tools = OVERVIEW_TOOLS.map(({ id, accent }) => {
     const ref = resolveToolRef(CATEGORIES, id);
     return ref ? { ref, accent } : null;
@@ -51,8 +54,8 @@ export function InvestorOverview() {
           >
             {ref.tool.icon}
           </span>
-          <span className="investor-overview-label">{ref.tool.label}</span>
-          <span className="investor-overview-subtitle">{ref.tool.subtitle}</span>
+          <span className="investor-overview-label">{translateToolLabel(language, ref.categoryId, ref.tool.id, ref.tool.label)}</span>
+          <span className="investor-overview-subtitle">{translateToolSubtitle(language, ref.categoryId, ref.tool.id, ref.tool.subtitle)}</span>
         </ToolLink>
       ))}
     </div>

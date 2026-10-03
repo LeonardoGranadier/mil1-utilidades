@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { loadImageFile } from '../../utils/loadImageFile';
 import { removeImageBackground } from '../../utils/removeImageBackground';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { RemoveBackgroundForm } from './RemoveBackgroundForm';
 
 // jsdom não decodifica imagem nenhuma e não roda WASM/ONNX de verdade — o
@@ -81,5 +82,25 @@ describe('RemoveBackgroundForm', () => {
       await screen.findByText('Não foi possível abrir essa imagem. Verifique se o arquivo não está corrompido.'),
     ).toBeInTheDocument();
     expect(removeImageBackgroundMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('RemoveBackgroundForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <RemoveBackgroundForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Remove image background' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove background' })).toBeInTheDocument();
+    expect(screen.getByText(/Works best on photos of people/)).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

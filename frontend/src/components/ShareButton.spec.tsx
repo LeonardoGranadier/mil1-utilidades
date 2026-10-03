@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LanguageProvider } from '../context/LanguageProvider';
 import { ShareButton } from './ShareButton';
 
 describe('ShareButton', () => {
@@ -50,6 +51,41 @@ describe('ShareButton', () => {
 
       expect(share).toHaveBeenCalled();
       expect(screen.getByRole('button', { name: 'Compartilhar' })).toBeInTheDocument();
+    });
+  });
+
+  describe('em inglês', () => {
+    afterEach(() => {
+      localStorage.clear();
+    });
+
+    it('mostra "Copy" e depois "Copied!"', async () => {
+      localStorage.setItem('mil1:language', 'en');
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+      render(
+        <LanguageProvider>
+          <ShareButton text="hello" />
+        </LanguageProvider>,
+      );
+      await user.click(screen.getByRole('button', { name: 'Copy' }));
+
+      expect(await screen.findByRole('button', { name: 'Copied!' })).toBeInTheDocument();
+    });
+
+    it('mostra "Share" quando há navigator.share', () => {
+      localStorage.setItem('mil1:language', 'en');
+      vi.stubGlobal('navigator', { ...navigator, share: vi.fn() });
+
+      render(
+        <LanguageProvider>
+          <ShareButton text="hello" />
+        </LanguageProvider>,
+      );
+
+      expect(screen.getByRole('button', { name: 'Share' })).toBeInTheDocument();
     });
   });
 });

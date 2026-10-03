@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { rotateFlipImage } from '../../utils/rotateFlipImage';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { RotateFlipImageForm } from './RotateFlipImageForm';
 
 vi.mock('../../utils/rotateFlipImage', () => ({ rotateFlipImage: vi.fn() }));
@@ -54,5 +55,27 @@ describe('RotateFlipImageForm', () => {
     await user.click(screen.getByRole('button', { name: 'Aplicar' }));
 
     expect(await screen.findByText('Não foi possível processar essa imagem.')).toBeInTheDocument();
+  });
+});
+
+describe('RotateFlipImageForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <RotateFlipImageForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Rotate/flip image' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Rotation angle')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Rotate 90° (counterclockwise)' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Flip horizontally')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply' })).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

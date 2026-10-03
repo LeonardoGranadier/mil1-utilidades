@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { enqueueHeicToImage, getHeicToImageJobStatus, getHeicToImageResult } from '../../services/images';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { HeicToImageForm } from './HeicToImageForm';
 
 vi.mock('../../services/images', async (importOriginal) => {
@@ -75,5 +76,26 @@ describe('HeicToImageForm', () => {
     expect(
       await screen.findByText('Não foi possível abrir o arquivo. Verifique se é mesmo uma imagem HEIC.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('HeicToImageForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <HeicToImageForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'HEIC to JPEG/PNG' })).toBeInTheDocument();
+    expect(screen.getByLabelText('HEIC image')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Convert to PNG' })).toBeInTheDocument();
+    expect(screen.getByText('Photos taken on iPhones usually come in HEIC format.')).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

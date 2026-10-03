@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/useLanguage';
 import './FileDropZone.css';
 
 type FileDropZoneProps = {
@@ -12,6 +13,11 @@ type FileDropZoneProps = {
   onChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 };
 
+const TEXT = {
+  pt: { chooseOne: 'Escolher um arquivo', chooseMany: 'Escolher arquivos', dropHint: 'ou arraste e solte aqui' },
+  en: { chooseOne: 'Choose a file', chooseMany: 'Choose files', dropHint: 'or drag and drop here' },
+};
+
 /**
  * Zona de escolher/arrastar arquivo, reaproveitada pelos 11 formulários que
  * recebem arquivo (todos exceto o encurtador de links). O <input type=file>
@@ -19,8 +25,12 @@ type FileDropZoneProps = {
  * conteúdo visual — arrastar um arquivo direto para um input de arquivo já
  * funciona nativamente em todo navegador moderno, sem DataTransfer manual;
  * os handlers de drag aqui só existem pra alternar a classe ".dragging".
+ * Texto traduzido aqui mesmo (ADR-069) — um componente compartilhado por
+ * ~33 formulários, então traduzir uma vez cobre todas as categorias.
  */
 export function FileDropZone({ id, srLabel, accept, multiple, disabled, selectedLabel, onChange }: FileDropZoneProps) {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [dragging, setDragging] = useState(false);
 
   return (
@@ -55,8 +65,8 @@ export function FileDropZone({ id, srLabel, accept, multiple, disabled, selected
         }}
       />
 
-      <span className="file-drop-zone-button">Escolher {multiple ? 'arquivos' : 'um arquivo'}</span>
-      <p className="file-drop-zone-hint">{selectedLabel ?? 'ou arraste e solte aqui'}</p>
+      <span className="file-drop-zone-button">{multiple ? t.chooseMany : t.chooseOne}</span>
+      <p className="file-drop-zone-hint">{selectedLabel ?? t.dropHint}</p>
     </div>
   );
 }

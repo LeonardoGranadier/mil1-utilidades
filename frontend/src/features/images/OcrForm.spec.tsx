@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { enqueueOcr, getOcrJobStatus } from '../../services/images';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { OcrForm } from './OcrForm';
 
 vi.mock('../../services/images', async (importOriginal) => {
@@ -82,5 +83,25 @@ describe('OcrForm', () => {
 
     expect(writeText).toHaveBeenCalledWith('HELLO WORLD');
     expect(await screen.findByRole('button', { name: 'Copiado!' })).toBeInTheDocument();
+  });
+});
+
+describe('OcrForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <OcrForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Image to text (OCR)' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Image')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Extract text' })).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

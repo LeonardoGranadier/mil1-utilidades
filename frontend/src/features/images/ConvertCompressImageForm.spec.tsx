@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { convertCompressImage } from '../../utils/convertCompressImage';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { ConvertCompressImageForm } from './ConvertCompressImageForm';
 
 vi.mock('../../utils/convertCompressImage', () => ({ convertCompressImage: vi.fn() }));
@@ -50,5 +51,27 @@ describe('ConvertCompressImageForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
     expect(await screen.findByText('Não foi possível processar essa imagem.')).toBeInTheDocument();
+  });
+});
+
+describe('ConvertCompressImageForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <ConvertCompressImageForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Convert/compress image' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Output format')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'PNG (lossless)' })).toBeInTheDocument();
+    expect(screen.getByText('Quality: 80%')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Convert' })).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

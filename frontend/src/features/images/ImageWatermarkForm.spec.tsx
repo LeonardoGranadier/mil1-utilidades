@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { watermarkImage } from '../../utils/watermarkImage';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { ImageWatermarkForm } from './ImageWatermarkForm';
 
 vi.mock('../../utils/watermarkImage', () => ({ watermarkImage: vi.fn() }));
@@ -39,5 +40,26 @@ describe('ImageWatermarkForm', () => {
     await user.click(screen.getByRole('button', { name: 'Aplicar marca d’água' }));
 
     expect(await screen.findByText('Não foi possível processar essa imagem.')).toBeInTheDocument();
+  });
+});
+
+describe('ImageWatermarkForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <ImageWatermarkForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Image watermark' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Watermark text')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('e.g. DRAFT')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apply watermark' })).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

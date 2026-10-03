@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { useLanguage } from '../../context/useLanguage';
 import { extensionForMimeType } from '../../utils/canvasToBlob';
 import { convertCompressImage, type ImageOutputFormat } from '../../utils/convertCompressImage';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -11,7 +12,48 @@ type FormState =
   | { phase: 'result'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+// Texto de dentro do formulário (ADR-069, rodada da categoria Imagens) —
+// mesmo padrão do piloto de Links (ADR-068): dicionário co-locado. Mensagens
+// de erro lançadas pelos utils de imagem (ex.: "Não foi possível processar
+// essa imagem.") continuam em PT — ver ADR-069, "Fora de escopo".
+const TEXT = {
+  pt: {
+    heading: 'Converter/comprimir imagem',
+    fileLabel: 'Imagem',
+    formatLabel: 'Formato de saída',
+    pngLossless: 'PNG (sem perda)',
+    quality: 'Qualidade',
+    submitting: 'Processando…',
+    submit: 'Converter',
+    previewAlt: 'Imagem convertida',
+    smaller: '% menor que o original',
+    larger: '% maior que o original',
+    download: 'Baixar imagem',
+    fileName: 'convertida',
+    hint: 'Processado inteiro no seu navegador — nada é enviado para nossos servidores.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Convert/compress image',
+    fileLabel: 'Image',
+    formatLabel: 'Output format',
+    pngLossless: 'PNG (lossless)',
+    quality: 'Quality',
+    submitting: 'Processing…',
+    submit: 'Convert',
+    previewAlt: 'Converted image',
+    smaller: '% smaller than the original',
+    larger: '% larger than the original',
+    download: 'Download image',
+    fileName: 'converted',
+    hint: 'Processed entirely in your browser — nothing is sent to our servers.',
+    unknownError: 'Unknown error',
+  },
+};
+
 export function ConvertCompressImageForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [format, setFormat] = useState<ImageOutputFormat>('image/jpeg');
   const [quality, setQuality] = useState(80);
@@ -30,7 +72,7 @@ export function ConvertCompressImageForm() {
       const blob = await convertCompressImage(file, format, quality / 100);
       setState({ phase: 'result', blob, previewUrl: URL.createObjectURL(blob) });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -41,12 +83,12 @@ export function ConvertCompressImageForm() {
 
   return (
     <section className="convert-compress-image-form">
-      <h3>Converter/comprimir imagem</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="convert-compress-image-file"
-          srLabel="Imagem"
+          srLabel={t.fileLabel}
           accept="image/jpeg,image/png,image/webp"
           disabled={isBusy}
           selectedLabel={file?.name}
@@ -54,17 +96,17 @@ export function ConvertCompressImageForm() {
         />
 
         <label htmlFor="convert-compress-format" className="sr-only">
-          Formato de saída
+          {t.formatLabel}
         </label>
         <select id="convert-compress-format" value={format} onChange={(event) => setFormat(event.target.value as ImageOutputFormat)}>
           <option value="image/jpeg">JPEG</option>
-          <option value="image/png">PNG (sem perda)</option>
+          <option value="image/png">{t.pngLossless}</option>
           <option value="image/webp">WebP</option>
         </select>
 
         {showQuality && (
           <label className="quality-field">
-            Qualidade: {quality}%
+            {t.quality}: {quality}%
             <input
               type="range"
               min={10}
@@ -77,7 +119,7 @@ export function ConvertCompressImageForm() {
         )}
 
         <button type="submit" disabled={!file || isBusy}>
-          {isBusy ? 'Processando…' : 'Converter'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -85,22 +127,22 @@ export function ConvertCompressImageForm() {
 
       {state.phase === 'result' && (
         <div className="result">
-          <img src={state.previewUrl} alt="Imagem convertida" />
+          <img src={state.previewUrl} alt={t.previewAlt} />
           {reduction !== null && (
             <p className="reduction">
-              {reduction >= 0 ? `${reduction}% menor que o original` : `${Math.abs(reduction)}% maior que o original`}
+              {reduction >= 0 ? `${reduction}${t.smaller}` : `${Math.abs(reduction)}${t.larger}`}
             </p>
           )}
           <button
             type="button"
-            onClick={() => downloadBlob(state.blob, `convertida.${extensionForMimeType(state.blob.type)}`)}
+            onClick={() => downloadBlob(state.blob, `${t.fileName}.${extensionForMimeType(state.blob.type)}`)}
           >
-            Baixar imagem
+            {t.download}
           </button>
         </div>
       )}
 
-      <p className="hint">Processado inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

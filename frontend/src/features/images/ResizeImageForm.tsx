@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { useLanguage } from '../../context/useLanguage';
 import { extensionForMimeType } from '../../utils/canvasToBlob';
 import { downloadBlob } from '../../utils/downloadBlob';
 import { loadImageFile } from '../../utils/loadImageFile';
@@ -12,7 +13,50 @@ type FormState =
   | { phase: 'result'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+// Texto de dentro do formulário (ADR-069, rodada da categoria Imagens) —
+// mesmo padrão do piloto de Links (ADR-068): dicionário co-locado. Mensagens
+// de erro lançadas pelos utils de imagem (ex.: "Não foi possível processar
+// essa imagem.") continuam em PT — ver ADR-069, "Fora de escopo".
+const TEXT = {
+  pt: {
+    heading: 'Redimensionar imagem',
+    fileLabel: 'Imagem',
+    originalSize: 'Tamanho original',
+    widthLabel: 'Largura (px)',
+    heightLabel: 'Altura (px)',
+    widthPlaceholder: 'Largura',
+    heightPlaceholder: 'Altura',
+    keepRatio: 'Manter proporção',
+    submitting: 'Redimensionando…',
+    submit: 'Redimensionar',
+    previewAlt: 'Imagem redimensionada',
+    download: 'Baixar imagem',
+    fileName: 'redimensionada',
+    hint: 'Processado inteiro no seu navegador — nada é enviado para nossos servidores.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Resize image',
+    fileLabel: 'Image',
+    originalSize: 'Original size',
+    widthLabel: 'Width (px)',
+    heightLabel: 'Height (px)',
+    widthPlaceholder: 'Width',
+    heightPlaceholder: 'Height',
+    keepRatio: 'Keep aspect ratio',
+    submitting: 'Resizing…',
+    submit: 'Resize',
+    previewAlt: 'Resized image',
+    download: 'Download image',
+    fileName: 'resized',
+    hint: 'Processed entirely in your browser — nothing is sent to our servers.',
+    unknownError: 'Unknown error',
+  },
+};
+
 export function ResizeImageForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [original, setOriginal] = useState<{ width: number; height: number } | null>(null);
   const [width, setWidth] = useState('');
@@ -69,7 +113,7 @@ export function ResizeImageForm() {
       const blob = await resizeImage(file, targetWidth, targetHeight);
       setState({ phase: 'result', blob, previewUrl: URL.createObjectURL(blob) });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -77,12 +121,12 @@ export function ResizeImageForm() {
 
   return (
     <section className="resize-image-form">
-      <h3>Redimensionar imagem</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="resize-image-file"
-          srLabel="Imagem"
+          srLabel={t.fileLabel}
           accept="image/jpeg,image/png,image/webp"
           disabled={isBusy}
           selectedLabel={file?.name}
@@ -91,20 +135,20 @@ export function ResizeImageForm() {
 
         {original && (
           <p className="original-size">
-            Tamanho original: {original.width} × {original.height}px
+            {t.originalSize}: {original.width} × {original.height}px
           </p>
         )}
 
         <div className="dimensions">
           <div>
             <label htmlFor="resize-width" className="sr-only">
-              Largura (px)
+              {t.widthLabel}
             </label>
             <input
               id="resize-width"
               type="text"
               inputMode="numeric"
-              placeholder="Largura"
+              placeholder={t.widthPlaceholder}
               value={width}
               onChange={(event) => handleWidthChange(event.target.value)}
             />
@@ -112,13 +156,13 @@ export function ResizeImageForm() {
           <span className="dimensions-x">×</span>
           <div>
             <label htmlFor="resize-height" className="sr-only">
-              Altura (px)
+              {t.heightLabel}
             </label>
             <input
               id="resize-height"
               type="text"
               inputMode="numeric"
-              placeholder="Altura"
+              placeholder={t.heightPlaceholder}
               value={height}
               onChange={(event) => handleHeightChange(event.target.value)}
             />
@@ -127,11 +171,11 @@ export function ResizeImageForm() {
 
         <label className="keep-ratio">
           <input type="checkbox" checked={keepRatio} onChange={(event) => setKeepRatio(event.target.checked)} />
-          Manter proporção
+          {t.keepRatio}
         </label>
 
         <button type="submit" disabled={!file || !width || !height || isBusy}>
-          {isBusy ? 'Redimensionando…' : 'Redimensionar'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -139,17 +183,17 @@ export function ResizeImageForm() {
 
       {state.phase === 'result' && (
         <div className="result">
-          <img src={state.previewUrl} alt="Imagem redimensionada" />
+          <img src={state.previewUrl} alt={t.previewAlt} />
           <button
             type="button"
-            onClick={() => downloadBlob(state.blob, `redimensionada.${extensionForMimeType(state.blob.type)}`)}
+            onClick={() => downloadBlob(state.blob, `${t.fileName}.${extensionForMimeType(state.blob.type)}`)}
           >
-            Baixar imagem
+            {t.download}
           </button>
         </div>
       )}
 
-      <p className="hint">Processado inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

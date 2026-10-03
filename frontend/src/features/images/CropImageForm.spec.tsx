@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { cropImage } from '../../utils/cropImage';
 import { loadImageFile } from '../../utils/loadImageFile';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { CropImageForm } from './CropImageForm';
 
 vi.mock('../../utils/loadImageFile', () => ({ loadImageFile: vi.fn() }));
@@ -66,5 +67,26 @@ describe('CropImageForm', () => {
     expect(
       await screen.findByText('A área de corte precisa estar dentro dos limites da imagem original.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('CropImageForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <CropImageForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Crop image' })).toBeInTheDocument();
+    expect(screen.getByLabelText('X position')).toBeInTheDocument();
+    expect(screen.getByLabelText('Width')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Crop' })).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

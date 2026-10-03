@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { useLanguage } from '../../context/useLanguage';
 import { downloadBlob } from '../../utils/downloadBlob';
 import { loadImageFile } from '../../utils/loadImageFile';
 import { removeImageBackground, type RemoveBackgroundProgress } from '../../utils/removeImageBackground';
@@ -15,7 +16,50 @@ function formatMb(bytes: number): string {
   return (bytes / (1024 * 1024)).toFixed(1);
 }
 
+// Texto de dentro do formulário (ADR-069, rodada da categoria Imagens) —
+// mesmo padrão do piloto de Links (ADR-068): dicionário co-locado. Mensagens
+// de erro lançadas pelos utils de imagem (ex.: "Não foi possível processar
+// essa imagem.") continuam em PT — ver ADR-069, "Fora de escopo".
+const TEXT = {
+  pt: {
+    heading: 'Remover fundo de imagem',
+    fileLabel: 'Imagem',
+    submitting: 'Processando…',
+    submit: 'Remover fundo',
+    downloadingModel: 'Baixando o modelo (só na primeira vez)',
+    of: 'de',
+    preparing: 'Preparando…',
+    original: 'Original',
+    originalAlt: 'Imagem original',
+    noBackground: 'Sem fundo',
+    resultAlt: 'Imagem com o fundo removido',
+    download: 'Baixar PNG',
+    fileName: 'sem-fundo.png',
+    hint: 'Processado inteiro no seu navegador — a imagem nunca é enviada para nossos servidores. Funciona melhor em fotos de pessoas/retratos; pode não recortar bem objetos genéricos.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Remove image background',
+    fileLabel: 'Image',
+    submitting: 'Processing…',
+    submit: 'Remove background',
+    downloadingModel: 'Downloading the model (first time only)',
+    of: 'of',
+    preparing: 'Preparing…',
+    original: 'Original',
+    originalAlt: 'Original image',
+    noBackground: 'No background',
+    resultAlt: 'Image with the background removed',
+    download: 'Download PNG',
+    fileName: 'no-background.png',
+    hint: 'Processed entirely in your browser — the image is never sent to our servers. Works best on photos of people/portraits; may not cut out generic objects well.',
+    unknownError: 'Unknown error',
+  },
+};
+
 export function RemoveBackgroundForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [originalUrl, setOriginalUrl] = useState<string | null>(null);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
@@ -45,7 +89,7 @@ export function RemoveBackgroundForm() {
       const blob = await removeImageBackground(file, (progress) => setState({ phase: 'loading', progress }));
       setState({ phase: 'result', blob, previewUrl: URL.createObjectURL(blob) });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -53,12 +97,12 @@ export function RemoveBackgroundForm() {
 
   return (
     <section className="remove-background-form">
-      <h3>Remover fundo de imagem</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="remove-background-file"
-          srLabel="Imagem"
+          srLabel={t.fileLabel}
           accept="image/jpeg,image/png,image/webp"
           disabled={isBusy}
           selectedLabel={file?.name}
@@ -66,7 +110,7 @@ export function RemoveBackgroundForm() {
         />
 
         <button type="submit" disabled={!file || isBusy}>
-          {isBusy ? 'Processando…' : 'Remover fundo'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -78,12 +122,12 @@ export function RemoveBackgroundForm() {
                 <div className="progress-bar-fill" style={{ width: `${state.progress.percent}%` }} />
               </div>
               <p>
-                Baixando o modelo (só na primeira vez) — {formatMb(state.progress.loaded)}MB de{' '}
+                {t.downloadingModel} — {formatMb(state.progress.loaded)}MB {t.of}{' '}
                 {formatMb(state.progress.total)}MB
               </p>
             </>
           ) : (
-            <p>Preparando…</p>
+            <p>{t.preparing}</p>
           )}
         </div>
       )}
@@ -95,27 +139,24 @@ export function RemoveBackgroundForm() {
           <div className="comparison">
             {originalUrl && (
               <div>
-                <p className="comparison-label">Original</p>
-                <img src={originalUrl} alt="Imagem original" />
+                <p className="comparison-label">{t.original}</p>
+                <img src={originalUrl} alt={t.originalAlt} />
               </div>
             )}
             <div>
-              <p className="comparison-label">Sem fundo</p>
+              <p className="comparison-label">{t.noBackground}</p>
               <div className="transparency-preview">
-                <img src={state.previewUrl} alt="Imagem com o fundo removido" />
+                <img src={state.previewUrl} alt={t.resultAlt} />
               </div>
             </div>
           </div>
-          <button type="button" onClick={() => downloadBlob(state.blob, 'sem-fundo.png')}>
-            Baixar PNG
+          <button type="button" onClick={() => downloadBlob(state.blob, t.fileName)}>
+            {t.download}
           </button>
         </div>
       )}
 
-      <p className="hint">
-        Processado inteiro no seu navegador — a imagem nunca é enviada para nossos servidores. Funciona melhor em
-        fotos de pessoas/retratos; pode não recortar bem objetos genéricos.
-      </p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { useLanguage } from '../../context/useLanguage';
 import { extensionForMimeType } from '../../utils/canvasToBlob';
 import { downloadBlob } from '../../utils/downloadBlob';
 import { watermarkImage } from '../../utils/watermarkImage';
@@ -11,7 +12,42 @@ type FormState =
   | { phase: 'result'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+// Texto de dentro do formulário (ADR-069, rodada da categoria Imagens) —
+// mesmo padrão do piloto de Links (ADR-068): dicionário co-locado. Mensagens
+// de erro lançadas pelos utils de imagem (ex.: "Não foi possível processar
+// essa imagem.") continuam em PT — ver ADR-069, "Fora de escopo".
+const TEXT = {
+  pt: {
+    heading: "Marca d'água em imagem",
+    fileLabel: 'Imagem',
+    textLabel: "Texto da marca d'água",
+    placeholder: 'ex.: RASCUNHO',
+    submitting: 'Aplicando…',
+    submit: 'Aplicar marca d’água',
+    previewAlt: "Imagem com marca d'água",
+    download: 'Baixar imagem',
+    fileName: 'marca-dagua',
+    hint: 'Processado inteiro no seu navegador — nada é enviado para nossos servidores.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Image watermark',
+    fileLabel: 'Image',
+    textLabel: 'Watermark text',
+    placeholder: 'e.g. DRAFT',
+    submitting: 'Applying…',
+    submit: 'Apply watermark',
+    previewAlt: 'Watermarked image',
+    download: 'Download image',
+    fileName: 'watermarked',
+    hint: 'Processed entirely in your browser — nothing is sent to our servers.',
+    unknownError: 'Unknown error',
+  },
+};
+
 export function ImageWatermarkForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
@@ -29,7 +65,7 @@ export function ImageWatermarkForm() {
       const blob = await watermarkImage(file, text.trim());
       setState({ phase: 'result', blob, previewUrl: URL.createObjectURL(blob) });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -37,12 +73,12 @@ export function ImageWatermarkForm() {
 
   return (
     <section className="image-watermark-form">
-      <h3>Marca d'água em imagem</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="image-watermark-file"
-          srLabel="Imagem"
+          srLabel={t.fileLabel}
           accept="image/jpeg,image/png,image/webp"
           disabled={isBusy}
           selectedLabel={file?.name}
@@ -50,19 +86,19 @@ export function ImageWatermarkForm() {
         />
 
         <label htmlFor="image-watermark-text" className="sr-only">
-          Texto da marca d'água
+          {t.textLabel}
         </label>
         <input
           id="image-watermark-text"
           type="text"
           required
-          placeholder="ex.: RASCUNHO"
+          placeholder={t.placeholder}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
 
         <button type="submit" disabled={!file || !text.trim() || isBusy}>
-          {isBusy ? 'Aplicando…' : 'Aplicar marca d’água'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -70,17 +106,17 @@ export function ImageWatermarkForm() {
 
       {state.phase === 'result' && (
         <div className="result">
-          <img src={state.previewUrl} alt="Imagem com marca d'água" />
+          <img src={state.previewUrl} alt={t.previewAlt} />
           <button
             type="button"
-            onClick={() => downloadBlob(state.blob, `marca-dagua.${extensionForMimeType(state.blob.type)}`)}
+            onClick={() => downloadBlob(state.blob, `${t.fileName}.${extensionForMimeType(state.blob.type)}`)}
           >
-            Baixar imagem
+            {t.download}
           </button>
         </div>
       )}
 
-      <p className="hint">Processado inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

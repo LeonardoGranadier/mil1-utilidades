@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { extractColorPalette } from '../../utils/extractColorPalette';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { ColorPaletteForm } from './ColorPaletteForm';
 
 vi.mock('../../utils/extractColorPalette', () => ({ extractColorPalette: vi.fn() }));
@@ -57,5 +58,25 @@ describe('ColorPaletteForm', () => {
     await user.click(screen.getByRole('button', { name: 'Extrair cores' }));
 
     expect(await screen.findByText('Não foi possível processar essa imagem.')).toBeInTheDocument();
+  });
+});
+
+describe('ColorPaletteForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <ColorPaletteForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Color palette' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Extract colors' })).toBeInTheDocument();
+    expect(screen.getByText('Click a color to copy its hex code. Processed entirely in your browser.')).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
   });
 });

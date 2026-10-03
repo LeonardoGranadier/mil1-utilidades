@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { loadImageFile } from '../../utils/loadImageFile';
 import { resizeImage } from '../../utils/resizeImage';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { ResizeImageForm } from './ResizeImageForm';
 
 // jsdom não decodifica imagem nenhuma (`<img>.onload` nunca dispara pra
@@ -80,5 +81,45 @@ describe('ResizeImageForm', () => {
     expect(
       await screen.findByText('Não foi possível abrir essa imagem. Verifique se o arquivo não está corrompido.'),
     ).toBeInTheDocument();
+  });
+});
+
+describe('ResizeImageForm in English', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the form text in English when the language is EN', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <ResizeImageForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Resize image' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Width (px)')).toBeInTheDocument();
+    expect(screen.getByLabelText('Keep aspect ratio')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Resize' })).toBeInTheDocument();
+    expect(screen.getByText('Choose a file')).toBeInTheDocument();
+  });
+
+  it('runs the full resize flow in English', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    loadImageFileMock.mockResolvedValue({ naturalWidth: 800, naturalHeight: 600 } as HTMLImageElement);
+    resizeImageMock.mockResolvedValue(new Blob(['fake-png'], { type: 'image/png' }));
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <ResizeImageForm />
+      </LanguageProvider>,
+    );
+
+    await user.upload(screen.getByLabelText('Image'), fakeImageFile());
+    expect(await screen.findByText('Original size: 800 × 600px')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Resize' }));
+
+    expect(await screen.findByRole('img', { name: 'Resized image' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Download image' })).toBeInTheDocument();
   });
 });

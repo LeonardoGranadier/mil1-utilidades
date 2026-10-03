@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
+import { useLanguage } from '../../context/useLanguage';
 import { ShareButton } from '../../components/ShareButton';
 import { enqueueOcr, getOcrJobStatus } from '../../services/images';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
@@ -13,7 +14,34 @@ type FormState =
   | { phase: 'success'; text: string }
   | { phase: 'error'; message: string };
 
+// Texto de dentro do formulário (ADR-069, rodada da categoria Imagens) —
+// mesmo padrão do piloto de Links (ADR-068): dicionário co-locado. Mensagens
+// de erro lançadas pelos utils de imagem (ex.: "Não foi possível processar
+// essa imagem.") continuam em PT — ver ADR-069, "Fora de escopo".
+const TEXT = {
+  pt: {
+    heading: 'Imagem para texto (OCR)',
+    fileLabel: 'Imagem',
+    submitting: 'Extraindo…',
+    submit: 'Extrair texto',
+    download: 'Baixar .txt',
+    fileName: 'texto-extraido.txt',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Image to text (OCR)',
+    fileLabel: 'Image',
+    submitting: 'Extracting…',
+    submit: 'Extract text',
+    download: 'Download .txt',
+    fileName: 'extracted-text.txt',
+    unknownError: 'Unknown error',
+  },
+};
+
 export function OcrForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [jobId, setJobId] = useState<string | null>(null);
@@ -43,7 +71,7 @@ export function OcrForm() {
     } catch (error) {
       setState({
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Erro desconhecido',
+        message: error instanceof Error ? error.message : t.unknownError,
       });
     }
   }
@@ -52,19 +80,19 @@ export function OcrForm() {
 
   return (
     <section className="ocr-form">
-      <h3>Imagem para texto (OCR)</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="ocr-file"
-          srLabel="Imagem"
+          srLabel={t.fileLabel}
           accept="image/jpeg,image/png,image/webp"
           disabled={isBusy}
           selectedLabel={file?.name}
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
         <button type="submit" disabled={!file || isBusy}>
-          {isBusy ? 'Extraindo…' : 'Extrair texto'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -75,8 +103,8 @@ export function OcrForm() {
           <textarea readOnly value={state.text} rows={6} />
           <div className="actions">
             <ShareButton key={state.text} text={state.text} />
-            <button type="button" onClick={() => downloadTextFile(state.text, 'texto-extraido.txt')}>
-              Baixar .txt
+            <button type="button" onClick={() => downloadTextFile(state.text, t.fileName)}>
+              {t.download}
             </button>
           </div>
         </div>

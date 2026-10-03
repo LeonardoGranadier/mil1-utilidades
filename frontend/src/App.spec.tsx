@@ -162,6 +162,8 @@ describe('App', () => {
     expect(screen.getAllByRole('button', { name: 'Favorites' }).length).toBeGreaterThan(0);
     expect(document.querySelector('.tool-spotlight-title')).toHaveTextContent('Compress PDF');
     expect(document.querySelector('.tool-spotlight-subtitle')).toHaveTextContent('Reduce the PDF file size.');
+    expect(screen.getByRole('link', { name: 'Terms of use' })).toHaveAttribute('href', '/terms.html');
+    expect(screen.getByRole('button', { name: '☕ Support the project' })).toBeInTheDocument();
     expect(localStorage.getItem('mil1:language')).toBe('en');
     unmount();
 

@@ -542,9 +542,9 @@ function App() {
 
         <footer className="page-footer">
           <div className="page-footer-links">
-            <a href="/license.html">Licença</a>
-            <a href="/privacy.html">Privacidade</a>
-            <a href="/terms.html">Termos de uso</a>
+            <a href="/license.html">{t.footer.license}</a>
+            <a href="/privacy.html">{t.footer.privacy}</a>
+            <a href="/terms.html">{t.footer.terms}</a>
             <a href="https://github.com/LeonardoGranadier" target="_blank" rel="noreferrer">
               GitHub
             </a>

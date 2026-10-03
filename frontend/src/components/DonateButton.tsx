@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useLanguage } from '../context/useLanguage';
 import './DonateButton.css';
 
 const PIX_KEY = 'leogranadier@gmail.com';
 
 export function DonateButton() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -24,16 +26,16 @@ export function DonateButton() {
   return (
     <div className="donate">
       <button type="button" className="donate-trigger" onClick={toggle} aria-expanded={open}>
-        ☕ Apoie o projeto
+        {t.donate.trigger}
       </button>
 
       {open && (
         <div className="donate-panel">
-          <p>Gostou do site? Um PIX de qualquer valor ajuda a manter no ar.</p>
+          <p>{t.donate.message}</p>
           <div className="donate-key-row">
             <code>{PIX_KEY}</code>
             <button type="button" onClick={handleCopy}>
-              {copied ? 'Copiado!' : 'Copiar chave'}
+              {copied ? t.donate.copied : t.donate.copy}
             </button>
           </div>
         </div>

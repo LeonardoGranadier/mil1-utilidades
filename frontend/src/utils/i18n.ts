@@ -53,6 +53,17 @@ export interface Translations {
   popularTools: {
     title: string;
   };
+  footer: {
+    license: string;
+    privacy: string;
+    terms: string;
+  };
+  donate: {
+    trigger: string;
+    message: string;
+    copy: string;
+    copied: string;
+  };
   loading: string;
 }
 
@@ -126,6 +137,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     popularTools: {
       title: '⭐ Ferramentas populares',
     },
+    footer: {
+      license: 'Licença',
+      privacy: 'Privacidade',
+      terms: 'Termos de uso',
+    },
+    donate: {
+      trigger: '☕ Apoie o projeto',
+      message: 'Gostou do site? Um PIX de qualquer valor ajuda a manter no ar.',
+      copy: 'Copiar chave',
+      copied: 'Copiado!',
+    },
     loading: 'Carregando…',
   },
   en: {
@@ -188,6 +210,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     popularTools: {
       title: '⭐ Popular tools',
+    },
+    footer: {
+      license: 'License',
+      privacy: 'Privacy',
+      terms: 'Terms of use',
+    },
+    donate: {
+      trigger: '☕ Support the project',
+      message: 'Enjoying the site? A PIX (Brazilian instant payment) of any amount helps keep it online.',
+      copy: 'Copy key',
+      copied: 'Copied!',
     },
     loading: 'Loading…',
   },

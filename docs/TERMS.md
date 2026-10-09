@@ -1,6 +1,6 @@
 # Termos de Uso
 
-Última atualização: 21 de setembro de 2026.
+Última atualização: 9 de outubro de 2026.
 
 > **Aviso**: este documento reflete o funcionamento real do Mil1 Utilidades e não substitui aconselhamento jurídico profissional — antes de tratar este projeto como um serviço comercial definitivo, recomenda-se revisão por um advogado.
 
@@ -15,6 +15,7 @@ O Mil1 Utilidades é uma coleção gratuita de ferramentas web: encurtador de li
 Você concorda em **não** usar o Mil1 Utilidades para:
 
 - Processar ou distribuir conteúdo ilegal, ou que viole direitos autorais, marcas ou outros direitos de terceiros;
+- Baixar, pela ferramenta "Baixar vídeo por link", conteúdo que você não tem direito de usar. A ferramenta só aceita sites que oferecem o download oficialmente, mas respeitar a licença de cada obra é responsabilidade de quem baixa;
 - Encurtar links que apontem para golpes, phishing, malware ou conteúdo enganoso;
 - Tentar sobrecarregar, atacar ou comprometer a segurança do serviço (ex.: automação abusiva, tentativas de exploração de vulnerabilidades);
 - Enviar arquivos contendo dados pessoais sensíveis de terceiros sem autorização deles.
@@ -31,6 +32,7 @@ Cada ferramenta tem um limite de tamanho de arquivo, hoje:
 | PDF | 20 MB por arquivo |
 | Áudio | 50 MB |
 | Vídeo | 200 MB |
+| Baixar vídeo por link | 30 minutos e 500 MB por vídeo; até 10 pedidos a cada 10 minutos |
 
 Esses limites podem mudar sem aviso prévio, conforme a necessidade do projeto.
 

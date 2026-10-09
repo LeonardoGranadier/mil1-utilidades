@@ -73,6 +73,7 @@ import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { RandomNumberForm } from './features/utils/RandomNumberForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
+import { DownloadFromUrlForm } from './features/video/DownloadFromUrlForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
 import { ExtractFrameForm } from './features/video/ExtractFrameForm';
 import { MergeMediaForm } from './features/video/MergeMediaForm';
@@ -346,6 +347,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Editar', toolIds: ['cortar-media', 'juntar-media', 'remover-audio', 'velocidade-media', 'extrair-frame'] },
       { label: 'Texto', toolIds: ['transcrever', 'gerar-legenda'] },
       { label: 'Áudio', toolIds: ['normalizar-audio'] },
+      { label: 'Baixar', toolIds: ['baixar-por-link'] },
     ],
     tools: [
       {
@@ -431,6 +433,13 @@ export const CATEGORIES: Category[] = [
         icon: '🔊',
         subtitle: 'Ajuste o volume de um áudio para um nível padrão.',
         Component: NormalizeAudioForm,
+      },
+      {
+        id: 'baixar-por-link',
+        label: 'Baixar vídeo por link',
+        icon: '⬇️',
+        subtitle: 'Baixe vídeo ou áudio de sites com download liberado, como Internet Archive e Wikimedia.',
+        Component: DownloadFromUrlForm,
       },
     ],
   },

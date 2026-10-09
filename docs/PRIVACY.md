@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-Última atualização: 24 de setembro de 2026.
+Última atualização: 9 de outubro de 2026.
 
 > **Aviso**: este documento foi redigido com base no funcionamento real do código do Mil1 Utilidades (não é um modelo genérico) e busca seguir a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018). Ainda assim, **não substitui aconselhamento jurídico profissional** — antes de tratar este projeto como um serviço público/comercial definitivo, recomenda-se revisão por um advogado.
 
@@ -37,6 +37,10 @@ Quando algo dá errado de forma inesperada no servidor (um erro real, não um si
 
 Em produção, a transcrição de áudio (converter fala em texto) é feita por um serviço terceiro pago, a [OpenAI](https://openai.com) (API de transcrição). Isso significa que, **só quando você usa especificamente a ferramenta de transcrição**, o conteúdo do seu arquivo de áudio é enviado à OpenAI para processamento, sujeito à [política de privacidade da OpenAI](https://openai.com/policies/privacy-policy). Nenhuma outra ferramenta (OCR, conversão de PDF, conversão de áudio/vídeo sem transcrição) envia conteúdo a terceiros.
 
+### Baixar vídeo por link
+
+Quando você usa essa ferramenta, o link que você cola é enviado ao nosso servidor, e é **o servidor** (não o seu navegador) que baixa o arquivo do site de origem (Internet Archive ou Wikimedia Commons). Por isso o site de origem vê o endereço do nosso servidor, não o seu. O arquivo baixado, o link e o título do vídeo ficam guardados no servidor por **até 60 minutos**, para você salvar o arquivo, e depois são apagados automaticamente. Se o download falhar, o link pode aparecer no log técnico do servidor para depuração. Nada disso é associado ao seu IP ou à sua conta.
+
 ### Remover fundo de imagem
 
 Essa ferramenta roda inteiramente no seu navegador — sua imagem **nunca** é enviada a lugar nenhum, nem para nossos servidores nem para terceiros. A única exceção é técnica, não envolve a sua imagem: na primeira vez que você usa a ferramenta, seu navegador baixa diretamente do [Hugging Face](https://huggingface.co) (~6,6MB) o modelo de inteligência artificial que faz o recorte — um download de dados públicos, na direção contrária de um upload, sujeito à [política de privacidade do Hugging Face](https://huggingface.co/privacy). Esse download fica em cache no seu navegador; visitas seguintes não repetem o download.
@@ -62,7 +66,7 @@ Fora isso, o Mil1 Utilidades **não tem nenhum tipo de rastreamento/analytics** 
 
 ## Infraestrutura (onde os dados ficam)
 
-O projeto roda no [Railway](https://railway.com), que hospeda o servidor, o banco de dados (PostgreSQL — onde ficam os links encurtados) e a fila de processamento (Redis — dados transitórios, nunca persistidos). Esses provedores têm acesso técnico aos dados que passam pela infraestrutura, como qualquer serviço de hospedagem.
+O projeto roda no [Railway](https://railway.com), que hospeda o servidor, o banco de dados (PostgreSQL — onde ficam os links encurtados) a fila de processamento (Redis — dados transitórios, nunca persistidos) e o serviço de download por link (arquivos temporários, apagados em até 60 minutos). Esses provedores têm acesso técnico aos dados que passam pela infraestrutura, como qualquer serviço de hospedagem.
 
 ## Seus direitos (LGPD)
 

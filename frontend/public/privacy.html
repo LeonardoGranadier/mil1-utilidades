@@ -11,7 +11,7 @@
     <main>
       <a class="back-link" href="/">← Voltar ao Mil1 Utilidades</a>
       <h1>Política de Privacidade</h1>
-      <p class="updated">Última atualização: 24 de setembro de 2026.</p>
+      <p class="updated">Última atualização: 9 de outubro de 2026.</p>
 
       <div class="notice">
         <strong>Aviso</strong>: este documento foi redigido com base no funcionamento real do código do Mil1
@@ -90,6 +90,16 @@
         conteúdo a terceiros.
       </p>
 
+      <h3>Baixar vídeo por link</h3>
+      <p>
+        Quando você usa essa ferramenta, o link que você cola é enviado ao nosso servidor, e é
+        <strong>o servidor</strong> (não o seu navegador) que baixa o arquivo do site de origem (Internet Archive
+        ou Wikimedia Commons). Por isso o site de origem vê o endereço do nosso servidor, não o seu. O arquivo
+        baixado, o link e o título do vídeo ficam guardados no servidor por <strong>até 60 minutos</strong>, para
+        você salvar o arquivo, e depois são apagados automaticamente. Se o download falhar, o link pode aparecer
+        no log técnico do servidor para depuração. Nada disso é associado ao seu IP ou à sua conta.
+      </p>
+
       <h3>Login com Google (opcional)</h3>
       <p>
         Se você optar por clicar em "Entrar com Google" (não é obrigatório, nenhuma ferramenta exige isso),
@@ -130,7 +140,8 @@
       <p>
         O projeto roda no <a href="https://railway.com" target="_blank" rel="noreferrer">Railway</a>, que hospeda
         o servidor, o banco de dados (PostgreSQL — onde ficam os links encurtados) e a fila de processamento
-        (Redis — dados transitórios, nunca persistidos). Esses provedores têm acesso técnico aos dados que passam
+        (Redis — dados transitórios, nunca persistidos) e o serviço de download por link (arquivos temporários,
+        apagados em até 60 minutos). Esses provedores têm acesso técnico aos dados que passam
         pela infraestrutura, como qualquer serviço de hospedagem.
       </p>
 

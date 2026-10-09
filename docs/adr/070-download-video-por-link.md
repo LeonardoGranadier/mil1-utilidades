@@ -1,6 +1,6 @@
 # ADR-070 — Download de vídeo por link: serviço Python separado (media-api), só sites com download liberado
 
-**Status:** aceito (etapa backend; ferramenta no frontend em seguida)
+**Status:** aceito
 
 ## Contexto
 
@@ -53,9 +53,17 @@ Testes reais feitos antes de decidir (2026-10-09):
 - O backend não expõe `Content-Disposition` via CORS. Não é necessário: no frontend o botão de baixar será um **link direto** para `/result` (navegação, não `fetch`). O navegador lê o nome sozinho e grava o arquivo direto em disco, em vez de segurar até 500 MB na memória como blob, que é o padrão das outras ferramentas.
 - O primeiro deploy falhou três vezes com `429` do Docker Hub no builder do Railway. As imagens base passaram para o espelho público da AWS (ver `docs/DEPLOY.md`).
 
+**Ferramenta no frontend** (`features/video/DownloadFromUrlForm.tsx`, categoria Áudio e vídeo, grupo novo "Baixar", rota `/ferramentas/audio-video/baixar-por-link`):
+- Campo de URL grande (mesmo tratamento do encurtador, sem `FileDropZone`), escolha vídeo/só áudio, qualidade máxima (some no modo áudio), barra de progresso com a porcentagem real do servidor (o `fetchStatus` passado ao `useJobStatusPolling` grava o `progress` como efeito colateral, sem mudar o hook compartilhado).
+- O botão de salvar é um `<a href>` direto para `/result`, sem `fetch` + Blob (ver acima).
+- Lista de sites lida de `GET .../sites`, com texto fixo de fallback se a consulta falhar. Avisos de limite e de licença visíveis no próprio formulário.
+- Texto PT/EN co-locado (molde do ADR-068). As mensagens de erro do backend continuam em PT (mesma limitação já registrada).
+- Política de privacidade e termos de uso atualizados (`docs/` e `frontend/public/*.html`): o servidor, não o navegador, busca o arquivo no site de origem; arquivo, link e título guardados por até 60 minutos; responsabilidade pela licença de cada obra; limites na tabela.
+- Verificação: 7 testes de componente (progresso, link direto sem Blob, qualidade omitida em "melhor"/áudio, erro do backend, falha do job, fallback dos sites, EN). Suíte completa: 701/701, `tsc`/lint limpos. Navegador real (Playwright, Chromium) contra backend local + media-api em Docker: YouTube recusado com a mensagem certa, download real do archive.org salvo como `Big Buck Bunny.mp3` (MP3 válido, 596 s), 375px em EN sem rolagem horizontal. Um ajuste visual saiu desse teste: no celular o seletor de qualidade cortava o texto, então o rótulo passou a ficar acima dele em telas estreitas. Build de produção gera a página de SEO da ferramenta (91 ferramentas no sitemap).
+
 ## Consequências
 
 - Novo serviço no Railway (custo de uso, provavelmente pequeno; tráfego de saída proporcional ao uso, limitado pelo rate limit e pelos tetos de tamanho).
 - O resultado vive no disco efêmero do media-api: um redeploy dele perde downloads em andamento (o media-api marca como erro ao subir). Aceito, mesmo trade-off dos jobs em memória (ADR-019).
-- Política de privacidade e termos de uso precisam mencionar a ferramenta (o link enviado e a requisição ao site de origem partem do nosso servidor). Feito junto com a ferramenta no frontend, para não descrever algo que ainda não está no ar.
+- Política de privacidade e termos de uso mencionam a ferramenta (o link enviado e a requisição ao site de origem partem do nosso servidor).
 - `docs/SECURITY.md` (Plataformas) registra o recorte e o critério para novos sites.

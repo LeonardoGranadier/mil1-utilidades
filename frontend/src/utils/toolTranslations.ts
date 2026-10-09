@@ -57,6 +57,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   },
 
   // Áudio e vídeo
+  'audio-video/baixar-por-link': {
+    label: 'Download video from link',
+    subtitle: 'Download video or audio from sites that allow it, like Internet Archive and Wikimedia.',
+  },
   'audio-video/extrair-audio': { label: 'Extract audio', subtitle: 'Extract just the audio from a video.' },
   'audio-video/converter-video': { label: 'Convert video', subtitle: 'Convert a video to another format and quality.' },
   'audio-video/converter-audio': { label: 'Convert audio', subtitle: 'Convert audio to another format.' },

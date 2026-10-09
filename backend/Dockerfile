@@ -1,7 +1,10 @@
+# Imagens base pelo espelho público da AWS (mesmas imagens oficiais do
+# Docker Hub): o builder do Railway levou 429 do Docker Hub repetidas
+# vezes em 2026-10-09, travando o deploy (ver docs/DEPLOY.md).
 # whisper.cpp (ADR-012) não tem pacote apt em toda base Debian/Ubuntu —
 # compilado a partir da fonte aqui para não depender da versão específica
 # do Ubuntu 26.04 "resolute" usada no ambiente de desenvolvimento (ADR-015).
-FROM node:22-bookworm-slim AS whisper-builder
+FROM public.ecr.aws/docker/library/node:22-bookworm-slim AS whisper-builder
 RUN apt-get update && apt-get install -y --no-install-recommends \
       build-essential cmake git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
@@ -16,7 +19,7 @@ RUN git clone --branch v1.8.3 --depth 1 https://github.com/ggerganov/whisper.cpp
     && cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF \
     && cmake --build /tmp/whisper.cpp/build --config Release -j"$(nproc)"
 
-FROM node:22-bookworm-slim AS build
+FROM public.ecr.aws/docker/library/node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # --legacy-peer-deps: mesmo motivo do README (bug conhecido do npm/arborist
@@ -28,7 +31,7 @@ COPY . .
 RUN npx prisma generate --config prisma7.config.ts
 RUN npm run build
 
-FROM node:22-bookworm-slim AS runtime
+FROM public.ecr.aws/docker/library/node:22-bookworm-slim AS runtime
 RUN apt-get update && apt-get install -y --no-install-recommends \
       tesseract-ocr tesseract-ocr-por tesseract-ocr-eng \
       poppler-utils ghostscript ffmpeg ca-certificates \

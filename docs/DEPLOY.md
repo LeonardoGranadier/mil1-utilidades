@@ -104,6 +104,8 @@ O OAuth Client ID/Secret usado em desenvolvimento (`http://localhost:3000/api/v1
 
 ## Problemas reais encontrados (primeiro deploy)
 
+- **Docker Hub com `429 Too Many Requests` no builder do Railway (2026-10-09)**: o deploy do ADR-070 falhou 3 vezes seguidas em ~20s, no backend **e** no frontend (que nem tinha mudado), ao baixar `node:22-bookworm-slim`/`nginx:1.27-alpine`. É limite de requisições anônimas do Docker Hub no IP do builder, não problema do código; produção continuou no ar com a versão anterior. Esperar ~10 min não resolveu. Correção: imagens base pelo espelho público da AWS (`public.ecr.aws/docker/library/...`), que tem as mesmas imagens oficiais (nginx conferido com o mesmo ID de imagem). Sintoma para reconhecer: falha na etapa `load metadata for docker.io/...` com `429`, em `railway logs --build <deployment-id>`.
+
 Tudo isso aconteceu de verdade configurando este projeto — vale ler antes de repetir o processo:
 
 - **Mudanças no canvas ficam pendentes até clicar "Deploy"**: criar serviços, deletar um serviço, editar variáveis — nada disso é aplicado na hora. Um "Apply N changes" no topo da tela é o sinal de que existe algo pendente. A CLI (`railway status`, `railway link`) só enxerga o estado **aplicado**, então enquanto houver mudanças pendentes ela mostra dados desatualizados/confusos (ex.: um serviço deletado no rascunho ainda aparecia na CLI, e serviços recém-criados não apareciam).

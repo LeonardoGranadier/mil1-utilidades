@@ -246,6 +246,20 @@ Cotação de 2 a 5 ativos numa chamada só (comparador — ADR-048), mesmo forma
 
 Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume", "logoUrl" }` (`logoUrl` vem `null` quando a brapi.dev não retorna logo pro ativo — ADR-050). Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
 
+    POST /api/v1/media/download-url
+    Body: { "url": "https://...", "mediaType": "video" | "audio", "quality"?: "360" | "480" | "720" | "1080" }
+
+**Assíncrono (ADR-020/ADR-070)**, mas o processamento não roda neste backend: é repassado ao media-api (serviço Python separado, só na rede privada do Railway). Baixa vídeo (MP4, teto de 1080p; sem `quality`, a melhor até 1080p) ou só o áudio (MP3) **somente de sites que oferecem o download oficialmente**: hoje `archive.org` e `wikimedia.org` (lista em `GET .../sites`). `400` se o body for inválido (só `https`, campos extras recusados), se o site não for suportado, se o vídeo passar de 30 min ou for transmissão ao vivo, ou se o link não puder ser lido. A mensagem vem pronta para exibir ao usuário. `429` acima de **10 pedidos por 10 minutos** por IP (mais restrito que o padrão, porque cada pedido gera tráfego real de download). `503` se o serviço de download estiver indisponível ou não configurado (`MEDIA_API_URL`/`MEDIA_API_KEY`), afetando só esta ferramenta. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/download-url/:jobId
+    GET /api/v1/media/download-url/:jobId/result
+
+Status (`{ "status", "progress"?, "message"? }`, com `progress` de 0 a 100 durante o download) e resultado (MP4 ou MP3, `Content-Disposition` com o título do vídeo) do job. `400` se `jobId` não for um UUID v4. `404` se o job não existir ou já tiver expirado: o arquivo fica disponível por 60 minutos depois de pronto, diferente dos 10 minutos dos jobs locais. `message` quando `failed` (ex.: arquivo acima de 500 MB).
+
+    GET /api/v1/media/download-url/sites
+
+Domínios aceitos: `{ "domains": ["archive.org", "wikimedia.org"] }`. A fonte é o próprio media-api, para nunca divergir da validação real. `503` se indisponível.
+
 ## Autenticação (ADR-040)
 
 Login **opcional** via Google OAuth — só pra sincronizar favoritos/histórico entre aparelhos (SKILL.md §36/§37); nenhuma ferramenta do site exige conta. Sessão via cookie `httpOnly`/`Secure` (`mil1_session`, JWT assinado, 30 dias) — não por header `Authorization`. Todo endpoint abaixo (exceto os dois de login em si) exige esse cookie; sem ele, `401`.

@@ -25,6 +25,8 @@ Não implementar bypass de DRM, paywalls, autenticação ou controles técnicos.
 
 **Revisado (2026-09-19):** nenhuma funcionalidade do tipo existe no código. OK. **Reconfirmado (2026-09-21):** usuário perguntou sobre um "baixador" genérico de YouTube/Instagram/Facebook — recusado por violar esta mesma regra (contornar controles técnicos, ToS de terceiros, risco de direitos autorais). Nada implementado.
 
+**Revisado (2026-10-09, ADR-070):** entrou um download por link, com recorte que mantém a recusa acima. Só sites que **oferecem o download oficialmente**, sem login (archive.org, Wikimedia Commons). YouTube e Vimeo foram testados e ficaram de fora justamente porque só funcionariam com cookies de conta ou proxy, ou seja, contornando controle técnico. **Critério para qualquer site novo**: download oficial e sem login; cookies, contas ou proxies para driblar bloqueio continuam vetados. SSRF tratado no serviço (`media-api`): lista de domínios + `allowed_extractors` do yt-dlp sem o extrator `generic`; o serviço não tem domínio público e a chave fica só no servidor.
+
 ## Segredos e infraestrutura (produção, ADR-022/023)
 
 Nunca commitar credenciais; nunca vazar detalhe técnico de erro ao cliente; TLS em trânsito; dados de terceiros só o estritamente necessário.

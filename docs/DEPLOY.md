@@ -8,6 +8,7 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
 - **Redis** — plugin gerenciado do Railway.
 - **backend** — Docker, root directory `backend/` (usa `backend/Dockerfile`, já existente).
 - **frontend** — Docker, root directory `frontend/` (usa `frontend/Dockerfile`, já existente — build Vite servido por nginx).
+- **media-api** — Docker, **outro repositório** (`LeonardoGranadier/youtube_downloader_api`, usa o `Dockerfile`/`railway.json` de lá). Download de vídeo por link (ADR-070). **Sem domínio público**: só a rede privada do Railway.
 
 ## Passo a passo
 
@@ -56,6 +57,31 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
    Repetir o comando de migrate sempre que uma migration nova for adicionada ao schema.
 10. Verificar (ver `## Verificação` abaixo para os comandos exatos).
 11. Configurar um limite/alerta de gasto no Railway (conta → Usage/Billing) — o plano é cobrado por uso, sem limite padrão.
+
+## Download de vídeo por link (ADR-070)
+
+Serviço `media-api` criado em 2026-10-09 via CLI, a partir do repositório da API Python:
+
+```bash
+railway add --service media-api --repo LeonardoGranadier/youtube_downloader_api --branch main --variables "PORT=8000"
+```
+
+- **Não gerar domínio** para ele ("Generate Domain"/`railway domain`). O backend alcança por `http://media-api.railway.internal:8000`; ninguém de fora precisa.
+- **Chave**: gerar com `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` e definir com `railway variables --service media-api --set "MEDIA_API_KEY=..." >/dev/null`. **Tropeço real**: passar a chave em `railway add --variables` faz a CLI **imprimir o valor na tela** ao confirmar; a chave exibida foi trocada na hora. Use sempre `--set` com a saída descartada.
+- **Variáveis no backend** (referência, para a chave nunca ser copiada à mão):
+
+  ```
+  MEDIA_API_URL=http://media-api.railway.internal:8000/api/v1
+  MEDIA_API_KEY=${{media-api.MEDIA_API_KEY}}
+  ```
+
+  Sem elas, só essa ferramenta responde `503`; o resto do backend sobe normal.
+- **Achado real (IPv4/IPv6)**: a rede privada do Railway pode usar IPv6, e `uvicorn --host ::` escuta **só** em IPv6, o que quebraria o health check. O Dockerfile do media-api usa `--host ""` (escuta nos dois); conferido antes do deploy.
+- **Verificar** (de dentro do backend, sem expor nada):
+
+  ```bash
+  railway ssh --service backend -- node -e 'fetch("http://media-api.railway.internal:8000/api/v1/health").then(r=>r.text()).then(console.log)'
+  ```
 
 ## Login com Google (ADR-040)
 

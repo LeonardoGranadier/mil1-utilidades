@@ -13,6 +13,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
+import { MediaDownloadModule } from './modules/media-download/media-download.module.js';
 import { PdfModule } from './modules/pdf/pdf.module.js';
 import { SyncModule } from './modules/sync/sync.module.js';
 import { UtilitiesModule } from './modules/utilities/utilities.module.js';
@@ -50,6 +51,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     ImagesModule,
     PdfModule,
     VideoModule,
+    MediaDownloadModule,
     AudioModule,
     UtilitiesModule,
     AuthModule,

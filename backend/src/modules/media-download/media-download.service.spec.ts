@@ -56,6 +56,7 @@ describe('MediaDownloadService', () => {
         thumbnail: 'https://archive.org/download/BigBuckBunny_124/thumb.jpg',
         webpage_url: 'https://archive.org/details/BigBuckBunny_124',
         available_heights: [720, 300, 360, 360, 2160, 'x'],
+        has_video: true,
       }),
     );
 
@@ -67,14 +68,27 @@ describe('MediaDownloadService', () => {
       duration: 596.46,
       thumbnail: 'https://archive.org/download/BigBuckBunny_124/thumb.jpg',
       availableHeights: [300, 360, 720],
+      hasVideo: true,
     });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://media-api.test:8000/api/v1/media/info');
     expect(JSON.parse(init.body as string)).toEqual({ url: 'https://archive.org/details/BigBuckBunny_124' });
   });
 
-  it.each(['https://tracker.example.com/pixel.gif', 'http://archive.org/thumb.jpg', 'https://archive.org.evil.com/x.jpg', 42])(
-    'drops a thumbnail that is not HTTPS from an allowed site (%s)',
+  it('keeps an HTTPS thumbnail from any site and passes hasVideo for direct links', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({ title: 'a.mp4', thumbnail: 'https://cdn.example.com/t.jpg', available_heights: [], has_video: true }),
+    );
+
+    await expect(service.getInfo('https://videos.example.com/a.mp4')).resolves.toMatchObject({
+      thumbnail: 'https://cdn.example.com/t.jpg',
+      availableHeights: [],
+      hasVideo: true,
+    });
+  });
+
+  it.each(['http://cdn.example.com/t.jpg', 'javascript:alert(1)', 'https://cdn.example.com/a"onerror="x.jpg', 42])(
+    'drops a thumbnail that is not a plain HTTPS URL (%s)',
     async (thumbnail) => {
       fetchMock.mockResolvedValue(jsonResponse({ title: 'x', thumbnail, available_heights: [] }));
 
@@ -103,20 +117,14 @@ describe('MediaDownloadService', () => {
   it('returns 503 (not a crash) when media-api is unreachable', async () => {
     fetchMock.mockRejectedValue(new TypeError('fetch failed'));
 
-    await expect(service.listSites()).rejects.toThrow(ServiceUnavailableException);
+    await expect(service.getInfo('https://videos.example.com/x')).rejects.toThrow(ServiceUnavailableException);
   });
 
   it('returns 503 without calling anything when the env vars are missing', async () => {
     vi.stubEnv('MEDIA_API_KEY', '');
 
-    await expect(service.listSites()).rejects.toThrow(ServiceUnavailableException);
+    await expect(service.getInfo('https://videos.example.com/x')).rejects.toThrow(ServiceUnavailableException);
     expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it('lists the allowed sites, ignoring non-string entries', async () => {
-    fetchMock.mockResolvedValue(jsonResponse({ domains: ['archive.org', 42, 'wikimedia.org'] }));
-
-    await expect(service.listSites()).resolves.toEqual({ domains: ['archive.org', 'wikimedia.org'] });
   });
 
   it.each([

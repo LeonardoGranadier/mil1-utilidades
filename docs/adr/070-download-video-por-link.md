@@ -1,6 +1,6 @@
 # ADR-070 — Download de vídeo por link: serviço Python separado (media-api), só sites com download liberado
 
-**Status:** aceito
+**Status:** aceito; a lista de sites permitidos (item 1 da Decisão) foi substituída pelo ADR-071 (qualquer site, SSRF bloqueado no socket)
 
 ## Contexto
 

@@ -247,9 +247,9 @@ Cotação de 2 a 5 ativos numa chamada só (comparador — ADR-048), mesmo forma
 Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume", "logoUrl" }` (`logoUrl` vem `null` quando a brapi.dev não retorna logo pro ativo — ADR-050). Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
 
     POST /api/v1/media/download-url
-    Body: { "url": "https://...", "mediaType": "video" | "audio", "quality"?: "<altura exata, ex.: 360>" }
+    Body: { "url": "https://... ou http://...", "mediaType": "video" | "audio", "quality"?: "<altura exata, ex.: 360>" }
 
-**Assíncrono (ADR-020/ADR-070)**, mas o processamento não roda neste backend: é repassado ao media-api (serviço Python separado, só na rede privada do Railway). Baixa vídeo (no formato da origem, sem recodificar; `quality` é a **altura exata**, uma das `availableHeights` de `.../info`, de 100 a 1080; sem `quality`, a maior até 1080p) **sempre com som**, ou só o áudio (MP3) **somente de sites que oferecem o download oficialmente**: hoje `archive.org` e `wikimedia.org` (lista em `GET .../sites`). `400` se o body for inválido (só `https`, campos extras recusados, `quality` fora de 100-1080), se o vídeo não tiver a altura pedida, se o site não for suportado, se o vídeo passar de 30 min ou for transmissão ao vivo, ou se o link não puder ser lido. A mensagem vem pronta para exibir ao usuário. `429` acima de **10 pedidos por 10 minutos** por IP (mais restrito que o padrão, porque cada pedido gera tráfego real de download). `503` se o serviço de download estiver indisponível ou não configurado (`MEDIA_API_URL`/`MEDIA_API_KEY`), afetando só esta ferramenta. Senão, `202` com `{ "jobId" }`.
+**Assíncrono (ADR-020/ADR-070/ADR-071)**, mas o processamento não roda neste backend: é repassado ao media-api (serviço Python separado, só na rede privada do Railway). Baixa vídeo (no formato da origem, sem recodificar; `quality` é a **altura exata**, uma das `availableHeights` de `.../info`, de 100 a 1080; sem `quality`, a maior até 1080p) **sempre com som**, ou só o áudio (MP3), de **qualquer site** que o yt-dlp consiga baixar ou de um link direto de arquivo (ADR-071). Nada é contornado: se o site bloquear, o job falha. `400` se o body for inválido (só `http`/`https`, campos extras recusados, `quality` fora de 100-1080), se o endereço apontar para rede interna (SSRF, checado também no socket do media-api), se a página tiver vários vídeos, se o vídeo não tiver a altura pedida, se o vídeo passar de 30 min ou for transmissão ao vivo, ou se o link não puder ser lido. A mensagem vem pronta para exibir ao usuário. `429` acima de **10 pedidos por 10 minutos** por IP (mais restrito que o padrão, porque cada pedido gera tráfego real de download). `503` se o serviço de download estiver indisponível ou não configurado (`MEDIA_API_URL`/`MEDIA_API_KEY`), afetando só esta ferramenta. Senão, `202` com `{ "jobId" }`.
 
     GET /api/v1/media/download-url/:jobId
     GET /api/v1/media/download-url/:jobId/result
@@ -259,11 +259,7 @@ Status (`{ "status", "progress"?, "message"? }`, com `progress` de 0 a 100 duran
     POST /api/v1/media/download-url/info
     Body: { "url": "https://..." }
 
-Lê o link **antes** de baixar: `200` com `{ "title", "uploader", "duration", "thumbnail", "availableHeights" }` (`availableHeights`: alturas reais do vídeo até 1080, em ordem crescente; `thumbnail` só se for HTTPS de um site permitido, senão `null`, e o Wikimedia não fornece). Mesmos `400`/`503` do `POST` acima. `429` acima de 30 pedidos por 10 minutos por IP.
-
-    GET /api/v1/media/download-url/sites
-
-Domínios aceitos: `{ "domains": ["archive.org", "wikimedia.org"] }`. A fonte é o próprio media-api, para nunca divergir da validação real. `503` se indisponível.
+Lê o link **antes** de baixar: `200` com `{ "title", "uploader", "duration", "thumbnail", "availableHeights", "hasVideo" }` (`availableHeights`: alturas reais do vídeo até 1080, em ordem crescente; um link direto costuma vir com `[]` e `hasVideo: true`, e aí baixa o original; `thumbnail` só se for HTTPS, senão `null`). Mesmos `400`/`503` do `POST` acima. `429` acima de 30 pedidos por 10 minutos por IP.
 
 ## Autenticação (ADR-040)
 

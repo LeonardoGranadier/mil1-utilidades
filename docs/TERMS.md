@@ -15,7 +15,7 @@ O Mil1 Utilidades é uma coleção gratuita de ferramentas web: encurtador de li
 Você concorda em **não** usar o Mil1 Utilidades para:
 
 - Processar ou distribuir conteúdo ilegal, ou que viole direitos autorais, marcas ou outros direitos de terceiros;
-- Baixar, pela ferramenta "Baixar vídeo por link", conteúdo que você não tem direito de usar. A ferramenta só aceita sites que oferecem o download oficialmente, mas respeitar a licença de cada obra é responsabilidade de quem baixa;
+- Baixar, pela ferramenta "Baixar vídeo por link", conteúdo que você não tem direito de usar, ou baixar de um site cujos termos proíbem isso. A ferramenta aceita links de qualquer site e **não verifica** permissões, licenças nem os termos de cada plataforma: essa responsabilidade é inteiramente de quem baixa. A ferramenta também não contorna bloqueios: se o site impedir o download, ele não acontece;
 - Encurtar links que apontem para golpes, phishing, malware ou conteúdo enganoso;
 - Tentar sobrecarregar, atacar ou comprometer a segurança do serviço (ex.: automação abusiva, tentativas de exploração de vulnerabilidades);
 - Enviar arquivos contendo dados pessoais sensíveis de terceiros sem autorização deles.

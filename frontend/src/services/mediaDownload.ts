@@ -1,9 +1,8 @@
 import type { EnqueuedJob, JobStatusLike } from '../types/job';
 import { apiGet, apiPost } from './api';
 
-// Download por link (ADR-070): o backend repassa ao media-api, serviço
-// separado que só aceita sites com download oficial (archive.org,
-// Wikimedia Commons).
+// Download por link (ADR-070/071): o backend repassa ao media-api, serviço
+// separado que aceita qualquer site; se o site bloquear, o download falha.
 export type MediaDownloadType = 'video' | 'audio';
 
 export interface MediaInfo {
@@ -13,14 +12,12 @@ export interface MediaInfo {
   thumbnail: string | null;
   // Resoluções reais do vídeo (altura em pixels, até 1080).
   availableHeights: number[];
+  // Link direto (.mp4) costuma vir sem resolução: ainda é vídeo, baixado no original.
+  hasVideo: boolean;
 }
 
 export interface MediaDownloadStatus extends JobStatusLike {
   progress?: number;
-}
-
-export function getMediaDownloadSites(): Promise<{ domains: string[] }> {
-  return apiGet('/media/download-url/sites');
 }
 
 export function getMediaDownloadInfo(url: string): Promise<MediaInfo> {

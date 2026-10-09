@@ -1,10 +1,10 @@
 import { IsIn, IsOptional, IsUrl, Matches, MaxLength } from 'class-validator';
 
 export class CreateMediaDownloadDto {
-  // Só o formato básico aqui; quais domínios são aceitos é decisão do
-  // media-api (lista de sites permitidos + extrator genérico desligado,
-  // ADR-070) — evita duas listas divergindo.
-  @IsUrl({ protocols: ['https'], require_protocol: true })
+  // Só o formato básico aqui. Qualquer site é aceito (ADR-071); a
+  // proteção contra endereços internos (SSRF) fica no media-api, no nível
+  // do socket, porque só lá dá para cobrir redirecionamentos e DNS.
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(2048)
   url!: string;
 

@@ -705,6 +705,8 @@ Não implementar mecanismos destinados a:
 
 Priorizar conteúdo do próprio usuário ou conteúdo autorizado.
 
+**Atualização (2026-10-09, ADR-071), decisão do dono do projeto:** a ferramenta "Baixar vídeo por link" aceita qualquer site que funcionar. A proibição de **contornar** controles (DRM, paywall, autenticação, bloqueios; nada de cookies, contas ou proxies) continua valendo integralmente. O respeito aos termos de cada plataforma e às licenças de cada obra passa a ser responsabilidade declarada de quem baixa (termos de uso), não verificada pelo Mil1.
+
 ---
 
 # 30. Banco — encurtador de links

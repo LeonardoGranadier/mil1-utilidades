@@ -438,7 +438,7 @@ export const CATEGORIES: Category[] = [
         id: 'baixar-por-link',
         label: 'Baixar vídeo por link',
         icon: '⬇️',
-        subtitle: 'Baixe vídeo ou áudio de sites com download liberado, como Internet Archive e Wikimedia.',
+        subtitle: 'Baixe vídeo ou áudio a partir de um link, na resolução que você escolher.',
         Component: DownloadFromUrlForm,
       },
     ],

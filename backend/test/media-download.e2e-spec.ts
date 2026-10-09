@@ -35,7 +35,8 @@ describe('Media download by URL (e2e)', () => {
   });
 
   it.each([
-    [{ url: 'http://archive.org/details/x', mediaType: 'video' }, 'http (only https)'],
+    [{ url: 'ftp://videos.example.com/x', mediaType: 'video' }, 'ftp'],
+    [{ url: 'javascript:alert(1)', mediaType: 'video' }, 'javascript scheme'],
     [{ url: 'not a url', mediaType: 'video' }, 'invalid url'],
     [{ url: 'https://archive.org/details/x', mediaType: 'gif' }, 'invalid mediaType'],
     [{ url: 'https://archive.org/details/x', mediaType: 'video', quality: '2160' }, 'quality above 1080'],
@@ -49,7 +50,7 @@ describe('Media download by URL (e2e)', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it.each([{ url: 'http://archive.org/details/x' }, { url: 'nope' }, {}, { url: 'https://archive.org/details/x', extra: 1 }])(
+  it.each([{ url: 'ftp://videos.example.com/x' }, { url: 'nope' }, {}, { url: 'https://archive.org/details/x', extra: 1 }])(
     'POST info rejects %j with 400 without calling media-api',
     async (body) => {
       await request(app.getHttpServer()).post('/api/v1/media/download-url/info').send(body).expect(400);
@@ -58,7 +59,7 @@ describe('Media download by URL (e2e)', () => {
     },
   );
 
-  it.each(['not-a-uuid', '..%2F..%2Fmedia%2Fsites', '564ca6f1-2a65-148e-bafa-92e740fdf787'])(
+  it.each(['not-a-uuid', '..%2F..%2Fmedia%2Finfo', '564ca6f1-2a65-148e-bafa-92e740fdf787'])(
     'GET status rejects a non-UUIDv4 jobId (%s) with 400 without calling media-api',
     async (jobId) => {
       await request(app.getHttpServer()).get(`/api/v1/media/download-url/${jobId}`).expect(400);
@@ -71,7 +72,10 @@ describe('Media download by URL (e2e)', () => {
   it('returns 503 (only this tool down) when media-api is not configured', async () => {
     vi.stubEnv('MEDIA_API_KEY', '');
 
-    const response = await request(app.getHttpServer()).get('/api/v1/media/download-url/sites').expect(503);
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/media/download-url/info')
+      .send({ url: 'https://videos.example.com/x' })
+      .expect(503);
 
     expect(JSON.stringify(response.body)).not.toMatch(/MEDIA_API/);
     expect(fetchSpy).not.toHaveBeenCalled();

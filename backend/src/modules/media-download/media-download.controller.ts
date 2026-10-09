@@ -36,12 +36,6 @@ export class MediaDownloadController {
     return this.mediaDownloadService.getInfo(dto.url);
   }
 
-  // Declarado antes de ":jobId" para "sites" não cair na rota do job.
-  @Get('sites')
-  listSites(): Promise<{ domains: string[] }> {
-    return this.mediaDownloadService.listSites();
-  }
-
   // ParseUUIDPipe: o jobId entra na URL da chamada ao media-api, então só
   // passa um UUID de verdade (nada de "../" ou query string).
   @Get(':jobId')

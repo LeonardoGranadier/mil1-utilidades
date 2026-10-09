@@ -19,6 +19,8 @@ export interface MediaInfoResponse {
   duration: number | null;
   thumbnail: string | null;
   availableHeights: number[];
+  // Link direto (.mp4) costuma vir sem resolução: ainda é vídeo, baixado no original.
+  hasVideo: boolean;
 }
 
 interface UpstreamInfo {
@@ -27,6 +29,7 @@ interface UpstreamInfo {
   duration?: unknown;
   thumbnail?: unknown;
   available_heights?: unknown;
+  has_video?: unknown;
 }
 
 interface UpstreamProgress {
@@ -48,14 +51,6 @@ interface UpstreamDetail {
 export class MediaDownloadService {
   private readonly logger = new Logger(MediaDownloadService.name);
 
-  async listSites(): Promise<{ domains: string[] }> {
-    const response = await this.call('/media/sites');
-    await this.throwForStatus(response);
-    const body = (await response.json()) as { domains?: unknown };
-    const domains = Array.isArray(body.domains) ? body.domains.filter((d): d is string => typeof d === 'string') : [];
-    return { domains };
-  }
-
   /** Título, duração, miniatura e resoluções reais, antes de baixar. */
   async getInfo(url: string): Promise<MediaInfoResponse> {
     const response = await this.call('/media/info', { method: 'POST', body: JSON.stringify({ url }) });
@@ -70,10 +65,11 @@ export class MediaDownloadService {
       title: typeof info.title === 'string' ? info.title.slice(0, 300) : null,
       uploader: typeof info.uploader === 'string' ? info.uploader.slice(0, 200) : null,
       duration: typeof info.duration === 'number' && Number.isFinite(info.duration) ? info.duration : null,
-      // O media-api já filtra (só HTTPS dos sites permitidos); conferido de
-      // novo aqui porque o navegador do usuário carrega essa URL.
-      thumbnail: typeof info.thumbnail === 'string' && /^https:\/\/([a-z0-9-]+\.)*(archive\.org|wikimedia\.org)\//i.test(info.thumbnail) ? info.thumbnail : null,
+      // O navegador do usuário carrega essa URL: só HTTPS (sem conteúdo
+      // misto nem esquemas como javascript:), de qualquer site (ADR-071).
+      thumbnail: typeof info.thumbnail === 'string' && info.thumbnail.length <= 2048 && /^https:\/\/[^\s"'<>]+$/i.test(info.thumbnail) ? info.thumbnail : null,
       availableHeights: [...new Set(heights)].sort((a, b) => a - b),
+      hasVideo: info.has_video === undefined ? heights.length > 0 : info.has_video === true,
     };
   }
 

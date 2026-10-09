@@ -31,7 +31,7 @@ Status: `[ ] planejado` · `[-] em andamento` · `[x] concluído`
 - [x] Conversões (API + UI: áudio `POST /api/v1/audio/convert` mp3/wav/ogg; vídeo `POST /api/v1/media/convert-video` mp4/webm + qualidade)
 - [x] Áudio → texto (API + UI, `POST /api/v1/audio/transcribe` — whisper.cpp local, ADR-012)
 - [x] Revisão pré-produção (SKILL.md §41): timeout, limite de tamanho e limpeza de temporários já cobertos por operação; limitador de concorrência em processo adicionado (`HeavyJobLimiterInterceptor`, ADR-013)
-- [x] Download de vídeo/áudio por link (ADR-070): media-api no Railway (rede privada), proxy no backend, ferramenta "Baixar vídeo por link" (PT/EN), política de privacidade e termos atualizados — só sites com download oficial (archive.org, Wikimedia Commons)
+- [x] Download de vídeo/áudio por link (ADR-070): media-api no Railway (rede privada), proxy no backend, ferramenta "Baixar vídeo por link" (PT/EN), política de privacidade e termos atualizados; qualquer site que funcionar, sem contornar bloqueios, SSRF bloqueado no socket (ADR-071)
 
 ## V0.5 — Infraestrutura (somente conforme necessidade)
 - [x] Docker (docker-compose.yml + Dockerfiles — ADR-015; testado de ponta a ponta com o usuário)

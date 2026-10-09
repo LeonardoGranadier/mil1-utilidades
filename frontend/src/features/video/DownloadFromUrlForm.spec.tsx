@@ -4,7 +4,6 @@ import { LanguageProvider } from '../../context/LanguageProvider';
 import {
   enqueueMediaDownload,
   getMediaDownloadInfo,
-  getMediaDownloadSites,
   getMediaDownloadStatus,
   type MediaInfo,
 } from '../../services/mediaDownload';
@@ -16,14 +15,12 @@ vi.mock('../../services/mediaDownload', async (importOriginal) => {
     ...actual,
     enqueueMediaDownload: vi.fn(),
     getMediaDownloadInfo: vi.fn(),
-    getMediaDownloadSites: vi.fn(),
     getMediaDownloadStatus: vi.fn(),
   };
 });
 
 const enqueueMock = vi.mocked(enqueueMediaDownload);
 const infoMock = vi.mocked(getMediaDownloadInfo);
-const sitesMock = vi.mocked(getMediaDownloadSites);
 const statusMock = vi.mocked(getMediaDownloadStatus);
 
 const JOB_ID = '564ca6f1-2a65-448e-bafa-92e740fdf787';
@@ -35,6 +32,7 @@ const ARCHIVE_INFO: MediaInfo = {
   duration: 596.46,
   thumbnail: 'https://archive.org/download/BigBuckBunny_124/thumb.jpg',
   availableHeights: [300, 360, 720],
+  hasVideo: true,
 };
 
 async function readLink(user: ReturnType<typeof userEvent.setup>, url = ARCHIVE_URL) {
@@ -44,29 +42,21 @@ async function readLink(user: ReturnType<typeof userEvent.setup>, url = ARCHIVE_
 
 describe('DownloadFromUrlForm', () => {
   beforeEach(() => {
-    sitesMock.mockResolvedValue({ domains: ['archive.org', 'wikimedia.org'] });
     infoMock.mockResolvedValue(ARCHIVE_INFO);
   });
 
   afterEach(() => {
     enqueueMock.mockReset();
     infoMock.mockReset();
-    sitesMock.mockReset();
     statusMock.mockReset();
     localStorage.clear();
   });
 
-  it('shows the supported sites fetched from the server', async () => {
+  it('tells the user the site may block the download and who is responsible', () => {
     render(<DownloadFromUrlForm />);
 
-    expect(await screen.findByText('Sites aceitos: archive.org, wikimedia.org.')).toBeInTheDocument();
-  });
-
-  it('falls back to a fixed list when the sites request fails', async () => {
-    sitesMock.mockRejectedValue(new Error('503'));
-    render(<DownloadFromUrlForm />);
-
-    expect(await screen.findByText('Sites aceitos: Internet Archive e Wikimedia Commons.')).toBeInTheDocument();
+    expect(screen.getByText(/Se o site bloquear o download, não tem como baixar/)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('https://...')).toBeInTheDocument();
   });
 
   it('reads the link and shows title, uploader, duration, thumbnail and the real resolutions (highest first)', async () => {
@@ -115,27 +105,46 @@ describe('DownloadFromUrlForm', () => {
     expect(enqueueMock).toHaveBeenCalledWith(ARCHIVE_URL, 'audio', undefined);
   });
 
-  it('falls back to audio only when the link has no video resolution', async () => {
-    infoMock.mockResolvedValue({ ...ARCHIVE_INFO, thumbnail: null, availableHeights: [] });
+  it('offers only "Original" for a direct video link without known resolutions', async () => {
+    infoMock.mockResolvedValue({ title: 'video.mp4', uploader: null, duration: null, thumbnail: null, availableHeights: [], hasVideo: true });
+    enqueueMock.mockResolvedValue({ jobId: JOB_ID });
+    statusMock.mockResolvedValue({ status: 'completed', progress: 100 });
+    const user = userEvent.setup();
+    render(<DownloadFromUrlForm />);
+
+    await readLink(user, 'https://videos.example.com/video.mp4');
+
+    const select = await screen.findByLabelText('Resolução');
+    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Original']);
+    expect(select).toBeDisabled();
+    expect(screen.getByLabelText('Vídeo (com som)')).toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Baixar' }));
+
+    await screen.findByRole('link', { name: 'Salvar arquivo' });
+    expect(enqueueMock).toHaveBeenCalledWith('https://videos.example.com/video.mp4', 'video', undefined);
+  });
+
+  it('falls back to audio only when the link has no video at all', async () => {
+    infoMock.mockResolvedValue({ ...ARCHIVE_INFO, thumbnail: null, availableHeights: [], hasVideo: false });
     const user = userEvent.setup();
     render(<DownloadFromUrlForm />);
 
     await readLink(user);
 
-    expect(await screen.findByText('Este link não tem versão de vídeo até 1080p. Dá para baixar só o áudio.')).toBeInTheDocument();
+    expect(await screen.findByText('Este link não tem vídeo. Dá para baixar só o áudio.')).toBeInTheDocument();
     expect(screen.getByLabelText('Vídeo (com som)')).toBeDisabled();
     expect(screen.getByLabelText('Só o áudio (MP3)')).toBeChecked();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
 
-  it('shows the backend message when the site is not supported, without enqueuing', async () => {
-    infoMock.mockRejectedValue(new Error('Site não suportado. Sites aceitos: archive.org, wikimedia.org.'));
+  it('shows the backend message when the site blocks it or the address is internal, without enqueuing', async () => {
+    infoMock.mockRejectedValue(new Error('Esse endereço aponta para uma rede interna e não é permitido.'));
     const user = userEvent.setup();
     render(<DownloadFromUrlForm />);
 
-    await readLink(user, 'https://www.youtube.com/watch?v=x');
+    await readLink(user, 'http://169.254.169.254/latest/');
 
-    expect(await screen.findByText('Site não suportado. Sites aceitos: archive.org, wikimedia.org.')).toBeInTheDocument();
+    expect(await screen.findByText('Esse endereço aponta para uma rede interna e não é permitido.')).toBeInTheDocument();
     expect(enqueueMock).not.toHaveBeenCalled();
   });
 
@@ -176,7 +185,7 @@ describe('DownloadFromUrlForm', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Download video from link' })).toBeInTheDocument();
-    expect(await screen.findByText('Supported sites: archive.org, wikimedia.org.')).toBeInTheDocument();
+    expect(screen.getByText(/If the site blocks the download/)).toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Video link'), ARCHIVE_URL);
     await user.click(screen.getByRole('button', { name: 'See options' }));

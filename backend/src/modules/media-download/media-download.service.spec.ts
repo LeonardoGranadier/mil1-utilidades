@@ -40,11 +40,47 @@ describe('MediaDownloadService', () => {
   it('forwards the quality when chosen', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ id: JOB_ID }, 202));
 
-    await service.enqueue({ url: 'https://archive.org/details/x', mediaType: 'video', quality: '720' });
+    await service.enqueue({ url: 'https://archive.org/details/x', mediaType: 'video', quality: '300' });
 
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect((JSON.parse(init.body as string) as { quality: string }).quality).toBe('720');
+    expect((JSON.parse(init.body as string) as { quality: string }).quality).toBe('300');
   });
+
+  it('returns the video info with only safe, typed fields', async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        id: 'BigBuckBunny_124',
+        title: 'Big Buck Bunny',
+        uploader: 'jake@archive.org',
+        duration: 596.46,
+        thumbnail: 'https://archive.org/download/BigBuckBunny_124/thumb.jpg',
+        webpage_url: 'https://archive.org/details/BigBuckBunny_124',
+        available_heights: [720, 300, 360, 360, 2160, 'x'],
+      }),
+    );
+
+    const info = await service.getInfo('https://archive.org/details/BigBuckBunny_124');
+
+    expect(info).toEqual({
+      title: 'Big Buck Bunny',
+      uploader: 'jake@archive.org',
+      duration: 596.46,
+      thumbnail: 'https://archive.org/download/BigBuckBunny_124/thumb.jpg',
+      availableHeights: [300, 360, 720],
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('http://media-api.test:8000/api/v1/media/info');
+    expect(JSON.parse(init.body as string)).toEqual({ url: 'https://archive.org/details/BigBuckBunny_124' });
+  });
+
+  it.each(['https://tracker.example.com/pixel.gif', 'http://archive.org/thumb.jpg', 'https://archive.org.evil.com/x.jpg', 42])(
+    'drops a thumbnail that is not HTTPS from an allowed site (%s)',
+    async (thumbnail) => {
+      fetchMock.mockResolvedValue(jsonResponse({ title: 'x', thumbnail, available_heights: [] }));
+
+      await expect(service.getInfo('https://archive.org/details/x')).resolves.toMatchObject({ thumbnail: null });
+    },
+  );
 
   it('passes the user-facing 400 message from media-api through (e.g. unsupported site)', async () => {
     fetchMock.mockResolvedValue(jsonResponse({ detail: 'Site não suportado. Sites aceitos: archive.org, wikimedia.org.' }, 400));

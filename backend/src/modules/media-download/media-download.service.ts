@@ -13,6 +13,22 @@ export interface MediaDownloadStatusResponse extends JobStatusResponse {
   progress?: number;
 }
 
+export interface MediaInfoResponse {
+  title: string | null;
+  uploader: string | null;
+  duration: number | null;
+  thumbnail: string | null;
+  availableHeights: number[];
+}
+
+interface UpstreamInfo {
+  title?: unknown;
+  uploader?: unknown;
+  duration?: unknown;
+  thumbnail?: unknown;
+  available_heights?: unknown;
+}
+
 interface UpstreamProgress {
   status: string;
   progress?: number | null;
@@ -40,13 +56,34 @@ export class MediaDownloadService {
     return { domains };
   }
 
+  /** Título, duração, miniatura e resoluções reais, antes de baixar. */
+  async getInfo(url: string): Promise<MediaInfoResponse> {
+    const response = await this.call('/media/info', { method: 'POST', body: JSON.stringify({ url }) });
+    await this.throwForStatus(response);
+    const info = (await response.json()) as UpstreamInfo;
+
+    const heights = Array.isArray(info.available_heights)
+      ? info.available_heights.filter((h): h is number => Number.isInteger(h) && h > 0 && h <= 1080)
+      : [];
+
+    return {
+      title: typeof info.title === 'string' ? info.title.slice(0, 300) : null,
+      uploader: typeof info.uploader === 'string' ? info.uploader.slice(0, 200) : null,
+      duration: typeof info.duration === 'number' && Number.isFinite(info.duration) ? info.duration : null,
+      // O media-api já filtra (só HTTPS dos sites permitidos); conferido de
+      // novo aqui porque o navegador do usuário carrega essa URL.
+      thumbnail: typeof info.thumbnail === 'string' && /^https:\/\/([a-z0-9-]+\.)*(archive\.org|wikimedia\.org)\//i.test(info.thumbnail) ? info.thumbnail : null,
+      availableHeights: [...new Set(heights)].sort((a, b) => a - b),
+    };
+  }
+
   async enqueue(dto: CreateMediaDownloadDto): Promise<EnqueuedJob> {
     const response = await this.call('/media/download', {
       method: 'POST',
       body: JSON.stringify({
         url: dto.url,
         media_type: dto.mediaType,
-        // Sem qualidade escolhida: "best" no media-api (teto de 1080p lá).
+        // Sem qualidade escolhida: "best" no media-api (a maior até 1080p).
         quality: dto.quality ?? 'best',
       }),
     });

@@ -39,13 +39,24 @@ describe('Media download by URL (e2e)', () => {
     [{ url: 'not a url', mediaType: 'video' }, 'invalid url'],
     [{ url: 'https://archive.org/details/x', mediaType: 'gif' }, 'invalid mediaType'],
     [{ url: 'https://archive.org/details/x', mediaType: 'video', quality: '2160' }, 'quality above 1080'],
+    [{ url: 'https://archive.org/details/x', mediaType: 'video', quality: '1080p' }, 'quality with suffix'],
+    [{ url: 'https://archive.org/details/x', mediaType: 'video', quality: '99' }, 'quality below 100'],
     [{ url: 'https://archive.org/details/x', mediaType: 'video', extra: 1 }, 'extra field'],
     [{ mediaType: 'video' }, 'missing url'],
-  ])('POST rejects %j (%s) with 400 without calling media-api', async (body) => {
+  ])('POST rejects %j (%s) with 400 without calling media-api', async (body, _reason) => {
     await request(app.getHttpServer()).post('/api/v1/media/download-url').send(body).expect(400);
 
     expect(fetchSpy).not.toHaveBeenCalled();
   });
+
+  it.each([{ url: 'http://archive.org/details/x' }, { url: 'nope' }, {}, { url: 'https://archive.org/details/x', extra: 1 }])(
+    'POST info rejects %j with 400 without calling media-api',
+    async (body) => {
+      await request(app.getHttpServer()).post('/api/v1/media/download-url/info').send(body).expect(400);
+
+      expect(fetchSpy).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(['not-a-uuid', '..%2F..%2Fmedia%2Fsites', '564ca6f1-2a65-148e-bafa-92e740fdf787'])(
     'GET status rejects a non-UUIDv4 jobId (%s) with 400 without calling media-api',

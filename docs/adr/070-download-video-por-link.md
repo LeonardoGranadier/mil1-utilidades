@@ -48,6 +48,11 @@ Testes reais feitos antes de decidir (2026-10-09):
 - **Achado no caminho**: `uvicorn --host ::` escuta **só IPv6**, o que quebraria o health check IPv4. Host vazio (`--host ""`) escuta nos dois; testado antes do deploy. Também corrigido o fallback do modo áudio, que baixava o vídeo de maior resolução (2250p no Wikimedia) só para extrair o som; agora o teto é 480p.
 - **Backend**: 22 testes unitários do serviço (`fetch` simulado: mapeamento de status, repasse só de 400, 503 para o resto, `Content-Disposition` inesperado substituído) e 11 e2e (DTO e UUID recusados antes de chamar o media-api, 503 sem configuração). Suítes completas: 257/257 unitários, 82/82 e2e. Fluxo real ponta a ponta: backend local → media-api em Docker → archive.org, MP3 recebido com `Content-Disposition` correto, YouTube recusado com a mensagem do media-api, `429` a partir do 11º `POST` com o polling seguindo liberado.
 
+**Em produção (2026-10-09, depois do deploy):** pelo domínio real `api.mil1utilidades.com.br`, YouTube recusado com 400, download do Wikimedia concluído em 3s e arquivo válido (`ffprobe`), CORS restrito ao `www`. Dois achados desse teste:
+- Pedir 360p no Wikimedia entregou **240p em WebM**. O comportamento está correto: lá a versão 360p não tem áudio e não existe faixa de áudio separada para juntar, então a maior versão com áudio até 360p é 240p. O formato do arquivo é o da origem; o vídeo não é recodificado, que seria pesado e lento. A documentação, que prometia "MP4", foi corrigida.
+- O backend não expõe `Content-Disposition` via CORS. Não é necessário: no frontend o botão de baixar será um **link direto** para `/result` (navegação, não `fetch`). O navegador lê o nome sozinho e grava o arquivo direto em disco, em vez de segurar até 500 MB na memória como blob, que é o padrão das outras ferramentas.
+- O primeiro deploy falhou três vezes com `429` do Docker Hub no builder do Railway. As imagens base passaram para o espelho público da AWS (ver `docs/DEPLOY.md`).
+
 ## Consequências
 
 - Novo serviço no Railway (custo de uso, provavelmente pequeno; tráfego de saída proporcional ao uso, limitado pelo rate limit e pelos tetos de tamanho).

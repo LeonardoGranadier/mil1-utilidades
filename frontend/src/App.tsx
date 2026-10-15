@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { AccountMenu } from './components/AccountMenu';
 import { AllToolsDirectory } from './components/AllToolsDirectory';
+import { MatrixRain } from './components/MatrixRain';
 import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
@@ -92,6 +93,20 @@ function categoryColumns(category: Category): { label?: string; tools: Tool[] }[
       .map((id) => category.tools.find((t) => t.id === id))
       .filter((t): t is Tool => t !== undefined),
   }));
+}
+
+/** O menu suspenso abre centralizado na categoria; nas primeiras/últimas
+ * categorias isso o fazia sair pela borda da tela. Ao montar, mede a posição
+ * real e empurra pra dentro (variável CSS usada no transform, App.css). */
+function keepDropdownOnScreen(element: HTMLDivElement | null) {
+  if (!element) return;
+  element.style.setProperty('--dropdown-shift', '0px');
+  const rect = element.getBoundingClientRect();
+  const margin = 12;
+  let shift = 0;
+  if (rect.left < margin) shift = margin - rect.left;
+  else if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
+  element.style.setProperty('--dropdown-shift', `${shift}px`);
 }
 
 function App() {
@@ -218,29 +233,9 @@ function App() {
 
   return (
     <>
-      <div className="cosmic-bg" aria-hidden="true">
-        <div className="cosmic-stars" />
-      </div>
-
-      {/* Mascotes — uma "estrela com carinha" de cada lado, só aparecem em
-          telas largas o bastante pra sobrar espaço de verdade ao lado de
-          .page (ver media query em App.css). Puramente decorativo. */}
-      <div className="mascot mascot-left" aria-hidden="true">
-        <div className="mascot-star" />
-        <div className="mascot-face">
-          <span className="mascot-eye mascot-eye-left" />
-          <span className="mascot-eye mascot-eye-right" />
-          <span className="mascot-mouth" />
-        </div>
-      </div>
-      <div className="mascot mascot-right" aria-hidden="true">
-        <div className="mascot-star" />
-        <div className="mascot-face">
-          <span className="mascot-eye mascot-eye-left" />
-          <span className="mascot-eye mascot-eye-right" />
-          <span className="mascot-mouth" />
-        </div>
-      </div>
+      {/* Fundo "chuva digital" (ADR-072) — substitui o fundo cósmico de
+          estrelas e os mascotes-estrela das laterais. */}
+      <MatrixRain />
 
       {/* Barra única no topo (logo + categorias + status/GitHub), estilo
           referência enviada pelo usuário (zendocs): uma só faixa, sem
@@ -322,6 +317,7 @@ function App() {
                     <div
                       className="category-dropdown"
                       role="menu"
+                      ref={keepDropdownOnScreen}
                       style={{
                         borderColor: hexToRgba(accent, 0.4),
                         boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.1)} inset, 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 24px ${hexToRgba(accent, 0.15)}`,

@@ -1,109 +1,3 @@
-/* Fundo cósmico fixo atrás da página INTEIRA (não só do topo) — cobre o
-   viewport todo e fica parado enquanto o conteúdo rola por cima. Os
-   cards de formulário continuam claros, flutuando sobre esse fundo
-   escuro (ver .tool-group > section mais abaixo, que usa --surface
-   claro). Cor fixa, não segue --bg/--text nem o tema do sistema — ver
-   nota em index.css sobre color-scheme: light. */
-.cosmic-bg {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  /* Os dois radial-gradient extras só dão um brilho suave perto das bordas
-     esquerda/direita — em telas largas, onde sobra fundo vazio dos dois
-     lados de .page, isso evita que pareça um vazio "sem querer" (mesma
-     ideia por trás dos mascotes-estrela mais abaixo). */
-  background:
-    radial-gradient(640px circle at 4% 32%, rgba(167, 139, 250, 0.18), transparent 60%),
-    radial-gradient(640px circle at 96% 72%, rgba(167, 139, 250, 0.18), transparent 60%),
-    linear-gradient(160deg, #150b24 0%, #2c1a52 55%, #17102a 100%);
-}
-
-/* Estrelas em 3 camadas independentes (elemento + ::before + ::after) —
-   cada uma com seu próprio subconjunto de pontos, escala de repetição e
-   timing de animação, pra "piscar" e derivar de forma assíncrona em vez
-   de um único bloco pulsando junto (o que pareceria só um flash). */
-.cosmic-stars {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.cosmic-stars::before,
-.cosmic-stars::after {
-  content: '';
-}
-
-.cosmic-stars,
-.cosmic-stars::before,
-.cosmic-stars::after {
-  position: absolute;
-  inset: -12%;
-  background-repeat: repeat;
-}
-
-.cosmic-stars {
-  background-size: 340px 260px;
-  background-image: radial-gradient(1.8px 1.8px at 8% 20%, #fff, transparent 60%),
-    radial-gradient(1.6px 1.6px at 22% 65%, #fff, transparent 60%),
-    radial-gradient(2px 2px at 38% 12%, #fff, transparent 60%),
-    radial-gradient(1.4px 1.4px at 52% 45%, #fff, transparent 60%);
-  animation:
-    cosmic-stars-drift-a 16s ease-in-out infinite alternate,
-    cosmic-stars-twinkle 2.4s ease-in-out infinite;
-}
-
-.cosmic-stars::before {
-  background-size: 300px 220px;
-  background-image: radial-gradient(1.7px 1.7px at 68% 78%, #fff, transparent 60%),
-    radial-gradient(1.9px 1.9px at 81% 30%, #fff, transparent 60%),
-    radial-gradient(1.4px 1.4px at 91% 60%, #fff, transparent 60%);
-  animation:
-    cosmic-stars-drift-b 20s ease-in-out infinite alternate,
-    cosmic-stars-twinkle 3.2s ease-in-out 0.6s infinite;
-}
-
-.cosmic-stars::after {
-  background-size: 380px 300px;
-  background-image: radial-gradient(1.6px 1.6px at 12% 88%, #fff, transparent 60%),
-    radial-gradient(1.8px 1.8px at 45% 92%, #fff, transparent 60%),
-    radial-gradient(1.4px 1.4px at 74% 8%, #fff, transparent 60%);
-  animation:
-    cosmic-stars-drift-c 18s ease-in-out infinite alternate,
-    cosmic-stars-twinkle 2s ease-in-out 1.2s infinite;
-}
-
-@keyframes cosmic-stars-drift-a {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-70px, -46px, 0); }
-}
-
-@keyframes cosmic-stars-drift-b {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(55px, -60px, 0); }
-}
-
-@keyframes cosmic-stars-drift-c {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-40px, 50px, 0); }
-}
-
-@keyframes cosmic-stars-twinkle {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 1; }
-}
-
-/* Quem pediu menos movimento no SO não deve receber animação em loop. */
-@media (prefers-reduced-motion: reduce) {
-  .cosmic-stars,
-  .cosmic-stars::before,
-  .cosmic-stars::after {
-    animation: none;
-    opacity: 0.55;
-  }
-}
-
 /* Largura fluida: em telas largas (monitor widescreen), 640px fixo
    sobrava muita área vazia dos dois lados só com o fundo cósmico.
    clamp() cresce com a tela até um teto (980px) — continua com folga
@@ -140,8 +34,8 @@
   top: 0;
   z-index: 2;
   backdrop-filter: blur(6px);
-  background: rgba(21, 11, 36, 0.85);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 10, 3, 0.85);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.12);
 }
 
 .site-header-inner {
@@ -187,7 +81,7 @@
 }
 
 .site-title {
-  color: #fff;
+  color: var(--text-h);
   font-size: 16px;
   font-weight: 700;
   white-space: nowrap;
@@ -205,13 +99,13 @@
 }
 
 .site-header-link {
-  color: #cbc2e0;
+  color: var(--text);
   text-decoration: none;
 }
 
 .site-header-link:hover,
 .site-header-link:focus-visible {
-  color: #fff;
+  color: var(--text-h);
 }
 
 .api-status {
@@ -228,11 +122,11 @@
 }
 
 .api-status--loading {
-  color: #cbc2e0;
+  color: var(--text);
 }
 
 .api-status--ok {
-  color: #7ee0a8;
+  color: var(--matrix-green);
 }
 
 .api-status--error {
@@ -284,7 +178,7 @@
   border: none;
   border-radius: 8px;
   background: none;
-  color: #fff;
+  color: var(--text-h);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -292,7 +186,7 @@
 
 .mobile-menu-button:hover,
 .mobile-menu-button:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 255, 65, 0.08);
 }
 
 @media (max-width: 720px) {
@@ -329,10 +223,10 @@
   z-index: 11;
   width: min(300px, 85vw);
   /* Vidro escuro (ADR-055), mesmo raciocínio do .category-dropdown acima. */
-  background: rgba(23, 16, 42, 0.85);
+  background: rgba(0, 10, 3, 0.85);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  border-right: 1px solid rgba(0, 255, 65, 0.12);
   overflow-y: auto;
   transform: translateX(-100%);
   transition: transform 0.2s ease;
@@ -360,7 +254,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 16px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.12);
 }
 
 .mobile-menu-close {
@@ -373,15 +267,15 @@
   border: none;
   border-radius: 8px;
   background: none;
-  color: #cbc2e0;
+  color: var(--text);
   font-size: 16px;
   cursor: pointer;
 }
 
 .mobile-menu-close:hover,
 .mobile-menu-close:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }
 
 .mobile-menu-body {
@@ -397,7 +291,7 @@
   border: none;
   border-radius: 8px;
   background: none;
-  color: #e6defa;
+  color: var(--text);
   font: inherit;
   font-size: 15px;
   text-align: left;
@@ -407,12 +301,12 @@
 
 .mobile-menu-category:hover,
 .mobile-menu-category:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(0, 255, 65, 0.08);
 }
 
 .mobile-menu-category.active {
   /* background vem inline (App.tsx), na cor da categoria — ver ADR-055 */
-  color: #fff;
+  color: var(--text-h);
   font-weight: 600;
 }
 
@@ -437,20 +331,20 @@
   gap: 10px;
   padding: 9px 10px;
   border-radius: 8px;
-  color: #cbc2e0;
+  color: var(--text);
   text-decoration: none;
   font-size: 14px;
 }
 
 .mobile-menu-tools a:hover,
 .mobile-menu-tools a:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }
 
 .mobile-menu-tools a.active {
   /* background vem inline (App.tsx), na cor da categoria — ver ADR-055 */
-  color: #fff;
+  color: var(--text-h);
 }
 
 /* Mesmo visual (texto + sublinhado na ativa) pros dois casos — link direto
@@ -464,7 +358,7 @@
   background: none;
   border: none;
   border-bottom: 2px solid transparent;
-  color: #cbc2e0;
+  color: var(--text);
   font: inherit;
   text-decoration: none;
   font-size: 14.5px;
@@ -476,12 +370,12 @@
 .category-nav a:focus-visible,
 .category-nav-item button:hover,
 .category-nav-item button:focus-visible {
-  color: #fff;
+  color: var(--text-h);
 }
 
 .category-nav a.active,
 .category-nav-item button.active {
-  color: #fff;
+  color: var(--text-h);
   font-weight: 600;
   border-bottom-color: var(--accent);
 }
@@ -506,7 +400,7 @@
   position: absolute;
   top: calc(100% + 8px);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--dropdown-shift, 0px)));
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
@@ -518,10 +412,10 @@
   /* Vidro escuro (ADR-055) — mesmo tratamento dos cards da home/Investidor:
    * fundo semi-transparente + blur sobre o que estiver atrás, em vez de
    * uma cor sólida opaca. Borda/brilho vêm inline, na cor da categoria. */
-  background: rgba(23, 16, 42, 0.75);
+  background: rgba(0, 10, 3, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(0, 255, 65, 0.14);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
 }
 
@@ -541,7 +435,7 @@
 }
 
 .category-dropdown-label {
-  color: #9c8fc2;
+  color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   font-size: 11px;
@@ -553,7 +447,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #e6defa;
+  color: var(--text);
   text-decoration: none;
   font-size: 13.5px;
   padding: 7px 8px;
@@ -563,13 +457,13 @@
 
 .category-dropdown a:hover,
 .category-dropdown a:focus-visible {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-h);
+  background: rgba(0, 255, 65, 0.08);
 }
 
 .category-dropdown a.active {
   /* background/box-shadow vêm inline (App.tsx), na cor da categoria — ADR-055 */
-  color: #fff;
+  color: var(--text-h);
 }
 
 /* Só a ferramenta ativa fica visível — título enorme em destaque (ícone +
@@ -601,7 +495,7 @@
 }
 
 .tool-spotlight-title {
-  color: #fff;
+  color: var(--text-h);
   font-size: clamp(32px, 5vw, 48px);
   font-weight: 800;
   line-height: 1.15;
@@ -611,7 +505,7 @@
 
 .tool-spotlight-subtitle {
   margin: 0 0 40px;
-  color: #cbc2e0;
+  color: var(--text);
   font-size: 15px;
 }
 
@@ -632,13 +526,17 @@
   max-width: clamp(640px, 68vw, 980px);
   margin: 0 auto;
   background: var(--surface);
-  border: 2px solid var(--tool-accent, var(--border));
-  border-radius: 20px;
+  /* Tema Matrix (ADR-072): borda/brilho verdes iguais pra toda ferramenta,
+     ignorando o --tool-accent que cada formulário ainda define com a cor
+     antiga da sua categoria. */
+  border: 1px solid rgba(0, 255, 65, 0.55);
+  border-radius: 14px;
   padding: 56px 64px;
   text-align: left;
+  backdrop-filter: blur(3px);
   box-shadow:
-    0 16px 40px rgba(9, 4, 20, 0.22),
-    0 0 48px var(--tool-glow, transparent);
+    0 16px 40px rgba(0, 0, 0, 0.6),
+    0 0 36px rgba(0, 255, 65, 0.18);
 }
 
 @media (max-width: 640px) {
@@ -698,7 +596,7 @@
 .page-footer {
   margin-top: 48px;
   padding-top: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  border-top: 1px solid rgba(0, 255, 65, 0.15);
   font-size: 13px;
 }
 
@@ -711,126 +609,29 @@
 }
 
 .page-footer a {
-  color: #cbc2e0;
+  color: var(--text);
   text-decoration: none;
 }
 
 .page-footer a:hover,
 .page-footer a:focus-visible {
-  color: #fff;
+  color: var(--text-h);
   text-decoration: underline;
 }
 
-/* Mascotes — uma "estrela com carinha" de cada lado, flutuando devagar
-   no espaço vazio ao lado de .page em telas largas. Escondidos por
-   padrão; só aparecem a partir de 1100px de largura, onde já sobra
-   espaço real dos dois lados (abaixo disso, .page já ocupa quase tudo
-   e não haveria onde caber sem sobrepor o conteúdo). Fixos na tela
-   (não rolam com a página) — o espaço ao lado de .page está sempre
-   vazio, então nunca competem com conteúdo de verdade. */
-.mascot {
-  display: none;
-  position: fixed;
-  top: 42vh;
-  width: 72px;
-  height: 72px;
-  pointer-events: none;
-  z-index: 0;
-  animation: mascot-float 5s ease-in-out infinite;
+/* Tema Matrix (ADR-072): monoespaçado + brilho de fósforo no nome do site,
+   no menu de categorias e nos títulos grandes. Os menus suspensos ficam com
+   a fonte normal: a mono é mais larga e fazia o de PDF sair da tela. */
+.site-title,
+.category-nav > a,
+.category-nav-item > button,
+.mobile-menu-body,
+.tool-spotlight-title {
+  font-family: var(--font-mono);
 }
 
-@media (min-width: 1100px) {
-  .mascot {
-    display: block;
-  }
-}
-
-.mascot-left {
-  left: clamp(16px, 6vw, 72px);
-}
-
-.mascot-right {
-  right: clamp(16px, 6vw, 72px);
-  animation-delay: 1.4s;
-}
-
-.mascot-star {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(160deg, #fff 0%, #e7dbff 55%, #c9b6ff 100%);
-  clip-path: polygon(
-    50% 0%,
-    61% 35%,
-    98% 35%,
-    68% 57%,
-    79% 91%,
-    50% 70%,
-    21% 91%,
-    32% 57%,
-    2% 35%,
-    39% 35%
-  );
-  filter: drop-shadow(0 0 14px rgba(199, 168, 255, 0.55));
-}
-
-.mascot-face {
-  position: absolute;
-  inset: 0;
-}
-
-.mascot-eye {
-  position: absolute;
-  top: 42%;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #241539;
-  animation: mascot-blink 4.5s ease-in-out infinite;
-}
-
-.mascot-eye-left {
-  left: 39%;
-}
-
-.mascot-eye-right {
-  left: 55%;
-}
-
-.mascot-mouth {
-  position: absolute;
-  top: 52%;
-  left: 43%;
-  width: 10px;
-  height: 5px;
-  border: 2px solid #241539;
-  border-top: none;
-  border-radius: 0 0 10px 10px;
-}
-
-@keyframes mascot-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-16px);
-  }
-}
-
-@keyframes mascot-blink {
-  0%,
-  90%,
-  100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mascot,
-  .mascot-eye {
-    animation: none;
-  }
+.site-title,
+.tool-spotlight-title {
+  color: var(--matrix-green);
+  text-shadow: 0 0 10px rgba(0, 255, 65, 0.55);
 }

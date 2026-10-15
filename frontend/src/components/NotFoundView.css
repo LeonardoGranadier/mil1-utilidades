@@ -1,7 +1,7 @@
 /* Vive na mesma zona do .tool-spotlight (App.css) — título/ícone direto
    sobre o fundo cósmico escuro, sem card claro por cima (esse card só
    existe dentro de cada formulário de ferramenta, não aqui). Por isso
-   usa texto claro (#fff/#cbc2e0), não os tokens de card claro
+   usa texto claro (var(--text-h)/var(--text)), não os tokens de card claro
    (--text-h/--surface) — achado real do ADR-042 não repetido aqui só
    porque essa seção não fica dentro de um card claro pra começo de
    conversa. */
@@ -18,14 +18,14 @@
 
 .not-found-view h1 {
   margin: 0 0 12px;
-  color: #fff;
+  color: var(--text-h);
   font-size: clamp(28px, 4.5vw, 40px);
   font-weight: 800;
 }
 
 .not-found-view p {
   margin: 0 0 32px;
-  color: #cbc2e0;
+  color: var(--text);
   font-size: 15px;
 }
 

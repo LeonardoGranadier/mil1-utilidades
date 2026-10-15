@@ -8,7 +8,7 @@
   border: none;
   border-radius: 999px;
   background: none;
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 24px;
   line-height: 1;
   vertical-align: middle;
@@ -17,8 +17,8 @@
 
 .favorite-toggle-button:hover,
 .favorite-toggle-button:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }
 
 .favorite-toggle-button.active {

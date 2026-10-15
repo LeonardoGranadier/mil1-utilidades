@@ -4,10 +4,10 @@
 }
 
 .donate-trigger {
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(0, 255, 65, 0.22);
   border-radius: 999px;
   background: transparent;
-  color: #cbc2e0;
+  color: var(--text);
   font: inherit;
   font-size: 13px;
   padding: 4px 12px;
@@ -16,8 +16,8 @@
 
 .donate-trigger:hover,
 .donate-trigger:focus-visible {
-  color: #fff;
-  border-color: #c4b5fd;
+  color: var(--text-h);
+  border-color: var(--text);
 }
 
 .donate-panel {

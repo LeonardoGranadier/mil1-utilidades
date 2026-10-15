@@ -7,31 +7,48 @@
 }
 
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --surface: #faf9fb;
-  --border: #e5e4e7;
-  --accent: #6d28d9;
+  /* Tema Matrix / chuva digital (ADR-072): preto + verde fósforo. Os
+     formulários usam essas variáveis (--surface, --border, --text...),
+     então trocam junto. Contraste conferido sobre o fundo preto. */
+  --matrix-green: #00ff41;
+  --text: #8fdc9f;
+  --text-h: #d8ffe0;
+  --text-muted: #5fae74;
+  --bg: #000;
+  --surface: rgba(0, 14, 5, 0.9);
+  --surface-2: #04160a;
+  --border: rgba(0, 255, 65, 0.28);
+  --accent: var(--matrix-green);
+  --on-accent: #001a08;
+  --font-mono: ui-monospace, 'Cascadia Mono', 'Fira Code', Consolas, 'Liberation Mono', monospace;
 
   font: 16px/145% system-ui, 'Segoe UI', Roboto, sans-serif;
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--text);
   background: var(--bg);
 }
 
-/* Tema fixo (não segue prefers-color-scheme): o fundo cósmico escuro do
-   App.css fica atrás da página inteira, e os cards de formulário
-   precisam continuar claros por cima dele pra manter contraste — um
-   card escuro (modo escuro do sistema) sobre um fundo já escuro perderia
-   legibilidade. Ver App.css (.cosmic-bg). */
+/* Tema fixo e escuro (não segue prefers-color-scheme): a chuva digital
+   (components/MatrixRain) fica atrás da página inteira. */
 
 body {
   margin: 0;
 }
 
-h1 {
+h1,
+h2,
+h3 {
   color: var(--text-h);
+  font-family: var(--font-mono);
+}
+
+a {
+  color: var(--matrix-green);
+}
+
+::selection {
+  background: var(--matrix-green);
+  color: var(--on-accent);
 }
 
 code {
@@ -46,7 +63,8 @@ button {
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
+  font-weight: 600;
   padding: 9px 16px;
   transition: opacity 0.15s ease;
 }

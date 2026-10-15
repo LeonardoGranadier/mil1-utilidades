@@ -8,7 +8,7 @@
    * clara de card, que usaria var(--text-h). Achado real corrigido aqui:
    * o título usava var(--text-h) (quase preto), quase ilegível sobre o
    * fundo escuro da home. */
-  color: #fff;
+  color: var(--text-h);
   font-size: 18px;
 }
 
@@ -28,12 +28,12 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(0, 255, 65, 0.12);
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 255, 65, 0.05);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #fff;
+  color: var(--text-h);
   text-decoration: none;
   transition:
     background 0.15s ease,
@@ -43,7 +43,7 @@
 
 .popular-tool-card:hover,
 .popular-tool-card:focus-visible {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(0, 255, 65, 0.09);
   transform: translateY(-2px);
 }
 
@@ -70,7 +70,7 @@
   font-size: 14px;
   font-weight: 600;
   line-height: 1.25;
-  color: #fff;
+  color: var(--text-h);
 }
 
 .popular-tool-category {

@@ -1,7 +1,7 @@
 .language-toggle {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(0, 255, 65, 0.14);
   border-radius: 8px;
   overflow: hidden;
   flex-shrink: 0;
@@ -10,7 +10,7 @@
 .language-toggle button {
   border: none;
   background: none;
-  color: #cbc2e0;
+  color: var(--text);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -20,11 +20,11 @@
 
 .language-toggle button:hover,
 .language-toggle button:focus-visible {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-h);
+  background: rgba(0, 255, 65, 0.08);
 }
 
 .language-toggle button.active {
-  color: #fff;
+  color: var(--on-accent);
   background: var(--accent);
 }

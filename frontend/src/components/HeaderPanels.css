@@ -34,7 +34,7 @@
   row-gap: 8px;
   gap: 4px;
   padding: 0 16px 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(0, 255, 65, 0.12);
   margin-bottom: 4px;
 }
 
@@ -74,7 +74,7 @@
   border: none;
   border-radius: 8px;
   background: none;
-  color: #cbc2e0;
+  color: var(--text);
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
@@ -82,8 +82,8 @@
 
 .header-panel-trigger:hover,
 .header-panel-trigger:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }
 
 .header-panel-trigger-label {
@@ -99,7 +99,7 @@
   padding: 0 3px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 10px;
   line-height: 15px;
   text-align: center;
@@ -115,14 +115,14 @@
   max-width: min(92vw, 320px);
   padding: 14px;
   border-radius: 12px;
-  background: #17102a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--surface-2);
+  border: 1px solid rgba(0, 255, 65, 0.14);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
 }
 
 .header-panel-dropdown h4 {
   margin: 0 0 8px;
-  color: #fff;
+  color: var(--text-h);
   font-size: 13px;
 }
 
@@ -136,7 +136,7 @@
 .header-panel-clear {
   border: none;
   background: none;
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 12px;
   cursor: pointer;
   padding: 0 0 8px;
@@ -144,12 +144,12 @@
 
 .header-panel-clear:hover,
 .header-panel-clear:focus-visible {
-  color: #fff;
+  color: var(--text-h);
 }
 
 .header-panel-empty {
   margin: 0;
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 13px;
 }
 
@@ -179,15 +179,15 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  color: #e6defa;
+  color: var(--text);
   text-decoration: none;
   font-size: 14px;
 }
 
 .header-panel-dropdown a:hover,
 .header-panel-dropdown a:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }
 
 .header-panel-item-text {
@@ -197,7 +197,7 @@
 }
 
 .header-panel-item-text small {
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
@@ -205,7 +205,7 @@
   flex-shrink: 0;
   border: none;
   background: none;
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 12px;
   cursor: pointer;
   padding: 6px;
@@ -214,6 +214,6 @@
 
 .header-panel-remove:hover,
 .header-panel-remove:focus-visible {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }

@@ -20,7 +20,25 @@ São ~72 arquivos CSS com ~587 cores fixas, então o tema é feito em etapas, ca
 
 A home e a página da ferramenta nunca aparecem ao mesmo tempo, então o `id="download-url"` do formulário continua único na página.
 
+### Etapa 2: base do tema (fundo, variáveis, layout)
+
+- **`components/MatrixRain`**: `<canvas>` fixo atrás da página (z-index -1, opacidade 0.4) no lugar de `.cosmic-bg` e dos mascotes-estrela das laterais (removidos: não combinam com o tema). Katakana de meia largura + dígitos, ~20 quadros/s (não 60, economiza CPU/bateria), `requestAnimationFrame` (o navegador pausa sozinho com a aba em segundo plano). Com `prefers-reduced-motion: reduce` desenha um quadro parado. No celular, ignora `resize` que só muda um pouco a altura (barra de endereço ao rolar), senão o canvas seria apagado a cada rolagem. As gotas já começam espalhadas pela tela (começando acima dela, os primeiros segundos ficavam vazios).
+- **Variáveis em `index.css`**: `--matrix-green` `#00ff41`, `--text`/`--text-h`/`--text-muted` em verdes claros, `--bg` preto, `--surface` preto-esverdeado translúcido, `--border` verde translúcido, `--accent` = verde, `--on-accent` (texto escuro sobre botão verde), `--font-mono`. `color-scheme: dark`. h1–h3 em monoespaçado.
+- **`categoryAccents.ts`**: todas as categorias = `MATRIX_GREEN`. O mapa continua existindo para dar pra voltar a diferenciar uma categoria mudando uma linha.
+- **CSS de layout** (`App.css` e `components/*.css`, menos `FileDropZone`, que é da etapa 3): a paleta antiga era pequena (~30 cores), trocada por mapeamento direto para as variáveis (branco → `--text-h`, lilases → `--text`/`--text-muted`, roxos escuros → preto/`--surface-2`, `rgba(255,255,255,a)` → `rgba(0,255,65,a)`). Vermelho de erro e amarelo de favorito mantidos (têm significado). Texto sobre botão verde passa a ser escuro (`--on-accent`).
+- `.tool-spotlight > section` passa a ter borda/brilho verdes fixos, ignorando o `--tool-accent` que cada formulário ainda define com a cor antiga da categoria.
+- Fonte mono nos rótulos do menu, mas **não** dentro dos menus suspensos (a mono é mais larga).
+- **Bug antigo corrigido junto**: os menus suspensos abriam centralizados na categoria e os de Imagens/PDF já saíam pela esquerda da tela em 1366px (medido também no commit anterior ao tema: -133px). `keepDropdownOnScreen` (App.tsx) mede a posição ao abrir e desloca via `--dropdown-shift`.
+
+O logo (raio roxo, `logo-mark.png`) não foi alterado: é a marca, não parte do tema.
+
 ## Verificação (etapa 1)
 
 - `tsc` e `oxlint` limpos; suíte completa do frontend 705/705 (teste novo em `AllToolsDirectory.spec.tsx`).
 - Playwright em 1366px e 390px: formulário no topo da home, sem rolagem horizontal.
+
+## Verificação (etapa 2)
+
+- `tsc` e `oxlint` limpos; suíte 707/707 (`MatrixRain.spec.tsx` novo; `categoryAccents.spec.ts` atualizado).
+- Playwright 1366px e 390px: chuva visível atrás de home/catálogo/ferramenta, sem rolagem horizontal; menu do celular legível; todos os 8 menus suspensos medidos dentro da tela (antes: Imagens -133px, PDF -57px).
+- `reducedMotion: 'reduce'` no Playwright: dois `toDataURL()` do canvas com 600ms de intervalo são iguais (parado); sem a preferência, diferentes (animando).

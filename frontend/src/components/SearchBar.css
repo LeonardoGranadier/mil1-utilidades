@@ -8,15 +8,15 @@
   box-sizing: border-box;
   padding: 8px 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: #fff;
+  border: 1px solid rgba(0, 255, 65, 0.18);
+  background: rgba(0, 255, 65, 0.06);
+  color: var(--text-h);
   font: inherit;
   font-size: 13.5px;
 }
 
 .global-search input::placeholder {
-  color: #a89bc4;
+  color: var(--text-muted);
 }
 
 .global-search input:focus-visible {
@@ -42,8 +42,8 @@
   max-height: 320px;
   overflow-y: auto;
   border-radius: 12px;
-  background: #17102a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--surface-2);
+  border: 1px solid rgba(0, 255, 65, 0.14);
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
 }
 
@@ -57,15 +57,15 @@
   gap: 10px;
   padding: 8px 10px;
   border-radius: 8px;
-  color: #e6defa;
+  color: var(--text);
   text-decoration: none;
   font-size: 14px;
 }
 
 .global-search-results a:hover,
 .global-search-results a.highlighted {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(0, 255, 65, 0.08);
+  color: var(--text-h);
 }
 
 .global-search-result-text {
@@ -75,13 +75,13 @@
 }
 
 .global-search-result-text small {
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .global-search-empty {
   padding: 10px;
-  color: #a89bc4;
+  color: var(--text-muted);
   font-size: 13.5px;
 }
 

@@ -1,0 +1,13 @@
+/* Fixo atrás da página inteira (ADR-072), no lugar do antigo .cosmic-bg.
+   Opacidade baixa: é fundo, o texto por cima precisa continuar legível. */
+.matrix-rain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  opacity: 0.4;
+  pointer-events: none;
+  background: #000;
+}

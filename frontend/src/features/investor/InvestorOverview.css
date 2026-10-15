@@ -13,12 +13,12 @@
   flex-direction: column;
   gap: 8px;
   padding: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(0, 255, 65, 0.12);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(0, 255, 65, 0.05);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #fff;
+  color: var(--text-h);
   text-decoration: none;
   transition:
     background 0.15s ease,
@@ -27,7 +27,7 @@
 
 .investor-overview-card:hover,
 .investor-overview-card:focus-visible {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(0, 255, 65, 0.09);
   transform: translateY(-2px);
 }
 
@@ -45,10 +45,10 @@
 .investor-overview-label {
   font-size: 15px;
   font-weight: 700;
-  color: #fff;
+  color: var(--text-h);
 }
 
 .investor-overview-subtitle {
-  color: #cbc2e0;
+  color: var(--text);
   font-size: 13px;
 }

@@ -4,8 +4,8 @@
 
 .mathfinance-form {
   text-align: left;
-  --tool-accent: rgba(52, 211, 153, 0.55);
-  --tool-glow: rgba(52, 211, 153, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .mathfinance-form input[type='text'],
@@ -44,7 +44,7 @@
 
 .mathfinance-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 /* Destaque na cor da categoria (ADR-057, mesma paleta de
@@ -56,8 +56,8 @@
   padding: 12px 16px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  box-shadow: 0 4px 16px rgba(52, 211, 153, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .mathfinance-form .result p {
@@ -65,7 +65,7 @@
 }
 
 .mathfinance-form .result strong {
-  color: #047857;
+  color: var(--matrix-green);
 }
 
 .mathfinance-form .hint {

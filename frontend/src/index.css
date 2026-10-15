@@ -116,3 +116,35 @@ input[type='file']::file-selector-button:hover {
   white-space: nowrap;
   border: 0;
 }
+
+/* Campos de texto do site inteiro (ADR-072). Com `color-scheme: dark`, o
+   navegador pinta de cinza os campos que nenhum CSS estiliza (textarea das
+   Dev Tools, number/date/password...), destoando do preto do tema. :where()
+   zera a especificidade: qualquer regra de um formulário continua vencendo. */
+:where(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='submit'], [type='button']),
+    textarea,
+    select
+  ) {
+  font: inherit;
+  color: var(--text-h);
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+:where(input, textarea, select):focus-visible {
+  outline: 2px solid var(--matrix-green);
+  outline-offset: 1px;
+}
+
+::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+/* Checkbox, radio, range e afins na cor do tema. */
+:root {
+  accent-color: var(--matrix-green);
+}

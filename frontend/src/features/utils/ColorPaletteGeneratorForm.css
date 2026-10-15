@@ -1,7 +1,7 @@
 .color-palette-generator-form {
   text-align: left;
-  --tool-accent: rgba(251, 191, 36, 0.55);
-  --tool-glow: rgba(251, 191, 36, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .color-palette-generator-form label {
@@ -22,7 +22,7 @@
 
 .color-palette-generator-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .color-palette-generator-form .result {
@@ -33,8 +33,8 @@
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .color-palette-generator-form .swatch-button {

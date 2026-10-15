@@ -575,6 +575,7 @@
 }
 
 .tool-spotlight section form input[type='text'],
+.tool-spotlight section form input[type='password'],
 .tool-spotlight section form input[type='url'],
 .tool-spotlight section form select {
   width: 100%;

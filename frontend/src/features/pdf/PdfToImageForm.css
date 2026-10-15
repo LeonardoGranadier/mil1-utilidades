@@ -1,10 +1,10 @@
 .pdf-to-image-form {
   text-align: left;
-  --file-drop-accent: rgba(251, 146, 60, 0.6);
-  --file-drop-tint: rgba(251, 146, 60, 0.1);
-  --file-drop-tint-strong: rgba(251, 146, 60, 0.2);
-  --tool-accent: rgba(251, 146, 60, 0.55);
-  --tool-glow: rgba(251, 146, 60, 0.3);
+  --file-drop-accent: rgba(0, 255, 65, 0.6);
+  --file-drop-tint: rgba(0, 255, 65, 0.1);
+  --file-drop-tint-strong: rgba(0, 255, 65, 0.2);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .pdf-to-image-form form {
@@ -28,7 +28,7 @@
 
 .pdf-to-image-form .error {
   margin: 8px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .pdf-to-image-form .result {
@@ -36,13 +36,13 @@
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid rgba(251, 146, 60, 0.4);
-  box-shadow: 0 4px 16px rgba(251, 146, 60, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .pdf-to-image-form .result img {
   display: block;
   max-width: 100%;
-  border: 1px solid var(--border, #e5e4e7);
+  border: 1px solid var(--border);
   margin-bottom: 8px;
 }

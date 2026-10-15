@@ -1,8 +1,8 @@
 /* Mesma cor de destaque da categoria Áudio e vídeo (ADR-057/062). */
 .download-from-url-form {
   text-align: left;
-  --tool-accent: rgba(56, 189, 248, 0.55);
-  --tool-glow: rgba(56, 189, 248, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 /* Sem arquivo pra soltar: o destaque é o campo de URL grande, mesmo
@@ -112,12 +112,12 @@
 
 .download-from-url-form progress {
   width: 100%;
-  accent-color: rgb(56, 189, 248);
+  accent-color: rgb(0, 255, 65);
 }
 
 .download-from-url-form .error {
   margin: 8px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .download-from-url-form .result {
@@ -125,8 +125,8 @@
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .download-from-url-form .result p {
@@ -141,7 +141,7 @@
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   padding: 9px 16px;
   text-decoration: none;
   transition: opacity 0.15s ease;

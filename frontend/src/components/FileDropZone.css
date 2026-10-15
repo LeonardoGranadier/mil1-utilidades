@@ -33,7 +33,7 @@
 
 .file-drop-zone.dragging {
   border-color: var(--file-drop-accent, var(--accent));
-  background: var(--file-drop-tint-strong, rgba(109, 40, 217, 0.06));
+  background: var(--file-drop-tint-strong, rgba(0, 255, 65, 0.06));
 }
 
 .file-drop-zone.disabled {
@@ -48,7 +48,7 @@
   height: 64px;
   margin: 0 auto;
   border-radius: 50%;
-  background: var(--file-drop-tint-strong, rgba(109, 40, 217, 0.1));
+  background: var(--file-drop-tint-strong, rgba(0, 255, 65, 0.1));
   font-size: 32px;
   line-height: 1;
 }
@@ -58,7 +58,7 @@
   padding: 13px 28px;
   border-radius: 999px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 15px;
   font-weight: 600;
   pointer-events: none;

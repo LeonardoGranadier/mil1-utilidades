@@ -1,10 +1,10 @@
 .pdf-select-pages-form {
   text-align: left;
-  --file-drop-accent: rgba(251, 146, 60, 0.6);
-  --file-drop-tint: rgba(251, 146, 60, 0.1);
-  --file-drop-tint-strong: rgba(251, 146, 60, 0.2);
-  --tool-accent: rgba(251, 146, 60, 0.55);
-  --tool-glow: rgba(251, 146, 60, 0.3);
+  --file-drop-accent: rgba(0, 255, 65, 0.6);
+  --file-drop-tint: rgba(0, 255, 65, 0.1);
+  --file-drop-tint-strong: rgba(0, 255, 65, 0.2);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .pdf-select-pages-form form {
@@ -34,7 +34,7 @@
 
 .pdf-select-pages-form .error {
   margin: 8px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .pdf-select-pages-form .result {
@@ -42,6 +42,6 @@
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid rgba(251, 146, 60, 0.4);
-  box-shadow: 0 4px 16px rgba(251, 146, 60, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }

@@ -64,8 +64,8 @@ export default defineConfig({
         short_name: 'Mil1',
         description:
           'Ferramentas online gratuitas: PDF, imagens, áudio/vídeo, links, dev tools e mais — a maioria roda inteira no seu navegador.',
-        theme_color: '#150b24',
-        background_color: '#150b24',
+        theme_color: '#000000',
+        background_color: '#000000',
         display: 'standalone',
         start_url: '/',
         scope: '/',

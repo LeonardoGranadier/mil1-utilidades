@@ -1,10 +1,10 @@
 .subtitle-form {
   text-align: left;
-  --file-drop-accent: rgba(56, 189, 248, 0.6);
-  --file-drop-tint: rgba(56, 189, 248, 0.1);
-  --file-drop-tint-strong: rgba(56, 189, 248, 0.2);
-  --tool-accent: rgba(56, 189, 248, 0.55);
-  --tool-glow: rgba(56, 189, 248, 0.3);
+  --file-drop-accent: rgba(0, 255, 65, 0.6);
+  --file-drop-tint: rgba(0, 255, 65, 0.1);
+  --file-drop-tint-strong: rgba(0, 255, 65, 0.2);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .subtitle-form form {
@@ -22,7 +22,7 @@
 
 .subtitle-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .subtitle-form .result {
@@ -30,8 +30,8 @@
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--surface);
-  border: 1px solid rgba(56, 189, 248, 0.4);
-  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .subtitle-form textarea {

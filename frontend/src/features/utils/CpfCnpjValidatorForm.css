@@ -1,7 +1,7 @@
 .cpf-cnpj-validator-form {
   text-align: left;
-  --tool-accent: rgba(251, 191, 36, 0.55);
-  --tool-glow: rgba(251, 191, 36, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .cpf-cnpj-validator-form input[type='text'] {
@@ -11,7 +11,7 @@
 
 .cpf-cnpj-validator-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .cpf-cnpj-validator-form .result {
@@ -24,18 +24,18 @@
   border-radius: 10px;
   font-size: 15px;
   background: var(--surface);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .cpf-cnpj-validator-form .result.valid {
   background: rgba(34, 153, 84, 0.12);
-  color: #1f7a43;
+  color: var(--matrix-green);
 }
 
 .cpf-cnpj-validator-form .result.invalid {
-  background: rgba(192, 57, 43, 0.1);
-  color: #c0392b;
+  background: rgba(255, 107, 107, 0.1);
+  color: #ff6b6b;
 }
 
 .cpf-cnpj-validator-form .hint {

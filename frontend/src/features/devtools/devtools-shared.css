@@ -6,8 +6,8 @@
 
 .devtools-form {
   text-align: left;
-  --tool-accent: rgba(167, 139, 250, 0.55);
-  --tool-glow: rgba(167, 139, 250, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .devtools-form textarea,
@@ -53,7 +53,7 @@
 
 .devtools-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 /* "Janela de terminal" pro resultado (ADR-056) — trade opaco, não translúcido
@@ -71,9 +71,9 @@
   padding: 34px 16px 16px;
   border-radius: 10px;
   background: #1a1b26;
-  border: 1px solid rgba(167, 139, 250, 0.35);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 20px rgba(167, 139, 250, 0.12);
-  color: #d4d4e0;
+  border: 1px solid rgba(0, 255, 65, 0.35);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 20px rgba(0, 255, 65, 0.12);
+  color: var(--text-h);
 }
 
 .devtools-form .result::before {
@@ -96,12 +96,12 @@
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 6px;
-  color: #d4d4e0;
+  color: var(--text-h);
 }
 
 .devtools-form .result p {
   margin: 0 0 8px;
-  color: #d4d4e0;
+  color: var(--text-h);
 }
 
 .devtools-form .result p:last-child {
@@ -109,11 +109,11 @@
 }
 
 .devtools-form .result strong {
-  color: #fff;
+  color: var(--text-h);
 }
 
 .devtools-form .result label {
-  color: #9a9ab0;
+  color: var(--text-muted);
 }
 
 .devtools-form .hint {
@@ -142,7 +142,7 @@
 }
 
 .devtools-form .result table th {
-  color: #9a9ab0;
+  color: var(--text-muted);
 }
 
 .devtools-form .swatch {
@@ -173,7 +173,7 @@
 .devtools-form .diff-marker {
   display: inline-block;
   width: 16px;
-  color: #6b6b85;
+  color: var(--text-muted);
   user-select: none;
 }
 

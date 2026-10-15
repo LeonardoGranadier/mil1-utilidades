@@ -1,7 +1,7 @@
 import { ToolLink } from '../../components/ToolLink';
 import { useLanguage } from '../../context/useLanguage';
 import { CATEGORIES } from '../../tools';
-import { hexToRgba } from '../../utils/categoryAccents';
+import { hexToRgba, MATRIX_GREEN } from '../../utils/categoryAccents';
 import { toolPath } from '../../utils/routes';
 import { resolveToolRef, type SearchableTool } from '../../utils/toolSearch';
 import { translateToolLabel, translateToolSubtitle } from '../../utils/toolTranslations';
@@ -13,9 +13,9 @@ import './InvestorOverview.css';
 // ferramenta (não por categoria — as 3 são "investidor") só pra dar
 // variedade visual ao grupo.
 const OVERVIEW_TOOLS: { id: string; accent: string }[] = [
-  { id: 'investidor/cotacao-b3', accent: '#60a5fa' },
-  { id: 'investidor/comparador-b3', accent: '#a78bfa' },
-  { id: 'investidor/ranking-b3', accent: '#fbbf24' },
+  { id: 'investidor/cotacao-b3', accent: MATRIX_GREEN },
+  { id: 'investidor/comparador-b3', accent: MATRIX_GREEN },
+  { id: 'investidor/ranking-b3', accent: MATRIX_GREEN },
 ];
 
 /** Tela de entrada da categoria "Investidor" — mostra as ferramentas reais

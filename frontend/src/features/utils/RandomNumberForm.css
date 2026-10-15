@@ -1,7 +1,7 @@
 .random-number-form {
   text-align: left;
-  --tool-accent: rgba(251, 191, 36, 0.55);
-  --tool-glow: rgba(251, 191, 36, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .random-number-form label {
@@ -43,7 +43,7 @@
 
 .random-number-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .random-number-form .result {
@@ -51,8 +51,8 @@
   padding: 12px 16px;
   border-radius: 8px;
   background: var(--surface);
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .random-number-form .result p {

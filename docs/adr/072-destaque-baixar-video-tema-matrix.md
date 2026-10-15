@@ -1,6 +1,6 @@
 # ADR-072 — "Baixar vídeo por link" em destaque na home + tema Matrix (chuva digital)
 
-**Status:** aceito (em andamento, por etapas)
+**Status:** aceito (concluído em 3 etapas)
 
 ## Contexto
 
@@ -32,6 +32,15 @@ A home e a página da ferramenta nunca aparecem ao mesmo tempo, então o `id="do
 
 O logo (raio roxo, `logo-mark.png`) não foi alterado: é a marca, não parte do tema.
 
+### Etapa 3: formulários escuros
+
+- **61 CSS de formulário + `FileDropZone`**: mesmo mapeamento por script, só fora de comentários. As ~10 cores de categoria (`rgba` azul/laranja/âmbar/rosa/...) viram verde; vermelho de erro `#c0392b` (contraste ~3,6:1 no preto, abaixo dos 4,5:1 do WCAG AA) vira `#ff6b6b`; verdes escuros de "sucesso" viram `--matrix-green`; cinzas viram `--border`/`--text-muted`. Texto sobre fundo verde (dia de hoje no calendário, teclas de operação da calculadora, botão de salvar, botão da FileDropZone) passa a usar `--on-accent`.
+- **Mantidos de propósito**: fundo branco do QR Code, do código de barras e dos logos de ações (precisam de fundo claro para serem lidos), texto branco sobre as amostras da paleta de cores, xadrez cinza de transparência do "remover fundo" e os três botões coloridos do terminal das Dev Tools.
+- **`InvestorOverview`**: as 3 cores dos cards estavam nos dados (`.tsx`), não no CSS; trocadas por `MATRIX_GREEN`.
+- **Regra global de campos** em `index.css` dentro de `:where()` (especificidade zero, a regra de qualquer formulário continua vencendo): com `color-scheme: dark`, o navegador pintava de cinza os `textarea`/`number`/`date`/`password` que nenhum CSS estilizava (achado nos prints das 91 ferramentas). Também `accent-color` verde para checkbox/radio/range, e `type='password'` incluído na regra de campos grandes do `.tool-spotlight` (Proteger/Desbloquear PDF apareciam como uma faixa fina).
+- **Erro do próprio mapeamento, achado nos prints de resultado e corrigido**: `#d4d4e0` era cor de *texto* no terminal das Dev Tools (não de borda) e tinha virado `var(--border)`, deixando o JSON formatado e o diff quase invisíveis.
+- `theme-color` (index.html) e `theme_color`/`background_color` do manifesto PWA: `#000000`.
+
 ## Verificação (etapa 1)
 
 - `tsc` e `oxlint` limpos; suíte completa do frontend 705/705 (teste novo em `AllToolsDirectory.spec.tsx`).
@@ -42,3 +51,14 @@ O logo (raio roxo, `logo-mark.png`) não foi alterado: é a marca, não parte do
 - `tsc` e `oxlint` limpos; suíte 707/707 (`MatrixRain.spec.tsx` novo; `categoryAccents.spec.ts` atualizado).
 - Playwright 1366px e 390px: chuva visível atrás de home/catálogo/ferramenta, sem rolagem horizontal; menu do celular legível; todos os 8 menus suspensos medidos dentro da tela (antes: Imagens -133px, PDF -57px).
 - `reducedMotion: 'reduce'` no Playwright: dois `toDataURL()` do canvas com 600ms de intervalo são iguais (parado); sem a preferência, diferentes (animando).
+
+## Verificação (etapa 3)
+
+- `tsc`, `oxlint` limpos; suíte 707/707; `npm run build` completo (inclui o prerender de SEO: 91 ferramentas + home).
+- Prints das **91 ferramentas** (Playwright, em folhas de contato) revisados um a um, em estado vazio; e estados de resultado/erro de ferramentas que rodam no navegador (JSON formatado e inválido, CPF válido/inválido, diff, paleta, senha, QR Code). Celular (390px): home, 404 e calculadora sem rolagem horizontal.
+
+## Consequências
+
+- O site deixa de diferenciar categorias por cor; o mapa em `categoryAccents.ts` continua existindo se isso for desejado de volta.
+- Cada formulário ainda define `--tool-accent`/`--tool-glow` (agora verdes); o card ignora essas variáveis. Removê-las dos ~60 CSS é limpeza possível, sem efeito visual.
+- Alguns comentários antigos ainda citam as cores anteriores de categoria (ex.: "Dev Tools é #a78bfa"), intencionalmente não alterados pelo script.

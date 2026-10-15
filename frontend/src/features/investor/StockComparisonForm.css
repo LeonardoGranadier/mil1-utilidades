@@ -1,12 +1,12 @@
 .stock-comparison-form {
   text-align: left;
-  --tool-accent: rgba(96, 165, 250, 0.55);
-  --tool-glow: rgba(96, 165, 250, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .stock-comparison-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .stock-comparison-row {
@@ -54,12 +54,12 @@
 }
 
 .stock-comparison-table .stock-quote-up {
-  color: #1a9c56;
+  color: var(--matrix-green);
   font-weight: 600;
 }
 
 .stock-comparison-table .stock-quote-down {
-  color: #c0392b;
+  color: #ff6b6b;
   font-weight: 600;
 }
 

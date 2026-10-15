@@ -1,7 +1,7 @@
 .currency-converter-form {
   text-align: left;
-  --tool-accent: rgba(251, 191, 36, 0.55);
-  --tool-glow: rgba(251, 191, 36, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .currency-pair {
@@ -35,7 +35,7 @@
 
 .currency-converter-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .currency-converter-form .result {
@@ -44,8 +44,8 @@
   border-radius: 10px;
   background: var(--surface);
   text-align: center;
-  border: 1px solid rgba(251, 191, 36, 0.4);
-  box-shadow: 0 4px 16px rgba(251, 191, 36, 0.18);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
 }
 
 .currency-converter-form .valor {

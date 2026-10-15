@@ -59,7 +59,7 @@
 .calculator-grid button.calculator-key-active {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .calculator-grid button.calculator-key-operator:hover,
@@ -68,7 +68,7 @@
 .calculator-grid button.calculator-key-operator:focus-visible,
 .calculator-grid button.calculator-key-equals:focus-visible,
 .calculator-grid button.calculator-key-active:focus-visible {
-  color: #fff;
+  color: var(--on-accent);
   opacity: 0.85;
 }
 

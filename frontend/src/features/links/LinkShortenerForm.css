@@ -1,7 +1,7 @@
 .link-shortener {
   text-align: left;
-  --tool-accent: rgba(45, 212, 191, 0.55);
-  --tool-glow: rgba(45, 212, 191, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 /* Sem arquivo pra soltar, então em vez da FileDropZone (usada pelos
@@ -14,7 +14,7 @@
 }
 
 .link-shortener .error {
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .link-shortener .result {

@@ -1,12 +1,12 @@
 .stock-ranking-form {
   text-align: left;
-  --tool-accent: rgba(96, 165, 250, 0.55);
-  --tool-glow: rgba(96, 165, 250, 0.3);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
 }
 
 .stock-ranking-form .error {
   margin: 12px 0 0;
-  color: #c0392b;
+  color: #ff6b6b;
 }
 
 .stock-ranking-actions {
@@ -99,12 +99,12 @@
 
 .stock-ranking-pill-up {
   background: rgba(26, 156, 86, 0.16);
-  color: #157a45;
+  color: var(--matrix-green);
 }
 
 .stock-ranking-pill-down {
-  background: rgba(192, 57, 43, 0.16);
-  color: #a3311f;
+  background: rgba(255, 107, 107, 0.16);
+  color: #ff6b6b;
 }
 
 .stock-ranking-ver-todos {

@@ -26,6 +26,16 @@
   font-size: 15px;
 }
 
+/* Ferramenta em destaque (ADR-072): herda o card de .tool-spotlight (App.css),
+ * só com menos espaço acima (logo abaixo do hero) e título menor que o h1. */
+.home-featured-tool.tool-spotlight {
+  margin: 0 0 56px;
+}
+
+.home-featured-title.tool-spotlight-title {
+  font-size: clamp(24px, 3.6vw, 34px);
+}
+
 .all-tools-category {
   margin-bottom: 36px;
 }

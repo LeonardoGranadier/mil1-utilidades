@@ -9,6 +9,13 @@ describe('AllToolsDirectory', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Mil1 Utilidades' })).toBeInTheDocument();
   });
 
+  it('shows the video downloader as the featured tool, usable right on the home (ADR-072)', () => {
+    render(<AllToolsDirectory />);
+    expect(screen.getByRole('heading', { level: 2, name: /Baixe vídeos de qualquer site/ })).toBeInTheDocument();
+    expect(screen.getByLabelText('Link do vídeo')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ver opções' })).toBeInTheDocument();
+  });
+
   it('renders a heading for every category', () => {
     render(<AllToolsDirectory />);
     for (const category of CATEGORIES) {

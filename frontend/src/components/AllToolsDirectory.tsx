@@ -1,4 +1,5 @@
 import { useLanguage } from '../context/useLanguage';
+import { DownloadFromUrlForm } from '../features/video/DownloadFromUrlForm';
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { translateCategoryLabel } from '../utils/i18n';
@@ -30,6 +31,19 @@ export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
         <h1>Mil1 Utilidades</h1>
         <p>{t.subtitle}</p>
       </header>
+
+      {/* Ferramenta em destaque (ADR-072): o baixador de vídeo fica usável
+          direto na home, antes do catálogo. Reaproveita o card de
+          `.tool-spotlight` (App.css) pra herdar o mesmo estilo de formulário
+          da página da ferramenta, sem duplicar CSS. O card dela continua no
+          catálogo abaixo, em Áudio e vídeo. */}
+      <section className="tool-spotlight home-featured-tool" aria-labelledby="home-featured-title">
+        <h2 id="home-featured-title" className="tool-spotlight-title home-featured-title">
+          <span aria-hidden="true">⬇️</span> {t.featuredTitle}
+        </h2>
+        <p className="tool-spotlight-subtitle">{t.featuredSubtitle}</p>
+        <DownloadFromUrlForm />
+      </section>
 
       {CATEGORIES.map((category) => {
         const accent = getCategoryAccent(category.id);

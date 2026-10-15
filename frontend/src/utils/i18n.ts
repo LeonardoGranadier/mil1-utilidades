@@ -49,6 +49,8 @@ export interface Translations {
   };
   home: {
     subtitle: string;
+    featuredTitle: string;
+    featuredSubtitle: string;
   };
   popularTools: {
     title: string;
@@ -133,6 +135,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     home: {
       subtitle: 'Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.',
+      featuredTitle: 'Baixe vídeos de qualquer site',
+      featuredSubtitle: 'Cole o link, escolha a resolução e baixe — com som, sem cadastro.',
     },
     popularTools: {
       title: '⭐ Ferramentas populares',
@@ -207,6 +211,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     home: {
       subtitle: 'Fast file tools — shorten links, PDF, images, audio and video — no sign-up.',
+      featuredTitle: 'Download videos from any site',
+      featuredSubtitle: 'Paste the link, pick the resolution and download — with sound, no sign-up.',
     },
     popularTools: {
       title: '⭐ Popular tools',

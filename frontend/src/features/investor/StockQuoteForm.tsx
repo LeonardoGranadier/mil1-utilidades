@@ -1,19 +1,57 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { getStockQuote, type StockQuote } from '../../services/utilities';
 import './StockQuoteForm.css';
 
 type FormState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'result'; data: StockQuote } | { phase: 'error'; message: string };
 
-function formatMoney(value: number, currency: string): string {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency });
+// Texto de dentro do formulário (ADR-073, rodada da categoria Investidor) —
+// mesmo padrão de ADR-068/069. `locale` muda só a pontuação dos números
+// (R$ 1.234,56 → R$1,234.56); a moeda continua a que a brapi devolve.
+// Mensagens de erro do backend continuam em PT (ADR-068).
+const TEXT = {
+  pt: {
+    locale: 'pt-BR',
+    heading: 'Cotação de ações e FIIs',
+    tickerLabel: 'Ticker (código da B3)',
+    tickerPlaceholder: 'Ex.: PETR4, HGLG11',
+    submitting: 'Consultando…',
+    submit: 'Consultar',
+    dayRange: 'Mínima/máxima do dia',
+    previousClose: 'Fechamento anterior',
+    priceEarnings: 'P/L',
+    earningsPerShare: 'LPA (lucro por ação)',
+    hint: 'Fonte: brapi.dev (dados da B3, cotação com até 30 minutos de atraso). Não é recomendação de investimento — só uma consulta de dados públicos.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    locale: 'en-US',
+    heading: 'B3 stock/REIT quote',
+    tickerLabel: 'Ticker (B3 code)',
+    tickerPlaceholder: 'E.g. PETR4, HGLG11',
+    submitting: 'Looking up…',
+    submit: 'Look up',
+    dayRange: "Day's low/high",
+    previousClose: 'Previous close',
+    priceEarnings: 'P/E',
+    earningsPerShare: 'EPS (earnings per share)',
+    hint: 'Source: brapi.dev (B3 data, quotes delayed up to 30 minutes). Not investment advice — just a lookup of public data.',
+    unknownError: 'Unknown error',
+  },
+};
+
+function formatMoney(value: number, currency: string, locale: string): string {
+  return value.toLocaleString(locale, { style: 'currency', currency });
 }
 
-function formatPercent(value: number): string {
+function formatPercent(value: number, locale: string): string {
   const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  return `${sign}${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 }
 
 export function StockQuoteForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [ticker, setTicker] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [logoFailed, setLogoFailed] = useState(false);
@@ -27,7 +65,7 @@ export function StockQuoteForm() {
       const data = await getStockQuote(ticker);
       setState({ phase: 'result', data });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -35,22 +73,22 @@ export function StockQuoteForm() {
 
   return (
     <section className="stock-quote-form">
-      <h3>Cotação de ações e FIIs</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="stock-quote-ticker" className="sr-only">
-          Ticker (código da B3)
+          {t.tickerLabel}
         </label>
         <input
           id="stock-quote-ticker"
           type="text"
           required
-          placeholder="Ex.: PETR4, HGLG11"
+          placeholder={t.tickerPlaceholder}
           value={ticker}
           onChange={(event) => setTicker(event.target.value)}
         />
         <button type="submit" disabled={isBusy}>
-          {isBusy ? 'Consultando…' : 'Consultar'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -69,39 +107,37 @@ export function StockQuoteForm() {
           </div>
 
           <p className="stock-quote-price">
-            {formatMoney(state.data.price, state.data.currency)}{' '}
+            {formatMoney(state.data.price, state.data.currency, t.locale)}{' '}
             <span className={state.data.changePercent >= 0 ? 'stock-quote-up' : 'stock-quote-down'}>
-              {formatPercent(state.data.changePercent)}
+              {formatPercent(state.data.changePercent, t.locale)}
             </span>
           </p>
 
           <dl className="stock-quote-details">
-            <dt>Mínima/máxima do dia</dt>
+            <dt>{t.dayRange}</dt>
             <dd>
-              {formatMoney(state.data.dayLow, state.data.currency)} – {formatMoney(state.data.dayHigh, state.data.currency)}
+              {formatMoney(state.data.dayLow, state.data.currency, t.locale)} –{' '}
+              {formatMoney(state.data.dayHigh, state.data.currency, t.locale)}
             </dd>
-            <dt>Fechamento anterior</dt>
-            <dd>{formatMoney(state.data.previousClose, state.data.currency)}</dd>
+            <dt>{t.previousClose}</dt>
+            <dd>{formatMoney(state.data.previousClose, state.data.currency, t.locale)}</dd>
             {state.data.priceEarnings !== null && (
               <>
-                <dt>P/L</dt>
-                <dd>{state.data.priceEarnings.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}</dd>
+                <dt>{t.priceEarnings}</dt>
+                <dd>{state.data.priceEarnings.toLocaleString(t.locale, { maximumFractionDigits: 2 })}</dd>
               </>
             )}
             {state.data.earningsPerShare !== null && (
               <>
-                <dt>LPA (lucro por ação)</dt>
-                <dd>{formatMoney(state.data.earningsPerShare, state.data.currency)}</dd>
+                <dt>{t.earningsPerShare}</dt>
+                <dd>{formatMoney(state.data.earningsPerShare, state.data.currency, t.locale)}</dd>
               </>
             )}
           </dl>
         </div>
       )}
 
-      <p className="hint">
-        Fonte: brapi.dev (dados da B3, cotação com até 30 minutos de atraso). Não é recomendação de investimento — só uma
-        consulta de dados públicos.
-      </p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { getStockQuote } from '../../services/utilities';
 import { StockQuoteForm } from './StockQuoteForm';
 
@@ -77,5 +78,48 @@ describe('StockQuoteForm', () => {
     await user.click(screen.getByRole('button', { name: 'Consultar' }));
 
     expect(await screen.findByText('Ticker não encontrado.')).toBeInTheDocument();
+  });
+});
+
+describe('StockQuoteForm in English', () => {
+  afterEach(() => {
+    getStockQuoteMock.mockReset();
+    localStorage.clear();
+  });
+
+  it('shows labels in English and formats numbers with en-US punctuation', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getStockQuoteMock.mockResolvedValue({
+      symbol: 'PETR4',
+      name: 'Petroleo Brasileiro SA Pfd',
+      currency: 'BRL',
+      price: 1234.5,
+      changePercent: -1.99,
+      dayLow: 47.92,
+      dayHigh: 48.87,
+      previousClose: 48.28,
+      marketTime: 't',
+      priceEarnings: 4.6655,
+      earningsPerShare: 10.3482633,
+      logoUrl: null,
+    });
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <StockQuoteForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'B3 stock/REIT quote' })).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Ticker (B3 code)'), 'PETR4');
+    await user.click(screen.getByRole('button', { name: 'Look up' }));
+
+    expect(await screen.findByText("Day's low/high")).toBeInTheDocument();
+    expect(screen.getByText('Previous close')).toBeInTheDocument();
+    expect(screen.getByText('P/E')).toBeInTheDocument();
+    expect(screen.getByText('EPS (earnings per share)')).toBeInTheDocument();
+    expect(screen.getByText(/R\$1,234\.50/)).toBeInTheDocument();
+    expect(screen.getByText('-1.99%')).toBeInTheDocument();
+    expect(screen.getByText(/Not investment advice/)).toBeInTheDocument();
   });
 });

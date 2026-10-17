@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { getStockComparison } from '../../services/utilities';
 import { StockComparisonForm } from './StockComparisonForm';
 
@@ -78,5 +79,47 @@ describe('StockComparisonForm', () => {
     await user.click(screen.getByRole('button', { name: 'Comparar' }));
 
     expect(await screen.findByText('Escolha entre 2 e 5 tickers pra comparar.')).toBeInTheDocument();
+  });
+});
+
+describe('StockComparisonForm in English', () => {
+  afterEach(() => {
+    getStockComparisonMock.mockReset();
+    localStorage.clear();
+  });
+
+  it('shows the form and the result table in English', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getStockComparisonMock.mockResolvedValue([{
+      symbol: 'PETR4',
+      name: 'Petroleo Brasileiro SA Pfd',
+      currency: 'BRL',
+      price: 1234.5,
+      changePercent: -1.99,
+      dayLow: 47.92,
+      dayHigh: 48.87,
+      previousClose: 48.28,
+      marketTime: 't',
+      priceEarnings: 4.6655,
+      earningsPerShare: 10.3482633,
+      logoUrl: null,
+    }]);
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <StockComparisonForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'B3 stock/REIT comparator' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '+ Add ticker' }));
+    expect(screen.getByRole('button', { name: 'Remove ticker 3' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Compare' }));
+
+    expect(await screen.findByRole('columnheader', { name: 'Asset' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Price' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'Change' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: 'P/E' })).toBeInTheDocument();
+    expect(screen.getByText('R$1,234.50')).toBeInTheDocument();
   });
 });

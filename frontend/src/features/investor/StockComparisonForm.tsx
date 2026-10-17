@@ -1,19 +1,59 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { getStockComparison, type StockQuote } from '../../services/utilities';
 import './StockComparisonForm.css';
 
 type FormState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'result'; data: StockQuote[] } | { phase: 'error'; message: string };
 
-function formatMoney(value: number, currency: string): string {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency });
+// Texto de dentro do formulário (ADR-073, rodada da categoria Investidor) —
+// mesmo padrão de StockQuoteForm.
+const TEXT = {
+  pt: {
+    locale: 'pt-BR',
+    heading: 'Comparador de ações e FIIs',
+    tickerLabel: (n: number) => `Ticker ${n}`,
+    tickerPlaceholder: 'Ex.: PETR4',
+    removeTicker: (n: number) => `Remover ticker ${n}`,
+    addTicker: '+ Adicionar ticker',
+    submitting: 'Comparando…',
+    submit: 'Comparar',
+    colAsset: 'Ativo',
+    colPrice: 'Preço',
+    colChange: 'Variação',
+    colPriceEarnings: 'P/L',
+    hint: 'Fonte: brapi.dev (dados da B3, cotação com até 30 minutos de atraso). Não é recomendação de investimento.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    locale: 'en-US',
+    heading: 'B3 stock/REIT comparator',
+    tickerLabel: (n: number) => `Ticker ${n}`,
+    tickerPlaceholder: 'E.g. PETR4',
+    removeTicker: (n: number) => `Remove ticker ${n}`,
+    addTicker: '+ Add ticker',
+    submitting: 'Comparing…',
+    submit: 'Compare',
+    colAsset: 'Asset',
+    colPrice: 'Price',
+    colChange: 'Change',
+    colPriceEarnings: 'P/E',
+    hint: 'Source: brapi.dev (B3 data, quotes delayed up to 30 minutes). Not investment advice.',
+    unknownError: 'Unknown error',
+  },
+};
+
+function formatMoney(value: number, currency: string, locale: string): string {
+  return value.toLocaleString(locale, { style: 'currency', currency });
 }
 
-function formatPercent(value: number): string {
+function formatPercent(value: number, locale: string): string {
   const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  return `${sign}${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 }
 
 export function StockComparisonForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [tickers, setTickers] = useState(['PETR4', 'VALE3']);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
 
@@ -37,7 +77,7 @@ export function StockComparisonForm() {
       const data = await getStockComparison(tickers.filter((ticker) => ticker.trim()));
       setState({ phase: 'result', data });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -45,23 +85,23 @@ export function StockComparisonForm() {
 
   return (
     <section className="stock-comparison-form">
-      <h3>Comparador de ações e FIIs</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         {tickers.map((ticker, index) => (
           <div className="stock-comparison-row" key={index}>
             <label htmlFor={`stock-comparison-ticker-${index}`} className="sr-only">
-              Ticker {index + 1}
+              {t.tickerLabel(index + 1)}
             </label>
             <input
               id={`stock-comparison-ticker-${index}`}
               type="text"
-              placeholder="Ex.: PETR4"
+              placeholder={t.tickerPlaceholder}
               value={ticker}
               onChange={(event) => updateTicker(index, event.target.value)}
             />
             {tickers.length > 2 && (
-              <button type="button" onClick={() => removeTicker(index)} aria-label={`Remover ticker ${index + 1}`}>
+              <button type="button" onClick={() => removeTicker(index)} aria-label={t.removeTicker(index + 1)}>
                 ✕
               </button>
             )}
@@ -69,13 +109,13 @@ export function StockComparisonForm() {
         ))}
         {tickers.length < 5 && (
           <button type="button" onClick={addTicker}>
-            + Adicionar ticker
+            {t.addTicker}
           </button>
         )}
 
         <div className="stock-comparison-actions">
           <button type="submit" disabled={isBusy}>
-            {isBusy ? 'Comparando…' : 'Comparar'}
+            {isBusy ? t.submitting : t.submit}
           </button>
         </div>
       </form>
@@ -87,10 +127,10 @@ export function StockComparisonForm() {
           <table className="stock-comparison-table">
             <thead>
               <tr>
-                <th>Ativo</th>
-                <th>Preço</th>
-                <th>Variação</th>
-                <th>P/L</th>
+                <th>{t.colAsset}</th>
+                <th>{t.colPrice}</th>
+                <th>{t.colChange}</th>
+                <th>{t.colPriceEarnings}</th>
               </tr>
             </thead>
             <tbody>
@@ -101,11 +141,15 @@ export function StockComparisonForm() {
                     <br />
                     <span className="stock-comparison-name">{quote.name}</span>
                   </td>
-                  <td>{formatMoney(quote.price, quote.currency)}</td>
+                  <td>{formatMoney(quote.price, quote.currency, t.locale)}</td>
                   <td className={quote.changePercent >= 0 ? 'stock-quote-up' : 'stock-quote-down'}>
-                    {formatPercent(quote.changePercent)}
+                    {formatPercent(quote.changePercent, t.locale)}
                   </td>
-                  <td>{quote.priceEarnings !== null ? quote.priceEarnings.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '—'}</td>
+                  <td>
+                    {quote.priceEarnings !== null
+                      ? quote.priceEarnings.toLocaleString(t.locale, { maximumFractionDigits: 2 })
+                      : '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -113,9 +157,7 @@ export function StockComparisonForm() {
         </div>
       )}
 
-      <p className="hint">
-        Fonte: brapi.dev (dados da B3, cotação com até 30 minutos de atraso). Não é recomendação de investimento.
-      </p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

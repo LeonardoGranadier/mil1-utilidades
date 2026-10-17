@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import { getStockRanking } from '../../services/utilities';
 import { StockRankingForm } from './StockRankingForm';
 
@@ -110,5 +111,41 @@ describe('StockRankingForm', () => {
     await screen.findByText('SEQL3');
 
     expect(screen.queryByRole('button', { name: 'Ver todos' })).not.toBeInTheDocument();
+  });
+});
+
+describe('StockRankingForm in English', () => {
+  afterEach(() => {
+    getStockRankingMock.mockReset();
+    localStorage.clear();
+  });
+
+  it('shows options in English but still sends the PT API values', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getStockRankingMock.mockResolvedValue(
+      Array.from({ length: 10 }, (_, i) => ({
+        symbol: `TEST${i}`,
+        name: `Test ${i}`,
+        price: 1234.5,
+        changePercent: 12.5,
+        volume: 1000,
+        logoUrl: null,
+      })),
+    );
+    const user = userEvent.setup();
+    render(
+      <LanguageProvider>
+        <StockRankingForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Daily ranking — B3 stocks' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'Top losers');
+    await user.click(screen.getByRole('button', { name: 'Look up' }));
+
+    expect(getStockRankingMock).toHaveBeenCalledWith('baixas', 10);
+    expect(await screen.findByRole('button', { name: 'See all' })).toBeInTheDocument();
+    expect(screen.getAllByText('R$1,234.50')).toHaveLength(10);
+    expect(screen.getAllByText('+12.50%')).toHaveLength(10);
   });
 });

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { getStockRanking, type StockRankingEntry, type StockRankingType } from '../../services/utilities';
 import './StockRankingForm.css';
 
@@ -7,16 +8,50 @@ type FormState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'result'; d
 const DEFAULT_LIMIT = 10;
 const EXPANDED_LIMIT = 20;
 
-function formatPercent(value: number): string {
+// Texto de dentro do formulário (ADR-073, rodada da categoria Investidor) —
+// mesmo padrão de StockQuoteForm. Os `value` do <select> ("altas"/"baixas"/
+// "volume") são parâmetros da API e não mudam com o idioma.
+const TEXT = {
+  pt: {
+    locale: 'pt-BR',
+    heading: 'Ranking do dia — ações da B3',
+    sortLabel: 'Ordenar por',
+    optionGainers: 'Maiores altas',
+    optionLosers: 'Maiores baixas',
+    optionVolume: 'Mais negociadas',
+    submitting: 'Consultando…',
+    submit: 'Consultar',
+    seeAll: 'Ver todos',
+    hint: 'Fonte: brapi.dev (dados da B3, cotação com até 30 minutos de atraso). "Maiores altas"/"maiores baixas" excluem ações com volume muito baixo no dia, pra não mostrar saltos de preço sem liquidez real. Não é recomendação de investimento.',
+    unknownError: 'Erro desconhecido',
+  },
+  en: {
+    locale: 'en-US',
+    heading: 'Daily ranking — B3 stocks',
+    sortLabel: 'Sort by',
+    optionGainers: 'Top gainers',
+    optionLosers: 'Top losers',
+    optionVolume: 'Most traded',
+    submitting: 'Looking up…',
+    submit: 'Look up',
+    seeAll: 'See all',
+    hint: 'Source: brapi.dev (B3 data, quotes delayed up to 30 minutes). "Top gainers"/"top losers" exclude stocks with very low volume for the day, so price jumps without real liquidity are not shown. Not investment advice.',
+    unknownError: 'Unknown error',
+  },
+};
+
+function formatPercent(value: number, locale: string): string {
   const sign = value > 0 ? '+' : '';
-  return `${sign}${value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+  return `${sign}${value.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
 }
 
-function formatPrice(value: number): string {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function formatPrice(value: number, locale: string): string {
+  return value.toLocaleString(locale, { style: 'currency', currency: 'BRL' });
 }
 
 export function StockRankingForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [tipo, setTipo] = useState<StockRankingType>('altas');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [limite, setLimite] = useState(DEFAULT_LIMIT);
@@ -31,7 +66,7 @@ export function StockRankingForm() {
       setState({ phase: 'result', data });
       setLimite(nextLimite);
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -53,19 +88,19 @@ export function StockRankingForm() {
 
   return (
     <section className="stock-ranking-form">
-      <h3>Ranking do dia — ações da B3</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="stock-ranking-tipo">Ordenar por</label>
+        <label htmlFor="stock-ranking-tipo">{t.sortLabel}</label>
         <select id="stock-ranking-tipo" value={tipo} onChange={(event) => setTipo(event.target.value as StockRankingType)}>
-          <option value="altas">Maiores altas</option>
-          <option value="baixas">Maiores baixas</option>
-          <option value="volume">Mais negociadas</option>
+          <option value="altas">{t.optionGainers}</option>
+          <option value="baixas">{t.optionLosers}</option>
+          <option value="volume">{t.optionVolume}</option>
         </select>
 
         <div className="stock-ranking-actions">
           <button type="submit" disabled={isBusy}>
-            {isBusy ? 'Consultando…' : 'Consultar'}
+            {isBusy ? t.submitting : t.submit}
           </button>
         </div>
       </form>
@@ -97,7 +132,7 @@ export function StockRankingForm() {
                   <span className="stock-ranking-name">{entry.name}</span>
                 </div>
 
-                <span className="stock-ranking-price">{formatPrice(entry.price)}</span>
+                <span className="stock-ranking-price">{formatPrice(entry.price, t.locale)}</span>
 
                 <span
                   className={
@@ -106,7 +141,7 @@ export function StockRankingForm() {
                       : 'stock-ranking-pill stock-ranking-pill-down'
                   }
                 >
-                  {formatPercent(entry.changePercent)}
+                  {formatPercent(entry.changePercent, t.locale)}
                 </span>
               </li>
             ))}
@@ -114,17 +149,13 @@ export function StockRankingForm() {
 
           {canExpand && (
             <button type="button" className="stock-ranking-ver-todos" onClick={handleVerTodos} disabled={isBusy}>
-              Ver todos
+              {t.seeAll}
             </button>
           )}
         </div>
       )}
 
-      <p className="hint">
-        Fonte: brapi.dev (dados da B3, cotação com até 30 minutos de atraso). "Maiores altas"/"maiores baixas" excluem
-        ações com volume muito baixo no dia, pra não mostrar saltos de preço sem liquidez real. Não é recomendação de
-        investimento.
-      </p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

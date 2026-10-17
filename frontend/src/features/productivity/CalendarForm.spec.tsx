@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CalendarForm } from './CalendarForm';
+import { LanguageProvider } from '../../context/LanguageProvider';
 
 describe('CalendarForm', () => {
   it('shows the current month/year and weekday headers', () => {
@@ -49,5 +50,28 @@ describe('CalendarForm', () => {
     await user.click(screen.getByRole('button', { name: 'Hoje' }));
 
     expect(screen.getByText(currentLabel)).toBeInTheDocument();
+  });
+});
+
+describe('CalendarForm (EN)', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the month name, weekdays and buttons in English', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <CalendarForm />
+      </LanguageProvider>,
+    );
+
+    const expectedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    expect(screen.getByText(expectedLabel)).toBeInTheDocument();
+    expect(screen.getByText('Sun')).toBeInTheDocument();
+    expect(screen.getByText('Sat')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Previous month' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next month' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Today' })).toBeInTheDocument();
   });
 });

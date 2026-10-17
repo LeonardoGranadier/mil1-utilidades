@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { CountdownForm } from './CountdownForm';
+import { LanguageProvider } from '../../context/LanguageProvider';
 
 // `fireEvent` (não `userEvent`) em todo lugar aqui: `userEvent` agenda seus
 // próprios delays internos via timer real, o que trava (deadlock) com
@@ -68,5 +69,27 @@ describe('CountdownForm', () => {
 
     expect(screen.getByLabelText('Minutos')).toBeInTheDocument();
     expect(screen.getByText('00:00')).toBeInTheDocument();
+  });
+});
+
+describe('CountdownForm (EN)', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the label and buttons in English', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <CountdownForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Countdown timer' })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Minutes'), { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
+    expect(screen.getByRole('button', { name: 'Resume' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
   });
 });

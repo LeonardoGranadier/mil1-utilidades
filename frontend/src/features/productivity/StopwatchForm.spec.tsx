@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { StopwatchForm } from './StopwatchForm';
+import { LanguageProvider } from '../../context/LanguageProvider';
 
 // `fireEvent.click` (não `userEvent.click`) com fake timers: o
 // `userEvent` simula delays internos com timers reais por padrão, o que
@@ -54,5 +55,26 @@ describe('StopwatchForm', () => {
 
     expect(screen.getByText('00:00')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Zerar' })).toBeDisabled();
+  });
+});
+
+describe('StopwatchForm (EN)', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the heading and buttons in English', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <StopwatchForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Stopwatch' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(screen.getByText(/Runs entirely in your browser/)).toBeInTheDocument();
   });
 });

@@ -5,20 +5,24 @@ export interface AgeResult {
   daysUntilNextBirthday: number;
 }
 
-export type AgeCalcResult = { ok: true; result: AgeResult } | { ok: false; error: string };
+// `reason` estável para o formulário escolher a mensagem no idioma da tela
+// (ADR-074); `error` continua em PT para quem já usa o texto direto.
+export type AgeCalcErrorReason = 'invalid-birth' | 'invalid-as-of' | 'future-birth';
+
+export type AgeCalcResult = { ok: true; result: AgeResult } | { ok: false; reason: AgeCalcErrorReason; error: string };
 
 /** Idade a partir da data de nascimento, calculada em relação a `asOfIso`
  * (padrão: hoje) — reaproveita o mesmo algoritmo de diferença de
  * calendário da ferramenta "Diferença entre datas". */
 export function calculateAge(birthDateIso: string, asOfIso?: string): AgeCalcResult {
   const birth = parseIsoDate(birthDateIso);
-  if (!birth) return { ok: false, error: 'Data de nascimento inválida.' };
+  if (!birth) return { ok: false, reason: 'invalid-birth', error: 'Data de nascimento inválida.' };
 
   const asOf = asOfIso ? parseIsoDate(asOfIso) : isoDateToParts(new Date());
-  if (!asOf) return { ok: false, error: 'Data de referência inválida.' };
+  if (!asOf) return { ok: false, reason: 'invalid-as-of', error: 'Data de referência inválida.' };
 
   if (Date.UTC(birth.year, birth.month - 1, birth.day) > Date.UTC(asOf.year, asOf.month - 1, asOf.day)) {
-    return { ok: false, error: 'A data de nascimento não pode ser no futuro.' };
+    return { ok: false, reason: 'future-birth', error: 'A data de nascimento não pode ser no futuro.' };
   }
 
   const age = calendarDiff(birth, asOf);

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { UnitConverterForm } from './UnitConverterForm';
+import { LanguageProvider } from '../../context/LanguageProvider';
 
 describe('UnitConverterForm', () => {
   it('converts length by default (km to m)', async () => {
@@ -47,5 +48,33 @@ describe('UnitConverterForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
     expect(await screen.findByText('Digite um número válido.')).toBeInTheDocument();
+  });
+});
+
+describe('UnitConverterForm (EN)', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows labels and unit names in English, with en-US punctuation and unchanged option values', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <UnitConverterForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Unit converter' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Length' })).toHaveValue('length');
+    expect(screen.getAllByRole('option', { name: 'Kilometer (km)' })).toHaveLength(2);
+
+    await user.selectOptions(screen.getByLabelText('From'), 'km');
+    await user.selectOptions(screen.getByLabelText('To'), 'm');
+    await user.clear(screen.getByLabelText('Value'));
+    await user.type(screen.getByLabelText('Value'), '1.5');
+    await user.click(screen.getByRole('button', { name: 'Convert' }));
+
+    expect(await screen.findByText('1,500 m')).toBeInTheDocument();
   });
 });

@@ -1,10 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { formatDuration } from '../../utils/formatDuration';
 import './productivity-shared.css';
+
+// Texto de dentro do formulário (ADR-074, rodada da categoria Produtividade)
+// — mesmo padrão de ADR-068/069/073.
+const TEXT = {
+  pt: {
+    heading: 'Contagem regressiva',
+    minutes: 'Minutos',
+    timeUp: 'Tempo esgotado!',
+    start: 'Iniciar',
+    pause: 'Pausar',
+    resume: 'Continuar',
+    cancel: 'Cancelar',
+    hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'Countdown timer',
+    minutes: 'Minutes',
+    timeUp: "Time's up!",
+    start: 'Start',
+    pause: 'Pause',
+    resume: 'Resume',
+    cancel: 'Cancel',
+    hint: 'Runs entirely in your browser — nothing is sent to our servers.',
+  },
+};
 
 type Phase = 'idle' | 'running' | 'paused' | 'done';
 
 export function CountdownForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [minutes, setMinutes] = useState('5');
   const [remainingMs, setRemainingMs] = useState(0);
   const [phase, setPhase] = useState<Phase>('idle');
@@ -44,11 +72,11 @@ export function CountdownForm() {
 
   return (
     <section className="productivity-form">
-      <h3>Contagem regressiva</h3>
+      <h3>{t.heading}</h3>
 
       {isConfiguring && (
         <>
-          <label htmlFor="countdown-minutes">Minutos</label>
+          <label htmlFor="countdown-minutes">{t.minutes}</label>
           <input
             id="countdown-minutes"
             type="text"
@@ -61,32 +89,32 @@ export function CountdownForm() {
 
       <p className="timer-display">{formatDuration(remainingMs / 1000)}</p>
 
-      {phase === 'done' && <p className="error">Tempo esgotado!</p>}
+      {phase === 'done' && <p className="error">{t.timeUp}</p>}
 
       <div className="productivity-actions">
         {isConfiguring && (
           <button type="button" onClick={handleStart}>
-            Iniciar
+            {t.start}
           </button>
         )}
         {phase === 'running' && (
           <button type="button" onClick={() => setPhase('paused')}>
-            Pausar
+            {t.pause}
           </button>
         )}
         {phase === 'paused' && (
           <button type="button" onClick={() => setPhase('running')}>
-            Continuar
+            {t.resume}
           </button>
         )}
         {(phase === 'paused' || phase === 'running' || phase === 'done') && (
           <button type="button" onClick={handleReset}>
-            Cancelar
+            {t.cancel}
           </button>
         )}
       </div>
 
-      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

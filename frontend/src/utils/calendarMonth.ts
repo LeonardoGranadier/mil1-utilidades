@@ -43,7 +43,7 @@ export function getCalendarMonth(year: number, month: number, today: Date = new 
   return days;
 }
 
-export function monthLabel(year: number, month: number): string {
-  const label = new Date(year, month, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+export function monthLabel(year: number, month: number, locale = 'pt-BR'): string {
+  const label = new Date(year, month, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   return label.charAt(0).toUpperCase() + label.slice(1);
 }

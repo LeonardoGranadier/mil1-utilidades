@@ -1,8 +1,45 @@
 import { useState } from 'react';
-import { calculateAge, type AgeResult } from '../../utils/ageCalculator';
+import { useLanguage } from '../../context/useLanguage';
+import { calculateAge, type AgeCalcErrorReason, type AgeResult } from '../../utils/ageCalculator';
 import './productivity-shared.css';
 
+// Texto de dentro do formulário (ADR-074, rodada da categoria Produtividade)
+// — mesmo padrão de ADR-068/069/073. Erros vêm de `calculateAge` como `reason`
+// estável, traduzido aqui.
+const TEXT = {
+  pt: {
+    heading: 'Calculadora de idade',
+    birthDate: 'Data de nascimento',
+    asOfDate: 'Calcular em relação a (opcional, padrão: hoje)',
+    calculate: 'Calcular',
+    errors: {
+      'invalid-birth': 'Data de nascimento inválida.',
+      'invalid-as-of': 'Data de referência inválida.',
+      'future-birth': 'A data de nascimento não pode ser no futuro.',
+    } satisfies Record<AgeCalcErrorReason, string>,
+    age: (years: number, months: number, days: number) => `${years} ano(s), ${months} mês(es) e ${days} dia(s)`,
+    nextBirthday: (days: number) => `Faltam ${days} dia(s) para o próximo aniversário.`,
+    hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'Age calculator',
+    birthDate: 'Date of birth',
+    asOfDate: 'Calculate as of (optional, default: today)',
+    calculate: 'Calculate',
+    errors: {
+      'invalid-birth': 'Invalid date of birth.',
+      'invalid-as-of': 'Invalid reference date.',
+      'future-birth': 'The date of birth cannot be in the future.',
+    } satisfies Record<AgeCalcErrorReason, string>,
+    age: (years: number, months: number, days: number) => `${years} year(s), ${months} month(s) and ${days} day(s)`,
+    nextBirthday: (days: number) => `${days} day(s) until the next birthday.`,
+    hint: 'Runs entirely in your browser — nothing is sent to our servers.',
+  },
+};
+
 export function AgeCalculatorForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [birthDate, setBirthDate] = useState('');
   const [asOfDate, setAsOfDate] = useState('');
   const [result, setResult] = useState<AgeResult | null>(null);
@@ -14,29 +51,29 @@ export function AgeCalculatorForm() {
       setError('');
       setResult(calc.result);
     } else {
-      setError(calc.error);
+      setError(t.errors[calc.reason]);
       setResult(null);
     }
   }
 
   return (
     <section className="productivity-form">
-      <h3>Calculadora de idade</h3>
+      <h3>{t.heading}</h3>
 
       <div className="productivity-row">
         <div>
-          <label htmlFor="age-birth-date">Data de nascimento</label>
+          <label htmlFor="age-birth-date">{t.birthDate}</label>
           <input id="age-birth-date" type="date" value={birthDate} onChange={(event) => setBirthDate(event.target.value)} />
         </div>
         <div>
-          <label htmlFor="age-as-of-date">Calcular em relação a (opcional, padrão: hoje)</label>
+          <label htmlFor="age-as-of-date">{t.asOfDate}</label>
           <input id="age-as-of-date" type="date" value={asOfDate} onChange={(event) => setAsOfDate(event.target.value)} />
         </div>
       </div>
 
       <div className="productivity-actions">
         <button type="button" onClick={handleCalculate} disabled={!birthDate}>
-          Calcular
+          {t.calculate}
         </button>
       </div>
 
@@ -45,15 +82,13 @@ export function AgeCalculatorForm() {
       {result && (
         <div className="result">
           <p>
-            <strong>
-              {result.age.years} ano(s), {result.age.months} mês(es) e {result.age.days} dia(s)
-            </strong>
+            <strong>{t.age(result.age.years, result.age.months, result.age.days)}</strong>
           </p>
-          <p>Faltam {result.daysUntilNextBirthday} dia(s) para o próximo aniversário.</p>
+          <p>{t.nextBirthday(result.daysUntilNextBirthday)}</p>
         </div>
       )}
 
-      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

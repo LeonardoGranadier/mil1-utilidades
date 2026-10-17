@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { PomodoroForm } from './PomodoroForm';
+import { LanguageProvider } from '../../context/LanguageProvider';
 
 // `fireEvent` em todo lugar (não `userEvent`) — mesma razão de
 // CountdownForm.spec.tsx: `userEvent` trava com `vi.useFakeTimers()`.
@@ -55,5 +56,26 @@ describe('PomodoroForm', () => {
     expect(screen.getByText(/Foco/)).toBeInTheDocument();
     expect(screen.getByText('25:00')).toBeInTheDocument();
     expect(screen.getByText(/0 ciclo\(s\) completo\(s\)/)).toBeInTheDocument();
+  });
+});
+
+describe('PomodoroForm (EN)', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('shows the phase, cycles, buttons and hint in English', () => {
+    localStorage.setItem('mil1:language', 'en');
+    render(
+      <LanguageProvider>
+        <PomodoroForm />
+      </LanguageProvider>,
+    );
+
+    expect(screen.getByText('Focus · 0 cycle(s) completed')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeInTheDocument();
+    expect(screen.getByText(/25 min of focus, 5 min short break/)).toBeInTheDocument();
   });
 });

@@ -4,11 +4,12 @@ import { CATEGORIES } from './tools';
 const toolIds = new Set(CATEGORIES.flatMap((category) => category.tools.map((tool) => `${category.id}/${tool.id}`)));
 
 describe('TOOL_SEO_CONTENT', () => {
-  it('every PDF tool has content', () => {
-    const pdf = CATEGORIES.find((category) => category.id === 'pdf')!;
+  // Categorias já cobertas pelo ADR-075 — cresce a cada rodada.
+  it.each(['pdf', 'imagens'])('every %s tool has content', (categoryId) => {
+    const category = CATEGORIES.find((candidate) => candidate.id === categoryId)!;
 
-    for (const tool of pdf.tools) {
-      expect(TOOL_SEO_CONTENT[`pdf/${tool.id}`], `pdf/${tool.id}`).toBeDefined();
+    for (const tool of category.tools) {
+      expect(TOOL_SEO_CONTENT[`${categoryId}/${tool.id}`], `${categoryId}/${tool.id}`).toBeDefined();
     }
   });
 

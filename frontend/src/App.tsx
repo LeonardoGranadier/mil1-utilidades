@@ -9,6 +9,7 @@ import { HistoryPanel } from './components/HistoryPanel';
 import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
+import { ToolAbout } from './components/ToolAbout';
 import { ToolLink } from './components/ToolLink';
 import { useLanguage } from './context/useLanguage';
 import { useAuth } from './hooks/useAuth';
@@ -518,22 +519,28 @@ function App() {
              legenda pequenos de antes — o nome da ferramenta some do card
              interno (escondido por CSS, ver .tool-spotlight section > h3
              em App.css) pra não duplicar o mesmo texto duas vezes. */
-          <section className="tool-spotlight" key={activeTool.id}>
-            <div className="tool-spotlight-icon" aria-hidden="true">
-              {activeTool.icon}
-            </div>
-            <h1 className="tool-spotlight-title">
-              {translateToolLabel(language, activeCategory.id, activeTool.id, activeTool.label)}
-              <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
-            </h1>
-            <p className="tool-spotlight-subtitle">{translateToolSubtitle(language, activeCategory.id, activeTool.id, activeTool.subtitle)}</p>
-            {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
-                ADR-031) — as outras 29 ferramentas renderizam na hora, sem
-                nenhum estado de carregamento visível. */}
-            <Suspense fallback={<p className="tool-loading">{t.loading}</p>}>
-              <ActiveComponent />
-            </Suspense>
-          </section>
+          <>
+            <section className="tool-spotlight" key={activeTool.id}>
+              <div className="tool-spotlight-icon" aria-hidden="true">
+                {activeTool.icon}
+              </div>
+              <h1 className="tool-spotlight-title">
+                {translateToolLabel(language, activeCategory.id, activeTool.id, activeTool.label)}
+                <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
+              </h1>
+              <p className="tool-spotlight-subtitle">{translateToolSubtitle(language, activeCategory.id, activeTool.id, activeTool.subtitle)}</p>
+              {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
+                  ADR-031) — as outras 29 ferramentas renderizam na hora, sem
+                  nenhum estado de carregamento visível. */}
+              <Suspense fallback={<p className="tool-loading">{t.loading}</p>}>
+                <ActiveComponent />
+              </Suspense>
+            </section>
+            {/* Texto explicativo pra SEO (ADR-075) — só em PT, mesmo idioma
+                das URLs/canonical; fora de .tool-spotlight pra não herdar o
+                estilo de card de `.tool-spotlight > section`. */}
+            {language === 'pt' && <ToolAbout key={activeId} categoryId={activeCategory.id} toolId={activeTool.id} label={activeTool.label} />}
+          </>
         )}
 
         <footer className="page-footer">

@@ -1,0 +1,96 @@
+/* Texto explicativo abaixo da ferramenta (ADR-075) — mesma largura do
+   card do formulário (.tool-spotlight > section, App.css), alinhado à
+   esquerda pra leitura de texto corrido. Fundo opaco + blur iguais ao
+   card, senão a chuva Matrix (ADR-072) passa por trás do texto; borda
+   mais discreta pra não competir com o formulário. */
+.tool-about {
+  max-width: clamp(640px, 68vw, 980px);
+  margin: 48px auto 0;
+  padding: 40px 64px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  backdrop-filter: blur(3px);
+  text-align: left;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+@media (max-width: 640px) {
+  .tool-about {
+    margin-top: 32px;
+    padding: 28px 20px;
+  }
+}
+
+.tool-about h2 {
+  color: var(--text-h);
+  font-size: 22px;
+  margin: 0 0 12px;
+}
+
+.tool-about h3 {
+  color: var(--text-h);
+  font-size: 17px;
+  margin: 28px 0 10px;
+}
+
+.tool-about p {
+  margin: 0 0 12px;
+}
+
+.tool-about-steps {
+  margin: 0;
+  padding-left: 22px;
+}
+
+.tool-about-steps li + li {
+  margin-top: 6px;
+}
+
+.tool-about-faq {
+  margin: 0;
+}
+
+.tool-about-faq > div {
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.tool-about-faq > div:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.tool-about-faq dt {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.tool-about-faq dd {
+  margin: 4px 0 0;
+}
+
+.tool-about-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-about-related a {
+  display: inline-block;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.tool-about-related a:hover,
+.tool-about-related a:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}

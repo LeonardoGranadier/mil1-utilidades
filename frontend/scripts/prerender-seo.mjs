@@ -8,6 +8,13 @@
 // Node rodando React em produção (o nginx continua servindo só arquivos
 // estáticos, ADR-025/065).
 //
+// Desde o ADR-075 o `<body>` também ganha conteúdo: o texto explicativo
+// da ferramenta (`ToolAbout`, dados em `seoContent.ts`) é renderizado com
+// `renderToStaticMarkup` dentro do `<div id="root">` — mesmo componente que
+// o React monta por cima quando o JS carrega (`createRoot` substitui o
+// conteúdo do container), então o texto que o crawler lê é o mesmo que o
+// usuário vê, não uma versão escondida só pra buscador.
+//
 // Usa `vite.ssrLoadModule` só pra ler os metadados de `tools.ts` (id/
 // label/subtitle por ferramenta) dentro de um script Node puro, sem
 // precisar duplicar esse catálogo em outro arquivo — `lazy()` nos
@@ -16,6 +23,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -23,7 +32,7 @@ const DIST_DIR = path.join(ROOT, 'dist');
 const SITE_URL = 'https://www.mil1utilidades.com.br';
 const HOME_DESCRIPTION = 'Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.';
 
-async function loadCategories() {
+async function loadModules() {
   const server = await createServer({
     root: ROOT,
     configFile: false,
@@ -34,8 +43,10 @@ async function loadCategories() {
     logLevel: 'error',
   });
   try {
-    const mod = await server.ssrLoadModule('/src/tools.ts');
-    return mod.CATEGORIES;
+    const tools = await server.ssrLoadModule('/src/tools.ts');
+    const seo = await server.ssrLoadModule('/src/seoContent.ts');
+    const about = await server.ssrLoadModule('/src/components/ToolAbout.tsx');
+    return { categories: tools.CATEGORIES, getToolSeoContent: seo.getToolSeoContent, ToolAbout: about.ToolAbout };
   } finally {
     await server.close();
   }
@@ -45,7 +56,13 @@ function escapeHtml(value) {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function buildHead(template, { title, description, canonical, jsonLdList }) {
+// `<` escapado pra um texto com "</script>" nunca fechar o bloco antes da
+// hora — o conteúdo é nosso, mas o FAQ é texto livre.
+function jsonLdScript(entry) {
+  return `    <script type="application/ld+json">${JSON.stringify(entry).replace(/</g, '\\u003c')}</script>`;
+}
+
+function buildHead(template, { title, description, canonical, jsonLdList, bodyHtml = '' }) {
   let html = template;
   const replacements = [
     [/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`],
@@ -59,13 +76,26 @@ function buildHead(template, { title, description, canonical, jsonLdList }) {
   for (const [pattern, value] of replacements) {
     html = html.replace(pattern, value);
   }
-  const jsonLdScripts = jsonLdList.map((entry) => `    <script type="application/ld+json">${JSON.stringify(entry)}</script>`).join('\n');
+  const jsonLdScripts = jsonLdList.map(jsonLdScript).join('\n');
   const extra = `    <link rel="canonical" href="${canonical}" />\n${jsonLdScripts}\n`;
-  return html.replace('</head>', `${extra}  </head>`);
+  html = html.replace('</head>', `${extra}  </head>`);
+  return bodyHtml ? html.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`) : html;
 }
 
-function toolJsonLd(category, tool, canonical) {
-  return [
+function faqJsonLd(faq) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faq.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: { '@type': 'Answer', text: item.answer },
+    })),
+  };
+}
+
+function toolJsonLd(category, tool, canonical, seoContent) {
+  const entries = [
     {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
@@ -89,10 +119,12 @@ function toolJsonLd(category, tool, canonical) {
       ],
     },
   ];
+  if (seoContent) entries.push(faqJsonLd(seoContent.faq));
+  return entries;
 }
 
 async function main() {
-  const categories = await loadCategories();
+  const { categories, getToolSeoContent, ToolAbout } = await loadModules();
   const template = await readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
 
   const homeHtml = buildHead(template, {
@@ -104,17 +136,21 @@ async function main() {
   await writeFile(path.join(DIST_DIR, 'index.html'), homeHtml, 'utf8');
 
   const urls = [`${SITE_URL}/`];
+  let withContent = 0;
 
   for (const category of categories) {
     for (const tool of category.tools) {
       const canonical = `${SITE_URL}/ferramentas/${category.id}/${tool.id}`;
       urls.push(canonical);
+      const seoContent = getToolSeoContent(category.id, tool.id);
       const html = buildHead(template, {
         title: `${tool.label} — Mil1 Utilidades`,
         description: tool.subtitle,
         canonical,
-        jsonLdList: toolJsonLd(category, tool, canonical),
+        jsonLdList: toolJsonLd(category, tool, canonical, seoContent),
+        bodyHtml: seoContent ? renderToStaticMarkup(createElement(ToolAbout, { categoryId: category.id, toolId: tool.id, label: tool.label })) : '',
       });
+      if (seoContent) withContent += 1;
       // Arquivo plano (`ferramentas/categoria/ferramenta.html`), não
       // `.../ferramenta/index.html` — bate com `$uri.html` no nginx.conf
       // sem precisar de barra no final (sem isso, o nginx devolveria um
@@ -133,7 +169,9 @@ async function main() {
   const robots = ['User-agent: *', 'Allow: /', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n');
   await writeFile(path.join(DIST_DIR, 'robots.txt'), robots, 'utf8');
 
-  console.log(`SEO prerender: ${urls.length - 1} ferramentas + home, sitemap.xml (${urls.length} URLs) e robots.txt gerados.`);
+  console.log(
+    `SEO prerender: ${urls.length - 1} ferramentas (${withContent} com texto explicativo) + home, sitemap.xml (${urls.length} URLs) e robots.txt gerados.`,
+  );
 }
 
 main().catch((err) => {

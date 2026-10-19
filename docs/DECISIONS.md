@@ -74,5 +74,6 @@
 - ADR-072 — "Baixar vídeo por link" usável direto no topo da home (reaproveita o card `.tool-spotlight`) e troca do visual do site inteiro por um tema Matrix / chuva digital, tudo verde e com formulários escuros (escolhas do dono do projeto). Tema feito em etapas.
 - ADR-073 — Tradução de formulário da categoria Investidor (3 ferramentas), mesmo molde do ADR-068/069. Números passam a seguir o idioma (`pt-BR`/`en-US`), mas só na pontuação: a moeda continua BRL, sem conversão de câmbio. Os `value` de `<select>` que são parâmetros de API não são traduzidos.
 - ADR-074 — Tradução de formulário da categoria Produtividade (8 ferramentas), mesmo molde. `monthLabel` recebe `locale`; nomes de unidade em EN ficam no formulário, com as mesmas chaves (os `value` não mudam). `calculateAge` passa a devolver um `reason` estável, e o formulário escolhe a mensagem no idioma da tela, como primeiro passo da pendência de "códigos de erro" dos utils.
+- ADR-075 — Texto explicativo por ferramenta (introdução, como usar, perguntas frequentes, ferramentas relacionadas), visível abaixo do formulário e também gerado no HTML estático do prerender, com JSON-LD `FAQPage`. Só em PT. Piloto na categoria PDF (11 ferramentas); dados em `seoContent.ts`, fatos conferidos no backend.
 
 Novas decisões duradouras devem receber ADR.

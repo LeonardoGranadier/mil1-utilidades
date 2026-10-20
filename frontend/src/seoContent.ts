@@ -49,6 +49,13 @@ const TRANSCRIPTION_PRIVACY_FAQ: ToolSeoFaq = {
     'Não por nós: o arquivo é apagado assim que o processamento termina. Para reconhecer a fala, o áudio é enviado ao serviço de transcrição da OpenAI, sujeito à política de privacidade dela, como explicado na nossa política de privacidade. Evite enviar gravações com informações sensíveis.',
 };
 
+// Utilitários que rodam inteiros no navegador (validadores e geradores) —
+// conferido em cada formulário: nenhum chama `services/`.
+const LOCAL_UTILITY_FAQ: ToolSeoFaq = {
+  question: 'O que eu digito é enviado para algum servidor?',
+  answer: 'Não. Esta ferramenta funciona inteira no seu navegador: nada do que você digita ou gera sai do seu aparelho.',
+};
+
 const PASSWORD_FAQ: ToolSeoFaq = {
   question: 'Meu PDF tem senha. Funciona?',
   answer:
@@ -903,6 +910,440 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
     ],
     related: ['audio-video/extrair-audio', 'audio-video/cortar-media', 'audio-video/converter-video'],
+  },
+  'utilitarios/validar-cpf-cnpj': {
+    intro: [
+      'Confira se um CPF ou CNPJ é válido pelos dígitos verificadores, os dois últimos números do documento. Útil para pegar erros de digitação em cadastros, formulários e planilhas antes de enviar.',
+      'Digite com ou sem pontuação: a ferramenta reconhece sozinha se é CPF (11 dígitos) ou CNPJ (14 dígitos) e mostra o número formatado.',
+    ],
+    steps: [
+      'Digite ou cole o CPF ou CNPJ, com ou sem pontos, traço e barra.',
+      'Clique em validar.',
+      'Veja se o número é válido ou inválido, já formatado.',
+    ],
+    faq: [
+      {
+        question: 'Válido quer dizer que o CPF existe?',
+        answer:
+          'Não. A validação confere a conta matemática dos dígitos verificadores, o que pega erros de digitação. Ela não consulta a Receita Federal, então não diz se o documento existe, a quem pertence ou se está regular.',
+      },
+      {
+        question: 'Como vejo os dados de uma empresa pelo CNPJ?',
+        answer: 'Use a ferramenta Consulta de CNPJ, que mostra razão social, situação cadastral e endereço a partir dos dados públicos da Receita.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/consultar-cnpj', 'utilitarios/gerador-pessoas', 'utilitarios/validar-email'],
+  },
+  'utilitarios/numero-por-extenso': {
+    intro: [
+      'Escreva um número ou um valor em reais por extenso, do jeito certo em português. Útil para preencher cheques, contratos, recibos, notas promissórias e documentos que pedem o valor escrito.',
+      'Exemplos: 1.234,56 em reais vira "mil duzentos e trinta e quatro reais e cinquenta e seis centavos", e 2.500.000 vira "dois milhões e quinhentos mil".',
+    ],
+    steps: [
+      'Escolha entre número comum ou valor em reais (R$).',
+      'Digite o valor, por exemplo 1.234,56 ou 1234,56.',
+      'Clique em converter e copie o texto por extenso.',
+    ],
+    faq: [
+      {
+        question: 'Posso digitar com ponto de milhar?',
+        answer:
+          'Sim. Valores como 1.000, 1.234,56 e 2.500.000 são lidos no formato brasileiro. A vírgula separa os centavos ou as casas decimais.',
+      },
+      {
+        question: 'Como fica um número com casas decimais fora do modo reais?',
+        answer: 'Ele é escrito com a parte inteira e a decimal. Por exemplo, 1,5 vira "um inteiro e cinco décimos".',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/validar-cpf-cnpj', 'utilitarios/conversor-moedas', 'utilitarios/numeros-aleatorios'],
+  },
+  'utilitarios/validar-email': {
+    intro: [
+      'Confira se um endereço de e-mail está escrito no formato certo, com usuário, @ e domínio. Útil para revisar um cadastro ou uma lista antes de enviar e evitar erros de digitação.',
+      'A verificação é só do formato (a sintaxe do endereço). Ela não envia nenhuma mensagem e não confirma se a caixa postal existe.',
+    ],
+    steps: [
+      'Digite ou cole o e-mail.',
+      'Clique em validar.',
+      'Veja se o formato é válido ou inválido.',
+    ],
+    faq: [
+      {
+        question: 'Um e-mail com formato válido com certeza existe?',
+        answer:
+          'Não. "nome@exemplo.com" tem formato válido mesmo que ninguém use esse endereço. A única forma de confirmar que um e-mail existe e é de alguém é enviar uma mensagem e receber uma resposta ou um clique de confirmação.',
+      },
+      {
+        question: 'Quais erros a ferramenta pega?',
+        answer: 'Erros de estrutura, como falta de @, mais de um @, espaços no meio ou domínio incompleto (nome@gmail, sem o .com).',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/validar-cpf-cnpj', 'utilitarios/gerador-pessoas', 'utilitarios/gerador-senha'],
+  },
+  'utilitarios/codigo-de-barras': {
+    intro: [
+      'Gere um código de barras a partir de um texto ou número e baixe em PNG, pronto para imprimir em etiquetas, controle de estoque ou identificação de itens.',
+      'Formatos disponíveis: Code 128 (aceita qualquer texto, como PRODUTO-001), EAN-13, EAN-8 e UPC (só números, usados em produtos no varejo). O número aparece escrito embaixo das barras.',
+    ],
+    steps: [
+      'Escolha o formato: Code 128 para texto livre, ou EAN-13, EAN-8 ou UPC para códigos numéricos de produto.',
+      'Digite o texto ou número.',
+      'Clique em gerar e baixe o PNG.',
+    ],
+    faq: [
+      {
+        question: 'Qual formato devo usar?',
+        answer:
+          'Para uso interno (estoque, patrimônio, etiquetas próprias), Code 128 é o mais flexível porque aceita letras e números. EAN-13 é o padrão dos produtos vendidos no Brasil.',
+      },
+      {
+        question: 'Posso criar um EAN-13 para vender meu produto em lojas?',
+        answer:
+          'O desenho você gera aqui, mas o número precisa ser oficial: varejistas exigem códigos registrados na GS1 Brasil, a entidade que distribui os números EAN no país. Um número inventado pode coincidir com o de outro produto.',
+      },
+      {
+        question: 'Apareceu um erro ao gerar. Por quê?',
+        answer:
+          'Os formatos numéricos têm regras próprias: só aceitam dígitos, na quantidade certa e com o dígito verificador correto. Confira o número ou use Code 128 para texto livre.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/qr-code', 'utilitarios/numeros-aleatorios', 'utilitarios/gerador-senha'],
+  },
+  'utilitarios/qr-code': {
+    intro: [
+      'Gere um QR Code grátis a partir de um link ou de qualquer texto e baixe em PNG. Útil para cardápios, cartões de visita, cartazes, convites e para compartilhar um link sem precisar digitar.',
+      'O QR Code gerado aqui é estático: o conteúdo fica gravado no próprio desenho. Por isso ele não expira, não depende do nosso site para funcionar e não rastreia quem escaneia.',
+    ],
+    steps: [
+      'Digite ou cole o link ou o texto.',
+      'Clique em gerar.',
+      'Teste a leitura com a câmera do celular e baixe o PNG.',
+    ],
+    faq: [
+      {
+        question: 'O QR Code expira?',
+        answer:
+          'Não. O conteúdo está no próprio código, então ele funciona para sempre. Se for um link, ele só para de funcionar se a página de destino sair do ar.',
+      },
+      {
+        question: 'Dá para mudar o link depois de imprimir?',
+        answer:
+          'Não, porque o link está gravado no desenho. Se precisar trocar o destino depois, uma alternativa é gerar o QR Code com um link curto que você controla e mudar para onde ele aponta.',
+      },
+      {
+        question: 'Qual tamanho usar na impressão?',
+        answer: 'Para leitura confortável com o celular, imprima com pelo menos 2 cm × 2 cm e mantenha a margem branca em volta do código.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['links/encurtar', 'utilitarios/codigo-de-barras', 'utilitarios/gerador-senha'],
+  },
+  'utilitarios/gerador-senha': {
+    intro: [
+      'Gere uma senha forte e aleatória com o tamanho e os tipos de caractere que você escolher: letras minúsculas, maiúsculas, números e símbolos. O padrão é uma senha de 16 caracteres com letras e números.',
+      'A senha é sorteada com o gerador criptográfico do próprio navegador (crypto.getRandomValues), adequado para segurança, e sempre inclui pelo menos um caractere de cada tipo marcado.',
+    ],
+    steps: [
+      'Escolha o comprimento, de 4 a 64 caracteres.',
+      'Marque os tipos de caractere que a senha deve ter.',
+      'Clique em gerar senha e copie o resultado.',
+    ],
+    faq: [
+      {
+        question: 'Qual tamanho de senha é seguro?',
+        answer:
+          'Para contas importantes, use pelo menos 12 caracteres; 16 ou mais é melhor. O comprimento pesa mais do que a variedade de símbolos: uma senha longa e aleatória é muito difícil de adivinhar.',
+      },
+      {
+        question: 'Quais símbolos podem aparecer?',
+        answer:
+          'Os símbolos usados são ! @ # $ % ^ & * ( ) - _ = + [ ] { }. Aspas e barras ficam de fora de propósito, porque costumam causar problemas ao colar a senha em alguns sistemas.',
+      },
+      {
+        question: 'A senha gerada fica salva em algum lugar?',
+        answer:
+          'Não. Ela é criada no seu navegador e não é enviada nem guardada por nós. Guarde-a num gerenciador de senhas, que também ajuda a usar uma senha diferente em cada site.',
+      },
+    ],
+    related: ['utilitarios/numeros-aleatorios', 'utilitarios/qr-code', 'utilitarios/validar-email'],
+  },
+  'utilitarios/lorem-ipsum': {
+    intro: [
+      'Gere texto Lorem Ipsum, o texto de preenchimento em pseudolatim usado para simular conteúdo em layouts, sites, apresentações e protótipos antes de o texto final ficar pronto.',
+      'Escolha quantas palavras, frases ou parágrafos quer (de 1 a 200). As frases têm tamanhos variados para o resultado parecer um texto de verdade.',
+    ],
+    steps: [
+      'Digite a quantidade desejada.',
+      'Escolha a unidade: palavras, frases ou parágrafos.',
+      'Clique em gerar e copie ou baixe o texto em .txt.',
+    ],
+    faq: [
+      {
+        question: 'O que significa Lorem Ipsum?',
+        answer:
+          'É um trecho embaralhado de um texto em latim de Cícero, usado há séculos por gráficas e designers como texto de exemplo. As palavras não formam frases com sentido, e é justamente por isso que ele é útil: quem olha presta atenção no layout, não no conteúdo.',
+      },
+      {
+        question: 'Posso usar Lorem Ipsum num site publicado?',
+        answer:
+          'Não é recomendado. Ele serve só para a fase de design; uma página publicada com texto de preenchimento parece inacabada e é vista pelos buscadores como conteúdo sem valor.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/gerador-pessoas', 'utilitarios/paleta-de-cores-gerador', 'utilitarios/gradiente-css'],
+  },
+  'utilitarios/numeros-aleatorios': {
+    intro: [
+      'Sorteie números aleatórios num intervalo que você define, com ou sem repetição. Útil para sorteios, rifas, amigo secreto, escolher a ordem de apresentações ou gerar dados de teste.',
+      'O mínimo e o máximo entram no sorteio, e todos os números do intervalo têm exatamente a mesma chance. É possível sortear de 1 a 1000 números de uma vez e usar até 10 casas decimais.',
+    ],
+    steps: [
+      'Informe o número mínimo, o máximo e a quantidade de números a sortear.',
+      'Marque "Não repetir números" se cada número só puder sair uma vez, e defina as casas decimais, se precisar.',
+      'Clique em gerar e copie ou compartilhe o resultado.',
+    ],
+    faq: [
+      {
+        question: 'Como faço um sorteio de rifa?',
+        answer:
+          'Coloque o mínimo e o máximo como o primeiro e o último número da rifa, a quantidade como o número de prêmios e marque "Não repetir números". Para mais transparência, faça o sorteio ao vivo, compartilhando a tela.',
+      },
+      {
+        question: 'O sorteio é justo?',
+        answer:
+          'Sim. Cada número do intervalo, inclusive o mínimo e o máximo, tem a mesma probabilidade de sair. O sorteio usa o gerador aleatório do navegador, adequado para sorteios e jogos; para gerar senhas, use o Gerador de senha, que usa aleatoriedade criptográfica.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/gerador-senha', 'utilitarios/gerador-pessoas', 'utilitarios/lorem-ipsum'],
+  },
+  'utilitarios/paleta-de-cores-gerador': {
+    intro: [
+      'Gere uma paleta de cores harmônica a partir de uma cor base, usando os esquemas clássicos da roda de cores. Útil para escolher as cores de um site, uma marca, uma apresentação ou um convite.',
+      'Esquemas disponíveis: complementar (2 cores opostas), análoga (5 cores vizinhas), tríade (3 cores equidistantes), monocromática (5 tons da mesma cor) e aleatória (5 cores sorteadas). Clique numa cor para copiar o código HEX.',
+    ],
+    steps: [
+      'Escolha o esquema de cores.',
+      'Ajuste a matiz base (de 0° a 360°) para definir a cor de partida.',
+      'Clique em gerar paleta e clique nas cores para copiar os códigos.',
+    ],
+    faq: [
+      {
+        question: 'Qual esquema escolher?',
+        answer:
+          'Complementar dá alto contraste, bom para destacar botões e chamadas. Análoga é suave e harmoniosa. Tríade é vibrante e equilibrada. Monocromática é elegante e fácil de combinar, ótima para interfaces.',
+      },
+      {
+        question: 'Quero as cores de uma foto, não de uma roda de cores.',
+        answer: 'Use a ferramenta Paleta de cores da categoria Imagens: ela extrai as cores predominantes de uma imagem que você envia.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['imagens/paleta-de-cores', 'utilitarios/gradiente-css', 'utilitarios/lorem-ipsum'],
+  },
+  'utilitarios/gradiente-css': {
+    intro: [
+      'Monte um gradiente de cores com prévia ao vivo e copie o código CSS pronto para usar no seu site. Útil para fundos, botões, banners e cabeçalhos.',
+      'Escolha entre gradiente linear (com ângulo de 0° a 360°) ou radial (do centro para fora), com 2 a 6 cores.',
+    ],
+    steps: [
+      'Escolha o tipo: linear ou radial. No linear, ajuste o ângulo.',
+      'Defina as cores, adicionando ou removendo até ficar entre 2 e 6.',
+      'Clique em gerar, confira a prévia e copie a linha de CSS.',
+    ],
+    faq: [
+      {
+        question: 'Como uso o código gerado?',
+        answer:
+          'Cole a linha copiada (background: linear-gradient(…);) dentro da regra CSS do elemento que deve receber o gradiente, como o body, uma div ou um botão.',
+      },
+      {
+        question: 'Funciona em todos os navegadores?',
+        answer: 'Sim. linear-gradient e radial-gradient são suportados por todos os navegadores atuais, sem prefixos.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/paleta-de-cores-gerador', 'imagens/paleta-de-cores', 'utilitarios/lorem-ipsum'],
+  },
+  'utilitarios/consultar-cep': {
+    intro: [
+      'Descubra o endereço de um CEP: rua, bairro, cidade e estado. Útil para conferir um endereço antes de enviar uma encomenda ou preencher um cadastro.',
+      'Os dados vêm da BrasilAPI, que reúne bases públicas de CEP. A consulta é gratuita e não precisa de cadastro.',
+    ],
+    steps: [
+      'Digite o CEP, com ou sem traço (8 dígitos).',
+      'Clique para consultar.',
+      'Veja a rua, o bairro, a cidade e o estado.',
+    ],
+    faq: [
+      {
+        question: 'Por que meu CEP não mostra a rua?',
+        answer:
+          'Muitas cidades pequenas têm um CEP único para o município inteiro. Nesse caso existe apenas cidade e estado, sem rua ou bairro associados.',
+      },
+      {
+        question: 'O CEP não foi encontrado. E agora?',
+        answer:
+          'Confira os 8 dígitos. CEPs criados há pouco tempo podem demorar a aparecer nas bases públicas. Se a dúvida for sobre a entrega, confirme também com os Correios.',
+      },
+    ],
+    related: ['utilitarios/consultar-cnpj', 'utilitarios/gerador-pessoas', 'utilitarios/localizador-ip'],
+  },
+  'utilitarios/consultar-cnpj': {
+    intro: [
+      'Consulte os dados públicos de uma empresa pelo CNPJ: razão social, nome fantasia, situação cadastral, endereço, telefone e atividade principal (CNAE). Útil para conferir um fornecedor, um cliente ou uma loja antes de fechar negócio.',
+      'Os dados são os da Receita Federal, consultados pela BrasilAPI, de graça e sem cadastro.',
+    ],
+    steps: [
+      'Digite o CNPJ, com ou sem pontuação (14 dígitos).',
+      'Clique para consultar.',
+      'Confira a razão social, a situação cadastral e os demais dados.',
+    ],
+    faq: [
+      {
+        question: 'O que significa a situação cadastral?',
+        answer:
+          '"Ativa" quer dizer que a empresa está regular no cadastro da Receita. "Baixada", "inapta" ou "suspensa" indicam que ela foi encerrada ou está com pendências, um sinal de alerta antes de fazer negócio.',
+      },
+      {
+        question: 'Os dados estão sempre atualizados?',
+        answer:
+          'Eles seguem a base pública da Receita Federal, que pode levar alguns dias para refletir mudanças recentes, como troca de endereço ou de nome.',
+      },
+      {
+        question: 'Quero só saber se o número está certo.',
+        answer: 'Use o Validador de CPF e CNPJ, que confere os dígitos verificadores na hora, sem consulta externa.',
+      },
+    ],
+    related: ['utilitarios/validar-cpf-cnpj', 'utilitarios/consultar-cep', 'utilitarios/feriados'],
+  },
+  'utilitarios/feriados': {
+    intro: [
+      'Veja a lista de feriados nacionais de um ano, com as datas, para planejar férias, folgas, viagens e prazos.',
+      'A lista vem da BrasilAPI e inclui também Carnaval e Corpus Christi, datas em que a maior parte do país para.',
+    ],
+    steps: [
+      'Digite o ano (com 4 dígitos, por exemplo 2027).',
+      'Clique para consultar.',
+      'Veja os feriados do ano em ordem de data.',
+    ],
+    faq: [
+      {
+        question: 'Carnaval é feriado nacional?',
+        answer:
+          'Pela lei federal, Carnaval e Corpus Christi são pontos facultativos, não feriados. Eles aparecem na lista porque muitos estados, cidades e empresas folgam nessas datas, mas a folga depende da lei local e da empresa.',
+      },
+      {
+        question: 'Os feriados do meu estado ou da minha cidade aparecem?',
+        answer:
+          'Não. A lista traz só os nacionais. Feriados estaduais e municipais variam conforme cada lei local; consulte a prefeitura ou o governo do estado.',
+      },
+    ],
+    related: ['utilitarios/consultar-cep', 'utilitarios/conversor-moedas', 'utilitarios/consultar-cnpj'],
+  },
+  'utilitarios/tabela-fipe': {
+    intro: [
+      'Consulte o preço médio de carros, motos e caminhões pela Tabela FIPE, a referência usada na compra e venda de veículos usados, em seguros e em financiamentos.',
+      'Escolha o tipo de veículo, a marca, o modelo e o ano-modelo para ver o valor médio, o combustível e o mês de referência da tabela. Os dados vêm da BrasilAPI.',
+    ],
+    steps: [
+      'Escolha o tipo de veículo: carro, moto ou caminhão.',
+      'Selecione a marca, depois o modelo e o ano-modelo.',
+      'Veja o preço médio e o mês de referência.',
+    ],
+    faq: [
+      {
+        question: 'O preço da FIPE é o valor que vou pagar ou receber?',
+        answer:
+          'É uma média de preços anunciados no país, não um preço fixo. O valor real de cada veículo varia com a quilometragem, o estado de conservação, os opcionais e a região.',
+      },
+      {
+        question: 'De quanto em quanto tempo a tabela muda?',
+        answer: 'A FIPE publica uma tabela nova todo mês. O resultado mostra o mês de referência dos valores.',
+      },
+    ],
+    related: ['utilitarios/conversor-moedas', 'utilitarios/consultar-cnpj', 'utilitarios/numero-por-extenso'],
+  },
+  'utilitarios/conversor-moedas': {
+    intro: [
+      'Converta valores entre 30 moedas, como real, dólar, euro, libra, peso mexicano e iene, com a cotação de referência mais recente.',
+      'As cotações são as taxas de referência do Banco Central Europeu, obtidas pelo serviço Frankfurter e atualizadas uma vez por dia útil.',
+    ],
+    steps: [
+      'Digite o valor.',
+      'Escolha a moeda de origem e a de destino.',
+      'Veja o valor convertido e quanto vale 1 unidade da moeda de origem.',
+    ],
+    faq: [
+      {
+        question: 'Por que o valor é diferente do que o banco ou a casa de câmbio cobra?',
+        answer:
+          'A taxa mostrada é de referência, a cotação comercial entre bancos. Na compra de moeda em espécie, no cartão de crédito ou em remessas, entram o spread da instituição e impostos como o IOF, o que deixa o valor final maior.',
+      },
+      {
+        question: 'A cotação é em tempo real?',
+        answer:
+          'Não. Ela é atualizada uma vez por dia útil, por volta do meio-dia no horário de Brasília. Fins de semana e feriados usam a última cotação disponível.',
+      },
+      {
+        question: 'Por que não encontro o peso argentino?',
+        answer: 'Só estão disponíveis as moedas cotadas pelo Banco Central Europeu, que não incluem o peso argentino.',
+      },
+    ],
+    related: ['utilitarios/numero-por-extenso', 'utilitarios/tabela-fipe', 'utilitarios/feriados'],
+  },
+  'utilitarios/localizador-ip': {
+    intro: [
+      'Veja a localização aproximada de um endereço IP (IPv4 ou IPv6): país, região, cidade, provedor de internet e fuso horário. Útil para entender de onde vem um acesso ou checar um IP que apareceu num log.',
+      'Os dados vêm do serviço ipwho.is, a partir de bases públicas de blocos de rede.',
+    ],
+    steps: [
+      'Digite o endereço IP, por exemplo 8.8.8.8.',
+      'Clique para consultar.',
+      'Veja o país, a cidade, o provedor e o fuso horário.',
+    ],
+    faq: [
+      {
+        question: 'A localização é exata?',
+        answer:
+          'Não. A localização vem do bloco de rede ao qual o IP pertence, normalmente a cidade do provedor ou de um servidor dele. Ela não mostra o endereço de uma casa ou a posição de um aparelho.',
+      },
+      {
+        question: 'Por que aparece outra cidade ou outro país?',
+        answer:
+          'É comum quando a pessoa usa VPN, proxy, internet móvel ou um provedor que concentra os acessos em outra cidade. Nesses casos aparece a localização do servidor, não a da pessoa.',
+      },
+    ],
+    related: ['utilitarios/consultar-cep', 'utilitarios/feriados', 'utilitarios/conversor-moedas'],
+  },
+  'utilitarios/gerador-pessoas': {
+    intro: [
+      'Gere dados fictícios completos de uma pessoa (nome, CPF, e-mail, telefone, data de nascimento e endereço) para testar sistemas, preencher formulários de exemplo ou montar demonstrações.',
+      'O CPF tem dígitos verificadores válidos, então passa em validadores, mas é sorteado e não pertence a ninguém. Todo o resto também é inventado.',
+    ],
+    steps: [
+      'Clique para gerar uma pessoa.',
+      'Copie os campos de que precisar.',
+      'Gere de novo para obter outra pessoa.',
+    ],
+    faq: [
+      {
+        question: 'Posso usar esses dados num cadastro de verdade?',
+        answer:
+          'Não. Os dados servem só para testes e exemplos. Usar dados falsos para se passar por outra pessoa ou para enganar um serviço pode ser crime.',
+      },
+      {
+        question: 'O CEP e o telefone existem?',
+        answer:
+          'São sorteados no formato brasileiro, mas não correspondem a um endereço ou a uma linha reais. Para testes que precisam de um CEP existente, use um CEP público conhecido e confira na Consulta de CEP.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/validar-cpf-cnpj', 'utilitarios/lorem-ipsum', 'utilitarios/numeros-aleatorios'],
   },
 };
 

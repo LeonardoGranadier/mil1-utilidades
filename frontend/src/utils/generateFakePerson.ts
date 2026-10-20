@@ -23,6 +23,10 @@ export function generateFakePerson(): FakePerson {
   const firstName = faker.person.firstName(sex);
   const lastName = faker.person.lastName();
   const state = faker.location.state();
+  // Uma cidade só pra pessoa toda — antes o endereço e o campo `cidade`
+  // sorteavam cidades diferentes (ex.: "…, Campinas - SP" e cidade
+  // "Fortaleza"), achado ao revisar a ferramenta (ADR-079).
+  const city = faker.location.city();
 
   return {
     nome: `${firstName} ${lastName}`,
@@ -30,8 +34,8 @@ export function generateFakePerson(): FakePerson {
     email: faker.internet.email({ firstName, lastName }).toLowerCase(),
     telefone: faker.phone.number({ style: 'national' }),
     dataNascimento: faker.date.birthdate({ min: 18, max: 80, mode: 'age' }).toLocaleDateString('pt-BR'),
-    endereco: `${faker.location.streetAddress()}, ${faker.location.city()} - ${state}`,
-    cidade: faker.location.city(),
+    endereco: `${faker.location.streetAddress()}, ${city} - ${state}`,
+    cidade: city,
     estado: state,
     cep: faker.location.zipCode('#####-###'),
   };

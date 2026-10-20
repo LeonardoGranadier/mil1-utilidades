@@ -21,4 +21,12 @@ describe('generateFakePerson', () => {
 
     expect(first.cpf).not.toBe(second.cpf);
   });
+
+  // ADR-079: antes, o endereço e o campo `cidade` sorteavam cidades diferentes.
+  it('uses the same city and state in the address and in the separate fields', () => {
+    for (let i = 0; i < 20; i++) {
+      const person = generateFakePerson();
+      expect(person.endereco.endsWith(`, ${person.cidade} - ${person.estado}`)).toBe(true);
+    }
+  });
 });

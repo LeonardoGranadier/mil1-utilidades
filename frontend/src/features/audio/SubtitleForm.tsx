@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
-import { enqueueSubtitle, getSubtitleJobStatus } from '../../services/audio';
+import {
+  enqueueSubtitle,
+  getSubtitleJobStatus,
+  MAX_TRANSCRIPTION_FILE_BYTES,
+  TRANSCRIPTION_TOO_LARGE_MESSAGE,
+} from '../../services/audio';
 import { downloadTextFile } from '../../utils/downloadText';
 import './SubtitleForm.css';
 
@@ -28,6 +33,11 @@ export function SubtitleForm() {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!file) return;
+
+    if (file.size > MAX_TRANSCRIPTION_FILE_BYTES) {
+      setState({ phase: 'error', message: TRANSCRIPTION_TOO_LARGE_MESSAGE });
+      return;
+    }
 
     setState({ phase: 'uploading' });
     setJobId(null);

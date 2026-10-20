@@ -709,7 +709,11 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       {
         question: 'Posso juntar vídeos de tamanhos diferentes?',
         answer:
-          'No momento, os vídeos precisam ter a mesma resolução (por exemplo, todos em 1080p) e todos precisam ter som. Vídeos gravados no mesmo celular normalmente atendem a isso.',
+          'Pode. O resultado segue a resolução do primeiro vídeo da lista, e os outros são ajustados a ela sem distorcer: se a proporção for diferente (um vídeo em pé no meio de vídeos deitados, por exemplo), aparecem faixas pretas nas laterais.',
+      },
+      {
+        question: 'E se um dos vídeos não tiver som?',
+        answer: 'Funciona normalmente: o trecho sem som fica em silêncio no vídeo final.',
       },
       {
         question: 'Posso misturar um áudio com um vídeo?',
@@ -760,7 +764,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
       {
         question: 'Funciona com vídeo sem som?',
-        answer: 'No momento, o vídeo precisa ter uma faixa de áudio para a velocidade ser ajustada.',
+        answer: 'Sim. Só a imagem é acelerada ou desacelerada, e o vídeo continua sem som.',
       },
       PRIVACY_FAQ,
     ],

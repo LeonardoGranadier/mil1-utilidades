@@ -12,6 +12,27 @@ const testDir = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE_AUDIO = readFileSync(path.join(testDir, 'fixtures/sample-audio.wav'));
 const SPEECH_SAMPLE = readFileSync(path.join(testDir, 'fixtures/speech-sample.wav'));
 
+// WAV válido de silêncio com 26 MB (PCM 16-bit mono 16 kHz): passa da
+// assinatura de áudio, mas fica acima do limite de transcrição (25 MB).
+const OVERSIZED_WAV = (() => {
+  const dataSize = 26 * 1024 * 1024;
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0, 'ascii');
+  header.writeUInt32LE(36 + dataSize, 4);
+  header.write('WAVE', 8, 'ascii');
+  header.write('fmt ', 12, 'ascii');
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(16_000, 24);
+  header.writeUInt32LE(32_000, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36, 'ascii');
+  header.writeUInt32LE(dataSize, 40);
+  return Buffer.concat([header, Buffer.alloc(dataSize)]);
+})();
+
 interface TranscriptionJobStatusBody {
   status: 'queued' | 'processing' | 'completed' | 'failed';
   text?: string;
@@ -172,6 +193,23 @@ describe('Audio (e2e)', () => {
 
     it('returns 400 when no file is sent', () => {
       return request(app.getHttpServer()).post('/api/v1/audio/transcribe').expect(400);
+    });
+
+    // ADR-078: a OpenAI (produção) recusa acima de 25 MB — o limite de
+    // transcrição/legenda é menor que o geral de áudio (50 MB).
+    it.each(['transcribe', 'subtitle'])('recusa na hora (413) um áudio acima de 25 MB em /audio/%s', async (endpoint) => {
+      await request(app.getHttpServer())
+        .post(`/api/v1/audio/${endpoint}`)
+        .attach('file', OVERSIZED_WAV, { filename: 'grande.wav', contentType: 'audio/wav' })
+        .expect(413);
+    });
+
+    it('o limite de 25 MB não vale para /audio/convert (continua 50 MB)', () => {
+      return request(app.getHttpServer())
+        .post('/api/v1/audio/convert')
+        .attach('file', OVERSIZED_WAV, { filename: 'grande.wav', contentType: 'audio/wav' })
+        .field('format', 'mp3')
+        .expect(202);
     });
 
     describe('status polling não é bloqueado pelo limite global de requisições', () => {

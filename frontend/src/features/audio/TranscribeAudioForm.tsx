@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
 import { ShareButton } from '../../components/ShareButton';
-import { enqueueTranscription, getTranscriptionJobStatus } from '../../services/audio';
+import {
+  enqueueTranscription,
+  getTranscriptionJobStatus,
+  MAX_TRANSCRIPTION_FILE_BYTES,
+  TRANSCRIPTION_TOO_LARGE_MESSAGE,
+} from '../../services/audio';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
 import './TranscribeAudioForm.css';
@@ -31,6 +36,11 @@ export function TranscribeAudioForm() {
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
     if (!file) {
+      return;
+    }
+
+    if (file.size > MAX_TRANSCRIPTION_FILE_BYTES) {
+      setState({ phase: 'error', message: TRANSCRIPTION_TOO_LARGE_MESSAGE });
       return;
     }
 

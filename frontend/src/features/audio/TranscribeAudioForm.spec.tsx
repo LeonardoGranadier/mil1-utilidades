@@ -15,6 +15,13 @@ function fakeAudioFile(): File {
   return new File(['fake-wav-bytes'], 'audio.wav', { type: 'audio/wav' });
 }
 
+// Só o `size` importa para a checagem do formulário — evita alocar 26 MB.
+function oversizedAudioFile(): File {
+  const file = fakeAudioFile();
+  Object.defineProperty(file, 'size', { value: 26 * 1024 * 1024 });
+  return file;
+}
+
 describe('TranscribeAudioForm', () => {
   afterEach(() => {
     enqueueTranscriptionMock.mockReset();
@@ -116,4 +123,15 @@ describe('TranscribeAudioForm', () => {
     },
     10_000,
   );
+
+  it('recusa antes de enviar um áudio acima de 25 MB (limite da transcrição, ADR-078)', async () => {
+    const user = userEvent.setup();
+    render(<TranscribeAudioForm />);
+
+    await user.upload(screen.getByLabelText('Arquivo de áudio'), oversizedAudioFile());
+    await user.click(screen.getByRole('button', { name: 'Transcrever' }));
+
+    expect(await screen.findByText(/passa de 25 MB/)).toBeInTheDocument();
+    expect(enqueueTranscriptionMock).not.toHaveBeenCalled();
+  });
 });

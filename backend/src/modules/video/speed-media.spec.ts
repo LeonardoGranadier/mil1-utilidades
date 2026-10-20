@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { generateVideo, probeOutput } from '../../../test/helpers/generate-media.js';
 import { speedMedia } from './speed-media.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
@@ -47,6 +48,16 @@ describe('speedMedia', () => {
     const duration = realDurationSeconds(result.buffer, 'mp4');
     expect(duration).toBeGreaterThan(5);
     expect(duration).toBeLessThan(7);
+  }, 30_000);
+
+  // ADR-078: antes, `[0:a]atempo` quebrava quando o vídeo não tinha áudio.
+  it('doubles the speed of a video without an audio track (output stays without audio)', async () => {
+    const result = await speedMedia(generateVideo({ width: 320, height: 240, seconds: 2, withAudio: false }), 2.0);
+
+    const output = probeOutput(result.buffer, 'mp4');
+    expect(output.hasAudio).toBe(false);
+    expect(output.durationSeconds).toBeGreaterThan(0.8);
+    expect(output.durationSeconds).toBeLessThan(1.3);
   }, 30_000);
 
   it('rejects a factor outside 0.5-2.0 without spawning ffmpeg', async () => {

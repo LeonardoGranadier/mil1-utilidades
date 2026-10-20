@@ -3,7 +3,12 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { streamJobResult, toJobStatusResponse, type EnqueuedJob, type JobStatusResponse } from '../../common/queue/job-response.js';
 import { AudioConvertQueueService } from './audio-convert-queue.service.js';
-import { audioMulterOptions, createAudioParseFilePipe } from './audio-upload.config.js';
+import {
+  audioMulterOptions,
+  createAudioParseFilePipe,
+  createTranscriptionParseFilePipe,
+  transcriptionMulterOptions,
+} from './audio-upload.config.js';
 import { AudioService, type EnqueuedTranscriptionJob, type TranscriptionJobStatusResponse } from './audio.service.js';
 import { ConvertAudioDto } from './dto/convert-audio.dto.js';
 import { TranscribeAudioDto } from './dto/transcribe-audio.dto.js';
@@ -52,9 +57,9 @@ export class AudioController {
   // síncrono de requisições.
   @Post('transcribe')
   @HttpCode(202)
-  @UseInterceptors(FileInterceptor('file', audioMulterOptions))
+  @UseInterceptors(FileInterceptor('file', transcriptionMulterOptions))
   transcribe(
-    @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
+    @UploadedFile(createTranscriptionParseFilePipe()) file: Express.Multer.File,
     @Body() dto: TranscribeAudioDto,
   ): Promise<EnqueuedTranscriptionJob> {
     return this.audioService.enqueueTranscription(file, dto.language);
@@ -70,9 +75,9 @@ export class AudioController {
   // operação, só muda o formato do resultado (ADR-033).
   @Post('subtitle')
   @HttpCode(202)
-  @UseInterceptors(FileInterceptor('file', audioMulterOptions))
+  @UseInterceptors(FileInterceptor('file', transcriptionMulterOptions))
   subtitle(
-    @UploadedFile(createAudioParseFilePipe()) file: Express.Multer.File,
+    @UploadedFile(createTranscriptionParseFilePipe()) file: Express.Multer.File,
     @Body() dto: TranscribeAudioDto,
   ): Promise<EnqueuedTranscriptionJob> {
     return this.audioService.enqueueSubtitle(file, dto.language);

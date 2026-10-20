@@ -27,6 +27,13 @@ export function getAudioConvertResult(jobId: string): Promise<Blob> {
   return apiGetForBlob(`/audio/convert/${jobId}/result`);
 }
 
+// Mesmo limite do backend (`MAX_TRANSCRIPTION_UPLOAD_BYTES`, ADR-078): a
+// API da OpenAI usada em produção recusa acima de 25 MB. Checado no
+// formulário antes de enviar, pra não subir o arquivo à toa.
+export const MAX_TRANSCRIPTION_FILE_BYTES = 25 * 1024 * 1024;
+export const TRANSCRIPTION_TOO_LARGE_MESSAGE =
+  'O áudio passa de 25 MB, o limite da transcrição. Corte em partes menores ou converta para MP3 antes de enviar.';
+
 // Enfileira a transcrição (fila BullMQ, ADR-019) — retorna na hora com um
 // jobId; o resultado só fica pronto depois, consultado via getTranscriptionJobStatus.
 export function enqueueTranscription(file: File, language?: string): Promise<EnqueuedTranscriptionJob> {

@@ -128,7 +128,7 @@ Status e resultado (MP3 ou MP4, conforme o tipo de entrada, só quando `complete
     POST /api/v1/media/merge
     multipart/form-data, campo "files" (2 a 10 arquivos, todos do mesmo tipo)
 
-**Assíncrono (ADR-020/ADR-033)** — única ferramenta do projeto que enfileira **vários** arquivos de entrada (`HeavyMultiFileJobQueue`, irmã do `HeavyFileJobQueue` original). `400` se enviar menos de 2 arquivos, ou se os arquivos não forem todos do mesmo tipo (só áudios, ou só vídeos) — validado antes de enfileirar. `413` acima de 200MB por arquivo. Senão, `202` com `{ "jobId" }`.
+**Assíncrono (ADR-020/ADR-033)** — única ferramenta do projeto que enfileira **vários** arquivos de entrada (`HeavyMultiFileJobQueue`, irmã do `HeavyFileJobQueue` original). `400` se enviar menos de 2 arquivos, ou se os arquivos não forem todos do mesmo tipo (só áudios, ou só vídeos) — validado antes de enfileirar. `413` acima de 200MB por arquivo. Senão, `202` com `{ "jobId" }`. Vídeos de resoluções/fps diferentes são levados à resolução e ao fps do primeiro (encaixados, com faixas pretas se a proporção diferir); vídeo sem áudio entra com silêncio da própria duração; se nenhum tiver áudio, a saída sai sem faixa de áudio (ADR-078).
 
     GET /api/v1/media/merge/:jobId
     GET /api/v1/media/merge/:jobId/result
@@ -148,7 +148,7 @@ Status e resultado (`Content-Type: video/mp4`, só quando `completed`) do job �
     POST /api/v1/media/speed
     multipart/form-data, campo "file" + campo de texto "factor" (0.5 a 2.0)
 
-**Assíncrono (ADR-020/ADR-033)**. Aceita áudio OU vídeo no mesmo endpoint (mesmo princípio de `media/trim`). `400` se `factor` faltar, não for número, estiver fora do intervalo 0.5–2.0 (limite do filtro `atempo` do FFmpeg numa única instância), ou o arquivo não for reconhecido como áudio/vídeo válido. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`.
+**Assíncrono (ADR-020/ADR-033)**. Aceita áudio OU vídeo no mesmo endpoint (mesmo princípio de `media/trim`). `400` se `factor` faltar, não for número, estiver fora do intervalo 0.5–2.0 (limite do filtro `atempo` do FFmpeg numa única instância), ou o arquivo não for reconhecido como áudio/vídeo válido. `413` acima de 200MB. Senão, `202` com `{ "jobId" }`. Vídeo sem faixa de áudio: só a imagem é acelerada e a saída fica sem áudio (ADR-078).
 
     GET /api/v1/media/speed/:jobId
     GET /api/v1/media/speed/:jobId/result
@@ -178,7 +178,7 @@ Status e resultado (`Content-Type: image/png`, só quando `completed`) do job �
     POST /api/v1/audio/transcribe
     multipart/form-data, campo "file" + campo de texto opcional "language" (ex.: "pt", "en"; padrão: detecção automática)
 
-**Assíncrono, via fila BullMQ (ADR-019)** — não retorna o texto direto. Retorna `202` com `{ "jobId": string }` imediatamente. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 50MB.
+**Assíncrono, via fila BullMQ (ADR-019)** — não retorna o texto direto. Retorna `202` com `{ "jobId": string }` imediatamente. `400` se o arquivo de entrada não tiver assinatura de áudio válida ou se faltar. `413` acima de 25MB (limite da API da OpenAI usada em produção; menor que os 50MB dos outros endpoints de áudio, ADR-078).
 
     GET /api/v1/audio/transcribe/:jobId
 

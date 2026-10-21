@@ -1,30 +1,11 @@
 import { useState } from 'react';
-import { arithmeticMean, weightedMean } from '../../utils/average';
+import { arithmeticMean, parseNumberList, parseWeightedList, weightedMean } from '../../utils/average';
 import './mathfinance-shared.css';
 
 type Mode = 'simple' | 'weighted';
 
 function formatNumber(value: number): string {
   return value.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
-}
-
-function parseNumberList(input: string): number[] {
-  return input
-    .split(/[,\s]+/)
-    .map((piece) => piece.trim())
-    .filter((piece) => piece.length > 0)
-    .map(Number);
-}
-
-function parseWeightedList(input: string): { value: number; weight: number }[] {
-  return input
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
-    .map((line) => {
-      const [value, weight] = line.split(',').map((part) => Number(part.trim()));
-      return { value, weight };
-    });
 }
 
 export function AverageForm() {
@@ -37,7 +18,7 @@ export function AverageForm() {
     if (mode === 'simple') {
       const values = parseNumberList(input);
       if (values.length === 0 || values.some(Number.isNaN)) {
-        setError('Digite números separados por vírgula ou espaço.');
+        setError('Digite números separados por vírgula, espaço ou ponto e vírgula (com decimais, use ponto e vírgula: 7,5; 8; 9,25).');
         setResult(null);
         return;
       }
@@ -52,7 +33,7 @@ export function AverageForm() {
     } else {
       const pairs = parseWeightedList(input);
       if (pairs.length === 0 || pairs.some((pair) => Number.isNaN(pair.value) || Number.isNaN(pair.weight))) {
-        setError('Digite uma linha por par "valor,peso" (ex.: 8,2).');
+        setError('Digite uma linha por par "valor,peso" (ex.: 8,2) ou, com decimais, "valor;peso" (ex.: 7,5;2).');
         setResult(null);
         return;
       }
@@ -86,7 +67,7 @@ export function AverageForm() {
         <option value="weighted">Média ponderada</option>
       </select>
 
-      <label htmlFor="average-input">{mode === 'simple' ? 'Números (separados por vírgula ou espaço)' : 'Um par "valor,peso" por linha'}</label>
+      <label htmlFor="average-input">{mode === 'simple' ? 'Números (separados por vírgula, espaço ou ponto e vírgula)' : 'Um par "valor,peso" por linha (com decimais: "7,5;2")'}</label>
       <textarea
         id="average-input"
         rows={mode === 'simple' ? 3 : 5}

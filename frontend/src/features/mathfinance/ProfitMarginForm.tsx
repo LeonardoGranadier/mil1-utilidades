@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { calculateMarginAndMarkup, priceFromMargin, priceFromMarkup } from '../../utils/profitMargin';
 import './mathfinance-shared.css';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 
 type Mode = 'from-cost-price' | 'price-from-margin' | 'price-from-markup';
 
@@ -21,8 +22,8 @@ export function ProfitMarginForm() {
   const [price, setPrice] = useState<number | null>(null);
 
   function handleCalculate() {
-    const numCost = Number(cost);
-    const numSecond = Number(secondValue);
+    const numCost = parseNumberInput(cost);
+    const numSecond = parseNumberInput(secondValue);
     if (cost.trim() === '' || secondValue.trim() === '' || Number.isNaN(numCost) || Number.isNaN(numSecond)) {
       setError('Preencha os dois campos com números válidos.');
       setMarginMarkup(null);

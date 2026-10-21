@@ -1,4 +1,4 @@
-import { normalizeNumberInput } from './normalizeNumberInput';
+import { normalizeNumberInput, parseNumberInput } from './normalizeNumberInput';
 
 describe('normalizeNumberInput', () => {
   it('converts Brazilian format (thousand dot + decimal comma) to plain decimal-point', () => {
@@ -36,5 +36,28 @@ describe('normalizeNumberInput', () => {
     expect(normalizeNumberInput('1.5')).toBe('1.5');
     expect(normalizeNumberInput('12.34')).toBe('12.34');
     expect(normalizeNumberInput('1234.567')).toBe('1234.567');
+  });
+
+  // ADR-080: "0.125" é decimal, não 125.
+  it('never reads a group with a leading zero as thousands', () => {
+    expect(normalizeNumberInput('0.125')).toBe('0.125');
+    expect(normalizeNumberInput('0.500')).toBe('0.500');
+  });
+});
+
+describe('parseNumberInput', () => {
+  it('parses Brazilian and decimal-point formats', () => {
+    expect(parseNumberInput('1.000')).toBe(1000);
+    expect(parseNumberInput('49,90')).toBe(49.9);
+    expect(parseNumberInput('1.234,56')).toBe(1234.56);
+    expect(parseNumberInput('1.99')).toBe(1.99);
+    expect(parseNumberInput(',5')).toBe(0.5);
+    expect(parseNumberInput('-3')).toBe(-3);
+  });
+
+  it('returns NaN for anything that is not a plain number', () => {
+    for (const raw of ['', ' ', 'abc', '1e3', '0x10', 'Infinity', '1,234,567', '1.2.3', '10 mil']) {
+      expect(parseNumberInput(raw)).toBeNaN();
+    }
   });
 });

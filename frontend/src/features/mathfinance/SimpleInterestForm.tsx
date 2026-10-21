@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { calculateSimpleInterest } from '../../utils/simpleInterest';
 import type { InterestResult } from '../../utils/simpleInterest';
 import './mathfinance-shared.css';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 
 function formatCurrency(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -15,7 +16,7 @@ export function SimpleInterestForm() {
   const [error, setError] = useState('');
 
   function handleCalculate() {
-    const values = { principal: Number(principal), rate: Number(rate), periods: Number(periods) };
+    const values = { principal: parseNumberInput(principal), rate: parseNumberInput(rate), periods: parseNumberInput(periods) };
     if ([principal, rate, periods].some((value) => value.trim() === '') || Object.values(values).some(Number.isNaN)) {
       setError('Preencha os três campos com números válidos.');
       setResult(null);

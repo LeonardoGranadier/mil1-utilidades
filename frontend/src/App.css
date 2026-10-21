@@ -501,6 +501,9 @@
   line-height: 1.15;
   letter-spacing: -0.01em;
   margin: 0 0 16px;
+  /* "Financiamento/empréstimo" é uma palavra só para o navegador (a barra
+     não quebra) e passava da largura do celular (ADR-080). */
+  overflow-wrap: break-word;
 }
 
 .tool-spotlight-subtitle {

@@ -56,6 +56,14 @@ const LOCAL_UTILITY_FAQ: ToolSeoFaq = {
   answer: 'Não. Esta ferramenta funciona inteira no seu navegador: nada do que você digita ou gera sai do seu aparelho.',
 };
 
+// Calculadoras de Matemática e Finanças: todos os campos passam por
+// `parseNumberInput` (ADR-080), que entende o formato brasileiro.
+const DECIMAL_INPUT_FAQ: ToolSeoFaq = {
+  question: 'Posso digitar os valores com vírgula e ponto, do jeito brasileiro?',
+  answer:
+    'Sim. "1.234,56" e "1234.56" funcionam, e "49,90" é lido como quarenta e nove reais e noventa centavos. Um ponto separando grupos de três dígitos é de milhar: "1.000" é mil. Para casas decimais, prefira a vírgula.',
+};
+
 const PASSWORD_FAQ: ToolSeoFaq = {
   question: 'Meu PDF tem senha. Funciona?',
   answer:
@@ -1344,6 +1352,243 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       LOCAL_UTILITY_FAQ,
     ],
     related: ['utilitarios/validar-cpf-cnpj', 'utilitarios/lorem-ipsum', 'utilitarios/numeros-aleatorios'],
+  },  'matematica-financas/porcentagem': {
+    intro: [
+      'Resolva as contas de porcentagem do dia a dia sem precisar lembrar a fórmula: quanto é 15% de um valor, que porcentagem uma parte representa do total, ou quanto fica um valor depois de um aumento ou de uma redução percentual.',
+      'Útil para calcular gorjeta, comissão, reajuste de aluguel ou de salário, variação de preço e nota de prova.',
+    ],
+    steps: [
+      'Escolha o que você quer calcular: "Quanto é X% de Y", "X é que % de Y" ou "Aumentar/diminuir um valor em X%".',
+      'Preencha os dois campos (e a direção, no caso de aumento ou redução).',
+      'Clique em calcular para ver a conta completa.',
+    ],
+    faq: [
+      {
+        question: 'Qual é a fórmula da porcentagem?',
+        answer:
+          'X% de Y é X ÷ 100 × Y (20% de 50 = 10). Para saber que porcentagem X é de Y, divida X por Y e multiplique por 100 (10 é 20% de 50).',
+      },
+      {
+        question: 'Se um preço sobe 10% e depois cai 10%, volta ao valor original?',
+        answer:
+          'Não. 100 com aumento de 10% vira 110, e 110 com redução de 10% vira 99. A segunda porcentagem é calculada sobre o valor já alterado, por isso o resultado não volta ao ponto de partida.',
+      },
+      DECIMAL_INPUT_FAQ,
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/desconto', 'matematica-financas/regra-de-tres', 'matematica-financas/margem-markup'],
+  },
+  'matematica-financas/regra-de-tres': {
+    intro: [
+      'Resolva uma regra de três simples, direta ou inversa: informe três valores e descubra o quarto. A tela segue a leitura clássica: A está para B, assim como C está para X.',
+      'Serve para adaptar receitas, converter quantidades, calcular preço por quantidade, consumo de combustível ou o tempo de uma tarefa com mais ou menos pessoas.',
+    ],
+    steps: [
+      'Escolha o tipo de proporção: direta (quanto mais, mais) ou inversa (quanto mais, menos).',
+      'Preencha A, B e C.',
+      'Clique em calcular para ver o valor de X.',
+    ],
+    faq: [
+      {
+        question: 'Como sei se a regra de três é direta ou inversa?',
+        answer:
+          'Se uma grandeza aumenta e a outra também aumenta, é direta: se 2 kg custam R$ 10, 5 kg custam R$ 25. Se uma aumenta e a outra diminui, é inversa: se 4 pedreiros levam 6 dias, 8 pedreiros levam 3 dias.',
+      },
+      {
+        question: 'Qual é a conta feita?',
+        answer: 'Na direta, X = B × C ÷ A. Na inversa, X = A × B ÷ C. A divisão por zero é recusada com uma mensagem.',
+      },
+      DECIMAL_INPUT_FAQ,
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/porcentagem', 'matematica-financas/media', 'matematica-financas/calculadora-cientifica'],
+  },
+  'matematica-financas/media': {
+    intro: [
+      'Calcule a média simples de uma lista de números ou a média ponderada, em que cada valor tem um peso. Útil para calcular a média de notas da escola ou da faculdade, a média de gastos do mês ou de vendas.',
+      'Na média simples, cole os números separados por vírgula, espaço ou ponto e vírgula. Na ponderada, digite um par "valor,peso" por linha.',
+    ],
+    steps: [
+      'Escolha média simples ou média ponderada.',
+      'Digite os números (ou os pares valor e peso, um por linha).',
+      'Clique em calcular.',
+    ],
+    faq: [
+      {
+        question: 'Como calcular a média ponderada de notas?',
+        answer:
+          'Multiplique cada nota pelo seu peso, some tudo e divida pela soma dos pesos. Uma prova com nota 7 e peso 2 e outra com nota 9 e peso 3 dão média (7×2 + 9×3) ÷ 5 = 8,2. Na ferramenta, basta digitar "7,2" numa linha e "9,3" na outra.',
+      },
+      {
+        question: 'E se as notas tiverem casas decimais?',
+        answer:
+          'Na média simples, separe os números por espaço ou ponto e vírgula: "7,5 8,5 9" ou "7,5; 8,5; 9". Na ponderada, use ponto e vírgula entre o valor e o peso: "7,5;2".',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/porcentagem', 'matematica-financas/regra-de-tres', 'matematica-financas/calculadora-cientifica'],
+  },
+  'matematica-financas/calculadora-cientifica': {
+    intro: [
+      'Uma calculadora científica online, com as quatro operações e as funções mais usadas: seno, cosseno, tangente, raiz quadrada, quadrado, potência (xʸ), logaritmo na base 10 (log), logaritmo natural (ln), inverso (1/x) e as constantes π e e.',
+      'Os ângulos podem estar em graus ou em radianos; a calculadora começa em graus. Contas impossíveis, como divisão por zero ou raiz de número negativo, mostram "Erro".',
+    ],
+    steps: [
+      'Digite um número pelos botões.',
+      'Toque numa função (sin, √, log…) para aplicá-la na hora ao número do visor, ou num operador para continuar a conta.',
+      'Toque em = para ver o resultado e em C para recomeçar.',
+    ],
+    faq: [
+      {
+        question: 'Como alterno entre graus e radianos?',
+        answer: 'Toque no botão DEG/RAD. O modo atual aparece no topo do visor. Em graus, sin 30 dá 0.5 (o visor usa ponto como separador decimal).',
+      },
+      {
+        question: 'A calculadora respeita a ordem das operações?',
+        answer:
+          'Não: as contas são feitas na ordem em que você digita, como numa calculadora de mesa comum. 2 + 3 × 4 dá 20, porque 2 + 3 é resolvido antes. Para obter 14, faça 3 × 4 primeiro e some 2 depois.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/porcentagem', 'matematica-financas/regra-de-tres', 'matematica-financas/juros-compostos'],
+  },
+  'matematica-financas/desconto': {
+    intro: [
+      'Calcule quanto fica um produto com desconto ou descubra quantos por cento de desconto uma loja está dando de verdade, a partir do preço "de" e do preço "por".',
+      'O resultado mostra o preço final, quanto você economiza em reais e a porcentagem de desconto.',
+    ],
+    steps: [
+      'Escolha o que você sabe: o preço original e a % de desconto, ou o preço original e o preço final.',
+      'Preencha os dois valores.',
+      'Clique em calcular.',
+    ],
+    faq: [
+      {
+        question: 'Como calcular a porcentagem de desconto?',
+        answer:
+          'Subtraia o preço final do preço original, divida pelo preço original e multiplique por 100. De R$ 200 por R$ 150, a economia é de R$ 50, ou seja, 25% de desconto.',
+      },
+      {
+        question: 'Dois descontos de 10% somam 20%?',
+        answer:
+          'Não. O segundo desconto é aplicado sobre o preço que já tem o primeiro: R$ 100 com 10% vira R$ 90, e com mais 10% vira R$ 81, um desconto total de 19%. Para conferir, calcule o primeiro desconto e use o preço final como preço original do segundo.',
+      },
+      DECIMAL_INPUT_FAQ,
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/porcentagem', 'matematica-financas/margem-markup', 'utilitarios/conversor-moedas'],
+  },
+  'matematica-financas/margem-markup': {
+    intro: [
+      'Calcule a margem de lucro e o markup de um produto a partir do custo e do preço de venda, ou descubra o preço de venda necessário para atingir uma margem ou um markup que você definiu.',
+      'Margem e markup costumam ser confundidos, mas não são a mesma coisa: margem é o lucro em relação ao preço de venda, e markup é o lucro em relação ao custo.',
+    ],
+    steps: [
+      'Escolha o cálculo: margem e markup a partir de custo e preço, preço a partir de uma margem-alvo ou preço a partir de um markup-alvo.',
+      'Informe o custo e o segundo valor pedido.',
+      'Clique em calcular.',
+    ],
+    faq: [
+      {
+        question: 'Qual é a diferença entre margem e markup?',
+        answer:
+          'Um produto que custa R$ 60 e é vendido por R$ 100 dá R$ 40 de lucro. A margem é 40 ÷ 100 = 40% (sobre o preço) e o markup é 40 ÷ 60 ≈ 66,67% (sobre o custo). Os dois descrevem o mesmo lucro, só mudam a base.',
+      },
+      {
+        question: 'Aplicar 40% sobre o custo dá 40% de margem?',
+        answer:
+          'Não. Um custo de R$ 60 com markup de 40% dá preço de R$ 84, que é uma margem de só 28,6%. Para ter 40% de margem, o preço precisa ser R$ 100. Uma margem de 100% ou mais é impossível, e a ferramenta avisa.',
+      },
+      DECIMAL_INPUT_FAQ,
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/desconto', 'matematica-financas/porcentagem', 'matematica-financas/juros-simples'],
+  },
+  'matematica-financas/juros-simples': {
+    intro: [
+      'Calcule os juros simples sobre um valor: informe o valor inicial, a taxa por período e o número de períodos, e veja o total de juros e o montante final.',
+      'Nos juros simples, a taxa incide sempre sobre o valor inicial, então os juros são iguais em todo período. A fórmula é J = C × i × t.',
+    ],
+    steps: [
+      'Informe o valor inicial em reais.',
+      'Informe a taxa por período (em %) e o número de períodos, na mesma unidade de tempo.',
+      'Clique em calcular para ver os juros e o total.',
+    ],
+    faq: [
+      {
+        question: 'Qual é a diferença entre juros simples e compostos?',
+        answer:
+          'Nos simples, os juros não rendem juros: R$ 1.000 a 1% ao mês por 12 meses rendem R$ 120. Nos compostos, cada mês rende sobre o total acumulado, e o mesmo exemplo rende R$ 126,83. A diferença cresce bastante em prazos longos.',
+      },
+      {
+        question: 'A taxa é mensal e o prazo em anos. Como faço?',
+        answer:
+          'Converta para a mesma unidade antes: a ferramenta não converte sozinha. Com taxa mensal, informe o prazo em meses (2 anos = 24 meses).',
+      },
+      DECIMAL_INPUT_FAQ,
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['matematica-financas/juros-compostos', 'matematica-financas/financiamento', 'matematica-financas/porcentagem'],
+  },
+  'matematica-financas/juros-compostos': {
+    intro: [
+      'Calcule os juros compostos, os "juros sobre juros", de um valor aplicado ou de uma dívida: informe o valor inicial, a taxa por período e o número de períodos, e veja o total de juros e o montante final.',
+      'A fórmula usada é M = C × (1 + i)ᵗ. É assim que rendem a poupança, o CDB e o Tesouro Direto, e é assim que crescem as dívidas de cartão e de cheque especial.',
+    ],
+    steps: [
+      'Informe o valor inicial em reais.',
+      'Informe a taxa por período (em %) e o número de períodos, na mesma unidade de tempo.',
+      'Clique em calcular para ver os juros e o total.',
+    ],
+    faq: [
+      {
+        question: 'Quanto rendem R$ 1.000 a 1% ao mês?',
+        answer:
+          'Em 12 meses, o total chega a R$ 1.126,83. Em 10 anos (120 meses), passa de R$ 3.300, mais que o triplo, sem nenhum depósito adicional. É o efeito dos juros sobre juros.',
+      },
+      {
+        question: 'Como converto uma taxa anual em mensal?',
+        answer:
+          'Nos juros compostos, não basta dividir por 12. A taxa mensal equivalente é (1 + taxa anual)^(1/12) − 1: 12% ao ano equivalem a cerca de 0,95% ao mês, e não 1%.',
+      },
+      {
+        question: 'Dá para simular depósitos mensais?',
+        answer:
+          'Não: a ferramenta calcula o rendimento de um valor aplicado uma única vez. Ela não considera aportes periódicos, imposto de renda nem taxas de administração.',
+      },
+      DECIMAL_INPUT_FAQ,
+    ],
+    related: ['matematica-financas/juros-simples', 'matematica-financas/financiamento', 'investidor/cotacao-b3'],
+  },
+  'matematica-financas/financiamento': {
+    intro: [
+      'Simule a parcela de um financiamento ou empréstimo com parcelas fixas pela Tabela Price, o sistema usado na maioria dos empréstimos pessoais, consignados e financiamentos de veículos no Brasil.',
+      'Informe o valor financiado, a taxa de juros por parcela (normalmente ao mês) e o número de parcelas. O resultado mostra a parcela fixa, o total pago e quanto disso é juros.',
+    ],
+    steps: [
+      'Informe o valor financiado (sem a entrada).',
+      'Informe a taxa de juros por parcela, em %, e o número de parcelas.',
+      'Clique em calcular.',
+    ],
+    faq: [
+      {
+        question: 'Quanto fica a parcela de um empréstimo de R$ 20.000 em 24 vezes a 1,5% ao mês?',
+        answer:
+          'R$ 998,48 por mês. No fim, você paga R$ 23.963,57, dos quais R$ 3.963,57 são juros.',
+      },
+      {
+        question: 'Por que a parcela do banco é maior que a da simulação?',
+        answer:
+          'O banco costuma somar IOF, seguros e tarifas, que entram no Custo Efetivo Total (CET). Esta simulação considera só os juros. Para comparar ofertas, peça o CET mensal e use-o como taxa.',
+      },
+      {
+        question: 'Calcula pelo sistema SAC?',
+        answer:
+          'Não. A ferramenta calcula só pela Tabela Price, de parcelas iguais. No SAC, comum no financiamento imobiliário, as parcelas começam mais altas e diminuem com o tempo.',
+      },
+      DECIMAL_INPUT_FAQ,
+    ],
+    related: ['matematica-financas/juros-compostos', 'matematica-financas/juros-simples', 'matematica-financas/porcentagem'],
   },
 };
 

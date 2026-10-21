@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { applyPercentChange, percentOf, whatPercentIs } from '../../utils/percentage';
 import './mathfinance-shared.css';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 
 type Mode = 'percent-of' | 'what-percent' | 'apply-change';
 
@@ -17,8 +18,8 @@ export function PercentageForm() {
   const [error, setError] = useState('');
 
   function handleCalculate() {
-    const numA = Number(a);
-    const numB = Number(b);
+    const numA = parseNumberInput(a);
+    const numB = parseNumberInput(b);
     if (a.trim() === '' || b.trim() === '' || Number.isNaN(numA) || Number.isNaN(numB)) {
       setError('Preencha os dois campos com números válidos.');
       setResult(null);
@@ -29,6 +30,11 @@ export function PercentageForm() {
     if (mode === 'percent-of') {
       setResult(`${formatNumber(numA)}% de ${formatNumber(numB)} = ${formatNumber(percentOf(numA, numB))}`);
     } else if (mode === 'what-percent') {
+      if (numB === 0) {
+        setError('Y não pode ser zero (seria uma divisão por zero).');
+        setResult(null);
+        return;
+      }
       setResult(`${formatNumber(numA)} é ${formatNumber(whatPercentIs(numA, numB))}% de ${formatNumber(numB)}`);
     } else {
       const changed = applyPercentChange(numA, numB, direction);

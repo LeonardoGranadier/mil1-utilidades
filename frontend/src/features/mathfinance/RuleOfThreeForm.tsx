@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ruleOfThree, type ProportionKind } from '../../utils/ruleOfThree';
 import './mathfinance-shared.css';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 
 function formatNumber(value: number): string {
   return value.toLocaleString('pt-BR', { maximumFractionDigits: 4 });
@@ -15,7 +16,7 @@ export function RuleOfThreeForm() {
   const [error, setError] = useState('');
 
   function handleCalculate() {
-    const values = [a, b, c].map(Number);
+    const values = [a, b, c].map(parseNumberInput);
     if ([a, b, c].some((value) => value.trim() === '') || values.some(Number.isNaN)) {
       setError('Preencha os três campos com números válidos.');
       setResult(null);

@@ -36,4 +36,16 @@ describe('DiscountForm', () => {
 
     expect(await screen.findByText('Preencha os dois campos com números válidos.')).toBeInTheDocument();
   });
+
+  // ADR-080: antes "49,90" era recusado.
+  it('accepts a price with decimal comma', async () => {
+    const user = userEvent.setup();
+    render(<DiscountForm />);
+
+    await user.type(screen.getByLabelText('Preço original (R$)'), '49,90');
+    await user.type(screen.getByLabelText('Desconto (%)'), '10');
+    await user.click(screen.getByRole('button', { name: 'Calcular' }));
+
+    expect(await screen.findByText('R$ 44,91')).toBeInTheDocument();
+  });
 });

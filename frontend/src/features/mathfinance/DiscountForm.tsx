@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { calculateDiscountFromFinalPrice, calculateDiscountFromPercent, type DiscountResult } from '../../utils/discount';
 import './mathfinance-shared.css';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 
 type Mode = 'from-percent' | 'from-final-price';
 
@@ -16,8 +17,8 @@ export function DiscountForm() {
   const [error, setError] = useState('');
 
   function handleCalculate() {
-    const price = Number(originalPrice);
-    const second = Number(secondValue);
+    const price = parseNumberInput(originalPrice);
+    const second = parseNumberInput(secondValue);
     if (originalPrice.trim() === '' || secondValue.trim() === '' || Number.isNaN(price) || Number.isNaN(second)) {
       setError('Preencha os dois campos com números válidos.');
       setResult(null);

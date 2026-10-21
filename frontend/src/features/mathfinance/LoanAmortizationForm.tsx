@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { calculateLoanAmortization } from '../../utils/loanAmortization';
 import './mathfinance-shared.css';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 
 function formatCurrency(value: number): string {
   return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -14,12 +15,12 @@ export function LoanAmortizationForm() {
   const [error, setError] = useState('');
 
   function handleCalculate() {
-    const numPrincipal = Number(principal);
-    const numRate = Number(rate);
-    const numInstallments = Number(installments);
+    const numPrincipal = parseNumberInput(principal);
+    const numRate = parseNumberInput(rate);
+    const numInstallments = parseNumberInput(installments);
 
-    if ([principal, rate, installments].some((value) => value.trim() === '')) {
-      setError('Preencha os três campos.');
+    if ([numPrincipal, numRate, numInstallments].some(Number.isNaN)) {
+      setError('Preencha os três campos com números válidos.');
       setResult(null);
       return;
     }

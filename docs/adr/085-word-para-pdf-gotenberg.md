@@ -45,6 +45,8 @@ O LibreOffice lê formatos complexos e tem histórico de falhas de segurança no
 - Fidelidade conferida no PDF: A4, cabeçalho e rodapé nas duas páginas, acentos, tabela com bordas, imagem incorporada preservada (`pdfimages`). Fontes no contêiner: Calibri → Carlito, Cambria → Caladea, Arial/Times New Roman/Courier New → Liberation (todas com as mesmas medidas); Verdana e Comic Sans → Noto Sans (medidas diferentes). O FAQ diz exatamente isso.
 - Navegador real (Vite + backend compilado + Redis + Gotenberg): os três formatos e o `.docx` com imagem são convertidos e baixados em ~2s, com conteúdo conferido por `pdftotext`. Arquivo com senha e planilha mostram a mensagem certa. 360px sem rolagem horizontal, sem erros de JavaScript.
 - Memória medida: ~86 MB logo após uma conversão.
+- **Produção (2026-11-01)**: serviço `gotenberg` no Railway, região sfo, **sem domínio** (`railway domain list` vazio), build em ~45s. Pela API pública: `.docx`, `.odt`, `.doc` e `.docx` com imagem → 202 e PDFs A4 de 2 páginas, com cabeçalho e acentos; a imagem incorporada foi conferida com `pdfimages`. Arquivo com senha e planilha renomeada → 400 com a mensagem certa. Navegador real (Playwright) em `www.mil1utilidades.com.br`: conversões em 1–3s, PDF baixado com o nome do documento, sem erros de JavaScript, 360px sem rolagem horizontal. Memória no Railway: 113 MB no pico.
+- O Railway recusou apontar `railwayConfigFile` pela API ("Config as Code is deprecated"). Por isso, diretório-raiz, healthcheck, `watchPatterns` e política de reinício foram gravados direto na instância do serviço (`serviceInstanceUpdate`), com os mesmos valores do `gotenberg/railway.json`. Esse arquivo continua no repositório como documentação. Os passos estão em `docs/DEPLOY.md`.
 
 ## Consequências
 

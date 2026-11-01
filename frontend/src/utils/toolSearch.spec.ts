@@ -1,5 +1,5 @@
-import type { Category } from '../tools';
-import { resolveToolRef, searchTools, type SearchableTool } from './toolSearch';
+import { CATEGORIES, type Category } from '../tools';
+import { buildSearchIndex, resolveToolRef, searchTools, type SearchableTool } from './toolSearch';
 
 function tool(id: string, label: string, subtitle: string): SearchableTool['tool'] {
   return { id, label, icon: '🔧', subtitle, Component: () => null };
@@ -84,6 +84,86 @@ describe('searchTools', () => {
     expect(results.map((r) => r.tool.id)).toContain('comprimir');
 
     expect(searchTools(INDEX, 'comprimir', 'en')).toEqual([]);
+  });
+});
+
+describe('searchTools — word-by-word and keywords (ADR-081)', () => {
+  const KW_INDEX: SearchableTool[] = [
+    { categoryId: 'imagens', categoryLabel: 'Imagens', tool: tool('remover-fundo', 'Remover fundo de imagem', 'Deixe o fundo transparente.'), keywords: ['tirar fundo', 'foto'] },
+    { categoryId: 'imagens', categoryLabel: 'Imagens', tool: tool('cortar-imagem', 'Cortar imagem', 'Recorte uma área.'), keywords: ['foto'] },
+  ];
+
+  it('matches a keyword phrase that is not in the name or subtitle', () => {
+    const results = searchTools(KW_INDEX, 'tirar fundo');
+    expect(results[0].tool.id).toBe('remover-fundo');
+    expect(results[0].score).toBe(50);
+  });
+
+  it('finds a tool from a natural sentence, ignoring stopwords', () => {
+    const results = searchTools(KW_INDEX, 'Preciso tirar o fundo de uma foto');
+    expect(results[0].tool.id).toBe('remover-fundo');
+    // "foto" também bate com o cortar, mas fraco demais (< 60% da melhor
+    // nota) — fica de fora em vez de virar ruído na lista.
+    expect(results.map((r) => r.tool.id)).toEqual(['remover-fundo']);
+  });
+
+  it('matches singular and plural ("fotos" → "foto")', () => {
+    expect(searchTools(KW_INDEX, 'fotos').map((r) => r.tool.id)).toContain('remover-fundo');
+  });
+
+  it('keeps word-only matches below a whole-phrase name match', () => {
+    const results = searchTools(KW_INDEX, 'imagem fundo');
+    expect(results[0].score).toBeLessThan(60);
+  });
+
+  it('in word-by-word mode, short words do not match by prefix ("cor" must not find "cortar")', () => {
+    // "cor" sozinho acha "Cortar" pela frase ("nome começa com" — é o
+    // autocompletar de quem está digitando). Numa frase, não.
+    expect(searchTools(KW_INDEX, 'cor do fundo').map((r) => r.tool.id)).toEqual(['remover-fundo']);
+  });
+
+  it('returns nothing for a sentence made only of stopwords', () => {
+    expect(searchTools(KW_INDEX, 'eu quero fazer isso')).toEqual([]);
+  });
+});
+
+describe('searchTools — real catalog (ADR-081)', () => {
+  const REAL_INDEX = buildSearchIndex(CATEGORIES);
+  const top = (query: string, language: 'pt' | 'en' = 'pt') => searchTools(REAL_INDEX, query, language)[0]?.tool.id;
+  const ids = (query: string) => searchTools(REAL_INDEX, query).map((r) => `${r.categoryId}/${r.tool.id}`);
+
+  it.each([
+    ['Preciso tirar o fundo de uma foto', 'remover-fundo'],
+    ['Quero transformar um áudio em texto', 'transcrever'],
+    ['qr', 'qr-code'],
+    ['baixar video', 'baixar-por-link'],
+    ['juntar pdf', 'juntar'],
+    ['tirar senha do pdf', 'desbloquear'],
+    ['extrair mp3 do video', 'extrair-audio'],
+    ['cotação do dólar', 'conversor-moedas'],
+    ['preço do carro', 'tabela-fipe'],
+    ['sortear números', 'numeros-aleatorios'],
+    ['quantos anos eu tenho', 'calculadora-idade'],
+    ['remove background', 'remover-fundo'],
+  ])('"%s" → %s', (query, expected) => {
+    expect(top(query)).toBe(expected);
+  });
+
+  it('"pdf" returns every PDF tool (limit raised to 12)', () => {
+    const pdfTools = CATEGORIES.find((c) => c.id === 'pdf')!.tools.map((t) => `pdf/${t.id}`);
+    expect(ids('pdf')).toEqual(expect.arrayContaining(pdfTools));
+  });
+
+  it('a sentence does not drag a long tail of weak matches', () => {
+    expect(ids('Preciso tirar o fundo de uma foto')).toEqual(['imagens/remover-fundo']);
+  });
+
+  it('"imagem" brings the image tools', () => {
+    expect(ids('imagem')).toEqual(expect.arrayContaining(['imagens/ocr', 'imagens/redimensionar-imagem', 'imagens/remover-fundo']));
+  });
+
+  it('English sentence on the EN site', () => {
+    expect(top('compress pdf', 'en')).toBe('comprimir');
   });
 });
 

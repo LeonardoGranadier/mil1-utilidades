@@ -1,0 +1,126 @@
+/** Palavras-chave de busca por ferramenta (ADR-081) — sinônimos e termos
+ * que o usuário digita mas que não aparecem no nome/subtítulo ("tirar o
+ * fundo", "foto", "mp3", "boleto"). Chave = "categoriaId/ferramentaId",
+ * mesmo formato de favoritos/histórico e de `toolTranslations.ts`.
+ *
+ * Valem nos dois idiomas (PT/EN): são só sinônimos extras, então um
+ * brasileiro com o site em EN digitando "comprimir" ainda acha a
+ * ferramenta. Por isso a lista mistura alguns termos em inglês.
+ *
+ * Regra: só termos que a ferramenta de fato atende. Nomes de plataformas de
+ * vídeo (YouTube etc.) ficam de fora de propósito — o YouTube bloqueia o
+ * servidor (ver memória do baixador / ADR-071) e a busca não deve prometer
+ * algo que a ferramenta recusa.
+ *
+ * `toolKeywords.spec.ts` garante que toda chave aponta pra uma ferramenta
+ * que existe — renomear um id sem atualizar aqui quebra o teste. */
+export const TOOL_KEYWORDS: Record<string, string[]> = {
+  // Links
+  'links/encurtar': ['encurtador', 'url curta', 'link curto', 'diminuir link', 'short link', 'shortener'],
+
+  // Imagens
+  'imagens/ocr': ['extrair texto', 'copiar texto da foto', 'ler texto', 'foto', 'print', 'screenshot', 'digitalizar', 'scanner', 'image to text'],
+  'imagens/heic-para-imagem': ['iphone', 'foto', 'converter foto', 'apple', 'heif', 'jpg'],
+  'imagens/redimensionar-imagem': ['diminuir', 'aumentar', 'tamanho', 'pixels', 'resolucao', 'foto', 'resize'],
+  'imagens/girar-espelhar-imagem': ['rotacionar', 'inverter', 'virar', 'foto', 'rotate', 'flip'],
+  'imagens/cortar-imagem': ['recortar', 'crop', 'foto', 'enquadrar'],
+  'imagens/marca-dagua-imagem': ['logo', 'assinatura', 'proteger foto', 'watermark', 'foto'],
+  'imagens/paleta-de-cores': ['cores da foto', 'extrair cores', 'cores', 'hex', 'color picker'],
+  'imagens/remover-fundo': ['tirar fundo', 'apagar fundo', 'fundo transparente', 'png transparente', 'recortar pessoa', 'foto', 'background remover'],
+  'imagens/converter-comprimir-imagem': ['diminuir tamanho', 'reduzir', 'otimizar', 'jpg', 'jpeg', 'png', 'webp', 'foto', 'compress image'],
+
+  // PDF
+  'pdf/juntar': ['unir', 'mesclar', 'combinar', 'merge'],
+  'pdf/paginas': ['extrair paginas', 'remover paginas', 'apagar paginas', 'excluir paginas'],
+  'pdf/separar': ['dividir', 'split', 'quebrar'],
+  'pdf/imagem-para-pdf': ['foto para pdf', 'jpg para pdf', 'png para pdf', 'converter pdf', 'digitalizar'],
+  'pdf/pdf-para-imagem': ['pdf para jpg', 'pdf para png', 'converter pdf', 'foto'],
+  'pdf/comprimir': ['diminuir', 'reduzir tamanho', 'compactar', 'otimizar', 'compress'],
+  'pdf/marca-dagua': ['logo', 'carimbo', 'confidencial', 'watermark'],
+  'pdf/numeracao': ['numerar', 'numero de pagina', 'paginacao'],
+  'pdf/girar': ['rotacionar', 'virar', 'rotate'],
+  'pdf/proteger': ['senha', 'bloquear', 'criptografar', 'password'],
+  'pdf/desbloquear': ['remover senha', 'tirar senha', 'senha', 'unlock'],
+
+  // Áudio e vídeo
+  'audio-video/extrair-audio': ['mp3', 'musica', 'som do video', 'tirar audio', 'video para mp3'],
+  'audio-video/converter-video': ['mp4', 'mov', 'avi', 'mkv', 'webm', 'formato de video'],
+  'audio-video/converter-audio': ['mp3', 'wav', 'ogg', 'm4a', 'flac', 'musica', 'formato de audio'],
+  'audio-video/video-para-gif': ['animacao', 'meme', 'gif animado'],
+  'audio-video/cortar-media': ['recortar', 'aparar', 'trecho', 'trim', 'mp3', 'mp4', 'musica'],
+  'audio-video/juntar-media': ['unir', 'mesclar', 'emendar', 'merge', 'mp3', 'mp4'],
+  'audio-video/remover-audio': ['tirar som', 'mutar', 'sem som', 'silenciar', 'mute'],
+  'audio-video/velocidade-media': ['acelerar', 'desacelerar', 'camera lenta', 'slow motion', 'rapido', 'lento'],
+  'audio-video/extrair-frame': ['print do video', 'captura', 'screenshot', 'imagem do video', 'foto'],
+  'audio-video/transcrever': ['audio para texto', 'voz para texto', 'fala', 'mensagem de voz', 'gravacao', 'reuniao', 'transcricao', 'speech to text'],
+  'audio-video/gerar-legenda': ['srt', 'legendar', 'closed caption', 'subtitle'],
+  'audio-video/normalizar-audio': ['aumentar volume', 'volume baixo', 'equalizar', 'som alto', 'loudness'],
+  'audio-video/baixar-por-link': ['download', 'baixar', 'salvar video', 'mp4', 'mp3', 'url', 'downloader'],
+
+  // Dev Tools
+  'dev-tools/json-formatter': ['validar json', 'indentar', 'identar', 'beautify', 'minificar', 'pretty print'],
+  'dev-tools/json-csv': ['planilha', 'excel', 'tabela', 'converter json'],
+  'dev-tools/yaml-json': ['yml', 'converter yaml', 'docker compose', 'kubernetes'],
+  'dev-tools/base64': ['codificar', 'decodificar', 'encode', 'decode'],
+  'dev-tools/url-encode': ['percent encoding', 'encodeuricomponent', 'query string', 'escape'],
+  'dev-tools/jwt-decoder': ['token', 'bearer', 'decodificar token', 'payload'],
+  'dev-tools/uuid-generator': ['guid', 'id unico', 'identificador'],
+  'dev-tools/hash-generator': ['md5', 'sha1', 'sha256', 'sha512', 'checksum', 'criptografia'],
+  'dev-tools/regex-tester': ['expressao regular', 'regexp', 'padrao'],
+  'dev-tools/timestamp-converter': ['unix', 'epoch', 'data', 'hora', 'iso 8601'],
+  'dev-tools/color-converter': ['hex', 'rgb', 'hsl', 'cor', 'cores'],
+  'dev-tools/case-converter': ['maiusculas', 'minusculas', 'camelcase', 'snake case', 'kebab case', 'caixa alta', 'texto'],
+  'dev-tools/cron-to-text': ['crontab', 'agendamento', 'cron expression'],
+  'dev-tools/diff-texto': ['comparar texto', 'diferenca', 'comparar arquivos', 'compare'],
+  'dev-tools/html-formatter': ['indentar', 'beautify', 'minificar'],
+  'dev-tools/css-formatter': ['indentar', 'beautify', 'minificar'],
+  'dev-tools/js-formatter': ['js', 'indentar', 'beautify', 'minificar', 'typescript'],
+  'dev-tools/sql-formatter': ['query', 'consulta', 'indentar', 'banco de dados'],
+  'dev-tools/markdown-to-html': ['md', 'readme', 'converter markdown'],
+
+  // Matemática e Finanças
+  'matematica-financas/porcentagem': ['percentual', 'quanto e', 'aumento', 'reducao', '%'],
+  'matematica-financas/regra-de-tres': ['proporcao', 'regra de 3'],
+  'matematica-financas/media': ['nota', 'notas', 'media ponderada', 'escola', 'faculdade'],
+  'matematica-financas/calculadora-cientifica': ['calculadora', 'raiz', 'potencia', 'seno', 'logaritmo', 'conta'],
+  'matematica-financas/desconto': ['promocao', 'preco', 'liquidacao', 'black friday', 'off'],
+  'matematica-financas/margem-markup': ['lucro', 'preco de venda', 'precificacao', 'custo', 'vendas'],
+  'matematica-financas/juros-simples': ['juros', 'rendimento', 'emprestimo'],
+  'matematica-financas/juros-compostos': ['juros', 'investimento', 'rendimento', 'poupanca', 'aplicacao'],
+  'matematica-financas/financiamento': ['parcela', 'prestacao', 'emprestimo', 'carro', 'casa', 'price', 'sac', 'amortizacao'],
+
+  // Produtividade
+  'produtividade/pomodoro': ['foco', 'estudar', 'timer', 'temporizador', 'concentracao'],
+  'produtividade/cronometro': ['timer', 'tempo', 'marcar tempo', 'stopwatch', 'voltas'],
+  'produtividade/contagem-regressiva': ['timer', 'temporizador', 'quanto falta', 'countdown', 'alarme'],
+  'produtividade/diferenca-datas': ['quantos dias', 'entre datas', 'intervalo', 'prazo'],
+  'produtividade/calculadora-idade': ['aniversario', 'quantos anos', 'nascimento', 'idade'],
+  'produtividade/dias-uteis': ['prazo', 'expediente', 'trabalho', 'feriados'],
+  'produtividade/calendario': ['mes', 'ano', 'datas'],
+  'produtividade/conversor-unidades': ['metros', 'quilos', 'km', 'milhas', 'celsius', 'fahrenheit', 'litros', 'medidas', 'temperatura', 'peso'],
+
+  // Utilitários
+  'utilitarios/validar-cpf-cnpj': ['documento', 'verificar cpf', 'cpf valido', 'receita'],
+  'utilitarios/numero-por-extenso': ['cheque', 'valor por extenso', 'escrever numero', 'reais por extenso'],
+  'utilitarios/validar-email': ['verificar email', 'email valido', 'e-mail'],
+  'utilitarios/codigo-de-barras': ['barcode', 'ean', 'etiqueta', 'produto'],
+  'utilitarios/qr-code': ['qr', 'qrcode', 'criar qr', 'pix', 'wifi', 'link'],
+  'utilitarios/gerador-senha': ['senha forte', 'password', 'senha segura', 'aleatoria'],
+  'utilitarios/lorem-ipsum': ['texto de exemplo', 'placeholder', 'texto falso', 'dummy text'],
+  'utilitarios/numeros-aleatorios': ['sorteio', 'sortear', 'random', 'dado', 'loteria', 'mega sena'],
+  'utilitarios/paleta-de-cores-gerador': ['cores', 'combinacao de cores', 'design', 'palette'],
+  'utilitarios/gradiente-css': ['degrade', 'cores', 'background', 'gradient'],
+  'utilitarios/consultar-cep': ['endereco', 'correios', 'rua', 'logradouro', 'buscar cep'],
+  'utilitarios/consultar-cnpj': ['empresa', 'razao social', 'receita federal', 'buscar cnpj'],
+  'utilitarios/feriados': ['feriado', 'folga', 'calendario', 'dias de folga'],
+  'utilitarios/tabela-fipe': ['carro', 'moto', 'veiculo', 'preco do carro', 'caminhao'],
+  'utilitarios/conversor-moedas': ['dolar', 'euro', 'cambio', 'cotacao', 'real', 'currency'],
+  'utilitarios/localizador-ip': ['meu ip', 'endereco ip', 'geolocalizacao', 'ip'],
+  'utilitarios/gerador-pessoas': ['dados falsos', 'dados de teste', 'cpf de teste', 'fake', 'mock'],
+
+  // Investidor
+  'investidor/visao-geral': ['bolsa', 'b3', 'acoes', 'investimentos', 'mercado'],
+  'investidor/cotacao-b3': ['bolsa', 'acao', 'fii', 'ticker', 'preco da acao', 'petr4', 'ibovespa'],
+  'investidor/comparador-b3': ['bolsa', 'comparar acoes', 'fii', 'versus'],
+  'investidor/ranking-b3': ['bolsa', 'maiores altas', 'maiores baixas', 'ibovespa', 'hoje'],
+};

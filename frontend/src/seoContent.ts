@@ -1048,7 +1048,40 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
       LOCAL_UTILITY_FAQ,
     ],
-    related: ['links/encurtar', 'utilitarios/codigo-de-barras', 'utilitarios/gerador-senha'],
+    related: ['utilitarios/leitor-qr-code', 'links/encurtar', 'utilitarios/codigo-de-barras'],
+  },
+  'utilitarios/leitor-qr-code': {
+    intro: [
+      'Leia um QR Code pela câmera ou a partir de uma imagem: envie o arquivo, arraste para a área indicada ou cole um print com Ctrl+V. Útil no computador, quando o QR Code chegou por WhatsApp, e-mail ou num print de tela e não dá para apontar o celular.',
+      'O resultado aparece organizado: link com o nome do site em destaque, rede Wi-Fi com nome e senha separados, ou o texto completo (como um código Pix copia e cola) com botão para copiar.',
+    ],
+    steps: [
+      'Envie, arraste ou cole a imagem com o QR Code, ou clique em ler com a câmera e aponte para o código.',
+      'Confira o conteúdo lido.',
+      'Copie o texto ou, se for um link, confira o site antes de abrir.',
+    ],
+    faq: [
+      {
+        question: 'A imagem ou a câmera são enviadas para algum servidor?',
+        answer:
+          'Não. A leitura acontece inteira no seu navegador: nem a imagem nem o vídeo da câmera saem do seu aparelho. A câmera só liga quando você clica para usá-la e desliga assim que o código é lido.',
+      },
+      {
+        question: 'O link é aberto automaticamente?',
+        answer:
+          'Não. O leitor mostra o endereço completo e o nome do site antes, e você decide se abre. Golpes com QR Code costumam usar endereços parecidos com os de sites conhecidos, então vale conferir com calma. Endereços que não são páginas da web (como os que começam com "javascript:") nunca viram link.',
+      },
+      {
+        question: 'Por que o QR Code não foi encontrado?',
+        answer:
+          'Os motivos mais comuns são imagem desfocada, código cortado ou sem a margem clara em volta, e reflexo na tela. Tente um print mais nítido ou aproxime a câmera. QR Codes com cores invertidas (claro sobre fundo escuro) também são lidos.',
+      },
+      {
+        question: 'Lê código de barras ou vários QR Codes de uma vez?',
+        answer: 'Não. O leitor lê um QR Code por vez e não lê código de barras de produto.',
+      },
+    ],
+    related: ['utilitarios/qr-code', 'links/encurtar', 'imagens/ocr'],
   },
   'utilitarios/gerador-senha': {
     intro: [

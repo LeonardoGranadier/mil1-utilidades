@@ -71,6 +71,7 @@ import { LoremIpsumForm } from './features/utils/LoremIpsumForm';
 import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
+import { QrCodeReaderForm } from './features/utils/QrCodeReaderForm';
 import { RandomNumberForm } from './features/utils/RandomNumberForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { DownloadFromUrlForm } from './features/video/DownloadFromUrlForm';
@@ -750,6 +751,7 @@ export const CATEGORIES: Category[] = [
           'numero-por-extenso',
           'codigo-de-barras',
           'qr-code',
+          'leitor-qr-code',
           'gerador-senha',
           'lorem-ipsum',
           'numeros-aleatorios',
@@ -796,6 +798,13 @@ export const CATEGORIES: Category[] = [
         icon: '🔳',
         subtitle: 'Gere um QR Code a partir de um texto ou link.',
         Component: QrCodeGeneratorForm,
+      },
+      {
+        id: 'leitor-qr-code',
+        label: 'Leitor de QR Code',
+        icon: '📷',
+        subtitle: 'Leia um QR Code pela câmera ou por uma imagem.',
+        Component: QrCodeReaderForm,
       },
       {
         id: 'gerador-senha',

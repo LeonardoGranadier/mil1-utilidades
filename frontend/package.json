@@ -20,6 +20,7 @@
     "js-beautify": "^2.0.3",
     "js-yaml": "^5.4.2",
     "jsbarcode": "^3.12.3",
+    "jsqr": "^1.4.0",
     "marked": "^18.0.14",
     "qrcode": "^1.5.4",
     "react": "^19.2.8",

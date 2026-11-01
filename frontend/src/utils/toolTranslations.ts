@@ -188,6 +188,7 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   },
   'utilitarios/codigo-de-barras': { label: 'Barcode generator', subtitle: 'Generate a barcode from a text or number.' },
   'utilitarios/qr-code': { label: 'QR code generator', subtitle: 'Generate a QR code from a text or link.' },
+  'utilitarios/leitor-qr-code': { label: 'QR code reader', subtitle: 'Read a QR code with your camera or from an image.' },
   'utilitarios/gerador-senha': {
     label: 'Password generator',
     subtitle: 'Generate a secure random password with the criteria you choose.',

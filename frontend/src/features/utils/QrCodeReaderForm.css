@@ -1,0 +1,125 @@
+.qrcode-reader-form {
+  text-align: left;
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
+}
+
+.qrcode-reader-paste-hint,
+.qrcode-reader-status {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.qrcode-reader-actions {
+  margin-top: 12px;
+}
+
+.qrcode-reader-camera {
+  margin-top: 12px;
+  text-align: center;
+}
+
+.qrcode-reader-camera video {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  max-height: 60vh;
+  margin: 0 auto;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  background: #000;
+  object-fit: cover;
+}
+
+.qrcode-reader-camera p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.qrcode-reader-form .error {
+  margin: 12px 0 0;
+  color: #ff6b6b;
+}
+
+.qrcode-reader-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
+}
+
+.qrcode-reader-form .result h4 {
+  margin: 0 0 8px;
+  color: var(--text-h);
+}
+
+.qrcode-reader-host {
+  margin: 0 0 6px;
+  color: var(--text-h);
+  font-size: 16px;
+}
+
+/* Conteúdo lido: texto longo (URL, Pix) quebra em vez de estourar a tela. */
+.qrcode-reader-value {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-h);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.qrcode-reader-warning {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #ffd166;
+}
+
+.qrcode-reader-wifi {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  align-items: baseline;
+}
+
+.qrcode-reader-wifi dt {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.qrcode-reader-wifi dd {
+  margin: 0;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.qrcode-reader-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.qrcode-reader-open {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background: var(--matrix-green);
+  color: #001a07;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.qrcode-reader-open:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

@@ -1154,13 +1154,13 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
   },
   'utilitarios/leitor-qr-code': {
     intro: [
-      'Leia um QR Code pela câmera ou a partir de uma imagem: envie o arquivo, arraste para a área indicada ou cole um print com Ctrl+V. Útil no computador, quando o QR Code chegou por WhatsApp, e-mail ou num print de tela e não dá para apontar o celular.',
-      'O resultado aparece organizado: link com o nome do site em destaque, rede Wi-Fi com nome e senha separados, ou o texto completo (como um código Pix copia e cola) com botão para copiar.',
+      'Leia um QR Code, um código de barras ou o código de um boleto pela câmera ou a partir de uma imagem: envie o arquivo, arraste para a área indicada ou cole um print com Ctrl+V. Útil no computador, quando o código chegou por WhatsApp, e-mail ou num print de tela e não dá para apontar o celular.',
+      'O resultado aparece organizado: link com o nome do site em destaque, rede Wi-Fi com nome e senha separados, boleto convertido em linha digitável pronta para colar no app do banco, ou o texto completo (como um Pix copia e cola ou o número de um produto) com botão para copiar.',
     ],
     steps: [
-      'Envie, arraste ou cole a imagem com o QR Code, ou clique em ler com a câmera e aponte para o código.',
+      'Envie, arraste ou cole a imagem com o código, ou clique em ler com a câmera e aponte para ele.',
       'Confira o conteúdo lido.',
-      'Copie o texto ou, se for um link, confira o site antes de abrir.',
+      'Copie o texto ou a linha digitável. Se for um link, confira o site antes de abrir.',
     ],
     faq: [
       {
@@ -1169,21 +1169,31 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
           'Não. A leitura acontece inteira no seu navegador: nem a imagem nem o vídeo da câmera saem do seu aparelho. A câmera só liga quando você clica para usá-la e desliga assim que o código é lido.',
       },
       {
+        question: 'Como pagar um boleto a partir do código de barras?',
+        answer:
+          'Leia o código de barras do boleto (ou um print dele) e copie a linha digitável: ela sai só com os números, do jeito que os apps de banco aceitam colar. Os dígitos verificadores são conferidos, então um código lido errado não vira uma linha digitável inválida. Antes de pagar, confira no app do banco o valor e o nome de quem vai receber.',
+      },
+      {
+        question: 'Quais códigos de barras são lidos?',
+        answer:
+          'Os mais comuns: EAN-13 e EAN-8 (produtos), UPC, Code 128, Code 39, Code 93, ITF (boletos e caixas), Codabar e DataBar. O leitor mostra o número e o tipo do código. Ele não consulta o nome ou o preço do produto.',
+      },
+      {
         question: 'O link é aberto automaticamente?',
         answer:
-          'Não. O leitor mostra o endereço completo e o nome do site antes, e você decide se abre. Golpes com QR Code costumam usar endereços parecidos com os de sites conhecidos, então vale conferir com calma. Endereços que não são páginas da web (como os que começam com "javascript:") nunca viram link.',
+          'Não. O leitor mostra o endereço completo e o nome do site antes, e você decide se abre. Golpes com QR Code costumam usar endereços parecidos com os de sites conhecidos, então vale conferir com calma. Endereços que não são páginas da web (como os que começam com "javascript:") nunca viram link, e código de barras nunca vira link.',
       },
       {
-        question: 'Por que o QR Code não foi encontrado?',
+        question: 'Por que o código não foi encontrado?',
         answer:
-          'Os motivos mais comuns são imagem desfocada, código cortado ou sem a margem clara em volta, e reflexo na tela. Tente um print mais nítido ou aproxime a câmera. QR Codes com cores invertidas (claro sobre fundo escuro) também são lidos.',
+          'Os motivos mais comuns são imagem desfocada, código cortado ou sem a margem clara em volta, e reflexo na tela. Tente um print mais nítido ou aproxime a câmera; código de barras deve ficar na horizontal e ocupar boa parte da tela. QR Codes com cores invertidas (claro sobre fundo escuro) também são lidos.',
       },
       {
-        question: 'Lê código de barras ou vários QR Codes de uma vez?',
-        answer: 'Não. O leitor lê um QR Code por vez e não lê código de barras de produto.',
+        question: 'Lê vários códigos de uma vez?',
+        answer: 'Não. O leitor lê um código por vez.',
       },
     ],
-    related: ['utilitarios/qr-code', 'links/encurtar', 'imagens/ocr'],
+    related: ['utilitarios/qr-code', 'utilitarios/codigo-de-barras', 'imagens/ocr'],
   },
   'utilitarios/gerador-senha': {
     intro: [

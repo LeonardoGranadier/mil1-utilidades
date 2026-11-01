@@ -823,9 +823,9 @@ export const CATEGORIES: Category[] = [
       },
       {
         id: 'leitor-qr-code',
-        label: 'Leitor de QR Code',
+        label: 'Leitor de QR e código de barras',
         icon: '📷',
-        subtitle: 'Leia um QR Code pela câmera ou por uma imagem.',
+        subtitle: 'Leia QR Code, código de barras ou boleto pela câmera ou por uma imagem.',
         Component: QrCodeReaderForm,
       },
       {

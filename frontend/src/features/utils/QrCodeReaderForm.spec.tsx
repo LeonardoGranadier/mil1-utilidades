@@ -10,11 +10,13 @@ vi.mock('../../utils/decodeQrCode', async (importOriginal) => {
 
 const png = () => new File(['x'], 'qr.png', { type: 'image/png' });
 
-async function upload(text: string | null) {
-  vi.mocked(decodeQrFromFile).mockResolvedValue(text);
+const qr = (text: string) => ({ text, format: 'QRCode' });
+
+async function upload(text: string | null, format = 'QRCode') {
+  vi.mocked(decodeQrFromFile).mockResolvedValue(text === null ? null : { text, format });
   const user = userEvent.setup();
   render(<QrCodeReaderForm />);
-  await user.upload(screen.getByLabelText('Imagem com QR Code'), png());
+  await user.upload(screen.getByLabelText('Imagem com QR Code ou código de barras'), png());
   return user;
 }
 
@@ -57,13 +59,46 @@ describe('QrCodeReaderForm (ADR-084)', () => {
     expect(screen.getByRole('button', { name: 'Copiado!' })).toBeInTheDocument();
   });
 
+  it('turns a boleto barcode into the digitable line and copies only the digits (ADR-087)', async () => {
+    const user = await upload('00193373700000001000500940144816060680935031', 'ITF');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    expect(await screen.findByText('Boleto bancário')).toBeInTheDocument();
+    expect(screen.getByText('00190.50095 40144.816069 06809.350314 3 37370000000100')).toBeInTheDocument();
+    expect(screen.getByText('R$ 1,00')).toBeInTheDocument();
+    expect(screen.getByText(/confira no app do banco/)).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Copiar linha digitável' }));
+    expect(writeText).toHaveBeenCalledWith('00190500954014481606906809350314337370000000100');
+  });
+
+  it('shows a product barcode as plain text with its format (ADR-087)', async () => {
+    await upload('7891000315507', 'EAN13');
+    expect(await screen.findByText('Código de barras (EAN-13)')).toBeInTheDocument();
+    expect(screen.getByText('7891000315507')).toBeInTheDocument();
+  });
+
+  it('never turns a barcode into a link, even if it holds a URL (ADR-087)', async () => {
+    await upload('https://exemplo.com', 'Code128');
+    expect(await screen.findByText('Código de barras (Code 128)')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('shows an ITF code that is not a valid boleto as a plain barcode', async () => {
+    await upload('00193373700000001000500940144816060680935032', 'ITF'); // último dígito trocado
+    expect(await screen.findByText('Código de barras (ITF)')).toBeInTheDocument();
+    expect(screen.queryByText('Boleto bancário')).not.toBeInTheDocument();
+  });
+
   it('explains when no QR code is found', async () => {
     await upload(null);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Nenhum QR Code encontrado');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nenhum QR Code ou código de barras encontrado');
   });
 
   it('reads an image pasted with Ctrl+V', async () => {
-    vi.mocked(decodeQrFromFile).mockResolvedValue('colado');
+    vi.mocked(decodeQrFromFile).mockResolvedValue(qr('colado'));
     render(<QrCodeReaderForm />);
     const file = png();
     await act(async () => {
@@ -129,13 +164,13 @@ describe('QrCodeReaderForm (ADR-084)', () => {
     let grant!: (value: MediaStream) => void;
     const getUserMedia = vi.fn(() => new Promise<MediaStream>((resolve) => (grant = resolve)));
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
-    vi.mocked(decodeQrFromFile).mockResolvedValue('da imagem');
+    vi.mocked(decodeQrFromFile).mockResolvedValue(qr('da imagem'));
     const user = userEvent.setup();
     render(<QrCodeReaderForm />);
 
     await user.click(screen.getByRole('button', { name: '📷 Ler com a câmera' }));
     // Permissão ainda pendente — a pessoa desiste e envia uma imagem.
-    await user.upload(screen.getByLabelText('Imagem com QR Code'), png());
+    await user.upload(screen.getByLabelText('Imagem com QR Code ou código de barras'), png());
     expect(await screen.findByText('da imagem')).toBeInTheDocument();
 
     await act(async () => grant(stream));

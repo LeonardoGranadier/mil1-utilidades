@@ -35,6 +35,8 @@ Não implementar bypass de DRM, paywalls, autenticação ou controles técnicos.
 
 **Planilhas (ADR-086):** fórmulas `WEBSERVICE`, referências externas e imagens vinculadas não fizeram nenhum acesso, nem no Gotenberg padrão. Forçando o recálculo, elas saem `Err:540` (conteúdo externo desativado pelo LibreOffice). Macros **não foram demonstradas** nem num sentido nem no outro: a isca não rodou nem com a segurança de macros desligada. A proteção vem do isolamento do serviço. A opção `singlePageSheets` do Gotenberg **não é usada**, porque põe abas ocultas no PDF (vazamento de dados que a pessoa escondeu).
 
+**Leitor de código de barras (ADR-087):** a zxing-wasm roda inteira no navegador, e o `.wasm` vem do próprio site, não do CDN que a biblioteca usaria por padrão (conferido no navegador: nenhuma requisição externa). A versão é exata (`3.1.5`). Código de barras nunca vira link. A linha digitável do boleto só é mostrada com todos os dígitos verificadores corretos, e a tela pede para conferir valor e beneficiário no app do banco.
+
 ## Segredos e infraestrutura (produção, ADR-022/023)
 
 Nunca commitar credenciais; nunca vazar detalhe técnico de erro ao cliente; TLS em trânsito; dados de terceiros só o estritamente necessário.

@@ -108,7 +108,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/validar-email': ['verificar email', 'email valido', 'e-mail'],
   'utilitarios/codigo-de-barras': ['barcode', 'ean', 'etiqueta', 'produto'],
   'utilitarios/qr-code': ['qr', 'qrcode', 'criar qr', 'gerar qr', 'pix', 'wifi', 'link'],
-  'utilitarios/leitor-qr-code': ['qr', 'qrcode', 'ler qr', 'escanear', 'scanner', 'scan', 'camera', 'decodificar', 'print', 'wifi', 'qr reader'],
+  'utilitarios/leitor-qr-code': ['qr', 'qrcode', 'ler qr', 'escanear', 'scanner', 'scan', 'camera', 'decodificar', 'print', 'wifi', 'qr reader', 'ler codigo de barras', 'leitor de codigo de barras', 'boleto', 'linha digitavel', 'ler boleto', 'ean', 'barcode reader'],
   'utilitarios/gerador-senha': ['senha forte', 'password', 'senha segura', 'aleatoria'],
   'utilitarios/lorem-ipsum': ['texto de exemplo', 'placeholder', 'texto falso', 'dummy text'],
   'utilitarios/numeros-aleatorios': ['sorteio', 'sortear', 'random', 'dado', 'loteria', 'mega sena'],

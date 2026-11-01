@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useLanguage } from '../../context/useLanguage';
-import { classifyQrContent, decodeQrFromFile, decodeQrFromVideo, loadJsQr, type QrContent } from '../../utils/decodeQrCode';
+import { digitsOnly } from '../../utils/boleto';
+import { type DecodedCode, decodeBarcodeImageData, loadZxing } from '../../utils/decodeBarcode';
+import { classifyCode, decodeImageData, decodeQrFromFile, loadJsQr, type QrContent, videoFrame } from '../../utils/decodeQrCode';
 import './QrCodeReaderForm.css';
 
 type FormState =
@@ -14,15 +16,16 @@ type FormState =
 // Bilíngue desde o início (ADR-084) — mesmo padrão co-locado dos ADR-068/069.
 const TEXT = {
   pt: {
-    heading: 'Leitor de QR Code',
-    fileLabel: 'Imagem com QR Code',
+    heading: 'Leitor de QR Code e código de barras',
+    fileLabel: 'Imagem com QR Code ou código de barras',
     pasteHint: 'Também dá para colar um print com Ctrl+V.',
     reading: 'Lendo…',
     startCamera: '📷 Ler com a câmera',
     stopCamera: 'Parar câmera',
     cameraAria: 'Imagem da câmera',
-    cameraHint: 'Aponte a câmera para o QR Code.',
-    notFound: 'Nenhum QR Code encontrado nessa imagem. Tente uma imagem mais nítida, com o código inteiro e a margem em volta.',
+    cameraHint: 'Aponte a câmera para o código. Código de barras: deixe na horizontal, ocupando boa parte da tela.',
+    notFound:
+      'Nenhum QR Code ou código de barras encontrado nessa imagem. Tente uma imagem mais nítida, com o código inteiro e a margem em volta.',
     cameraDenied: 'A permissão da câmera foi negada. Libere a câmera nas configurações do navegador ou envie uma imagem.',
     cameraMissing: 'Nenhuma câmera encontrada neste aparelho. Envie uma imagem.',
     cameraUnsupported: 'Este navegador não permite usar a câmera aqui. Envie uma imagem.',
@@ -43,18 +46,26 @@ const TEXT = {
     copy: 'Copiar',
     copyPassword: 'Copiar senha',
     copied: 'Copiado!',
+    barcodeFound: 'Código de barras',
+    boletoBank: 'Boleto bancário',
+    boletoCollection: 'Conta de consumo ou tributo',
+    digitableLine: 'Linha digitável',
+    amount: 'Valor',
+    bank: 'Banco',
+    copyDigitableLine: 'Copiar linha digitável',
+    boletoWarning: 'Antes de pagar, confira no app do banco o valor e o nome de quem vai receber.',
     hint: 'Lido inteiro no seu navegador — a imagem e o vídeo da câmera não são enviados para nossos servidores.',
   },
   en: {
-    heading: 'QR code reader',
-    fileLabel: 'Image with a QR code',
+    heading: 'QR code and barcode reader',
+    fileLabel: 'Image with a QR code or barcode',
     pasteHint: 'You can also paste a screenshot with Ctrl+V.',
     reading: 'Reading…',
     startCamera: '📷 Scan with camera',
     stopCamera: 'Stop camera',
     cameraAria: 'Camera image',
-    cameraHint: 'Point the camera at the QR code.',
-    notFound: 'No QR code found in this image. Try a sharper image showing the whole code and the margin around it.',
+    cameraHint: 'Point the camera at the code. Barcodes: hold them horizontally, filling most of the screen.',
+    notFound: 'No QR code or barcode found in this image. Try a sharper image showing the whole code and the margin around it.',
     cameraDenied: 'Camera permission was denied. Allow the camera in your browser settings or upload an image.',
     cameraMissing: 'No camera found on this device. Upload an image.',
     cameraUnsupported: 'This browser does not allow using the camera here. Upload an image.',
@@ -75,6 +86,14 @@ const TEXT = {
     copy: 'Copy',
     copyPassword: 'Copy password',
     copied: 'Copied!',
+    barcodeFound: 'Barcode',
+    boletoBank: 'Bank slip (boleto)',
+    boletoCollection: 'Utility bill or tax slip',
+    digitableLine: 'Digitable line',
+    amount: 'Amount',
+    bank: 'Bank',
+    copyDigitableLine: 'Copy digitable line',
+    boletoWarning: 'Before paying, check the amount and the payee name in your banking app.',
     hint: 'Read entirely in your browser — the image and the camera video are not sent to our servers.',
   },
 };
@@ -82,6 +101,9 @@ const TEXT = {
 // Intervalo entre leituras da câmera — ~6 por segundo é rápido o bastante
 // pra parecer instantâneo sem esquentar celular.
 const CAMERA_SCAN_INTERVAL_MS = 160;
+// Código de barras longo (boleto: 44 dígitos numa faixa estreita) precisa
+// de mais resolução que o QR.
+const BARCODE_FRAME_MAX_SIDE = 1280;
 
 export function QrCodeReaderForm() {
   const { language } = useLanguage();
@@ -109,9 +131,9 @@ export function QrCodeReaderForm() {
   // Sair da página com a câmera ligada não pode deixar a luz da câmera acesa.
   useEffect(() => stopCamera, [stopCamera]);
 
-  function showResult(text: string) {
+  function showResult(code: DecodedCode) {
     setCopied(false);
-    setState({ phase: 'result', content: classifyQrContent(text) });
+    setState({ phase: 'result', content: classifyCode(code) });
   }
 
   const readFile = useCallback(
@@ -119,9 +141,9 @@ export function QrCodeReaderForm() {
       stopCamera();
       setState({ phase: 'loading' });
       try {
-        const text = await decodeQrFromFile(file);
-        if (text === null) setState({ phase: 'error', message: t.notFound });
-        else showResult(text);
+        const code = await decodeQrFromFile(file);
+        if (code === null) setState({ phase: 'error', message: t.notFound });
+        else showResult(code);
       } catch (error) {
         setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
       }
@@ -165,6 +187,15 @@ export function QrCodeReaderForm() {
       }
       streamRef.current = stream;
       setState({ phase: 'camera' });
+      // A zxing (código de barras) carrega em paralelo, sem atrasar a
+      // câmera: até ela chegar, só o jsQR lê os quadros.
+      let zxing: Awaited<ReturnType<typeof loadZxing>> | null = null;
+      let zxingBusy = false;
+      loadZxing()
+        .then((loaded) => {
+          zxing = loaded;
+        })
+        .catch(() => {}); // sem código de barras na câmera; o QR continua funcionando
       // O <video> só existe depois do render da fase "camera".
       requestAnimationFrame(() => {
         const video = videoRef.current;
@@ -174,11 +205,31 @@ export function QrCodeReaderForm() {
         // antigos — sem o `?.`, `.catch` de undefined quebraria a leitura.
         video.play()?.catch(() => {});
         timerRef.current = window.setInterval(() => {
-          const text = decodeQrFromVideo(jsQR, video);
+          const frame = videoFrame(video);
+          if (!frame) return;
+          const text = decodeImageData(jsQR, frame, false);
           if (text !== null) {
             stopCamera();
-            showResult(text);
+            showResult({ text, format: 'QRCode' });
+            return;
           }
+          // Uma leitura da zxing por vez (é assíncrona); o resultado só vale
+          // se a câmera ainda for desta sessão.
+          if (!zxing || zxingBusy) return;
+          const barcodeFrame = videoFrame(video, BARCODE_FRAME_MAX_SIDE);
+          if (!barcodeFrame) return;
+          zxingBusy = true;
+          decodeBarcodeImageData(zxing, barcodeFrame, false)
+            .then((found) => {
+              if (found && session === cameraSessionRef.current) {
+                stopCamera();
+                showResult(found);
+              }
+            })
+            .catch(() => {})
+            .finally(() => {
+              zxingBusy = false;
+            });
         }, CAMERA_SCAN_INTERVAL_MS);
       });
     } catch (error) {
@@ -305,6 +356,51 @@ export function QrCodeReaderForm() {
                   </button>
                 </div>
               )}
+            </>
+          )}
+
+          {state.content.kind === 'boleto' && (
+            <>
+              <h4>{state.content.boleto.kind === 'bancario' ? t.boletoBank : t.boletoCollection}</h4>
+              <dl className="qrcode-reader-wifi">
+                {state.content.boleto.amount !== null && (
+                  <>
+                    <dt>{t.amount}</dt>
+                    <dd>{state.content.boleto.amount.toLocaleString(language === 'pt' ? 'pt-BR' : 'en-US', { style: 'currency', currency: 'BRL' })}</dd>
+                  </>
+                )}
+                {state.content.boleto.kind === 'bancario' && (
+                  <>
+                    <dt>{t.bank}</dt>
+                    <dd>{state.content.boleto.bankCode}</dd>
+                  </>
+                )}
+                <dt>{t.digitableLine}</dt>
+                <dd className="qrcode-reader-value">{state.content.boleto.digitableLine}</dd>
+              </dl>
+              <p className="qrcode-reader-warning">⚠️ {t.boletoWarning}</p>
+              <div className="qrcode-reader-result-actions">
+                <button
+                  type="button"
+                  onClick={() => handleCopy(state.content.kind === 'boleto' ? digitsOnly(state.content.boleto.digitableLine) : '')}
+                >
+                  {copied ? t.copied : t.copyDigitableLine}
+                </button>
+              </div>
+            </>
+          )}
+
+          {state.content.kind === 'barcode' && (
+            <>
+              <h4>
+                {t.barcodeFound} ({state.content.format})
+              </h4>
+              <p className="qrcode-reader-value">{state.content.text}</p>
+              <div className="qrcode-reader-result-actions">
+                <button type="button" onClick={() => handleCopy(state.content.text)}>
+                  {copied ? t.copied : t.copy}
+                </button>
+              </div>
             </>
           )}
 

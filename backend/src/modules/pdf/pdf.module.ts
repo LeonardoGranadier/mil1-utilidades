@@ -3,9 +3,10 @@ import { PdfCompressQueueService } from './pdf-compress-queue.service.js';
 import { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 import { PdfController } from './pdf.controller.js';
 import { PdfService } from './pdf.service.js';
+import { WordToPdfQueueService } from './word-to-pdf-queue.service.js';
 
 @Module({
   controllers: [PdfController],
-  providers: [PdfService, PdfCompressQueueService, PdfToImageQueueService],
+  providers: [PdfService, PdfCompressQueueService, PdfToImageQueueService, WordToPdfQueueService],
 })
 export class PdfModule {}

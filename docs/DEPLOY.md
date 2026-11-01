@@ -8,6 +8,7 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
 - **Redis** — plugin gerenciado do Railway.
 - **backend** — Docker, root directory `backend/` (usa `backend/Dockerfile`, já existente).
 - **frontend** — Docker, root directory `frontend/` (usa `frontend/Dockerfile`, já existente — build Vite servido por nginx).
+- **gotenberg** — Docker, root directory `gotenberg/` (usa `gotenberg/Dockerfile` + `railway.json`). Word → PDF (ADR-085). **Sem domínio público**: só a rede privada do Railway.
 - **media-api** — Docker, **outro repositório** (`LeonardoGranadier/youtube_downloader_api`, usa o `Dockerfile`/`railway.json` de lá). Download de vídeo por link (ADR-070). **Sem domínio público**: só a rede privada do Railway.
 
 ## Passo a passo
@@ -26,7 +27,47 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
      TRANSCRIPTION_PROVIDER=openai
      OPENAI_API_KEY=<só a key, começando com "sk-" — nada de "OPENAI_API_KEY=" na frente>
      FRONTEND_URL=http://localhost
-     GOOGLE_CLIENT_ID=<do OAuth Client ID criado no Google Cloud Console, ver "## Login com Google (ADR-040)">
+     GOOGLE_CLIENT_ID=<do OAuth Client ID criado no Google Cloud Console, ver "## Word → PDF (ADR-085)
+
+Serviço `gotenberg` (LibreOffice), a partir da pasta `gotenberg/` deste repositório:
+
+```bash
+railway add --service gotenberg --repo LeonardoGranadier/mil1-utilidades --branch main
+# Root directory = gotenberg (painel: Settings → Source → Root Directory)
+```
+
+- **Não gerar domínio** para ele. O backend alcança por `http://gotenberg.railway.internal:<PORT>`.
+- **Senha**: gerar com `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` e definir **com a saída descartada** (mesmo tropeço do media-api):
+
+  ```bash
+  railway variables --service gotenberg --set "GOTENBERG_API_BASIC_AUTH_USERNAME=mil1" --set "GOTENBERG_API_BASIC_AUTH_PASSWORD=..." --set "PORT=3000" >/dev/null
+  ```
+
+- **Variáveis no backend** (por referência, a senha nunca é copiada à mão):
+
+  ```
+  GOTENBERG_URL=http://gotenberg.railway.internal:3000
+  GOTENBERG_USERNAME=${{gotenberg.GOTENBERG_API_BASIC_AUTH_USERNAME}}
+  GOTENBERG_PASSWORD=${{gotenberg.GOTENBERG_API_BASIC_AUTH_PASSWORD}}
+  ```
+
+  Sem elas, só essa ferramenta responde `503`.
+- Escuta em IPv4 e IPv6 (servidor em Go em `:PORT`), conferido em `/proc/net/tcp6` no contêiner local.
+- **Testar localmente** a mesma imagem:
+
+  ```bash
+  docker build -t mil1-gotenberg gotenberg/
+  docker run -d -p 3102:3000 -e PORT=3000 -e GOTENBERG_API_BASIC_AUTH_USERNAME=mil1 -e GOTENBERG_API_BASIC_AUTH_PASSWORD=teste mil1-gotenberg
+  GOTENBERG_URL=http://localhost:3102 GOTENBERG_USERNAME=mil1 GOTENBERG_PASSWORD=teste npm run test:e2e -- test/pdf.e2e-spec.ts   # em backend/
+  ```
+
+- **Verificar em produção** (de dentro do backend):
+
+  ```bash
+  railway ssh --service backend -- node -e 'fetch("http://gotenberg.railway.internal:3000/health").then(r=>r.text()).then(console.log)'
+  ```
+
+## Login com Google (ADR-040)">
      GOOGLE_CLIENT_SECRET=<idem>
      GOOGLE_CALLBACK_URL=https://<domínio do backend>/api/v1/auth/google/callback
      JWT_SECRET=<string aleatória longa, ex.: openssl rand -hex 32 — nunca reaproveitar o valor de dev>

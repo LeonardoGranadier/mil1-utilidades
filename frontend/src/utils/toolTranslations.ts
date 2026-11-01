@@ -47,6 +47,7 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'pdf/imagem-para-pdf': { label: 'Image → PDF', subtitle: 'Turn a JPEG or PNG image into a PDF.' },
   'pdf/pdf-para-imagem': { label: 'PDF → Image', subtitle: 'Convert a PDF page into an image.' },
   'pdf/comprimir': { label: 'Compress PDF', subtitle: 'Reduce the PDF file size.' },
+  'pdf/word-para-pdf': { label: 'Word → PDF', subtitle: 'Convert a Word document (.docx, .doc) or .odt to PDF.' },
   'pdf/marca-dagua': { label: 'Watermark', subtitle: 'Add a text watermark to every page.' },
   'pdf/numeracao': { label: 'Page numbering', subtitle: "Automatically number the PDF's pages." },
   'pdf/girar': { label: 'Rotate pages', subtitle: 'Rotate every page of the PDF.' },

@@ -51,6 +51,11 @@ services:
       # testando em produção real — ADR-019). Cada fila tem sua própria
       # variável de concorrência (ADR-020); as outras usam o padrão (3).
       TRANSCRIPTION_QUEUE_CONCURRENCY: 1
+      # Word → PDF (ADR-085): Gotenberg só na rede interna do compose, como
+      # na rede privada do Railway. Credenciais só de desenvolvimento.
+      GOTENBERG_URL: http://gotenberg:3000
+      GOTENBERG_USERNAME: mil1
+      GOTENBERG_PASSWORD: mil1_dev_gotenberg
     ports:
       - "3000:3000"
     volumes:
@@ -62,6 +67,15 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+
+  # Conversor Word/ODF → PDF (ADR-085). Sem `ports`: só o backend alcança.
+  gotenberg:
+    build:
+      context: ./gotenberg
+    environment:
+      PORT: 3000
+      GOTENBERG_API_BASIC_AUTH_USERNAME: mil1
+      GOTENBERG_API_BASIC_AUTH_PASSWORD: mil1_dev_gotenberg
 
   frontend:
     build:

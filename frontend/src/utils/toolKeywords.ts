@@ -33,6 +33,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'pdf/juntar': ['unir', 'mesclar', 'combinar', 'merge'],
   'pdf/paginas': ['extrair paginas', 'remover paginas', 'apagar paginas', 'excluir paginas'],
   'pdf/separar': ['dividir', 'split', 'quebrar'],
+  'pdf/word-para-pdf': ['docx', 'doc', 'odt', 'documento', 'word para pdf', 'converter word', 'salvar como pdf', 'libreoffice', 'curriculo', 'trabalho', 'converter pdf', 'word to pdf'],
   'pdf/imagem-para-pdf': ['foto para pdf', 'jpg para pdf', 'png para pdf', 'converter pdf', 'digitalizar'],
   'pdf/pdf-para-imagem': ['pdf para jpg', 'pdf para png', 'converter pdf', 'foto'],
   'pdf/comprimir': ['diminuir', 'diminuir tamanho', 'reduzir tamanho', 'menor', 'mais leve', 'pesado', 'compactar', 'otimizar', 'compress'],

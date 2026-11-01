@@ -64,3 +64,17 @@ export function getPdfCompressJobStatus(jobId: string): Promise<JobStatusLike> {
 export function getPdfCompressResult(jobId: string): Promise<Blob> {
   return apiGetForBlob(`/pdf/compress/${jobId}/result`);
 }
+
+// Word/ODF → PDF (ADR-085) — mesma fila assíncrona; a conversão roda no
+// Gotenberg (LibreOffice), serviço separado na rede privada do servidor.
+export function enqueueWordToPdf(file: File): Promise<EnqueuedJob> {
+  return apiPostFileForJson('/pdf/from-word', 'file', file);
+}
+
+export function getWordToPdfJobStatus(jobId: string): Promise<JobStatusLike> {
+  return apiGet(`/pdf/from-word/${jobId}`);
+}
+
+export function getWordToPdfResult(jobId: string): Promise<Blob> {
+  return apiGetForBlob(`/pdf/from-word/${jobId}/result`);
+}

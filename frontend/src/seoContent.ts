@@ -144,6 +144,39 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['pdf/paginas', 'pdf/juntar', 'pdf/comprimir'],
   },
+  'pdf/word-para-pdf': {
+    intro: [
+      'Converta um documento do Word em PDF sem precisar ter o Word instalado: currículo, trabalho, contrato ou relatório viram um PDF pronto para enviar ou imprimir. Aceita .docx, o .doc antigo e o .odt do LibreOffice, de até 20 MB.',
+      'A conversão usa o LibreOffice e mantém títulos, tabelas, imagens, cabeçalho, rodapé e as quebras de página do documento.',
+    ],
+    steps: [
+      'Envie o documento (.docx, .doc ou .odt, até 20 MB).',
+      'Clique em converter e aguarde alguns segundos.',
+      'Baixe o PDF, que fica com o mesmo nome do documento.',
+    ],
+    faq: [
+      {
+        question: 'O PDF fica igual ao documento no Word?',
+        answer:
+          'Na grande maioria dos casos, sim. As fontes mais comuns do Word (Calibri, Cambria, Arial, Times New Roman e Courier New) são trocadas por equivalentes com exatamente as mesmas medidas, então o texto ocupa o mesmo espaço e as páginas quebram no mesmo lugar. Fontes menos comuns ou instaladas só no seu computador são substituídas por uma parecida, e aí uma linha ou outra pode mudar de lugar.',
+      },
+      {
+        question: 'Funciona com documento protegido por senha?',
+        answer: 'Não. Remova a senha no Word (Arquivo > Informações > Proteger documento) e envie de novo.',
+      },
+      {
+        question: 'Converte planilhas ou apresentações?',
+        answer: 'Não. Esta ferramenta aceita só documentos de texto: .docx, .doc e .odt. Planilhas e apresentações são recusadas.',
+      },
+      {
+        question: 'Links e imagens externas do documento são carregados?',
+        answer:
+          'Não. Por segurança, o conversor não acessa a internet: imagens que estão dentro do documento aparecem normalmente, mas imagens apenas vinculadas a um endereço externo ficam de fora.',
+      },
+      PRIVACY_FAQ,
+    ],
+    related: ['pdf/comprimir', 'pdf/juntar', 'pdf/proteger'],
+  },
   'pdf/imagem-para-pdf': {
     intro: [
       'Transforme uma foto ou imagem em PDF em poucos segundos. A imagem é colocada centralizada em uma página A4, mantendo a proporção original.',

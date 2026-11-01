@@ -48,6 +48,7 @@ import { PdfSplitForm } from './features/pdf/PdfSplitForm';
 import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
 import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
+import { WordToPdfForm } from './features/pdf/WordToPdfForm';
 import { AgeCalculatorForm } from './features/productivity/AgeCalculatorForm';
 import { BusinessDaysForm } from './features/productivity/BusinessDaysForm';
 import { CalendarForm } from './features/productivity/CalendarForm';
@@ -255,7 +256,7 @@ export const CATEGORIES: Category[] = [
     icon: '📄',
     groups: [
       { label: 'Juntar/dividir', toolIds: ['juntar', 'paginas', 'separar'] },
-      { label: 'Converter', toolIds: ['imagem-para-pdf', 'pdf-para-imagem'] },
+      { label: 'Converter', toolIds: ['word-para-pdf', 'imagem-para-pdf', 'pdf-para-imagem'] },
       { label: 'Editar', toolIds: ['marca-dagua', 'numeracao', 'girar', 'proteger', 'desbloquear'] },
       { label: 'Comprimir', toolIds: ['comprimir'] },
     ],
@@ -280,6 +281,13 @@ export const CATEGORIES: Category[] = [
         icon: '✂️',
         subtitle: 'Divida um PDF em vários arquivos menores.',
         Component: PdfSplitForm,
+      },
+      {
+        id: 'word-para-pdf',
+        label: 'Word → PDF',
+        icon: '📝',
+        subtitle: 'Converta um documento do Word (.docx, .doc) ou .odt em PDF.',
+        Component: WordToPdfForm,
       },
       {
         id: 'imagem-para-pdf',

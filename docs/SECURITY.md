@@ -31,6 +31,8 @@ Não implementar bypass de DRM, paywalls, autenticação ou controles técnicos.
 
 **URLs — SSRF no download por link (ADR-071):** proteção no **socket** do media-api (`services/net_guard.py`): `getaddrinfo` do processo só devolve endereços públicos, o que cobre redirecionamentos, fragmentos HLS/DASH e DNS rebinding. Só protocolos baixados em Python (sem RTMP/RTSP via FFmpeg). Verificado com redirecionamento real para `169.254.169.254` e `127.0.0.1`, ambos bloqueados.
 
+**Documentos do Word/ODF → PDF (ADR-085):** o LibreOffice (leitor de formatos complexos, com histórico de falhas) roda **num serviço separado** (`gotenberg`), sem banco, sem chaves e sem domínio público. Usa autenticação básica e aceita só o backend. Recursos que fazem requisições a URLs recebidas estão desligados (`download-from`, `webhook`), e o LibreOffice está proibido de acessar IPs privados e públicos. O arquivo é validado pelo **conteúdo** no backend (`.docx`/`.odt`/`.doc`; planilhas e apresentações recusadas), e o nome enviado ao LibreOffice vem do tipo detectado, nunca do usuário. Limites: 20 MB no envio, 60s por conversão, fila de 5. Verificado: sem senha → 401; `downloadFrom` e webhook para um servidor de teste → nenhum acesso. Documentos-isca com imagem vinculada não fizeram o LibreOffice 26.8 buscar nada **nem sem as proteções**, então o bloqueio do LibreOffice fica como segunda camada, não demonstrada.
+
 ## Segredos e infraestrutura (produção, ADR-022/023)
 
 Nunca commitar credenciais; nunca vazar detalhe técnico de erro ao cliente; TLS em trânsito; dados de terceiros só o estritamente necessário.

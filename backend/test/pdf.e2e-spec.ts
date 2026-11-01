@@ -385,3 +385,100 @@ describe('PDF merge (e2e)', () => {
     });
   });
 });
+
+// Word/ODF → PDF (ADR-085). A validação roda sempre; a conversão real só
+// quando há um Gotenberg configurado (GOTENBERG_URL/USERNAME/PASSWORD) — o
+// CI não tem esse serviço.
+describe('PDF from-word (e2e)', () => {
+  let app: INestApplication<App>;
+  const fixture = (name: string) => readFileSync(path.join(testDir, 'fixtures', name));
+  const hasGotenberg = !!(process.env.GOTENBERG_URL && process.env.GOTENBERG_USERNAME && process.env.GOTENBERG_PASSWORD);
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalFilters(new AllExceptionsFilter());
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    await app.init();
+  });
+
+  afterEach(async () => {
+    await app.close();
+    vi.unstubAllEnvs();
+  });
+
+  it.each([
+    ['sample-spreadsheet.xlsx', 'planilha.docx'],
+    ['sample-spreadsheet.xls', 'planilha.doc'],
+  ])('rejects a real spreadsheet (%s) even when renamed to %s', async (file, fakeName) => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/pdf/from-word')
+      .attach('file', fixture(file), { filename: fakeName })
+      .expect(400);
+    expect((response.body as { message: string }).message).toMatch(/não reconhecido como documento do Word/);
+  });
+
+  it('explains a password-protected .docx instead of "not recognized"', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/pdf/from-word')
+      .attach('file', fixture('sample-document-protected.docx'), { filename: 'contrato.docx' })
+      .expect(400);
+    expect((response.body as { message: string }).message).toMatch(/protegido por senha/);
+  });
+
+  it('rejects a PDF renamed to .docx', async () => {
+    await request(app.getHttpServer())
+      .post('/api/v1/pdf/from-word')
+      .attach('file', await createTestPdf(1), { filename: 'disfarce.docx' })
+      .expect(400);
+  });
+
+  it('rejects a request without a file', async () => {
+    await request(app.getHttpServer()).post('/api/v1/pdf/from-word').expect(400);
+  });
+
+  it('answers 503 right away (no job) when the converter is not configured', async () => {
+    vi.stubEnv('GOTENBERG_URL', '');
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/pdf/from-word')
+      .attach('file', fixture('sample-document.docx'), { filename: 'a.docx' })
+      .expect(503);
+    expect((response.body as { message: string }).message).toMatch(/indisponível/);
+  });
+
+  it('returns 404 for an unknown job', async () => {
+    await request(app.getHttpServer()).get('/api/v1/pdf/from-word/nao-existe').expect(404);
+    await request(app.getHttpServer()).get('/api/v1/pdf/from-word/nao-existe/result').expect(404);
+  });
+
+  describe.runIf(hasGotenberg)('real conversion via Gotenberg (needs GOTENBERG_* and REDIS_URL)', () => {
+    it.each(['sample-document.docx', 'sample-document.odt', 'sample-document.doc', 'sample-document-image.docx'])(
+      'converts %s into a 2-page PDF',
+      async (file) => {
+        const enqueue = await request(app.getHttpServer())
+          .post('/api/v1/pdf/from-word')
+          .attach('file', fixture(file), { filename: file })
+          .expect(202);
+        const { jobId } = enqueue.body as { jobId: string };
+
+        const status = await pollUntilTerminal(app, `/api/v1/pdf/from-word/${jobId}`, 60_000);
+        expect(status.status).toBe('completed');
+
+        const result = await request(app.getHttpServer())
+          .get(`/api/v1/pdf/from-word/${jobId}/result`)
+          .buffer(true)
+          .parse((res, callback) => {
+            const chunks: Buffer[] = [];
+            res.on('data', (chunk: Buffer) => chunks.push(chunk));
+            res.on('end', () => callback(null, Buffer.concat(chunks)));
+          })
+          .expect(200)
+          .expect('Content-Type', 'application/pdf');
+        const pdf = await PDFDocument.load(result.body as Buffer);
+        expect(pdf.getPageCount()).toBe(2);
+      },
+      70_000,
+    );
+  });
+});

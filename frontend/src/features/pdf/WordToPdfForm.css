@@ -1,0 +1,40 @@
+.word-to-pdf-form {
+  text-align: left;
+  --file-drop-accent: rgba(0, 255, 65, 0.6);
+  --file-drop-tint: rgba(0, 255, 65, 0.1);
+  --file-drop-tint-strong: rgba(0, 255, 65, 0.2);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
+}
+
+.word-to-pdf-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.word-to-pdf-form .error {
+  margin: 8px 0 0;
+  color: #ff6b6b;
+}
+
+.word-to-pdf-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
+}
+
+.word-to-pdf-form .result p {
+  margin: 0 0 10px;
+  color: var(--text-h);
+}
+
+.word-to-pdf-form .hint {
+  margin: 16px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

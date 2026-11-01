@@ -15,9 +15,10 @@ export interface SearchResult extends SearchableTool {
   score: number;
 }
 
-// 12 (era 8 até o ADR-081): a categoria PDF sozinha tem 11 ferramentas —
-// buscar "pdf" cortava parte delas. A lista do SearchBar já rola (max-height).
-const MAX_RESULTS = 12;
+// 16 (era 8 até o ADR-081 e 12 até o ADR-086): a categoria PDF sozinha tem
+// 14 ferramentas — buscar "pdf" cortava parte delas. A lista do SearchBar já
+// rola (max-height).
+const MAX_RESULTS = 16;
 
 /** Palavras que não ajudam a achar ferramenta nenhuma numa frase como
  * "preciso tirar o fundo de uma foto" — sobram "tirar", "fundo", "foto". */

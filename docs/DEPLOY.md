@@ -8,7 +8,7 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
 - **Redis** — plugin gerenciado do Railway.
 - **backend** — Docker, root directory `backend/` (usa `backend/Dockerfile`, já existente).
 - **frontend** — Docker, root directory `frontend/` (usa `frontend/Dockerfile`, já existente — build Vite servido por nginx).
-- **gotenberg** — Docker, root directory `gotenberg/` (usa `gotenberg/Dockerfile` + `railway.json`). Word → PDF (ADR-085). **Sem domínio público**: só a rede privada do Railway.
+- **gotenberg** — Docker, root directory `gotenberg/` (usa `gotenberg/Dockerfile` + `railway.json`). Word, Excel e PowerPoint → PDF (ADR-085/086). **Sem domínio público**: só a rede privada do Railway.
 - **media-api** — Docker, **outro repositório** (`LeonardoGranadier/youtube_downloader_api`, usa o `Dockerfile`/`railway.json` de lá). Download de vídeo por link (ADR-070). **Sem domínio público**: só a rede privada do Railway.
 
 ## Passo a passo
@@ -84,7 +84,9 @@ railway add --service media-api --repo LeonardoGranadier/youtube_downloader_api 
   railway ssh --service backend -- node -e 'fetch("http://media-api.railway.internal:8000/api/v1/health").then(r=>r.text()).then(console.log)'
   ```
 
-## Word → PDF (ADR-085)
+## Word, Excel e PowerPoint → PDF (ADR-085/086)
+
+As três ferramentas usam o mesmo serviço e as mesmas variáveis: o ADR-086 não exige nenhuma configuração nova no Railway.
 
 Serviço `gotenberg` (LibreOffice), a partir da pasta `gotenberg/` deste repositório.
 

@@ -2,7 +2,9 @@ import { Logger } from '@nestjs/common';
 import type { DocumentType } from '../../common/validators/detect-document-type.js';
 
 /**
- * Converte .docx/.doc/.odt em PDF pelo Gotenberg (LibreOffice) — ADR-085.
+ * Converte documentos, planilhas e apresentações (.docx/.doc/.odt,
+ * .xlsx/.xls/.ods, .pptx/.ppt/.odp) em PDF pelo Gotenberg (LibreOffice) —
+ * ADR-085 e ADR-086.
  *
  * O Gotenberg roda como serviço separado, só na rede privada do Railway
  * (mesmo modelo do media-api, ADR-070): se um documento malicioso explorar o
@@ -23,8 +25,20 @@ const MAX_OUTPUT_BYTES = 50 * 1024 * 1024;
 const PDF_MAGIC = Buffer.from('%PDF-', 'ascii');
 
 export const CONVERTER_UNAVAILABLE_MESSAGE = 'O conversor de documentos está indisponível no momento. Tente de novo em alguns minutos.';
-const CONVERSION_FAILED_MESSAGE =
-  'Não foi possível converter o documento. Se ele estiver protegido por senha, remova a senha no Word e tente de novo.';
+const CONVERSION_FAILED_MESSAGE = 'Não foi possível converter o arquivo. Se ele estiver protegido por senha, remova a senha e tente de novo.';
+// O LibreOffice não conseguiu abrir o arquivo (danificado, truncado ou num
+// formato que ele não entende). O Gotenberg responde 500 com este texto — sem
+// o tratamento, a pessoa leria "conversor indisponível, tente mais tarde" e
+// mandaria o mesmo arquivo de novo.
+const DAMAGED_FILE_MESSAGE =
+  'Não foi possível converter o arquivo. Ele pode estar danificado: abra no programa original, salve de novo e tente outra vez.';
+const LIBREOFFICE_FAILED_MARKER = 'LibreOffice failed to convert';
+
+export interface ConvertOptions {
+  /** Só para planilhas: página deitada, cabem mais colunas. Apresentações
+   * não recebem — o slide já tem o próprio formato e seria deformado. */
+  landscape?: boolean;
+}
 
 interface GotenbergConfig {
   url: string;
@@ -40,7 +54,7 @@ export function getGotenbergConfig(): GotenbergConfig | null {
   return { url: url.replace(/\/+$/, ''), username, password };
 }
 
-export async function convertDocumentToPdf(input: Buffer, type: DocumentType): Promise<Buffer> {
+export async function convertDocumentToPdf(input: Buffer, type: DocumentType, options: ConvertOptions = {}): Promise<Buffer> {
   const config = getGotenbergConfig();
   if (!config) {
     logger.error('GOTENBERG_URL/GOTENBERG_USERNAME/GOTENBERG_PASSWORD não configuradas.');
@@ -52,6 +66,10 @@ export async function convertDocumentToPdf(input: Buffer, type: DocumentType): P
   // do nome que o usuário enviou.
   const form = new FormData();
   form.append('files', new Blob([new Uint8Array(input)]), `documento.${type}`);
+  // `singlePageSheets` (cada aba numa página) NÃO é usado de propósito: ele
+  // inclui também as abas ocultas, que costumam guardar dados que a pessoa
+  // não quer no PDF (ADR-086, conferido com um .xlsx real).
+  if (options.landscape) form.append('landscape', 'true');
 
   let response: Response;
   try {
@@ -69,8 +87,10 @@ export async function convertDocumentToPdf(input: Buffer, type: DocumentType): P
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
     logger.error(`Gotenberg respondeu ${response.status}: ${detail.slice(0, 500)}`);
-    // 4xx = o documento não pôde ser lido (senha, arquivo danificado).
-    // 401/403 e 5xx = problema nosso/do serviço, não do arquivo.
+    // 4xx = o arquivo não pôde ser lido (senha, por exemplo).
+    // 500 com o aviso do LibreOffice = arquivo danificado.
+    // 401/403 e os demais 5xx = problema nosso/do serviço, não do arquivo.
+    if (response.status === 500 && detail.includes(LIBREOFFICE_FAILED_MARKER)) throw new Error(DAMAGED_FILE_MESSAGE);
     const documentProblem = response.status >= 400 && response.status < 500 && response.status !== 401 && response.status !== 403;
     throw new Error(documentProblem ? CONVERSION_FAILED_MESSAGE : CONVERTER_UNAVAILABLE_MESSAGE);
   }

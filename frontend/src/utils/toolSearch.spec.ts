@@ -161,6 +161,12 @@ describe('searchTools — real catalog (ADR-081)', () => {
     ['transformar word em pdf', 'word-para-pdf'],
     ['converter docx', 'word-para-pdf'],
     ['salvar curriculo em pdf', 'word-para-pdf'],
+    ['transformar planilha em pdf', 'excel-para-pdf'],
+    ['converter excel para pdf', 'excel-para-pdf'],
+    ['xlsx em pdf', 'excel-para-pdf'],
+    ['salvar slides em pdf', 'powerpoint-para-pdf'],
+    ['ppt para pdf', 'powerpoint-para-pdf'],
+    ['transformar apresentação em pdf', 'powerpoint-para-pdf'],
     ['baixar video', 'baixar-por-link'],
     ['juntar pdf', 'juntar'],
     ['tirar senha do pdf', 'desbloquear'],
@@ -181,7 +187,7 @@ describe('searchTools — real catalog (ADR-081)', () => {
     expect(top(query)).toBe(expected);
   });
 
-  it('"pdf" returns every PDF tool (limit raised to 12)', () => {
+  it('"pdf" returns every PDF tool (limit raised to 16 in ADR-086)', () => {
     const pdfTools = CATEGORIES.find((c) => c.id === 'pdf')!.tools.map((t) => `pdf/${t.id}`);
     expect(ids('pdf')).toEqual(expect.arrayContaining(pdfTools));
   });

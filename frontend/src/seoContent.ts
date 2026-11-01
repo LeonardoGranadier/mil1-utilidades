@@ -166,7 +166,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
       {
         question: 'Converte planilhas ou apresentações?',
-        answer: 'Não. Esta ferramenta aceita só documentos de texto: .docx, .doc e .odt. Planilhas e apresentações são recusadas.',
+        answer: 'Por aqui, não: esta ferramenta aceita só documentos de texto (.docx, .doc e .odt). Para planilhas, use o Excel → PDF; para apresentações, o PowerPoint → PDF.',
       },
       {
         question: 'Links e imagens externas do documento são carregados?',
@@ -175,7 +175,76 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
       PRIVACY_FAQ,
     ],
-    related: ['pdf/comprimir', 'pdf/juntar', 'pdf/proteger'],
+    related: ['pdf/excel-para-pdf', 'pdf/powerpoint-para-pdf', 'pdf/comprimir'],
+  },
+  'pdf/excel-para-pdf': {
+    intro: [
+      'Converta uma planilha do Excel em PDF sem precisar ter o Excel instalado: orçamento, controle de gastos, tabela de preços ou relatório viram um PDF pronto para enviar ou imprimir. Aceita .xlsx, o .xls antigo e o .ods do LibreOffice, de até 20 MB.',
+      'A conversão usa o LibreOffice: fórmulas aparecem com o resultado calculado, gráficos entram no PDF e cada aba começa numa página nova. Abas ocultas ficam de fora.',
+    ],
+    steps: [
+      'Envie a planilha (.xlsx, .xls ou .ods, até 20 MB).',
+      'Se a planilha for larga, marque "Página deitada" para caberem mais colunas.',
+      'Clique em converter e baixe o PDF, que fica com o mesmo nome da planilha.',
+    ],
+    faq: [
+      {
+        question: 'Minha planilha saiu cortada em várias páginas. Como resolver?',
+        answer:
+          'Planilha mais larga que a folha é dividida em páginas, como no "Salvar como PDF" do próprio Excel. Marcar "Página deitada" já faz caber mais colunas. Para caber tudo na largura de uma folha, configure a planilha antes de enviar: no Excel, em Layout da Página > Dimensionar para Ajustar, escolha Largura: 1 página. O conversor respeita essa configuração.',
+      },
+      {
+        question: 'A área de impressão da planilha é respeitada?',
+        answer: 'Sim. Se a planilha tem uma área de impressão definida, só ela vai para o PDF, do mesmo jeito que na impressão.',
+      },
+      {
+        question: 'Abas ocultas aparecem no PDF?',
+        answer: 'Não. Só as abas visíveis entram no PDF, cada uma começando numa página nova. Se quiser uma aba oculta no PDF, reexiba a aba antes de enviar.',
+      },
+      {
+        question: 'Fórmulas que buscam dados na internet ou em outros arquivos são atualizadas?',
+        answer:
+          'Não. Por segurança, o conversor não acessa a internet nem outros arquivos: fórmulas comuns são calculadas normalmente, mas as que dependem de dados externos não são atualizadas.',
+      },
+      {
+        question: 'Funciona com planilha protegida por senha?',
+        answer: 'Não. Remova a senha no Excel (Arquivo > Informações > Proteger pasta de trabalho) e envie de novo.',
+      },
+      PRIVACY_FAQ,
+    ],
+    related: ['pdf/word-para-pdf', 'pdf/powerpoint-para-pdf', 'dev-tools/json-csv'],
+  },
+  'pdf/powerpoint-para-pdf': {
+    intro: [
+      'Converta uma apresentação do PowerPoint em PDF sem precisar ter o PowerPoint instalado: aula, trabalho da faculdade ou proposta comercial viram um PDF que abre igual em qualquer computador ou celular. Aceita .pptx, o .ppt antigo e o .odp do LibreOffice, de até 20 MB.',
+      'Cada slide vira uma página, no mesmo formato da apresentação (16:9 ou 4:3), com textos, imagens e gráficos.',
+    ],
+    steps: [
+      'Envie a apresentação (.pptx, .ppt ou .odp, até 20 MB).',
+      'Clique em converter e aguarde alguns segundos.',
+      'Baixe o PDF, que fica com o mesmo nome da apresentação.',
+    ],
+    faq: [
+      {
+        question: 'As anotações do orador vão para o PDF?',
+        answer: 'Não. O PDF tem só os slides, um por página. As anotações ficam de fora.',
+      },
+      {
+        question: 'Animações e vídeos funcionam no PDF?',
+        answer: 'Não. PDF não tem animação nem vídeo: cada slide aparece parado, com todos os elementos à vista.',
+      },
+      {
+        question: 'As fontes ficam iguais?',
+        answer:
+          'As mais comuns (Calibri, Cambria, Arial, Times New Roman e Courier New) são trocadas por equivalentes com as mesmas medidas, então o texto ocupa o mesmo espaço. Fontes menos comuns ou instaladas só no seu computador são substituídas por uma parecida.',
+      },
+      {
+        question: 'Funciona com apresentação protegida por senha?',
+        answer: 'Não. Remova a senha no PowerPoint (Arquivo > Informações > Proteger apresentação) e envie de novo.',
+      },
+      PRIVACY_FAQ,
+    ],
+    related: ['pdf/word-para-pdf', 'pdf/excel-para-pdf', 'pdf/comprimir'],
   },
   'pdf/imagem-para-pdf': {
     intro: [

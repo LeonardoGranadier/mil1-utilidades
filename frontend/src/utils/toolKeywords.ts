@@ -34,6 +34,8 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'pdf/paginas': ['extrair paginas', 'remover paginas', 'apagar paginas', 'excluir paginas'],
   'pdf/separar': ['dividir', 'split', 'quebrar'],
   'pdf/word-para-pdf': ['docx', 'doc', 'odt', 'documento', 'word para pdf', 'converter word', 'salvar como pdf', 'libreoffice', 'curriculo', 'trabalho', 'converter pdf', 'word to pdf'],
+  'pdf/excel-para-pdf': ['xlsx', 'xls', 'ods', 'planilha', 'planilha para pdf', 'excel para pdf', 'converter excel', 'converter planilha', 'salvar como pdf', 'libreoffice calc', 'excel to pdf'],
+  'pdf/powerpoint-para-pdf': ['pptx', 'ppt', 'odp', 'apresentacao', 'slides', 'slide', 'powerpoint para pdf', 'ppt para pdf', 'converter powerpoint', 'converter slides', 'salvar como pdf', 'libreoffice impress', 'powerpoint to pdf'],
   'pdf/imagem-para-pdf': ['foto para pdf', 'jpg para pdf', 'png para pdf', 'converter pdf', 'digitalizar'],
   'pdf/pdf-para-imagem': ['pdf para jpg', 'pdf para png', 'converter pdf', 'foto'],
   'pdf/comprimir': ['diminuir', 'diminuir tamanho', 'reduzir tamanho', 'menor', 'mais leve', 'pesado', 'compactar', 'otimizar', 'compress'],

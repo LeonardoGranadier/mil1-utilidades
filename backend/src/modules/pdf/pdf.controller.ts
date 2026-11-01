@@ -7,6 +7,7 @@ import { ProtectPdfDto } from './dto/protect-pdf.dto.js';
 import { RotatePdfDto } from './dto/rotate-pdf.dto.js';
 import { SelectPagesDto } from './dto/select-pages.dto.js';
 import { SplitPdfDto } from './dto/split-pdf.dto.js';
+import { SpreadsheetToPdfDto } from './dto/spreadsheet-to-pdf.dto.js';
 import { ToImageDto } from './dto/to-image.dto.js';
 import { UnlockPdfDto } from './dto/unlock-pdf.dto.js';
 import { WatermarkPdfDto } from './dto/watermark-pdf.dto.js';
@@ -15,8 +16,8 @@ import { createPdfParseFilePipe, MAX_MERGE_FILES, pdfMulterOptions } from './pdf
 import { PdfCompressQueueService } from './pdf-compress-queue.service.js';
 import { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 import { PdfService } from './pdf.service.js';
-import { createWordParseFilePipe, wordMulterOptions } from './word-upload.config.js';
-import { WordToPdfQueueService } from './word-to-pdf-queue.service.js';
+import { createOfficeParseFilePipe, officeMulterOptions } from './office-upload.config.js';
+import { OfficeToPdfQueueService } from './office-to-pdf-queue.service.js';
 
 // Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
 // lentos — mesmo achado do endpoint de transcrição (ADR-019/ADR-020).
@@ -28,7 +29,7 @@ export class PdfController {
     private readonly pdfService: PdfService,
     private readonly compressQueueService: PdfCompressQueueService,
     private readonly toImageQueueService: PdfToImageQueueService,
-    private readonly wordToPdfQueueService: WordToPdfQueueService,
+    private readonly officeToPdfQueueService: OfficeToPdfQueueService,
   ) {}
 
   @Post('merge')
@@ -200,25 +201,44 @@ export class PdfController {
     return streamJobResult(this.compressQueueService.getStatus(jobId));
   }
 
-  // Word/ODF → PDF (ADR-085): conversão no Gotenberg (serviço separado, rede
-  // privada). Só enfileira; o tipo é validado pelo conteúdo no pipe.
+  // Word, planilha e apresentação → PDF (ADR-085/086): conversão no
+  // Gotenberg (serviço separado, rede privada). Só enfileira; o tipo é
+  // validado pelo conteúdo no pipe, e cada rota aceita só a sua família.
+  // As três dividem a mesma fila, então qualquer uma das rotas de status
+  // acha o job — o id é um UUID aleatório, não dá pra adivinhar.
   @Post('from-word')
   @HttpCode(202)
-  @UseInterceptors(FileInterceptor('file', wordMulterOptions))
-  async fromWord(@UploadedFile(createWordParseFilePipe()) file: Express.Multer.File): Promise<EnqueuedJob> {
-    const jobId = await this.wordToPdfQueueService.enqueue(file);
-    return { jobId };
+  @UseInterceptors(FileInterceptor('file', officeMulterOptions))
+  async fromWord(@UploadedFile(createOfficeParseFilePipe('text')) file: Express.Multer.File): Promise<EnqueuedJob> {
+    return { jobId: await this.officeToPdfQueueService.enqueue(file) };
   }
 
-  @Get('from-word/:jobId')
-  @Throttle(JOB_ENDPOINT_THROTTLE)
-  getFromWordStatus(@Param('jobId') jobId: string): JobStatusResponse {
-    return toJobStatusResponse(this.wordToPdfQueueService.getStatus(jobId));
+  @Post('from-spreadsheet')
+  @HttpCode(202)
+  @UseInterceptors(FileInterceptor('file', officeMulterOptions))
+  async fromSpreadsheet(
+    @UploadedFile(createOfficeParseFilePipe('spreadsheet')) file: Express.Multer.File,
+    @Body() dto: SpreadsheetToPdfDto,
+  ): Promise<EnqueuedJob> {
+    return { jobId: await this.officeToPdfQueueService.enqueue(file, { landscape: dto.landscape === 'true' }) };
   }
 
-  @Get('from-word/:jobId/result')
+  @Post('from-presentation')
+  @HttpCode(202)
+  @UseInterceptors(FileInterceptor('file', officeMulterOptions))
+  async fromPresentation(@UploadedFile(createOfficeParseFilePipe('presentation')) file: Express.Multer.File): Promise<EnqueuedJob> {
+    return { jobId: await this.officeToPdfQueueService.enqueue(file) };
+  }
+
+  @Get(['from-word/:jobId', 'from-spreadsheet/:jobId', 'from-presentation/:jobId'])
   @Throttle(JOB_ENDPOINT_THROTTLE)
-  getFromWordResult(@Param('jobId') jobId: string): StreamableFile {
-    return streamJobResult(this.wordToPdfQueueService.getStatus(jobId));
+  getOfficeToPdfStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.officeToPdfQueueService.getStatus(jobId));
+  }
+
+  @Get(['from-word/:jobId/result', 'from-spreadsheet/:jobId/result', 'from-presentation/:jobId/result'])
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getOfficeToPdfResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.officeToPdfQueueService.getStatus(jobId));
   }
 }

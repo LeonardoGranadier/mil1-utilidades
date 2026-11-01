@@ -85,6 +85,29 @@ Status (`200` com `{ "status", "message"? }`) e resultado (`200` com a imagem, `
 
 Status e resultado (`Content-Type: application/pdf`, só quando `completed`) do job — compressão via Ghostscript, recomprimindo/reamostrando imagens embutidas.
 
+    POST /api/v1/pdf/from-word
+    POST /api/v1/pdf/from-spreadsheet
+    POST /api/v1/pdf/from-presentation
+    multipart/form-data, campo "file" (+ "landscape" = true|false opcional, só em from-spreadsheet)
+
+**Assíncrono (ADR-020)**. Converte em PDF pelo Gotenberg/LibreOffice, num serviço separado (ADR-085/086). Cada rota aceita só a sua família, reconhecida pelo **conteúdo**: `from-word` aceita `.docx`/`.doc`/`.odt`, `from-spreadsheet` aceita `.xlsx`/`.xls`/`.ods` e `from-presentation` aceita `.pptx`/`.ppt`/`.odp`. Respostas:
+
+- `202` com `{ "jobId" }` quando tudo certo.
+- `400` se o arquivo for de outra família, estiver protegido por senha (mensagem própria) ou faltar, ou se `landscape` não for `true`/`false`.
+- `413` acima de 20 MB.
+- `503` na hora, sem criar job, se o conversor não estiver configurado.
+
+`landscape=true` deita a página. A opção "uma página por aba" do Gotenberg não é usada, porque incluiria as abas ocultas.
+
+    GET /api/v1/pdf/{from-word|from-spreadsheet|from-presentation}/:jobId
+    GET /api/v1/pdf/{from-word|from-spreadsheet|from-presentation}/:jobId/result
+
+Status e resultado (`Content-Type: application/pdf`, só quando `completed`). As três ferramentas dividem a mesma fila (`office-to-pdf`), então qualquer prefixo acha o job. Se o job falhar, `message` traz uma destas mensagens:
+
+- arquivo danificado: o LibreOffice não conseguiu abrir;
+- não foi possível converter: por exemplo, uma senha que só aparece na conversão;
+- conversor indisponível: problema no serviço, não no arquivo.
+
     POST /api/v1/media/extract-audio
     multipart/form-data, campo "file"
 

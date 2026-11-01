@@ -2,31 +2,37 @@ import { Injectable, type OnModuleDestroy, type OnModuleInit, ServiceUnavailable
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { detectDocumentType, type DocumentType } from '../../common/validators/detect-document-type.js';
-import { CONVERTER_UNAVAILABLE_MESSAGE, convertDocumentToPdf, getGotenbergConfig } from './convert-document-to-pdf.js';
+import { CONVERTER_UNAVAILABLE_MESSAGE, type ConvertOptions, convertDocumentToPdf, getGotenbergConfig } from './convert-document-to-pdf.js';
 
-interface WordToPdfExtra {
+interface OfficeToPdfExtra {
   type: DocumentType;
+  options: ConvertOptions;
 }
 
 /**
- * `POST /api/v1/pdf/from-word` (ADR-085) — mesma fila em BullMQ das outras
- * operações pesadas (ADR-020). Concorrência padrão 1: o Gotenberg usa uma
- * única instância do LibreOffice e enfileira o resto de qualquer forma.
+ * Word, planilha e apresentação → PDF (ADR-085/086) — mesma fila em BullMQ
+ * das outras operações pesadas (ADR-020).
+ *
+ * **Uma fila só** para as três ferramentas, com concorrência padrão 1: o
+ * Gotenberg usa uma única instância do LibreOffice. Três filas separadas
+ * mandariam até três conversões ao mesmo tempo para ela, e as de trás
+ * esperariam dentro do Gotenberg contando o timeout dele (60s), em vez de
+ * esperar aqui na fila.
  */
 @Injectable()
-export class WordToPdfQueueService implements OnModuleInit, OnModuleDestroy {
-  private readonly queue: HeavyFileJobQueue<WordToPdfExtra>;
+export class OfficeToPdfQueueService implements OnModuleInit, OnModuleDestroy {
+  private readonly queue: HeavyFileJobQueue<OfficeToPdfExtra>;
 
   constructor(jobStore: HeavyJobStore) {
     this.queue = new HeavyFileJobQueue(
-      'word-to-pdf',
+      'office-to-pdf',
       jobStore,
       async (buffer, extra) => ({
-        buffer: await convertDocumentToPdf(buffer, extra.type),
+        buffer: await convertDocumentToPdf(buffer, extra.type, extra.options),
         contentType: 'application/pdf',
         filename: 'documento.pdf',
       }),
-      'WORD_TO_PDF_QUEUE_CONCURRENCY',
+      'OFFICE_TO_PDF_QUEUE_CONCURRENCY',
       1,
     );
   }
@@ -39,9 +45,10 @@ export class WordToPdfQueueService implements OnModuleInit, OnModuleDestroy {
     await this.queue.stop();
   }
 
-  /** O arquivo já passou pelo `DocumentSignatureValidator`; o tipo é
-   * detectado de novo aqui pra decidir a extensão enviada ao LibreOffice. */
-  enqueue(file: Express.Multer.File): Promise<string> {
+  /** O arquivo já passou pelo `DocumentSignatureValidator` (família certa);
+   * o tipo é detectado de novo aqui pra decidir a extensão enviada ao
+   * LibreOffice. */
+  enqueue(file: Express.Multer.File, options: ConvertOptions = {}): Promise<string> {
     // Falha cedo (antes de enfileirar) se o serviço não está configurado —
     // o usuário recebe 503 na hora, em vez de esperar um job que vai falhar.
     if (!getGotenbergConfig()) {
@@ -51,7 +58,7 @@ export class WordToPdfQueueService implements OnModuleInit, OnModuleDestroy {
     if (!type) {
       throw new ServiceUnavailableException(CONVERTER_UNAVAILABLE_MESSAGE); // inalcançável: validado no pipe
     }
-    return this.queue.enqueue(file.buffer, { type });
+    return this.queue.enqueue(file.buffer, { type, options });
   }
 
   getStatus(jobId: string) {

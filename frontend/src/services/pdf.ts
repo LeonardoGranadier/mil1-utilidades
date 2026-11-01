@@ -65,16 +65,28 @@ export function getPdfCompressResult(jobId: string): Promise<Blob> {
   return apiGetForBlob(`/pdf/compress/${jobId}/result`);
 }
 
-// Word/ODF → PDF (ADR-085) — mesma fila assíncrona; a conversão roda no
-// Gotenberg (LibreOffice), serviço separado na rede privada do servidor.
-export function enqueueWordToPdf(file: File): Promise<EnqueuedJob> {
-  return apiPostFileForJson('/pdf/from-word', 'file', file);
+// Word, planilha e apresentação → PDF (ADR-085/086) — mesma fila assíncrona;
+// a conversão roda no Gotenberg (LibreOffice), serviço separado na rede
+// privada do servidor. Uma rota por ferramenta: cada uma aceita só a sua
+// família de arquivo.
+export type OfficeToPdfKind = 'word' | 'spreadsheet' | 'presentation';
+
+const OFFICE_ROUTE: Record<OfficeToPdfKind, string> = {
+  word: '/pdf/from-word',
+  spreadsheet: '/pdf/from-spreadsheet',
+  presentation: '/pdf/from-presentation',
+};
+
+export function enqueueOfficeToPdf(kind: OfficeToPdfKind, file: File, options: { landscape?: boolean } = {}): Promise<EnqueuedJob> {
+  // Só a planilha tem a opção, e só é enviada quando marcada.
+  const fields: Record<string, string> = kind === 'spreadsheet' && options.landscape ? { landscape: 'true' } : {};
+  return apiPostFileForJson(OFFICE_ROUTE[kind], 'file', file, fields);
 }
 
-export function getWordToPdfJobStatus(jobId: string): Promise<JobStatusLike> {
-  return apiGet(`/pdf/from-word/${jobId}`);
+export function getOfficeToPdfJobStatus(kind: OfficeToPdfKind, jobId: string): Promise<JobStatusLike> {
+  return apiGet(`${OFFICE_ROUTE[kind]}/${jobId}`);
 }
 
-export function getWordToPdfResult(jobId: string): Promise<Blob> {
-  return apiGetForBlob(`/pdf/from-word/${jobId}/result`);
+export function getOfficeToPdfResult(kind: OfficeToPdfKind, jobId: string): Promise<Blob> {
+  return apiGetForBlob(`${OFFICE_ROUTE[kind]}/${jobId}/result`);
 }

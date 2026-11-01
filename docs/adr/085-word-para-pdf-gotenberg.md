@@ -53,4 +53,4 @@ O LibreOffice lê formatos complexos e tem histórico de falhas de segurança no
 - Mais um serviço no Railway (custo de memória enquanto ligado; o LibreOffice desliga após 5 min ocioso).
 - Atualizar o Gotenberg é decisão explícita: trocar a tag em `gotenberg/Dockerfile` e repetir as verificações deste ADR.
 - O Docker Hub é a única origem da imagem (não há espelho no ECR nem no GHCR). Se o builder do Railway levar 429 (como em 2026-10-09), é só tentar o deploy de novo.
-- Fora de escopo: planilhas e apresentações para PDF, e PDF para Word.
+- Fora de escopo aqui: PDF para Word. Planilhas e apresentações vieram no **ADR-086**, que também trocou a fila `word-to-pdf` por `office-to-pdf` e passou a tratar o 500 de arquivo danificado.

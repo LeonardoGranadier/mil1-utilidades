@@ -386,6 +386,21 @@ describe('PDF merge (e2e)', () => {
   });
 });
 
+/** Baixa o PDF de um job concluído e devolve o documento carregado. */
+async function downloadJobPdf(app: INestApplication<App>, resultUrl: string): Promise<PDFDocument> {
+  const result = await request(app.getHttpServer())
+    .get(resultUrl)
+    .buffer(true)
+    .parse((res, callback) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (chunk: Buffer) => chunks.push(chunk));
+      res.on('end', () => callback(null, Buffer.concat(chunks)));
+    })
+    .expect(200)
+    .expect('Content-Type', 'application/pdf');
+  return PDFDocument.load(result.body as Buffer);
+}
+
 // Word/ODF → PDF (ADR-085). A validação roda sempre; a conversão real só
 // quando há um Gotenberg configurado (GOTENBERG_URL/USERNAME/PASSWORD) — o
 // CI não tem esse serviço.
@@ -447,6 +462,14 @@ describe('PDF from-word (e2e)', () => {
     expect((response.body as { message: string }).message).toMatch(/indisponível/);
   });
 
+  it('rejects a real presentation sent to the Word tool', async () => {
+    const response = await request(app.getHttpServer())
+      .post('/api/v1/pdf/from-word')
+      .attach('file', fixture('sample-presentation.pptx'), { filename: 'slides.docx' })
+      .expect(400);
+    expect((response.body as { message: string }).message).toMatch(/não reconhecido como documento do Word/);
+  });
+
   it('returns 404 for an unknown job', async () => {
     await request(app.getHttpServer()).get('/api/v1/pdf/from-word/nao-existe').expect(404);
     await request(app.getHttpServer()).get('/api/v1/pdf/from-word/nao-existe/result').expect(404);
@@ -477,6 +500,133 @@ describe('PDF from-word (e2e)', () => {
           .expect('Content-Type', 'application/pdf');
         const pdf = await PDFDocument.load(result.body as Buffer);
         expect(pdf.getPageCount()).toBe(2);
+      },
+      70_000,
+    );
+
+    it('explains a damaged (truncated) .docx instead of blaming the converter', async () => {
+      // Os primeiros 1500 bytes ainda contêm o nome "word/document.xml" (passa
+      // na validação), mas o LibreOffice não consegue abrir o resto.
+      const truncated = fixture('sample-document.docx').subarray(0, 1500);
+      const enqueue = await request(app.getHttpServer())
+        .post('/api/v1/pdf/from-word')
+        .attach('file', truncated, { filename: 'cortado.docx' })
+        .expect(202);
+      const status = await pollUntilTerminal(app, `/api/v1/pdf/from-word/${(enqueue.body as { jobId: string }).jobId}`, 60_000);
+      expect(status.status).toBe('failed');
+      expect(JSON.stringify(status)).toMatch(/pode estar danificado/);
+    }, 70_000);
+  });
+});
+
+// Planilha e apresentação → PDF (ADR-086): mesmas peças do Word → PDF, cada
+// rota aceitando só a sua família.
+describe.each([
+  {
+    route: 'from-spreadsheet',
+    files: ['sample-spreadsheet.xlsx', 'sample-spreadsheet.xls', 'sample-spreadsheet.ods'],
+    wrongFamily: ['sample-document.docx', 'sample-presentation.ppt'],
+    protectedFile: 'sample-spreadsheet-protected.xlsx',
+    notRecognized: /não reconhecido como planilha do Excel/,
+  },
+  {
+    route: 'from-presentation',
+    files: ['sample-presentation.pptx', 'sample-presentation.ppt', 'sample-presentation.odp'],
+    wrongFamily: ['sample-document.doc', 'sample-spreadsheet.xlsx'],
+    protectedFile: null,
+    notRecognized: /não reconhecido como apresentação do PowerPoint/,
+  },
+])('PDF $route (e2e)', ({ route, files, wrongFamily, protectedFile, notRecognized }) => {
+  let app: INestApplication<App>;
+  const fixture = (name: string) => readFileSync(path.join(testDir, 'fixtures', name));
+  const hasGotenberg = !!(process.env.GOTENBERG_URL && process.env.GOTENBERG_USERNAME && process.env.GOTENBERG_PASSWORD);
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    app = moduleFixture.createNestApplication();
+    app.setGlobalPrefix('api/v1');
+    app.useGlobalFilters(new AllExceptionsFilter());
+    app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
+    await app.init();
+  });
+
+  afterEach(async () => {
+    await app.close();
+    vi.unstubAllEnvs();
+  });
+
+  it.each(wrongFamily)('rejects a real file of another family (%s), whatever its name', async (file) => {
+    const response = await request(app.getHttpServer())
+      .post(`/api/v1/pdf/${route}`)
+      .attach('file', fixture(file), { filename: route === 'from-spreadsheet' ? 'disfarce.xlsx' : 'disfarce.pptx' })
+      .expect(400);
+    expect((response.body as { message: string }).message).toMatch(notRecognized);
+  });
+
+  it.runIf(protectedFile !== null)('explains a password-protected file instead of "not recognized"', async () => {
+    const response = await request(app.getHttpServer())
+      .post(`/api/v1/pdf/${route}`)
+      .attach('file', fixture(protectedFile!), { filename: 'contas.xlsx' })
+      .expect(400);
+    expect((response.body as { message: string }).message).toMatch(/protegida por senha/);
+  });
+
+  it('rejects a PDF and a request without a file', async () => {
+    await request(app.getHttpServer()).post(`/api/v1/pdf/${route}`).attach('file', await createTestPdf(1), { filename: 'x.xlsx' }).expect(400);
+    await request(app.getHttpServer()).post(`/api/v1/pdf/${route}`).expect(400);
+  });
+
+  it('answers 503 right away (no job) when the converter is not configured', async () => {
+    vi.stubEnv('GOTENBERG_URL', '');
+    await request(app.getHttpServer()).post(`/api/v1/pdf/${route}`).attach('file', fixture(files[0]), { filename: files[0] }).expect(503);
+  });
+
+  it('returns 404 for an unknown job', async () => {
+    await request(app.getHttpServer()).get(`/api/v1/pdf/${route}/nao-existe`).expect(404);
+    await request(app.getHttpServer()).get(`/api/v1/pdf/${route}/nao-existe/result`).expect(404);
+  });
+
+  it.runIf(route === 'from-spreadsheet')('accepts landscape only as "true"/"false"', async () => {
+    await request(app.getHttpServer())
+      .post(`/api/v1/pdf/${route}`)
+      .field('landscape', 'sim')
+      .attach('file', fixture(files[0]), { filename: files[0] })
+      .expect(400);
+  });
+
+  describe.runIf(hasGotenberg)('real conversion via Gotenberg (needs GOTENBERG_* and REDIS_URL)', () => {
+    it.each(files)(
+      'converts %s into a PDF',
+      async (file) => {
+        const enqueue = await request(app.getHttpServer()).post(`/api/v1/pdf/${route}`).attach('file', fixture(file), { filename: file }).expect(202);
+        const { jobId } = enqueue.body as { jobId: string };
+        const status = await pollUntilTerminal(app, `/api/v1/pdf/${route}/${jobId}`, 60_000);
+        expect(status.status).toBe('completed');
+        const pdf = await downloadJobPdf(app, `/api/v1/pdf/${route}/${jobId}/result`);
+        if (route === 'from-presentation') {
+          expect(pdf.getPageCount()).toBe(3); // um slide por página
+          const { width, height } = pdf.getPage(0).getSize();
+          expect(width / height).toBeCloseTo(16 / 9, 1);
+        } else {
+          expect(pdf.getPageCount()).toBeGreaterThanOrEqual(1);
+        }
+      },
+      70_000,
+    );
+
+    it.runIf(route === 'from-spreadsheet')(
+      'lays the pages down when landscape is "true"',
+      async () => {
+        const enqueue = await request(app.getHttpServer())
+          .post(`/api/v1/pdf/${route}`)
+          .field('landscape', 'true')
+          .attach('file', fixture('sample-spreadsheet.ods'), { filename: 'planilha.ods' })
+          .expect(202);
+        const { jobId } = enqueue.body as { jobId: string };
+        expect((await pollUntilTerminal(app, `/api/v1/pdf/${route}/${jobId}`, 60_000)).status).toBe('completed');
+        const pdf = await downloadJobPdf(app, `/api/v1/pdf/${route}/${jobId}/result`);
+        const { width, height } = pdf.getPage(0).getSize();
+        expect(width).toBeGreaterThan(height);
       },
       70_000,
     );

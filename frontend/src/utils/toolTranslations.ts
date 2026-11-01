@@ -48,6 +48,8 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'pdf/pdf-para-imagem': { label: 'PDF → Image', subtitle: 'Convert a PDF page into an image.' },
   'pdf/comprimir': { label: 'Compress PDF', subtitle: 'Reduce the PDF file size.' },
   'pdf/word-para-pdf': { label: 'Word → PDF', subtitle: 'Convert a Word document (.docx, .doc) or .odt to PDF.' },
+  'pdf/excel-para-pdf': { label: 'Excel → PDF', subtitle: 'Convert an Excel spreadsheet (.xlsx, .xls) or .ods to PDF.' },
+  'pdf/powerpoint-para-pdf': { label: 'PowerPoint → PDF', subtitle: 'Convert a PowerPoint presentation (.pptx, .ppt) or .odp to PDF.' },
   'pdf/marca-dagua': { label: 'Watermark', subtitle: 'Add a text watermark to every page.' },
   'pdf/numeracao': { label: 'Page numbering', subtitle: "Automatically number the PDF's pages." },
   'pdf/girar': { label: 'Rotate pages', subtitle: 'Rotate every page of the PDF.' },

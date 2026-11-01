@@ -35,6 +35,12 @@ export interface Translations {
     empty: string;
     clear: string;
   };
+  /** Atalhos pessoais no alto da home (ADR-083). */
+  homeShortcuts: {
+    sectionLabel: string;
+    favorites: string;
+    recent: string;
+  };
   favoriteToggle: {
     add: string;
     remove: string;
@@ -98,7 +104,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       placeholder: 'Buscar ferramenta…',
       noResults: 'Nenhuma ferramenta encontrada.',
       heroLabel: 'O que você quer fazer hoje?',
-      heroPlaceholder: 'Ex.: juntar PDF, tirar o fundo de uma foto, áudio para texto…',
+      heroPlaceholder: 'Ex.: juntar PDF, tirar fundo de foto…',
     },
     header: {
       favorites: 'Favoritos',
@@ -121,6 +127,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'Histórico',
       empty: 'Nenhuma ferramenta visitada ainda nesta sessão.',
       clear: 'Limpar',
+    },
+    homeShortcuts: {
+      sectionLabel: 'Seus atalhos',
+      favorites: '⭐ Suas favoritas',
+      recent: '🕒 Usadas recentemente',
     },
     favoriteToggle: {
       add: 'Adicionar aos favoritos',
@@ -176,7 +187,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       placeholder: 'Search tools…',
       noResults: 'No tools found.',
       heroLabel: 'What do you want to do today?',
-      heroPlaceholder: 'E.g. merge PDF, remove a photo background, audio to text…',
+      heroPlaceholder: 'E.g. merge PDF, remove background…',
     },
     header: {
       favorites: 'Favorites',
@@ -199,6 +210,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       title: 'History',
       empty: 'No tools visited yet this session.',
       clear: 'Clear',
+    },
+    homeShortcuts: {
+      sectionLabel: 'Your shortcuts',
+      favorites: '⭐ Your favorites',
+      recent: '🕒 Recently used',
     },
     favoriteToggle: {
       add: 'Add to favorites',

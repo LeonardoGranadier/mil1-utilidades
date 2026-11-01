@@ -5,12 +5,17 @@ import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { translateCategoryLabel } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
 import { translateToolLabel, translateToolSubtitle } from '../utils/toolTranslations';
+import { HomeShortcuts } from './HomeShortcuts';
 import { SearchBar } from './SearchBar';
 import { ToolLink } from './ToolLink';
 import './AllToolsDirectory.css';
 
 interface AllToolsDirectoryProps {
   onNavigate?: () => void;
+  /** Favoritos e histórico já resolvidos pelo App entre local e conta
+   * (ADR-039/040) — alimentam os atalhos do alto da home (ADR-083). */
+  favorites?: string[];
+  recent?: string[];
 }
 
 /** Página inicial (hash vazio, ver App.tsx `isHomeView`) — substitui a
@@ -22,7 +27,7 @@ interface AllToolsDirectoryProps {
  * escuro com brilho neon" (ADR-053/055), só reaproveitado pro catálogo
  * inteiro em vez de uma curadoria pequena — cada categoria já tem sua cor
  * em `utils/categoryAccents.ts`, nenhuma decisão de cor nova aqui. */
-export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
+export function AllToolsDirectory({ onNavigate, favorites = [], recent = [] }: AllToolsDirectoryProps) {
   const { language, t: translations } = useLanguage();
   const t = translations.home;
   return (
@@ -40,6 +45,10 @@ export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
       <div className="home-search">
         <SearchBar id="home-search" variant="hero" onNavigate={onNavigate} />
       </div>
+
+      {/* Atalhos pessoais (ADR-083) — só aparecem pra quem já favoritou ou
+          visitou alguma ferramenta; o visitante novo vê a home de sempre. */}
+      <HomeShortcuts favorites={favorites} recent={recent} onNavigate={onNavigate} />
 
       {/* Ferramenta em destaque (ADR-072): o baixador de vídeo fica usável
           direto na home, antes do catálogo. Reaproveita o card de

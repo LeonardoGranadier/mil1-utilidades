@@ -69,18 +69,32 @@ describe('App', () => {
     vi.mocked(syncService.migrateLocalData).mockReset();
   });
 
-  it('records the initial tool in the history on load', async () => {
+  it('records the initial tool in the history on load (deep link)', async () => {
+    window.history.pushState(null, '', '/ferramentas/pdf/comprimir');
+    const user = userEvent.setup();
+    renderApp();
+
+    await screen.findByText('Comprimir PDF', { selector: '.tool-spotlight-title' });
+    const [historyButton] = await screen.findAllByRole('button', { name: 'Histórico' });
+    await user.click(historyButton);
+
+    const [dropdown] = document.querySelectorAll('.header-panel-dropdown');
+    expect(within(dropdown as HTMLElement).getByRole('link', { name: /Comprimir PDF/ })).toBeInTheDocument();
+  });
+
+  it('does not record a phantom "Encurtar link" visit when opening the home (ADR-083)', async () => {
+    // A home é o catálogo (ADR-063) e não mostra ferramenta nenhuma — mas
+    // a ferramenta "ativa" cai na padrão (Encurtar link), que era gravada
+    // no histórico a cada visita à home.
     const user = userEvent.setup();
     renderApp();
 
     const [historyButton] = await screen.findAllByRole('button', { name: 'Histórico' });
     await user.click(historyButton);
 
-    // Em "/", a primeira ferramenta da primeira categoria é a ativa por
-    // padrão (ver parseActive em App.tsx) — deveria aparecer no histórico
-    // assim que a página carrega, sem precisar navegar antes.
     const [dropdown] = document.querySelectorAll('.header-panel-dropdown');
-    expect(within(dropdown as HTMLElement).getByRole('listitem')).toBeInTheDocument();
+    expect(within(dropdown as HTMLElement).getByText(/Nenhuma ferramenta visitada/)).toBeInTheDocument();
+    expect(localStorage.getItem('mil1:history') ?? '[]').not.toContain('links/encurtar');
   });
 
   it('opens the right tool directly from a real path on first load (deep link)', async () => {
@@ -225,17 +239,16 @@ describe('App', () => {
     // enviado pra conta automaticamente, sem perguntar (decisão do
     // usuário registrada na ADR-040).
     localStorage.setItem('mil1:favorites', JSON.stringify(['pdf/comprimir']));
+    // E uma visita real anterior no histórico local — a migração precisa
+    // levar o histórico junto, não só o favorito. (Antes do ADR-083 este
+    // teste dependia da visita fantasma ao "Encurtar link" que a home
+    // gravava sozinha — bug corrigido.)
+    localStorage.setItem('mil1:history', JSON.stringify([{ id: 'imagens/ocr', visitedAt: 1_700_000_000_000 }]));
 
     renderApp();
 
-    // O histórico local já registrou a ferramenta padrão (visitada antes
-    // do login terminar de resolver, ver o efeito de `recordVisit` em
-    // App.tsx) — a migração precisa levar isso junto, não só o favorito.
     await waitFor(() =>
-      expect(syncService.migrateLocalData).toHaveBeenCalledWith(
-        ['pdf/comprimir'],
-        [expect.objectContaining({ id: 'links/encurtar' })],
-      ),
+      expect(syncService.migrateLocalData).toHaveBeenCalledWith(['pdf/comprimir'], [expect.objectContaining({ id: 'imagens/ocr' })]),
     );
     // Depois de migrar, o hash especial não fica preso na URL.
     await waitFor(() => expect(window.location.hash).not.toBe('#__mil1_just_logged_in'));

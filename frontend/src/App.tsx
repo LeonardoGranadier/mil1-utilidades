@@ -226,10 +226,15 @@ function App() {
   // de um hash não encontrado (ADR-045) — a ferramenta padrão usada como
   // fallback nunca chegou a ser mostrada de verdade, registrar a visita
   // criaria uma entrada fantasma no histórico do usuário.
+  //
+  // Também não registra na home (ADR-083): desde o ADR-063 a home é o
+  // catálogo e não mostra ferramenta nenhuma, mas `activeId` cai na
+  // ferramenta padrão (Encurtar link) — toda visita à home criava um
+  // "Encurtar link" fantasma no histórico.
   useEffect(() => {
-    if (active.notFound) return;
+    if (active.notFound || isHomeView) return;
     recordVisit(activeId);
-  }, [activeId, active.notFound, recordVisit]);
+  }, [activeId, active.notFound, isHomeView, recordVisit]);
   const ActiveComponent = activeTool.Component;
 
   return (
@@ -511,7 +516,11 @@ function App() {
             silenciosamente fingir que a ferramenta padrão era a intenção
             (ADR-045, §106.1). */}
         {isHomeView ? (
-          <AllToolsDirectory onNavigate={() => setMobileMenuOpen(false)} />
+          <AllToolsDirectory
+            onNavigate={() => setMobileMenuOpen(false)}
+            favorites={favorites}
+            recent={history.map((entry) => entry.id)}
+          />
         ) : active.notFound ? (
           <NotFoundView />
         ) : (

@@ -14,6 +14,14 @@ describe('AllToolsDirectory', () => {
     expect(screen.getByRole('combobox', { name: 'O que você quer fazer hoje?' })).toBeInTheDocument();
   });
 
+  it('shows personal shortcuts only when there are favorites/history (ADR-083)', () => {
+    const { rerender } = render(<AllToolsDirectory />);
+    expect(screen.queryByRole('region', { name: 'Seus atalhos' })).not.toBeInTheDocument();
+
+    rerender(<AllToolsDirectory favorites={['pdf/comprimir']} recent={[]} />);
+    expect(screen.getByRole('region', { name: 'Seus atalhos' })).toBeInTheDocument();
+  });
+
   it('shows the video downloader as the featured tool, usable right on the home (ADR-072)', () => {
     render(<AllToolsDirectory />);
     expect(screen.getByRole('heading', { level: 2, name: /Baixe vídeos de qualquer site/ })).toBeInTheDocument();

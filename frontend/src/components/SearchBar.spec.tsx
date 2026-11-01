@@ -101,4 +101,23 @@ describe('SearchBar', () => {
 
     expect(onNavigate).toHaveBeenCalled();
   });
+  describe('hero variant (ADR-082)', () => {
+    it('shows a visible label and an example placeholder', () => {
+      render(<SearchBar id="search-hero" variant="hero" />);
+      const input = screen.getByLabelText('O que você quer fazer hoje?');
+      expect(input).toHaveAttribute('placeholder', expect.stringMatching(/^Ex\.:/));
+      expect(screen.getByText('O que você quer fazer hoje?')).not.toHaveClass('sr-only');
+    });
+
+    it('finds a tool from a natural sentence and opens it with Enter', async () => {
+      const user = userEvent.setup();
+      render(<SearchBar id="search-hero" variant="hero" />);
+
+      await user.type(screen.getByLabelText('O que você quer fazer hoje?'), 'Preciso tirar o fundo de uma foto');
+      expect(await screen.findByText('Remover fundo de imagem')).toBeInTheDocument();
+      await user.keyboard('{Enter}');
+
+      expect(window.location.pathname).toBe('/ferramentas/imagens/remover-fundo');
+    });
+  });
 });

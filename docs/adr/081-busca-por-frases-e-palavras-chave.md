@@ -1,6 +1,6 @@
 # ADR-081 — Busca entende frases e sinônimos (palavras-chave por ferramenta)
 
-**Status:** aceito
+**Status:** aceito (pesos revistos no ADR-082: teto da camada palavra por palavra 44, degrau 45 para palavra-chave composta contida na frase, desempate, palavras de pergunta como stopwords)
 
 ## Contexto
 

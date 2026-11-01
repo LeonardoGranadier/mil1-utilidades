@@ -21,13 +21,13 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   // Imagens
   'imagens/ocr': ['extrair texto', 'copiar texto da foto', 'ler texto', 'foto', 'print', 'screenshot', 'digitalizar', 'scanner', 'image to text'],
   'imagens/heic-para-imagem': ['iphone', 'foto', 'converter foto', 'apple', 'heif', 'jpg'],
-  'imagens/redimensionar-imagem': ['diminuir', 'aumentar', 'tamanho', 'pixels', 'resolucao', 'foto', 'resize'],
+  'imagens/redimensionar-imagem': ['diminuir', 'aumentar', 'menor', 'maior', 'tamanho', 'pixels', 'resolucao', 'foto', 'resize'],
   'imagens/girar-espelhar-imagem': ['rotacionar', 'inverter', 'virar', 'foto', 'rotate', 'flip'],
   'imagens/cortar-imagem': ['recortar', 'crop', 'foto', 'enquadrar'],
   'imagens/marca-dagua-imagem': ['logo', 'assinatura', 'proteger foto', 'watermark', 'foto'],
   'imagens/paleta-de-cores': ['cores da foto', 'extrair cores', 'cores', 'hex', 'color picker'],
   'imagens/remover-fundo': ['tirar fundo', 'apagar fundo', 'fundo transparente', 'png transparente', 'recortar pessoa', 'foto', 'background remover'],
-  'imagens/converter-comprimir-imagem': ['diminuir tamanho', 'reduzir', 'otimizar', 'jpg', 'jpeg', 'png', 'webp', 'foto', 'compress image'],
+  'imagens/converter-comprimir-imagem': ['diminuir tamanho', 'reduzir', 'otimizar', 'jpg', 'jpeg', 'png', 'webp', 'foto', 'menor', 'mais leve', 'pesada', 'compress image'],
 
   // PDF
   'pdf/juntar': ['unir', 'mesclar', 'combinar', 'merge'],
@@ -35,7 +35,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'pdf/separar': ['dividir', 'split', 'quebrar'],
   'pdf/imagem-para-pdf': ['foto para pdf', 'jpg para pdf', 'png para pdf', 'converter pdf', 'digitalizar'],
   'pdf/pdf-para-imagem': ['pdf para jpg', 'pdf para png', 'converter pdf', 'foto'],
-  'pdf/comprimir': ['diminuir', 'reduzir tamanho', 'compactar', 'otimizar', 'compress'],
+  'pdf/comprimir': ['diminuir', 'diminuir tamanho', 'reduzir tamanho', 'menor', 'mais leve', 'pesado', 'compactar', 'otimizar', 'compress'],
   'pdf/marca-dagua': ['logo', 'carimbo', 'confidencial', 'watermark'],
   'pdf/numeracao': ['numerar', 'numero de pagina', 'paginacao'],
   'pdf/girar': ['rotacionar', 'virar', 'rotate'],
@@ -92,7 +92,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   // Produtividade
   'produtividade/pomodoro': ['foco', 'estudar', 'timer', 'temporizador', 'concentracao'],
   'produtividade/cronometro': ['timer', 'tempo', 'marcar tempo', 'stopwatch', 'voltas'],
-  'produtividade/contagem-regressiva': ['timer', 'temporizador', 'quanto falta', 'countdown', 'alarme'],
+  'produtividade/contagem-regressiva': ['timer', 'temporizador', 'quanto falta', 'countdown', 'alarme', 'minutos'],
   'produtividade/diferenca-datas': ['quantos dias', 'entre datas', 'intervalo', 'prazo'],
   'produtividade/calculadora-idade': ['aniversario', 'quantos anos', 'nascimento', 'idade'],
   'produtividade/dias-uteis': ['prazo', 'expediente', 'trabalho', 'feriados'],
@@ -113,7 +113,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/consultar-cep': ['endereco', 'correios', 'rua', 'logradouro', 'buscar cep'],
   'utilitarios/consultar-cnpj': ['empresa', 'razao social', 'receita federal', 'buscar cnpj'],
   'utilitarios/feriados': ['feriado', 'folga', 'calendario', 'dias de folga'],
-  'utilitarios/tabela-fipe': ['carro', 'moto', 'veiculo', 'preco do carro', 'caminhao'],
+  'utilitarios/tabela-fipe': ['carro', 'moto', 'veiculo', 'preco do carro', 'caminhao', 'carro usado', 'quanto vale', 'valor do carro'],
   'utilitarios/conversor-moedas': ['dolar', 'euro', 'cambio', 'cotacao', 'real', 'currency'],
   'utilitarios/localizador-ip': ['meu ip', 'endereco ip', 'geolocalizacao', 'ip'],
   'utilitarios/gerador-pessoas': ['dados falsos', 'dados de teste', 'cpf de teste', 'fake', 'mock'],

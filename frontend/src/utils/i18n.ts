@@ -9,6 +9,9 @@ export interface Translations {
     label: string;
     placeholder: string;
     noResults: string;
+    /** Busca grande da home (ADR-082) — rótulo visível e placeholder com exemplos. */
+    heroLabel: string;
+    heroPlaceholder: string;
   };
   header: {
     favorites: string;
@@ -94,6 +97,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       label: 'Buscar ferramenta',
       placeholder: 'Buscar ferramenta…',
       noResults: 'Nenhuma ferramenta encontrada.',
+      heroLabel: 'O que você quer fazer hoje?',
+      heroPlaceholder: 'Ex.: juntar PDF, tirar o fundo de uma foto, áudio para texto…',
     },
     header: {
       favorites: 'Favoritos',
@@ -170,6 +175,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       label: 'Search tools',
       placeholder: 'Search tools…',
       noResults: 'No tools found.',
+      heroLabel: 'What do you want to do today?',
+      heroPlaceholder: 'E.g. merge PDF, remove a photo background, audio to text…',
     },
     header: {
       favorites: 'Favorites',

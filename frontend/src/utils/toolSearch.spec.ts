@@ -111,9 +111,27 @@ describe('searchTools — word-by-word and keywords (ADR-081)', () => {
     expect(searchTools(KW_INDEX, 'fotos').map((r) => r.tool.id)).toContain('remover-fundo');
   });
 
-  it('keeps word-only matches below a whole-phrase name match', () => {
+  it('keeps word-only matches below every strong phrase tier (max 44)', () => {
     const results = searchTools(KW_INDEX, 'imagem fundo');
-    expect(results[0].score).toBeLessThan(60);
+    expect(results[0].score).toBeLessThanOrEqual(44);
+  });
+
+  it('a sentence containing a whole multi-word keyword beats loose words (45)', () => {
+    const index: SearchableTool[] = [
+      { categoryId: 'p', categoryLabel: 'P', tool: tool('idade', 'Calculadora de idade', 'Idade exata.'), keywords: ['quantos anos'] },
+      { categoryId: 'p', categoryLabel: 'P', tool: tool('timer', 'Timer', 'Minutos.'), keywords: ['ano novo'] },
+    ];
+    const results = searchTools(index, 'quantos anos eu tenho');
+    expect(results[0]).toMatchObject({ tool: expect.objectContaining({ id: 'idade' }), score: 45 });
+  });
+
+  it('multi-word keyword containment respects word boundaries', () => {
+    const index: SearchableTool[] = [
+      { categoryId: 'p', categoryLabel: 'P', tool: tool('x', 'X', '.'), keywords: ['ano novo'] },
+    ];
+    // "ano novo" está dentro de "plano novo" como texto, mas não como
+    // palavras — não ganha os 45; só "novo" bate, como palavra solta.
+    expect(searchTools(index, 'meu plano novo')[0].score).toBeLessThan(45);
   });
 
   it('in word-by-word mode, short words do not match by prefix ("cor" must not find "cortar")', () => {
@@ -145,6 +163,13 @@ describe('searchTools — real catalog (ADR-081)', () => {
     ['sortear números', 'numeros-aleatorios'],
     ['quantos anos eu tenho', 'calculadora-idade'],
     ['remove background', 'remover-fundo'],
+    ['quanto custa um carro usado', 'tabela-fipe'],
+    ['diminuir tamanho do pdf', 'comprimir'],
+    ['qual meu ip', 'localizador-ip'],
+    ['quanto vale meu carro', 'tabela-fipe'],
+    // A contagem regressiva é um timer de minutos, não até uma data — dias
+    // até o Natal é diferença entre datas.
+    ['quantos dias faltam pro natal', 'diferenca-datas'],
   ])('"%s" → %s', (query, expected) => {
     expect(top(query)).toBe(expected);
   });
@@ -156,6 +181,10 @@ describe('searchTools — real catalog (ADR-081)', () => {
 
   it('a sentence does not drag a long tail of weak matches', () => {
     expect(ids('Preciso tirar o fundo de uma foto')).toEqual(['imagens/remover-fundo']);
+  });
+
+  it('"como deixar uma foto menor" brings only the shrinking tools', () => {
+    expect(ids('como deixar uma foto menor').sort()).toEqual(['imagens/converter-comprimir-imagem', 'imagens/redimensionar-imagem']);
   });
 
   it('"imagem" brings the image tools', () => {

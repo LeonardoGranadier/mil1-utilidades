@@ -9,6 +9,11 @@ describe('AllToolsDirectory', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Mil1 Utilidades' })).toBeInTheDocument();
   });
 
+  it('shows the big "what do you want to do today?" search (ADR-082)', () => {
+    render(<AllToolsDirectory />);
+    expect(screen.getByRole('combobox', { name: 'O que você quer fazer hoje?' })).toBeInTheDocument();
+  });
+
   it('shows the video downloader as the featured tool, usable right on the home (ADR-072)', () => {
     render(<AllToolsDirectory />);
     expect(screen.getByRole('heading', { level: 2, name: /Baixe vídeos de qualquer site/ })).toBeInTheDocument();

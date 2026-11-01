@@ -16,13 +16,18 @@ const SEARCH_INDEX = buildSearchIndex(CATEGORIES);
 interface SearchBarProps {
   id: string;
   onNavigate?: () => void;
+  /** `hero` (ADR-082): versão grande da home, com rótulo visível ("O que
+   * você quer fazer hoje?") e placeholder com exemplos. Mesma busca, mesmo
+   * teclado — só muda a apresentação. */
+  variant?: 'compact' | 'hero';
 }
 
 /** Busca global de ferramentas — usada tanto no cabeçalho (telas largas)
  * quanto dentro do menu lateral (telas estreitas, ver App.tsx). Navega via
  * `navigate()`/`ToolLink` (ADR-065), mesmo mecanismo de qualquer link
  * interno do site. */
-export function SearchBar({ id, onNavigate }: SearchBarProps) {
+export function SearchBar({ id, onNavigate, variant = 'compact' }: SearchBarProps) {
+  const isHero = variant === 'hero';
   const { language, t: translations } = useLanguage();
   const t = translations.search;
   const [query, setQuery] = useState('');
@@ -77,14 +82,14 @@ export function SearchBar({ id, onNavigate }: SearchBarProps) {
   }
 
   return (
-    <div className="global-search" ref={containerRef}>
-      <label htmlFor={id} className="sr-only">
-        {t.label}
+    <div className={isHero ? 'global-search global-search--hero' : 'global-search'} ref={containerRef}>
+      <label htmlFor={id} className={isHero ? 'global-search-hero-label' : 'sr-only'}>
+        {isHero ? t.heroLabel : t.label}
       </label>
       <input
         id={id}
         type="search"
-        placeholder={t.placeholder}
+        placeholder={isHero ? t.heroPlaceholder : t.placeholder}
         autoComplete="off"
         value={query}
         onChange={(event) => handleQueryChange(event.target.value)}

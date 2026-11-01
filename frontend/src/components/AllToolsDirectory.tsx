@@ -5,6 +5,7 @@ import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { translateCategoryLabel } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
 import { translateToolLabel, translateToolSubtitle } from '../utils/toolTranslations';
+import { SearchBar } from './SearchBar';
 import { ToolLink } from './ToolLink';
 import './AllToolsDirectory.css';
 
@@ -31,6 +32,14 @@ export function AllToolsDirectory({ onNavigate }: AllToolsDirectoryProps) {
         <h1>Mil1 Utilidades</h1>
         <p>{t.subtitle}</p>
       </header>
+
+      {/* Busca grande (ADR-082): com 90 ferramentas, achar pelo que se quer
+          fazer ("tirar o fundo de uma foto") é mais rápido que rolar o
+          catálogo. Mesmo SearchBar do cabeçalho, variante grande; no celular
+          é a única busca à vista (a do topo fica dentro do menu). */}
+      <div className="home-search">
+        <SearchBar id="home-search" variant="hero" onNavigate={onNavigate} />
+      </div>
 
       {/* Ferramenta em destaque (ADR-072): o baixador de vídeo fica usável
           direto na home, antes do catálogo. Reaproveita o card de

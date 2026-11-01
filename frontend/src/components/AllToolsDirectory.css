@@ -4,7 +4,15 @@
 
 .all-tools-hero {
   text-align: center;
-  margin: 24px 0 48px;
+  /* 28px (era 48px): a busca grande (ADR-082) entra logo abaixo e precisa
+     ficar visualmente colada ao título, não solta no meio da página. */
+  margin: 24px 0 28px;
+}
+
+/* Busca grande da home (ADR-082). */
+.home-search {
+  max-width: 640px;
+  margin: 0 auto 48px;
 }
 
 .all-tools-hero-logo {

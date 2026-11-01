@@ -108,3 +108,38 @@
 .mobile-menu-search {
   padding: 8px 16px 4px;
 }
+
+/* Variante grande da home (ADR-082) — rótulo visível, campo alto com o
+   mesmo brilho verde dos títulos, resultados com texto maior. Herda toda a
+   lógica e o dropdown da busca compacta. */
+.global-search-hero-label {
+  display: block;
+  margin-bottom: 10px;
+  text-align: center;
+  color: var(--text-h);
+  font-size: clamp(17px, 2.4vw, 20px);
+  font-weight: 700;
+}
+
+.global-search--hero input {
+  padding: 14px 22px;
+  font-size: 16px; /* >= 16px: o iOS não dá zoom ao focar */
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  background: rgba(0, 255, 65, 0.07);
+  box-shadow: 0 0 18px rgba(0, 255, 65, 0.15);
+}
+
+.global-search--hero input:focus-visible {
+  outline: none;
+  border-color: var(--matrix-green);
+  box-shadow: 0 0 0 2px rgba(0, 255, 65, 0.35), 0 0 22px rgba(0, 255, 65, 0.25);
+}
+
+.global-search--hero .global-search-results {
+  z-index: 20;
+}
+
+.global-search--hero .global-search-results a {
+  padding: 10px 12px;
+  font-size: 15px;
+}

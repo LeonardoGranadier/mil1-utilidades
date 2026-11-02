@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { RegexTesterForm } from './RegexTesterForm';
 
@@ -36,5 +36,21 @@ describe('RegexTesterForm', () => {
     await user.click(screen.getByRole('button', { name: 'Testar' }));
 
     expect(await screen.findByText(/./, { selector: '.error' })).toBeInTheDocument();
+  });
+});
+
+// ADR-090
+describe('RegexTesterForm limits', () => {
+  it('shows the total and only the first 1000 rows', async () => {
+    const user = userEvent.setup();
+    render(<RegexTesterForm />);
+
+    // fireEvent e não user.type: digitar 1500 letras deixava o teste lento.
+    fireEvent.change(screen.getByLabelText('Padrão'), { target: { value: 'a' } });
+    fireEvent.change(screen.getByLabelText('Texto de teste'), { target: { value: 'a'.repeat(1500) } });
+    await user.click(screen.getByRole('button', { name: 'Testar' }));
+
+    expect(await screen.findByText('1.500 ocorrências (mostrando as primeiras 1.000)')).toBeInTheDocument();
+    expect(screen.getAllByRole('row')).toHaveLength(1001);
   });
 });

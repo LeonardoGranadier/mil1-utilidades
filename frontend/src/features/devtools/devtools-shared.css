@@ -193,3 +193,9 @@
   font-size: 13px;
   color: #ffd166;
 }
+
+.devtools-form .devtools-read-as {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--text-muted);
+}

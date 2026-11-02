@@ -12,3 +12,14 @@ describe('formatJavaScript', () => {
     expect(result.ok).toBe(true);
   });
 });
+
+// ADR-090: JSX saía quebrado ("< div className = \"a\" >").
+describe('formatJavaScript with JSX', () => {
+  it('keeps JSX intact', () => {
+    expect(formatJavaScript('const el=<div className="a">{x}</div>;')).toEqual({ ok: true, output: 'const el = <div className="a">{x}</div>;' });
+  });
+
+  it('still formats comparisons as before', () => {
+    expect(formatJavaScript('if(a<b&&c>d){x=1}')).toEqual({ ok: true, output: 'if (a < b && c > d) {\n  x = 1\n}' });
+  });
+});

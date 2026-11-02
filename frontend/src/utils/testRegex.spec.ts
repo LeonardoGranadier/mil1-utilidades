@@ -10,6 +10,7 @@ describe('testRegex', () => {
         { match: '22', index: 4, groups: [] },
         { match: '333', index: 8, groups: [] },
       ],
+      total: 3,
     });
   });
 
@@ -18,6 +19,7 @@ describe('testRegex', () => {
     expect(result).toEqual({
       ok: true,
       matches: [{ match: 'contato@mil1', index: 0, groups: ['contato', 'mil1'] }],
+      total: 1,
     });
   });
 
@@ -33,5 +35,19 @@ describe('testRegex', () => {
 
   it('returns an error for an empty pattern', () => {
     expect(testRegex('', '', 'text').ok).toBe(false);
+  });
+});
+
+// ADR-090
+describe('testRegex limits', () => {
+  it('keeps only the first 1000 matches but counts all of them', () => {
+    const result = testRegex('a', 'g', 'a'.repeat(5000)) as { ok: true; matches: unknown[]; total: number };
+    expect(result.matches).toHaveLength(1000);
+    expect(result.total).toBe(5000);
+  });
+
+  it('explains an invalid pattern in Portuguese', () => {
+    expect(testRegex('(a', '', 'a')).toMatchObject({ ok: false, error: expect.stringMatching(/^Regex inválida: /) });
+    expect(testRegex('a', 'x', 'a')).toMatchObject({ ok: false, error: expect.stringMatching(/^Regex inválida: /) });
   });
 });

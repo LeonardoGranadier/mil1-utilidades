@@ -2191,6 +2191,177 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['dev-tools/url-encode', 'utilitarios/lorem-ipsum', 'dev-tools/json-formatter'],
   },
+  'dev-tools/regex-tester': {
+    intro: [
+      'Teste uma expressão regular contra um texto e veja todas as ocorrências, com a posição de cada uma e os grupos capturados. A sintaxe é a do JavaScript (a mesma de TypeScript e Node.js), com as flags i, m, s, u e as demais.',
+      'Todas as ocorrências são listadas, mesmo sem a flag g. A tabela mostra até 1.000 e informa o total. A regex roda separada da página, com limite de 2 segundos, então um padrão que trave não congela o navegador.',
+    ],
+    steps: [
+      'Digite o padrão, sem as barras (\\d+ em vez de /\\d+/).',
+      'Se quiser, informe as flags, como i para ignorar maiúsculas e minúsculas.',
+      'Cole o texto de teste e clique em testar.',
+    ],
+    faq: [
+      {
+        question: 'Por que minha regex "demorou mais de 2 segundos"?',
+        answer:
+          'Padrões com repetição dentro de repetição, como (a+)+ ou (.*)*, podem testar um número enorme de combinações quando o texto quase casa (backtracking catastrófico). Reescreva sem o aninhamento, por exemplo a+ no lugar de (a+)+.',
+      },
+      {
+        question: 'Funciona com regex de Python, PHP ou Java?',
+        answer:
+          'A base é a mesma, mas há diferenças: lookbehind, grupos nomeados e algumas classes variam entre linguagens. O resultado aqui é o do JavaScript; confira na linguagem de destino.',
+      },
+      {
+        question: 'A posição começa do zero?',
+        answer: 'Sim. A posição é o índice do primeiro caractere da ocorrência no texto, contando do zero, como em JavaScript.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/diff-texto', 'dev-tools/case-converter', 'dev-tools/url-encode'],
+  },
+  'dev-tools/cron-to-text': {
+    intro: [
+      'Entenda uma expressão cron em português: cole o agendamento e veja o que ele significa, como "Às 09:00, de segunda-feira a sexta-feira" para 0 9 * * 1-5.',
+      'Aceita o formato de 5 campos (minuto, hora, dia do mês, mês e dia da semana), o de 6 ou 7 campos, com segundos no início e ano no fim (usado no Quartz e no Spring), nomes como MON e JAN, e os recursos L, W e #. A ferramenta também avisa sobre armadilhas comuns.',
+    ],
+    steps: ['Cole a expressão cron.', 'Clique em explicar.', 'Leia a descrição e os avisos, se houver.'],
+    faq: [
+      {
+        question: '"0 0 13 * 5" roda só na sexta-feira 13?',
+        answer:
+          'Não. No cron padrão, quando o dia do mês e o dia da semana estão preenchidos, a tarefa roda se qualquer um dos dois bater: todo dia 13 e toda sexta-feira. A ferramenta avisa quando isso acontece.',
+      },
+      {
+        question: 'Domingo é 0 ou 7?',
+        answer: 'Os dois. No cron, 0 e 7 são domingo, 1 é segunda-feira e 6 é sábado. Também dá para usar SUN, MON etc.',
+      },
+      {
+        question: 'Em que fuso horário o cron roda?',
+        answer:
+          'No fuso do servidor ou do serviço que executa o agendamento, que muitas vezes é UTC (3 horas à frente de Brasília). A descrição mostra o horário como escrito na expressão, sem converter fuso.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/timestamp-converter', 'dev-tools/regex-tester', 'dev-tools/yaml-json'],
+  },
+  'dev-tools/diff-texto': {
+    intro: [
+      'Compare duas versões de um texto e veja, linha por linha, o que foi adicionado (+), removido (-) ou mantido. Útil para revisar alterações num contrato, num arquivo de configuração ou num trecho de código.',
+      'A comparação procura o maior conjunto de linhas iguais na mesma ordem, parecido com o git diff. Cada texto pode ter até 1.000 linhas.',
+    ],
+    steps: ['Cole o texto original no primeiro campo.', 'Cole o texto modificado no segundo.', 'Clique em comparar.'],
+    faq: [
+      {
+        question: 'Mostra o que mudou dentro de uma linha?',
+        answer: 'Não. A comparação é por linha inteira: uma linha com uma letra diferente aparece como removida e adicionada de novo.',
+      },
+      {
+        question: 'Espaços no fim da linha contam como diferença?',
+        answer: 'Sim. Uma linha só é igual à outra se for idêntica, inclusive nos espaços e na diferença entre maiúsculas e minúsculas.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/regex-tester', 'dev-tools/json-formatter', 'dev-tools/markdown-to-html'],
+  },
+  'dev-tools/html-formatter': {
+    intro: [
+      'Formate HTML com indentação de 2 espaços, uma tag por linha, para deixar legível um trecho copiado de uma página ou gerado sem quebras. O CSS e o JavaScript dentro de <style> e <script> também são indentados.',
+      'O conteúdo de <pre> e <textarea> fica exatamente como estava, e elementos de texto como <span> e <b> continuam na mesma linha, para não criar espaços que mudariam a aparência da página.',
+    ],
+    steps: ['Cole o HTML.', 'Clique em formatar.', 'Copie o resultado ou baixe como .html.'],
+    faq: [
+      {
+        question: 'A ferramenta valida o HTML?',
+        answer: 'Não. Ela só reorganiza o que recebe, sem apontar tags não fechadas ou atributos inválidos. Para validar, use o validador do W3C.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/css-formatter', 'dev-tools/js-formatter', 'dev-tools/markdown-to-html'],
+  },
+  'dev-tools/css-formatter': {
+    intro: [
+      'Formate CSS com indentação de 2 espaços e uma propriedade por linha, para ler um CSS minificado ou organizar um arquivo bagunçado. Regras dentro de @media também são indentadas.',
+      'Valores como calc(100% - 10px), textos em content e áreas de grid ficam como estavam.',
+    ],
+    steps: ['Cole o CSS.', 'Clique em formatar.', 'Copie o resultado ou baixe como .css.'],
+    faq: [
+      {
+        question: 'A ferramenta minifica CSS?',
+        answer: 'Não, ela só formata. Para minificar, use o bundler do projeto (Vite, webpack, esbuild), que já faz isso no build.',
+      },
+      {
+        question: 'Funciona com SCSS ou Less?',
+        answer: 'Em boa parte, porque a sintaxe é parecida, mas a ferramenta é feita para CSS e não conhece recursos específicos deles. Confira o resultado.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/html-formatter', 'utilitarios/gradiente-css', 'dev-tools/color-converter'],
+  },
+  'dev-tools/js-formatter': {
+    intro: [
+      'Formate JavaScript com indentação de 2 espaços, para ler um código minificado ou colado sem quebras de linha. Funciona com a sintaxe moderna (arrow functions, classes, ?. e ??) e mantém JSX intacto.',
+      'Template strings, expressões regulares e quebras de linha que importam para o código (como depois de return) são preservadas.',
+    ],
+    steps: ['Cole o código.', 'Clique em formatar.', 'Copie o resultado ou baixe como .js.'],
+    faq: [
+      {
+        question: 'A ferramenta encontra erros no código?',
+        answer: 'Não. Ela só reorganiza o texto, sem verificar se o código é válido. Um erro de sintaxe continua lá depois de formatar.',
+      },
+      {
+        question: 'Funciona com TypeScript?',
+        answer: 'Na maioria dos casos, sim, porque TypeScript é JavaScript com tipos. Em sintaxe mais avançada de tipos, o resultado pode ficar estranho: confira antes de usar.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/json-formatter', 'dev-tools/html-formatter', 'dev-tools/regex-tester'],
+  },
+  'dev-tools/sql-formatter': {
+    intro: [
+      'Formate consultas SQL com cada cláusula (SELECT, FROM, WHERE, JOIN) e cada coluna na própria linha. Escolha o dialeto ou deixe no automático, que reconhece SQL padrão, PostgreSQL, MySQL e MariaDB, SQL Server, Oracle, SQLite e BigQuery e diz qual usou.',
+      'Só os espaços e as quebras de linha mudam: palavras-chave mantêm as maiúsculas e minúsculas originais, e textos entre aspas e comentários ficam como estavam.',
+    ],
+    steps: [
+      'Cole a consulta.',
+      'Se quiser, escolha o dialeto do banco; o padrão é automático.',
+      'Clique em formatar e copie ou baixe o resultado.',
+    ],
+    faq: [
+      {
+        question: 'Por que deu "SQL inválido" numa consulta que funciona no meu banco?',
+        answer:
+          'O formatador precisa entender a sintaxe para indentar. Se o automático não reconhecer um recurso específico do seu banco, escolha o dialeto na lista. Consultas incompletas, com parênteses abertos por exemplo, também dão erro.',
+      },
+      {
+        question: 'A formatação muda o resultado da consulta?',
+        answer:
+          'Não. A ferramenta confere que, tirando os espaços, o texto formatado é igual ao original. Se um dialeto mudasse algo, ele é descartado.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/json-formatter', 'dev-tools/js-formatter', 'dev-tools/diff-texto'],
+  },
+  'dev-tools/markdown-to-html': {
+    intro: [
+      'Converta texto em Markdown para HTML: títulos, negrito, listas, links, imagens e blocos de código viram as tags correspondentes. Também aceita o Markdown do GitHub, com tabelas, listas de tarefas ([x]), texto riscado (~~) e links automáticos.',
+      'O resultado é o código HTML, pronto para copiar ou baixar, e não uma pré-visualização da página.',
+    ],
+    steps: ['Cole o Markdown.', 'Clique em converter.', 'Copie o HTML ou baixe como .html.'],
+    faq: [
+      {
+        question: 'O HTML escrito dentro do Markdown é mantido?',
+        answer:
+          'Sim, passa direto para o resultado, como manda o Markdown. Se você for publicar Markdown escrito por outras pessoas, limpe o HTML gerado (com uma biblioteca como DOMPurify) para não abrir espaço para scripts maliciosos.',
+      },
+      {
+        question: 'O arquivo baixado é uma página completa?',
+        answer: 'Não. É só o trecho convertido, sem <html>, <head> e estilos. Cole dentro da sua página ou do seu modelo.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/html-formatter', 'dev-tools/diff-texto', 'utilitarios/lorem-ipsum'],
+  },
 };
 
 export function getToolSeoContent(categoryId: string, toolId: string): ToolSeoContent | undefined {

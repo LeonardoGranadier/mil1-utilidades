@@ -234,3 +234,8 @@
 - **Corrigido: CSV do Excel em português** (ADR-089): o CSV → JSON entende ponto e vírgula e tab, e avisa quando uma linha tem colunas a mais, em vez de descartá-las. No JSON → CSV, um valor aninhado vira texto JSON em vez de "[object Object]".
 - **Corrigido: conversor de timestamp com data brasileira** (ADR-089): "01/02/2024" era lido como 2 de janeiro. Agora é 1º de fevereiro, o resultado mostra a data lida e há um aviso quando um timestamp em milissegundos é lido como segundos.
 - **Melhorias em Dev Tools** (ADR-089): Base64 aceita o formato de URL e avisa quando o conteúdo é um arquivo; o conversor de cores aceita `rgb(255 0 0)` e avisa quando há transparência; o conversor de case separa palavras acentuadas; o hash some ao editar o texto, para não copiar o hash errado.
+- **Texto explicativo por ferramenta (SEO), Dev Tools parte 2** (ADR-090): regex, cron, diff, formatadores de HTML, CSS, JavaScript e SQL, e Markdown → HTML ganham o card "Sobre" e o texto no prerender, com `FAQPage`. Dev Tools completa.
+- **Corrigido: testador de regex podia congelar a página** (ADR-090): a regex agora roda separada da página e é interrompida depois de 2 segundos, com uma explicação. A tabela mostra até 1.000 ocorrências e o total.
+- **Formatador de SQL entende PostgreSQL, MySQL, SQL Server e outros** (ADR-090): consultas válidas desses bancos davam "SQL inválido". Agora há um seletor de dialeto, e o modo automático diz qual usou.
+- **Corrigido: JSX no formatador de JavaScript** (ADR-090): o código saía quebrado.
+- **Cron → texto avisa armadilhas** (ADR-090): datas que não existem (31 de fevereiro), que só existem em ano bissexto, e expressões com dia do mês e dia da semana juntos, que no cron rodam nos dois casos.

@@ -5,6 +5,7 @@ import './devtools-shared.css';
 export function CronToTextForm() {
   const [expression, setExpression] = useState('');
   const [text, setText] = useState('');
+  const [warnings, setWarnings] = useState<string[]>([]);
   const [error, setError] = useState('');
 
   function handleSubmit(event: React.FormEvent) {
@@ -12,6 +13,7 @@ export function CronToTextForm() {
     const result = cronToText(expression);
     if (result.ok) {
       setText(result.text);
+      setWarnings(result.warnings);
       setError('');
     } else {
       setText('');
@@ -46,6 +48,11 @@ export function CronToTextForm() {
       {text && (
         <div className="result">
           <p>{text}</p>
+          {warnings.map((warning) => (
+            <p key={warning} className="devtools-warning">
+              ⚠️ {warning}
+            </p>
+          ))}
         </div>
       )}
 

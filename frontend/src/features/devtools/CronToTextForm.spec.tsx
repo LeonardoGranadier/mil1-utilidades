@@ -23,3 +23,16 @@ describe('CronToTextForm', () => {
     expect(await screen.findByText(/5 parts/)).toBeInTheDocument();
   });
 });
+
+// ADR-090
+describe('CronToTextForm warnings', () => {
+  it('warns that 31 February never runs', async () => {
+    const user = userEvent.setup();
+    render(<CronToTextForm />);
+
+    await user.type(screen.getByLabelText('Expressão cron'), '0 0 31 2 *');
+    await user.click(screen.getByRole('button', { name: 'Explicar' }));
+
+    expect(await screen.findByText(/nunca vai rodar/)).toBeInTheDocument();
+  });
+});

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLanguage } from '../../context/useLanguage';
-import { convertUnit, UNIT_LABELS, UNIT_OPTIONS, type UnitCategory } from '../../utils/unitConverter';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
+import { convertUnit, UNIT_LABELS, UNIT_OPTIONS, type ConvertUnitErrorReason, type UnitCategory } from '../../utils/unitConverter';
 import './productivity-shared.css';
 
 // Mesmas chaves (e mesmo tipo) de `UNIT_LABELS`, só o nome em inglês.
@@ -53,7 +54,10 @@ const TEXT = {
     convert: 'Converter',
     unitLabels: UNIT_LABELS,
     invalidNumber: 'Digite um número válido.',
-    unknownUnit: 'Unidade não reconhecida para esta categoria.',
+    errors: {
+      'unknown-unit': 'Unidade não reconhecida para esta categoria.',
+      'below-absolute-zero': 'Temperatura abaixo do zero absoluto (-273,15 °C), que não existe.',
+    } satisfies Record<ConvertUnitErrorReason, string>,
     hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores.',
   },
   en: {
@@ -72,7 +76,10 @@ const TEXT = {
     convert: 'Convert',
     unitLabels: UNIT_LABELS_EN,
     invalidNumber: 'Enter a valid number.',
-    unknownUnit: 'Unit not recognized for this category.',
+    errors: {
+      'unknown-unit': 'Unit not recognized for this category.',
+      'below-absolute-zero': 'Temperature below absolute zero (-459.67 °F), which does not exist.',
+    } satisfies Record<ConvertUnitErrorReason, string>,
     hint: 'Runs entirely in your browser — nothing is sent to our servers.',
   },
 };
@@ -88,7 +95,9 @@ export function UnitConverterForm() {
   const [value, setValue] = useState('1');
   const [from, setFrom] = useState(UNIT_OPTIONS.length[0]);
   const [to, setTo] = useState(UNIT_OPTIONS.length[1]);
-  const [result, setResult] = useState<number | null>(null);
+  // Guarda o valor lido junto do resultado: antes a linha do resultado relia
+  // o campo, que muda quando a pessoa continua digitando (ADR-088).
+  const [result, setResult] = useState<{ input: number; from: string; output: number; to: string } | null>(null);
   const [error, setError] = useState('');
 
   function handleCategoryChange(newCategory: UnitCategory) {
@@ -100,8 +109,9 @@ export function UnitConverterForm() {
   }
 
   function handleConvert() {
-    const numValue = Number(value);
-    if (value.trim() === '' || Number.isNaN(numValue)) {
+    // `parseNumberInput` (ADR-080): "1,5" e "1.000" no formato brasileiro.
+    const numValue = parseNumberInput(value);
+    if (Number.isNaN(numValue)) {
       setError(t.invalidNumber);
       setResult(null);
       return;
@@ -109,9 +119,9 @@ export function UnitConverterForm() {
     const calc = convertUnit(numValue, category, from, to);
     if (calc.ok) {
       setError('');
-      setResult(calc.value);
+      setResult({ input: numValue, from, output: calc.value, to });
     } else {
-      setError(t.unknownUnit);
+      setError(t.errors[calc.reason]);
       setResult(null);
     }
   }
@@ -166,8 +176,8 @@ export function UnitConverterForm() {
       {result !== null && (
         <div className="result">
           <p>
-            {formatNumber(Number(value), t.locale)} {from} = <strong>
-              {formatNumber(result, t.locale)} {to}
+            {formatNumber(result.input, t.locale)} {result.from} = <strong>
+              {formatNumber(result.output, t.locale)} {result.to}
             </strong>
           </p>
         </div>

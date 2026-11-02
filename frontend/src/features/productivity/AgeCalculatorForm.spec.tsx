@@ -13,7 +13,7 @@ describe('AgeCalculatorForm', () => {
     await user.click(screen.getByRole('button', { name: 'Calcular' }));
 
     expect(await screen.findByText('34 ano(s), 0 mês(es) e 0 dia(s)')).toBeInTheDocument();
-    expect(screen.getByText('Faltam 365 dia(s) para o próximo aniversário.')).toBeInTheDocument();
+    expect(screen.getByText('Hoje é o aniversário! 🎉')).toBeInTheDocument();
   });
 
   it('disables the button until a birth date is filled', () => {
@@ -53,7 +53,7 @@ describe('AgeCalculatorForm (EN)', () => {
     await user.click(screen.getByRole('button', { name: 'Calculate' }));
 
     expect(await screen.findByText('34 year(s), 0 month(s) and 0 day(s)')).toBeInTheDocument();
-    expect(screen.getByText('365 day(s) until the next birthday.')).toBeInTheDocument();
+    expect(screen.getByText('Today is the birthday! 🎉')).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: '2999-01-01' } });
     await user.click(screen.getByRole('button', { name: 'Calculate' }));

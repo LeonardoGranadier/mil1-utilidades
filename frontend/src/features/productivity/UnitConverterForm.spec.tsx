@@ -3,6 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { UnitConverterForm } from './UnitConverterForm';
 import { LanguageProvider } from '../../context/LanguageProvider';
 
+// O resultado fica dividido entre <p> e <strong>; compara o parágrafo inteiro.
+const resultLine = (pattern: RegExp) => (_: string, element: Element | null) =>
+  element?.tagName === 'P' && pattern.test(element.textContent ?? '');
+
 describe('UnitConverterForm', () => {
   it('converts length by default (km to m)', async () => {
     const user = userEvent.setup();
@@ -48,6 +52,53 @@ describe('UnitConverterForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
     expect(await screen.findByText('Digite um número válido.')).toBeInTheDocument();
+  });
+
+  // ADR-088: com `Number()`, "1,5" era recusado e "1.000" virava 1.
+  it.each([
+    ['1,5', 'km', 'm', /1,5 km = 1.500 m/],
+    ['1.000', 'm', 'km', /1.000 m = 1 km/],
+    ['2,54', 'cm', 'in', /2,54 cm = 1 in/],
+  ])('reads "%s" in the Brazilian format', async (value, from, to, expected) => {
+    const user = userEvent.setup();
+    render(<UnitConverterForm />);
+
+    await user.clear(screen.getByLabelText('Valor'));
+    await user.type(screen.getByLabelText('Valor'), value);
+    await user.selectOptions(screen.getByLabelText('De'), from);
+    await user.selectOptions(screen.getByLabelText('Para'), to);
+    await user.click(screen.getByRole('button', { name: 'Converter' }));
+
+    expect(await screen.findByText(resultLine(expected))).toBeInTheDocument();
+  });
+
+  it('keeps showing the value that was converted after the field is edited', async () => {
+    const user = userEvent.setup();
+    render(<UnitConverterForm />);
+
+    await user.selectOptions(screen.getByLabelText('De'), 'km');
+    await user.selectOptions(screen.getByLabelText('Para'), 'm');
+    await user.click(screen.getByRole('button', { name: 'Converter' }));
+    await user.type(screen.getByLabelText('Valor'), '0');
+
+    expect(screen.getByText(resultLine(/^1 km = 1\.000 m$/))).toBeInTheDocument();
+  });
+
+  it.each([
+    ['-300', 'C'],
+    ['-1', 'K'],
+    ['-500', 'F'],
+  ])('refuses %s %s, below absolute zero', async (value, from) => {
+    const user = userEvent.setup();
+    render(<UnitConverterForm />);
+
+    await user.selectOptions(screen.getByLabelText('Categoria'), 'temperature');
+    await user.clear(screen.getByLabelText('Valor'));
+    await user.type(screen.getByLabelText('Valor'), value);
+    await user.selectOptions(screen.getByLabelText('De'), from);
+    await user.click(screen.getByRole('button', { name: 'Converter' }));
+
+    expect(await screen.findByText('Temperatura abaixo do zero absoluto (-273,15 °C), que não existe.')).toBeInTheDocument();
   });
 });
 

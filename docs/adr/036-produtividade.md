@@ -46,3 +46,4 @@ Escopo deliberadamente restrito a comprimento, peso, volume e temperatura (as 4 
 
 - `docs/API.md` não ganha entrada nova — categoria inteira sem backend.
 - `SKILL.md` §106.1: Produtividade considerado implementado. Restam: geradores adicionais (senha/Lorem Ipsum/cores), busca global de ferramentas, favoritos/histórico local, PWA.
+- O cálculo de meses foi trocado no **ADR-088** (regra do Código Civil, sem dias negativos; 29/02 faz aniversário em 01/03 nos anos não bissextos).

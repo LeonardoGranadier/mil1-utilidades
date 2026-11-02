@@ -36,3 +36,24 @@ describe('convertUnit', () => {
     expect(convertUnit(1, 'length', 'kg', 'm').ok).toBe(false);
   });
 });
+
+// ADR-088: abaixo de 0 K é recusado, mas o próprio zero absoluto passa.
+describe('convertUnit below absolute zero', () => {
+  it.each([
+    [-273.15, 'C', 'K', 0],
+    [-459.67, 'F', 'K', 0],
+    [0, 'K', 'C', -273.15],
+  ])('accepts exactly absolute zero (%s %s)', (value, from, to, expected) => {
+    const result = convertUnit(value, 'temperature', from, to);
+    expect(result.ok).toBe(true);
+    expect((result as Extract<typeof result, { ok: true }>).value).toBeCloseTo(expected, 9);
+  });
+
+  it.each([
+    [-273.16, 'C'],
+    [-0.01, 'K'],
+    [-460, 'F'],
+  ])('refuses %s %s', (value, from) => {
+    expect(convertUnit(value, 'temperature', from, 'C')).toMatchObject({ ok: false, reason: 'below-absolute-zero' });
+  });
+});

@@ -53,15 +53,22 @@ function fromCelsius(celsius: number, unit: string): number {
   return celsius + 273.15; // K
 }
 
-export type ConvertUnitResult = { ok: true; value: number } | { ok: false; error: string };
+export type ConvertUnitErrorReason = 'unknown-unit' | 'below-absolute-zero';
+export type ConvertUnitResult = { ok: true; value: number } | { ok: false; reason: ConvertUnitErrorReason; error: string };
 
 export function convertUnit(value: number, category: UnitCategory, from: string, to: string): ConvertUnitResult {
   if (!UNIT_OPTIONS[category].includes(from) || !UNIT_OPTIONS[category].includes(to)) {
-    return { ok: false, error: 'Unidade não reconhecida para esta categoria.' };
+    return { ok: false, reason: 'unknown-unit', error: 'Unidade não reconhecida para esta categoria.' };
   }
 
   if (category === 'temperature') {
-    return { ok: true, value: fromCelsius(toCelsius(value, from), to) };
+    const celsius = toCelsius(value, from);
+    // Abaixo de 0 K não existe; antes, "-300 °C" virava "-26,85 K" (ADR-088).
+    // A tolerância evita recusar "-459,67 °F" por arredondamento.
+    if (celsius < -273.15 - 1e-9) {
+      return { ok: false, reason: 'below-absolute-zero', error: 'Temperatura abaixo do zero absoluto.' };
+    }
+    return { ok: true, value: fromCelsius(celsius, to) };
   }
 
   const factors = factorsFor(category);

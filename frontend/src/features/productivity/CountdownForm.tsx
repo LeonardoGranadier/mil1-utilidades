@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/useLanguage';
 import { formatDuration } from '../../utils/formatDuration';
+import { parseNumberInput } from '../../utils/normalizeNumberInput';
 import './productivity-shared.css';
 
 // Texto de dentro do formulário (ADR-074, rodada da categoria Produtividade)
@@ -10,6 +11,7 @@ const TEXT = {
     heading: 'Contagem regressiva',
     minutes: 'Minutos',
     timeUp: 'Tempo esgotado!',
+    invalidMinutes: 'Digite um número de minutos maior que zero, como 5 ou 1,5.',
     start: 'Iniciar',
     pause: 'Pausar',
     resume: 'Continuar',
@@ -20,6 +22,7 @@ const TEXT = {
     heading: 'Countdown timer',
     minutes: 'Minutes',
     timeUp: "Time's up!",
+    invalidMinutes: 'Enter a number of minutes greater than zero, like 5 or 1.5.',
     start: 'Start',
     pause: 'Pause',
     resume: 'Resume',
@@ -36,6 +39,7 @@ export function CountdownForm() {
   const [minutes, setMinutes] = useState('5');
   const [remainingMs, setRemainingMs] = useState(0);
   const [phase, setPhase] = useState<Phase>('idle');
+  const [error, setError] = useState('');
   const endRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -57,8 +61,14 @@ export function CountdownForm() {
   }, [phase]);
 
   function handleStart() {
-    const numMinutes = Number(minutes);
-    if (!minutes.trim() || Number.isNaN(numMinutes) || numMinutes <= 0) return;
+    // `parseNumberInput` (ADR-080) e não `Number()`: "1,5" é um minuto e
+    // meio. Antes, o botão simplesmente não fazia nada (ADR-088).
+    const numMinutes = parseNumberInput(minutes);
+    if (Number.isNaN(numMinutes) || numMinutes <= 0) {
+      setError(t.invalidMinutes);
+      return;
+    }
+    setError('');
     setRemainingMs(numMinutes * 60_000);
     setPhase('running');
   }
@@ -89,6 +99,11 @@ export function CountdownForm() {
 
       <p className="timer-display">{formatDuration(remainingMs / 1000)}</p>
 
+      {error && isConfiguring && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
       {phase === 'done' && <p className="error">{t.timeUp}</p>}
 
       <div className="productivity-actions">

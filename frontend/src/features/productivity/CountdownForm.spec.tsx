@@ -70,6 +70,28 @@ describe('CountdownForm', () => {
     expect(screen.getByLabelText('Minutos')).toBeInTheDocument();
     expect(screen.getByText('00:00')).toBeInTheDocument();
   });
+
+  // ADR-088: com `Number()`, "1,5" virava NaN e o Iniciar não fazia nada,
+  // sem mensagem nenhuma.
+  it('accepts a Brazilian decimal ("1,5" = 1:30)', () => {
+    render(<CountdownForm />);
+
+    fireEvent.change(screen.getByLabelText('Minutos'), { target: { value: '1,5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
+
+    expect(screen.getByText('01:30')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeInTheDocument();
+  });
+
+  it.each(['abc', '0', '-2', '1e3'])('explains why "%s" does not start', (value) => {
+    render(<CountdownForm />);
+
+    fireEvent.change(screen.getByLabelText('Minutos'), { target: { value } });
+    fireEvent.click(screen.getByRole('button', { name: 'Iniciar' }));
+
+    expect(screen.getByText('Digite um número de minutos maior que zero, como 5 ou 1,5.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Pausar' })).not.toBeInTheDocument();
+  });
 });
 
 describe('CountdownForm (EN)', () => {

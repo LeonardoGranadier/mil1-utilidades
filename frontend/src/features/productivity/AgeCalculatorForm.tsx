@@ -19,6 +19,7 @@ const TEXT = {
     } satisfies Record<AgeCalcErrorReason, string>,
     age: (years: number, months: number, days: number) => `${years} ano(s), ${months} mês(es) e ${days} dia(s)`,
     nextBirthday: (days: number) => `Faltam ${days} dia(s) para o próximo aniversário.`,
+    birthdayToday: 'Hoje é o aniversário! 🎉',
     hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores.',
   },
   en: {
@@ -33,6 +34,7 @@ const TEXT = {
     } satisfies Record<AgeCalcErrorReason, string>,
     age: (years: number, months: number, days: number) => `${years} year(s), ${months} month(s) and ${days} day(s)`,
     nextBirthday: (days: number) => `${days} day(s) until the next birthday.`,
+    birthdayToday: 'Today is the birthday! 🎉',
     hint: 'Runs entirely in your browser — nothing is sent to our servers.',
   },
 };
@@ -84,7 +86,7 @@ export function AgeCalculatorForm() {
           <p>
             <strong>{t.age(result.age.years, result.age.months, result.age.days)}</strong>
           </p>
-          <p>{t.nextBirthday(result.daysUntilNextBirthday)}</p>
+          <p>{result.daysUntilNextBirthday === 0 ? t.birthdayToday : t.nextBirthday(result.daysUntilNextBirthday)}</p>
         </div>
       )}
 

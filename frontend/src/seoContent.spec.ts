@@ -5,7 +5,7 @@ const toolIds = new Set(CATEGORIES.flatMap((category) => category.tools.map((too
 
 describe('TOOL_SEO_CONTENT', () => {
   // Categorias já cobertas pelo ADR-075 — cresce a cada rodada.
-  it.each(['pdf', 'imagens', 'audio-video', 'utilitarios', 'matematica-financas'])('every %s tool has content', (categoryId) => {
+  it.each(['pdf', 'imagens', 'audio-video', 'utilitarios', 'matematica-financas', 'produtividade'])('every %s tool has content', (categoryId) => {
     const category = CATEGORIES.find((candidate) => candidate.id === categoryId)!;
 
     for (const tool of category.tools) {

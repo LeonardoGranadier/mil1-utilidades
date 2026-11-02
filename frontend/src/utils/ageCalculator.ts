@@ -1,4 +1,4 @@
-import { calendarDiff, daysInMonth, parseIsoDate, type DateDifference } from './dateDifference';
+import { addMonths, calendarDiff, parseIsoDate, toEpochDay, type DateDifference } from './dateDifference';
 
 export interface AgeResult {
   age: DateDifference;
@@ -21,25 +21,21 @@ export function calculateAge(birthDateIso: string, asOfIso?: string): AgeCalcRes
   const asOf = asOfIso ? parseIsoDate(asOfIso) : isoDateToParts(new Date());
   if (!asOf) return { ok: false, reason: 'invalid-as-of', error: 'Data de referência inválida.' };
 
-  if (Date.UTC(birth.year, birth.month - 1, birth.day) > Date.UTC(asOf.year, asOf.month - 1, asOf.day)) {
+  if (toEpochDay(birth) > toEpochDay(asOf)) {
     return { ok: false, reason: 'future-birth', error: 'A data de nascimento não pode ser no futuro.' };
   }
 
   const age = calendarDiff(birth, asOf);
 
-  // Próximo aniversário: mesmo dia/mês, no ano corrente (ou no próximo, se
-  // já tiver passado esse ano) — usa o dia 28 quando o nascimento foi em 29
-  // de fevereiro e o ano do próximo aniversário não é bissexto.
-  let nextBirthdayYear = asOf.year;
-  const birthdayThisYearDay = Math.min(birth.day, daysInMonth(asOf.year, birth.month));
-  const birthdayPassedOrToday =
-    Date.UTC(asOf.year, birth.month - 1, birthdayThisYearDay) <= Date.UTC(asOf.year, asOf.month - 1, asOf.day);
-  if (birthdayPassedOrToday) nextBirthdayYear += 1;
-
-  const nextBirthdayDay = Math.min(birth.day, daysInMonth(nextBirthdayYear, birth.month));
-  const daysUntilNextBirthday = Math.round(
-    (Date.UTC(nextBirthdayYear, birth.month - 1, nextBirthdayDay) - Date.UTC(asOf.year, asOf.month - 1, asOf.day)) / 86_400_000,
-  );
+  // Próximo aniversário (hoje conta: 0 dias): mesma regra da idade
+  // (`addMonths`), então quem nasceu em 29 de fevereiro faz aniversário em
+  // 1º de março nos anos não bissextos, o mesmo dia em que a idade muda.
+  // Antes, o aniversário era em 28/02 e a idade só mudava em 01/03, e no
+  // próprio dia aparecia "faltam 365 dias" (ADR-088).
+  const asOfDay = toEpochDay(asOf);
+  let nextBirthday = addMonths(birth, age.years * 12);
+  if (toEpochDay(nextBirthday) < asOfDay) nextBirthday = addMonths(birth, (age.years + 1) * 12);
+  const daysUntilNextBirthday = toEpochDay(nextBirthday) - asOfDay;
 
   return { ok: true, result: { age, daysUntilNextBirthday } };
 }

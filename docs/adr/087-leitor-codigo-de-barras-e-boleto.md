@@ -48,6 +48,22 @@ O jsQR (ADR-084) só lê QR. O `BarcodeDetector` nativo não existe no Firefox n
 
 - **Não testado separadamente:** um resultado da zxing que chega depois de a pessoa clicar em parar. É a mesma checagem de sessão do ADR-084 (que tem teste), aplicada ao `then` da zxing; simular isso no jsdom exigiria quadros de vídeo reais.
 
+## Correção depois do deploy: câmera com tela preta (bug do ADR-084)
+
+O teste em produção pegou uma falha intermitente, e um teste meu tinha dado falso positivo antes disso. O `getByText('EAN-13')` achava o **texto do FAQ**, e não o resultado. Repetindo com a espera certa (pelo cartão de resultado), a câmera falhou em cerca de 1 vez em 4. Nessas vezes:
+
+- o `<video>` ficava em 0x0, com `srcObject` vazio;
+- a track da câmera continuava `live`, ou seja, **a câmera ficava ligada sem mostrar nada**.
+
+**Causa**, já presente no ADR-084 (QR também): a câmera era conectada ao `<video>` num `requestAnimationFrame` logo depois do `setState`, e às vezes esse quadro rodava antes de o React desenhar o `<video>`. O código achava `videoRef` vazio e desistia.
+
+**Correção**: a ligação e a leitura saíram do `requestAnimationFrame` para um `useEffect` que roda quando a fase "câmera" já está desenhada. O stream, o jsQR e a zxing ficam em refs. O efeito limpa o próprio intervalo.
+
+**Verificação**:
+- teste novo que força o `requestAnimationFrame` a rodar antes do desenho: **falhou** com o código antigo (`srcObject` `undefined`) e passa com o novo;
+- navegador real com o build corrigido: 16 de 16 leituras pela câmera (8 EAN, 4 boleto, 4 QR);
+- "parar" e "sair da ferramenta" seguem desligando a câmera (`ended`).
+
 ## Consequências
 
 - Mais uma dependência com binário (`.wasm`). Atualizar é decisão explícita: trocar a versão exata e repetir as verificações deste ADR.

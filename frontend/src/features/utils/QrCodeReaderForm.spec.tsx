@@ -146,6 +146,28 @@ describe('QrCodeReaderForm (ADR-084)', () => {
     expect(stop).toHaveBeenCalled();
   });
 
+  it('attaches the camera to the video even if a frame callback runs before React renders it (ADR-087 fix)', async () => {
+    // Em produção, ~1 vez em 4 o requestAnimationFrame rodava antes do
+    // <video> existir: câmera ligada, tela preta, nada lido.
+    const stream = { getTracks: () => [{ stop: vi.fn() }] } as unknown as MediaStream;
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia: vi.fn().mockResolvedValue(stream) }, configurable: true });
+    const raf = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0); // imediato: antes do próximo render
+      return 0;
+    });
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(<QrCodeReaderForm />);
+
+    await user.click(screen.getByRole('button', { name: '📷 Ler com a câmera' }));
+    const video = (await screen.findByLabelText('Imagem da câmera')) as HTMLVideoElement;
+
+    expect(video.srcObject).toBe(stream);
+    expect(play).toHaveBeenCalled();
+    raf.mockRestore();
+    play.mockRestore();
+  });
+
   it('stop button turns the camera off', async () => {
     const stop = vi.fn();
     const stream = { getTracks: () => [{ stop }] } as unknown as MediaStream;

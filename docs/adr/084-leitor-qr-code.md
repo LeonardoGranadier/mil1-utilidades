@@ -42,5 +42,6 @@ A busca nova (ADR-081) mostrou que o site não tinha leitor de QR Code, só o ge
 ## Consequências
 
 - Primeira ferramenta com câmera. Outra que use câmera ou microfone deve repetir: sessão por pedido, stop dos tracks na desmontagem e seção na política de privacidade.
+- A ligação da câmera ao `<video>` por `requestAnimationFrame` tinha uma corrida: às vezes a câmera ficava ligada com a tela preta. Corrigida no ADR-087 (passou para um `useEffect`).
 - O leitor lê um código por vez. Código de barras e boleto vieram no **ADR-087** (zxing-wasm, baixada só quando o jsQR não acha QR).
 - A jsQR não recebe atualização desde 2020. O risco é baixo: só decodifica pixels locais, sem rede e sem `eval`. Se aparecer vulnerabilidade, a troca fica isolada em `utils/decodeQrCode.ts`.

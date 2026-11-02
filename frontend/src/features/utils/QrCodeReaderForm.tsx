@@ -119,6 +119,8 @@ export function QrCodeReaderForm() {
   // segundos), o stream que chegar atrasado é descartado — senão a câmera
   // ligaria por cima do resultado da imagem.
   const cameraSessionRef = useRef(0);
+  const jsQrRef = useRef<Awaited<ReturnType<typeof loadJsQr>> | null>(null);
+  const zxingRef = useRef<Awaited<ReturnType<typeof loadZxing>> | null>(null);
 
   const stopCamera = useCallback(() => {
     cameraSessionRef.current += 1;
@@ -135,6 +137,11 @@ export function QrCodeReaderForm() {
     setCopied(false);
     setState({ phase: 'result', content: classifyCode(code) });
   }
+  // O efeito da câmera vive mais que um render; lê a versão atual por ref.
+  const showResultRef = useRef(showResult);
+  useEffect(() => {
+    showResultRef.current = showResult;
+  });
 
   const readFile = useCallback(
     async (file: Blob) => {
@@ -186,52 +193,18 @@ export function QrCodeReaderForm() {
         return;
       }
       streamRef.current = stream;
-      setState({ phase: 'camera' });
+      jsQrRef.current = jsQR;
       // A zxing (código de barras) carrega em paralelo, sem atrasar a
       // câmera: até ela chegar, só o jsQR lê os quadros.
-      let zxing: Awaited<ReturnType<typeof loadZxing>> | null = null;
-      let zxingBusy = false;
+      zxingRef.current = null;
       loadZxing()
         .then((loaded) => {
-          zxing = loaded;
+          if (session === cameraSessionRef.current) zxingRef.current = loaded;
         })
         .catch(() => {}); // sem código de barras na câmera; o QR continua funcionando
-      // O <video> só existe depois do render da fase "camera".
-      requestAnimationFrame(() => {
-        const video = videoRef.current;
-        if (!video) return;
-        video.srcObject = stream;
-        // play() devolve Promise nos navegadores atuais, mas não em alguns
-        // antigos — sem o `?.`, `.catch` de undefined quebraria a leitura.
-        video.play()?.catch(() => {});
-        timerRef.current = window.setInterval(() => {
-          const frame = videoFrame(video);
-          if (!frame) return;
-          const text = decodeImageData(jsQR, frame, false);
-          if (text !== null) {
-            stopCamera();
-            showResult({ text, format: 'QRCode' });
-            return;
-          }
-          // Uma leitura da zxing por vez (é assíncrona); o resultado só vale
-          // se a câmera ainda for desta sessão.
-          if (!zxing || zxingBusy) return;
-          const barcodeFrame = videoFrame(video, BARCODE_FRAME_MAX_SIDE);
-          if (!barcodeFrame) return;
-          zxingBusy = true;
-          decodeBarcodeImageData(zxing, barcodeFrame, false)
-            .then((found) => {
-              if (found && session === cameraSessionRef.current) {
-                stopCamera();
-                showResult(found);
-              }
-            })
-            .catch(() => {})
-            .finally(() => {
-              zxingBusy = false;
-            });
-        }, CAMERA_SCAN_INTERVAL_MS);
-      });
+      // A ligação com o <video> e a leitura começam no efeito abaixo, depois
+      // que o React desenha a fase "camera".
+      setState({ phase: 'camera' });
     } catch (error) {
       if (session !== cameraSessionRef.current) return; // pedido já abandonado
       stopCamera();
@@ -245,6 +218,55 @@ export function QrCodeReaderForm() {
       setState({ phase: 'error', message });
     }
   }
+
+  // Liga a câmera ao <video> e começa a ler — num efeito, porque o <video>
+  // só existe depois que o React desenha a fase "camera". Antes era um
+  // requestAnimationFrame, que às vezes rodava antes do desenho: câmera
+  // ligada, tela preta, nada lido (visto em produção, ~1 vez em 4).
+  const isCameraPhase = state.phase === 'camera';
+  useEffect(() => {
+    if (!isCameraPhase) return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    const jsQR = jsQrRef.current;
+    if (!video || !stream || !jsQR) return;
+    const session = cameraSessionRef.current;
+    video.srcObject = stream;
+    // play() devolve Promise nos navegadores atuais, mas não em alguns
+    // antigos — sem o `?.`, `.catch` de undefined quebraria a leitura.
+    video.play()?.catch(() => {});
+    let zxingBusy = false;
+    const timer = window.setInterval(() => {
+      const frame = videoFrame(video);
+      if (!frame) return;
+      const text = decodeImageData(jsQR, frame, false);
+      if (text !== null) {
+        stopCamera();
+        showResultRef.current({ text, format: 'QRCode' });
+        return;
+      }
+      // Uma leitura da zxing por vez (é assíncrona); o resultado só vale
+      // se a câmera ainda for desta sessão.
+      const zxing = zxingRef.current;
+      if (!zxing || zxingBusy) return;
+      const barcodeFrame = videoFrame(video, BARCODE_FRAME_MAX_SIDE);
+      if (!barcodeFrame) return;
+      zxingBusy = true;
+      decodeBarcodeImageData(zxing, barcodeFrame, false)
+        .then((found) => {
+          if (found && session === cameraSessionRef.current) {
+            stopCamera();
+            showResultRef.current(found);
+          }
+        })
+        .catch(() => {})
+        .finally(() => {
+          zxingBusy = false;
+        });
+    }, CAMERA_SCAN_INTERVAL_MS);
+    timerRef.current = timer;
+    return () => window.clearInterval(timer);
+  }, [isCameraPhase, stopCamera]);
 
   function handleStopCamera() {
     stopCamera();
@@ -261,7 +283,7 @@ export function QrCodeReaderForm() {
   }
 
   const isBusy = state.phase === 'loading';
-  const isCamera = state.phase === 'camera';
+  const isCamera = isCameraPhase;
 
   return (
     <section className="qrcode-reader-form">

@@ -13,6 +13,14 @@ describe('TOOL_SEO_CONTENT', () => {
     }
   });
 
+  // Dev Tools em duas rodadas (ADR-089 e a próxima): até lá, a lista.
+  it.each([
+    'json-formatter', 'json-csv', 'yaml-json', 'base64', 'url-encode', 'jwt-decoder',
+    'uuid-generator', 'hash-generator', 'timestamp-converter', 'color-converter', 'case-converter',
+  ])('dev-tools/%s has content', (toolId) => {
+    expect(TOOL_SEO_CONTENT[`dev-tools/${toolId}`]).toBeDefined();
+  });
+
   it.each(Object.entries(TOOL_SEO_CONTENT))('%s points to real tools and is not empty', (id, content) => {
     expect(toolIds.has(id)).toBe(true);
     expect(content.intro.length).toBeGreaterThan(0);

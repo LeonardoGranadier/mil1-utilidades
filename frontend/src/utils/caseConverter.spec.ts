@@ -37,3 +37,15 @@ describe('convertCase', () => {
     expect(convertCase('   ', 'camel')).toBe('');
   });
 });
+
+// ADR-089: a separação de palavras só via A-Z; acentuadas não separavam.
+describe('convertCase with accents', () => {
+  it.each([
+    ['códigoÚnico', 'snake', 'código_único'],
+    ['ÚltimoAcesso', 'kebab', 'último-acesso'],
+    ['data_de_criação', 'camel', 'dataDeCriação'],
+    ['ação rápida', 'pascal', 'AçãoRápida'],
+  ] as const)('%s → %s', (input, target, expected) => {
+    expect(convertCase(input, target)).toBe(expected);
+  });
+});

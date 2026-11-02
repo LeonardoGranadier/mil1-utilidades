@@ -1934,6 +1934,263 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['matematica-financas/regra-de-tres', 'produtividade/contagem-regressiva', 'utilitarios/conversor-moedas'],
   },
+  'dev-tools/json-formatter': {
+    intro: [
+      'Formate, valide e minifique JSON online. Cole o texto e escolha formatar, para ver com indentação de 2 espaços, ou minificar, para tirar todos os espaços e quebras de linha. Se o JSON tiver erro, a ferramenta mostra a mensagem com a posição do problema.',
+      'Os valores ficam exatamente como você colou: números grandes, como IDs de 20 dígitos, não são arredondados, "1.10" continua "1.10" e chaves repetidas são mantidas. Só os espaços entre os elementos mudam.',
+    ],
+    steps: ['Cole o JSON no campo de texto.', 'Clique em formatar ou em minificar.', 'Copie o resultado ou baixe como arquivo .json.'],
+    faq: [
+      {
+        question: 'Por que meu JSON é inválido?',
+        answer:
+          'Os erros mais comuns são vírgula depois do último item ({"a": 1,}), aspas simples no lugar de aspas duplas, chaves sem aspas ({a: 1}) e comentários, que o JSON não aceita. A mensagem de erro indica a posição onde a leitura parou.',
+      },
+      {
+        question: 'A formatação muda algum valor?',
+        answer:
+          'Não. Muitos formatadores leem o JSON como objeto JavaScript e o escrevem de novo, o que arredonda números acima de 9.007.199.254.740.991 e descarta chaves repetidas. Aqui o texto original é só reindentado.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/yaml-json', 'dev-tools/json-csv', 'dev-tools/jwt-decoder'],
+  },
+  'dev-tools/json-csv': {
+    intro: [
+      'Converta JSON em CSV e CSV em JSON, para levar dados de uma API para uma planilha ou o contrário. No sentido JSON → CSV, a entrada é uma lista de objetos, e o cabeçalho reúne todas as chaves que aparecem.',
+      'No sentido CSV → JSON, a primeira linha é o cabeçalho, e o separador é detectado sozinho: vírgula, ponto e vírgula (o padrão do Excel em português) ou tab. Campos entre aspas podem ter vírgulas, aspas e quebras de linha.',
+    ],
+    steps: [
+      'Escolha a direção: JSON → CSV ou CSV → JSON.',
+      'Cole o conteúdo no campo de texto.',
+      'Clique em converter e copie ou baixe o resultado.',
+    ],
+    faq: [
+      {
+        question: 'E se o JSON tiver objetos dentro de objetos?',
+        answer:
+          'CSV não tem como representar estrutura. Um valor aninhado, como {"cidade": "SP"} ou uma lista, vai para a célula como texto JSON, sem perder o conteúdo.',
+      },
+      {
+        question: 'Os números do CSV viram números no JSON?',
+        answer:
+          'Não. CSV não diz o tipo de cada valor, então tudo vira texto: 30 sai como "30". Isso evita estragar valores como CEP e telefone, que começam com zero.',
+      },
+      {
+        question: 'Como abro o CSV gerado no Excel?',
+        answer:
+          'O CSV gerado usa vírgula. No Excel em português, que espera ponto e vírgula, abrir com dois cliques pode pôr tudo numa coluna só. Use a importação de dados (Dados > De Texto/CSV) e escolha a vírgula como delimitador.',
+      },
+      {
+        question: 'Por que deu erro de "colunas a mais"?',
+        answer:
+          'Uma linha tem mais valores que o cabeçalho, em geral por causa de um separador dentro de um valor sem aspas. A ferramenta avisa qual é a linha, em vez de descartar os valores extras.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/json-formatter', 'dev-tools/yaml-json', 'pdf/excel-para-pdf'],
+  },
+  'dev-tools/yaml-json': {
+    intro: [
+      'Converta YAML em JSON e JSON em YAML. Útil para arquivos de configuração (Docker Compose, Kubernetes, GitHub Actions) e para levar dados entre ferramentas que usam um formato ou o outro.',
+      'A leitura segue o YAML 1.2: "yes", "no", "on" e "off" continuam texto, e não viram verdadeiro ou falso. Âncoras e referências (&ancora e *ancora) são expandidas no JSON.',
+    ],
+    steps: [
+      'Escolha a direção: YAML → JSON ou JSON → YAML.',
+      'Cole o conteúdo no campo de texto.',
+      'Clique em converter e copie ou baixe o resultado.',
+    ],
+    faq: [
+      {
+        question: 'Os comentários do YAML são mantidos?',
+        answer: 'Não. JSON não tem comentários, então eles ficam de fora na conversão. Converter de volta para YAML não os recupera.',
+      },
+      {
+        question: 'Funciona com vários documentos separados por "---"?',
+        answer: 'Não. A ferramenta lê um documento por vez. Converta cada parte separadamente.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/json-formatter', 'dev-tools/json-csv', 'dev-tools/cron-to-text'],
+  },
+  'dev-tools/base64': {
+    intro: [
+      'Codifique texto em Base64 e decodifique Base64 de volta para texto. Acentos e emojis funcionam, porque o texto é convertido em UTF-8 antes.',
+      'Na decodificação, a ferramenta aceita também o Base64 de URL, com "-" e "_" (usado em tokens JWT), sem o "=" do final e com quebras de linha, como em anexos de e-mail.',
+    ],
+    steps: ['Escolha codificar ou decodificar.', 'Cole o texto ou o Base64.', 'Clique no botão e copie o resultado.'],
+    faq: [
+      {
+        question: 'Base64 é criptografia?',
+        answer:
+          'Não. Base64 só troca a forma de escrever os dados, e qualquer pessoa decodifica sem senha. Não use para esconder informações.',
+      },
+      {
+        question: 'Posso decodificar uma imagem ou um PDF em Base64?',
+        answer:
+          'Não nesta ferramenta: ela mostra texto. Quando o conteúdo é um arquivo, ela avisa em vez de mostrar caracteres quebrados.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/url-encode', 'dev-tools/jwt-decoder', 'dev-tools/hash-generator'],
+  },
+  'dev-tools/url-encode': {
+    intro: [
+      'Codifique texto para usar com segurança numa URL e decodifique de volta. A codificação troca espaços, acentos e símbolos com significado especial na URL (& = ? / #) por sequências como %20, como faz o encodeURIComponent do JavaScript.',
+      'É o que você precisa para montar um parâmetro de busca, um link de WhatsApp com mensagem ou um redirecionamento com outra URL dentro.',
+    ],
+    steps: ['Escolha codificar ou decodificar.', 'Cole o texto.', 'Clique no botão e copie o resultado.'],
+    faq: [
+      {
+        question: 'Por que o espaço vira %20 e não "+"?',
+        answer:
+          'O %20 funciona em qualquer parte da URL. O "+" como espaço só vale em formulários (application/x-www-form-urlencoded). Pelo mesmo motivo, ao decodificar, um "+" continua "+".',
+      },
+      {
+        question: 'Quais caracteres não são codificados?',
+        answer: "Letras sem acento, números e - _ . ! ~ * ' ( ). Todo o resto vira %XX; um acento vira duas sequências, como á → %C3%A1.",
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/base64', 'links/encurtar', 'dev-tools/json-formatter'],
+  },
+  'dev-tools/jwt-decoder': {
+    intro: [
+      'Veja o conteúdo de um token JWT: o header (algoritmo e tipo) e o payload (os dados, como usuário, permissões e validade), formatados como JSON.',
+      'A ferramenta só decodifica: ela não verifica a assinatura, porque isso exige a chave secreta ou pública de quem emitiu o token. Um token decodificado aqui pode ter sido adulterado.',
+    ],
+    steps: ['Cole o token (as três partes separadas por ponto).', 'Clique em decodificar.', 'Veja o header e o payload.'],
+    faq: [
+      {
+        question: 'É seguro colar meu token aqui?',
+        answer:
+          'O token não sai do seu navegador: a decodificação acontece no aparelho, sem envio para servidor. Ainda assim, um token válido dá acesso à conta enquanto não expira. Prefira tokens de teste ou já expirados.',
+      },
+      {
+        question: 'Como sei quando o token expira?',
+        answer:
+          'O campo "exp" do payload é a validade, e "iat" é quando foi emitido, os dois em segundos desde 1970 (timestamp Unix). Para ver a data, cole o número no conversor de timestamp.',
+      },
+      {
+        question: 'Por que o payload pode ser lido por qualquer um?',
+        answer: 'Porque o JWT comum é só assinado, não criptografado. Não guarde senhas ou dados sensíveis no payload.',
+      },
+    ],
+    related: ['dev-tools/timestamp-converter', 'dev-tools/base64', 'dev-tools/json-formatter'],
+  },
+  'dev-tools/uuid-generator': {
+    intro: [
+      'Gere UUIDs versão 4, identificadores aleatórios de 128 bits no formato 8-4-4-4-12 (por exemplo, 3f2b8c1e-…). São usados como chave em bancos de dados, nomes de arquivo e IDs de requisição.',
+      'Dá para gerar de 1 a 100 de uma vez e baixar a lista como arquivo .txt, um por linha. Os UUIDs são sorteados pelo gerador criptográfico do navegador (crypto.randomUUID).',
+    ],
+    steps: ['Escolha quantos UUIDs quer (de 1 a 100).', 'Clique em gerar.', 'Copie a lista ou baixe como .txt.'],
+    faq: [
+      {
+        question: 'Um UUID pode se repetir?',
+        answer:
+          'Na prática, não. São 122 bits aleatórios: seria preciso gerar bilhões por segundo durante muitos anos para ter uma chance real de repetição.',
+      },
+      {
+        question: 'Qual a diferença para o UUID v7?',
+        answer:
+          'O v7 começa com a data e a hora, então os IDs saem em ordem de criação, o que ajuda índices de banco de dados. Esta ferramenta gera só o v4, que é todo aleatório.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/hash-generator', 'utilitarios/gerador-senha', 'dev-tools/timestamp-converter'],
+  },
+  'dev-tools/hash-generator': {
+    intro: [
+      'Gere o hash SHA-1, SHA-256, SHA-384 ou SHA-512 de um texto, em hexadecimal. O texto é convertido em UTF-8 antes, como na maioria das linguagens, então o resultado bate com o de outras ferramentas.',
+      'O cálculo usa a criptografia nativa do navegador (Web Crypto). MD5 não é oferecido de propósito, porque é considerado quebrado.',
+    ],
+    steps: ['Escolha o algoritmo (o padrão é SHA-256).', 'Digite ou cole o texto.', 'Clique em gerar hash e copie o resultado.'],
+    faq: [
+      {
+        question: 'Posso usar para guardar senhas?',
+        answer:
+          'Não. SHA é rápido demais para isso: um atacante testa bilhões de senhas por segundo. Para senhas, use algoritmos lentos e com salt, como bcrypt, scrypt ou Argon2.',
+      },
+      {
+        question: 'Dá para gerar o hash de um arquivo?',
+        answer:
+          'Não, só de texto. Um espaço ou uma quebra de linha a mais muda o hash inteiro, então confira se o texto colado é exatamente o mesmo.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/base64', 'dev-tools/uuid-generator', 'utilitarios/gerador-senha'],
+  },
+  'dev-tools/timestamp-converter': {
+    intro: [
+      'Converta timestamp Unix em data e data em timestamp Unix. O timestamp é o número de segundos (ou milissegundos) desde 1º de janeiro de 1970 em UTC, usado em bancos de dados, logs e tokens.',
+      'A data pode ser digitada no formato brasileiro (01/02/2024 14:30) ou em ISO 8601 (2024-02-01T14:30:00Z). Sem fuso, vale o horário do seu aparelho. O resultado mostra a data lida, para você conferir.',
+    ],
+    steps: [
+      'Para ver uma data: cole o timestamp, escolha segundos ou milissegundos e clique em converter para data.',
+      'Para gerar um timestamp: digite a data e clique em converter para timestamp.',
+      'Use o botão "Usar agora" para pegar o timestamp do momento atual.',
+    ],
+    faq: [
+      {
+        question: 'Como sei se o timestamp está em segundos ou milissegundos?',
+        answer:
+          'Hoje, em segundos, ele tem 10 dígitos; em milissegundos, 13. Se você escolher segundos para um número de milissegundos, a ferramenta avisa, porque a data cairia milhares de anos no futuro.',
+      },
+      {
+        question: '01/02/2024 é 1º de fevereiro ou 2 de janeiro?',
+        answer:
+          '1º de fevereiro: a ferramenta lê dia/mês/ano, no formato brasileiro. Para evitar dúvida em qualquer lugar, use o formato ISO, aaaa-mm-dd.',
+      },
+      {
+        question: 'Por que a data "local" é diferente da UTC?',
+        answer:
+          'O timestamp é o mesmo instante no mundo todo. UTC é o horário de referência, e o local é esse instante no fuso do seu aparelho: no horário de Brasília, 3 horas a menos.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/jwt-decoder', 'produtividade/diferenca-datas', 'dev-tools/cron-to-text'],
+  },
+  'dev-tools/color-converter': {
+    intro: [
+      'Converta uma cor entre HEX, RGB e HSL, e veja uma amostra dela. Cole a cor como aparece no CSS ou no DevTools do navegador: #ff6600, #f60, rgb(255, 102, 0), rgb(255 102 0) ou hsl(24, 100%, 50%).',
+      'O resultado sai nos três formatos de uma vez, prontos para copiar para o CSS.',
+    ],
+    steps: ['Digite ou cole a cor.', 'Clique em converter.', 'Copie o formato que precisar.'],
+    faq: [
+      {
+        question: 'E a transparência (alpha)?',
+        answer:
+          'A ferramenta aceita cores com transparência, como rgba(255, 0, 0, 0.5) ou #ff000080, mas converte só a cor. Quando há transparência, ela avisa que os valores mostrados são da cor opaca.',
+      },
+      {
+        question: 'Por que converter de HSL para RGB e voltar dá um número um pouco diferente?',
+        answer:
+          'Os valores são arredondados para inteiros em cada formato. A diferença costuma ser de 1 ponto e não é visível na tela.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/paleta-de-cores-gerador', 'imagens/paleta-de-cores', 'utilitarios/gradiente-css'],
+  },
+  'dev-tools/case-converter': {
+    intro: [
+      'Converta um texto entre os estilos de escrita usados em programação: camelCase, PascalCase, snake_case, kebab-case e CONSTANT_CASE, além de Title Case e Sentence case. Todos os resultados aparecem de uma vez, enquanto você digita.',
+      'A entrada pode estar em qualquer um desses estilos, ou ser uma frase com espaços. Acentos são mantidos: "data de criação" vira dataDeCriação.',
+    ],
+    steps: ['Digite ou cole o texto.', 'Veja o texto em todos os estilos.', 'Copie o que precisar.'],
+    faq: [
+      {
+        question: 'Quando usar cada estilo?',
+        answer:
+          'camelCase é comum em variáveis de JavaScript e Java; PascalCase, em nomes de classes; snake_case, em Python e colunas de banco de dados; kebab-case, em URLs e classes CSS; CONSTANT_CASE, em constantes e variáveis de ambiente.',
+      },
+      {
+        question: 'Como ficam siglas, como "HTTPResponse"?',
+        answer: 'A sigla vira uma palavra só: HTTPResponse fica http_response em snake_case e httpResponse em camelCase.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/url-encode', 'utilitarios/lorem-ipsum', 'dev-tools/json-formatter'],
+  },
 };
 
 export function getToolSeoContent(categoryId: string, toolId: string): ToolSeoContent | undefined {

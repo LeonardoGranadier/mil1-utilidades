@@ -75,7 +75,7 @@ export function JsonCsvForm() {
         </div>
       )}
 
-      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores. CSV não representa estrutura aninhada: use objetos "planos".</p>
+      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores. Valor aninhado (objeto ou lista) vira texto JSON numa célula. Na leitura, o separador (vírgula, ponto e vírgula ou tab) é detectado sozinho.</p>
     </section>
   );
 }

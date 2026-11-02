@@ -17,8 +17,9 @@ export const CASE_LABELS: Record<CaseType, string> = {
 function splitWords(input: string): string[] {
   return input
     .trim()
-    .replace(/([a-z0-9])([A-Z])/g, '$1 $2') // camelCase / snake2Case -> separa antes da maiúscula
-    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2') // ABCDef -> ABC Def (sigla seguida de palavra)
+    // `\p{…}` e não A-Z: "códigoÚnico" não se separava (ADR-089).
+    .replace(/([\p{Ll}\d])(\p{Lu})/gu, '$1 $2') // camelCase / snake2Case -> separa antes da maiúscula
+    .replace(/(\p{Lu}+)(\p{Lu}\p{Ll})/gu, '$1 $2') // ABCDef -> ABC Def (sigla seguida de palavra)
     .replace(/[_\-\s]+/g, ' ') // delimitadores existentes viram espaço
     .trim()
     .split(' ')

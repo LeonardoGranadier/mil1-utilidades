@@ -5,12 +5,14 @@ import './devtools-shared.css';
 export function ColorConverterForm() {
   const [input, setInput] = useState('');
   const [color, setColor] = useState<ParsedColor | null>(null);
+  const [alphaIgnored, setAlphaIgnored] = useState(false);
   const [error, setError] = useState('');
 
   function handleConvert() {
     const result = parseColor(input);
     if (result.ok) {
       setColor(result.color);
+      setAlphaIgnored(result.alphaIgnored);
       setError('');
     } else {
       setColor(null);
@@ -28,7 +30,7 @@ export function ColorConverterForm() {
       <input
         id="color-input"
         type="text"
-        placeholder="#ff0000, rgb(255, 0, 0) ou hsl(0, 100%, 50%)"
+        placeholder="#ff0000, rgb(255 0 0) ou hsl(0, 100%, 50%)"
         value={input}
         onChange={(event) => setInput(event.target.value)}
       />
@@ -53,6 +55,9 @@ export function ColorConverterForm() {
           <p>
             HSL: hsl({color.hsl.h}, {color.hsl.s}%, {color.hsl.l}%)
           </p>
+          {alphaIgnored && (
+            <p className="devtools-warning">⚠️ A transparência (alpha) não foi convertida: os valores acima são da cor opaca.</p>
+          )}
         </div>
       )}
 

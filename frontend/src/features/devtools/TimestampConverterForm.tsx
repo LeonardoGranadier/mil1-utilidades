@@ -5,17 +5,17 @@ import './devtools-shared.css';
 export function TimestampConverterForm() {
   const [unixInput, setUnixInput] = useState('');
   const [unit, setUnit] = useState<TimestampUnit>('seconds');
-  const [dateOutput, setDateOutput] = useState<{ iso: string; local: string } | null>(null);
+  const [dateOutput, setDateOutput] = useState<{ iso: string; local: string; likelyMilliseconds: boolean } | null>(null);
   const [unixError, setUnixError] = useState('');
 
   const [dateInput, setDateInput] = useState('');
-  const [unixOutput, setUnixOutput] = useState<{ seconds: number; milliseconds: number } | null>(null);
+  const [unixOutput, setUnixOutput] = useState<{ seconds: number; milliseconds: number; read: string } | null>(null);
   const [dateError, setDateError] = useState('');
 
   function handleUnixToDate() {
     const result = unixToDate(unixInput, unit);
     if (result.ok) {
-      setDateOutput({ iso: result.iso, local: result.local });
+      setDateOutput({ iso: result.iso, local: result.local, likelyMilliseconds: result.likelyMilliseconds });
       setUnixError('');
     } else {
       setDateOutput(null);
@@ -26,7 +26,7 @@ export function TimestampConverterForm() {
   function handleDateToUnix() {
     const result = dateToUnix(dateInput);
     if (result.ok) {
-      setUnixOutput({ seconds: result.seconds, milliseconds: result.milliseconds });
+      setUnixOutput({ seconds: result.seconds, milliseconds: result.milliseconds, read: result.read });
       setDateError('');
     } else {
       setUnixOutput(null);
@@ -75,18 +75,24 @@ export function TimestampConverterForm() {
             <strong>UTC (ISO):</strong> {dateOutput.iso}
           </p>
           <p>
-            <strong>Local:</strong> {dateOutput.local}
+            <strong>Horário do seu aparelho:</strong> {dateOutput.local}
           </p>
+          {dateOutput.likelyMilliseconds && (
+            <p className="devtools-warning">
+              ⚠️ Esse número parece estar em milissegundos (um timestamp de hoje em segundos tem 10 dígitos). Troque a unidade para
+              milissegundos.
+            </p>
+          )}
         </div>
       )}
 
       <hr />
 
-      <label htmlFor="timestamp-date-input">Data (aceita ISO, ex.: 2024-01-01T12:00:00Z)</label>
+      <label htmlFor="timestamp-date-input">Data (dd/mm/aaaa ou ISO; sem fuso, vale o horário do seu aparelho)</label>
       <input
         id="timestamp-date-input"
         type="text"
-        placeholder="2024-01-01T12:00:00Z"
+        placeholder="01/02/2024 14:30 ou 2024-02-01T14:30:00Z"
         value={dateInput}
         onChange={(event) => setDateInput(event.target.value)}
       />
@@ -100,6 +106,9 @@ export function TimestampConverterForm() {
       {dateError && <p className="error">{dateError}</p>}
       {unixOutput && (
         <div className="result">
+          <p>
+            <strong>Data lida:</strong> {unixOutput.read}
+          </p>
           <p>
             <strong>Segundos:</strong> {unixOutput.seconds}
           </p>

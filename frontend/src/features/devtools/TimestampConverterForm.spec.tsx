@@ -17,7 +17,7 @@ describe('TimestampConverterForm', () => {
     const user = userEvent.setup();
     render(<TimestampConverterForm />);
 
-    await user.type(screen.getByLabelText(/Data \(aceita ISO/), '2018-01-18T01:30:22.000Z');
+    await user.type(screen.getByLabelText(/^Data \(/), '2018-01-18T01:30:22.000Z');
     await user.click(screen.getByRole('button', { name: 'Converter para timestamp' }));
 
     expect(await screen.findByText('1516239022')).toBeInTheDocument();
@@ -42,5 +42,29 @@ describe('TimestampConverterForm', () => {
     await user.click(screen.getByRole('button', { name: 'Converter para data' }));
 
     expect(await screen.findByText(/./, { selector: '.error' })).toBeInTheDocument();
+  });
+});
+
+// ADR-089
+describe('TimestampConverterForm (formato brasileiro)', () => {
+  it('reads 01/02/2024 as February 1st and shows the date it read', async () => {
+    const user = userEvent.setup();
+    render(<TimestampConverterForm />);
+
+    await user.type(screen.getByLabelText(/^Data \(/), '01/02/2024 14:30');
+    await user.click(screen.getByRole('button', { name: 'Converter para timestamp' }));
+
+    expect(screen.getByText('01/02/2024, 14:30:00')).toBeInTheDocument();
+    expect(screen.getByText(String(new Date(2024, 1, 1, 14, 30).getTime() / 1000))).toBeInTheDocument();
+  });
+
+  it('warns when a millisecond timestamp is read as seconds', async () => {
+    const user = userEvent.setup();
+    render(<TimestampConverterForm />);
+
+    await user.type(screen.getByLabelText('Timestamp Unix'), '1700000000000');
+    await user.click(screen.getByRole('button', { name: 'Converter para data' }));
+
+    expect(screen.getByText(/parece estar em milissegundos/)).toBeInTheDocument();
   });
 });

@@ -1,12 +1,16 @@
 export type ConversionResult = { ok: true; output: string } | { ok: false; error: string };
 
 function csvEscape(value: unknown): string {
-  const text = value === null || value === undefined ? '' : String(value);
-  return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  // Objeto e array viram texto JSON: `String()` dava "[object Object]" e
+  // perdia o conteúdo (ADR-089).
+  const text = value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
+  // `\r` sozinho também quebra a linha na leitura, então vai entre aspas.
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-/** Converte um array de objetos JSON (só objetos "planos", sem aninhamento —
- * CSV não tem como representar estrutura) num CSV com cabeçalho — a união
+/** Converte um array de objetos JSON num CSV com cabeçalho. CSV não tem
+ * estrutura: valor aninhado (objeto ou array) vira o texto JSON dele numa
+ * célula — a união
  * das chaves de todos os objetos, na ordem em que aparecem primeiro. */
 export function jsonToCsv(input: string): ConversionResult {
   let parsed: unknown;
@@ -41,7 +45,7 @@ export function jsonToCsv(input: string): ConversionResult {
 /** Parser de CSV com suporte a campos entre aspas (vírgula/quebra de linha/
  * aspas escapadas `""` dentro do campo) — não usa regex simples de split
  * por vírgula, que quebraria com esses casos. */
-function parseCsvRows(csv: string): string[][] {
+function parseCsvRows(csv: string, separator: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -64,7 +68,7 @@ function parseCsvRows(csv: string): string[][] {
 
     if (char === '"') {
       inQuotes = true;
-    } else if (char === ',') {
+    } else if (char === separator) {
       row.push(field);
       field = '';
     } else if (char === '\n' || char === '\r') {
@@ -86,14 +90,41 @@ function parseCsvRows(csv: string): string[][] {
   return rows.filter((r) => !(r.length === 1 && r[0] === ''));
 }
 
-/** Converte um CSV (com cabeçalho na primeira linha) num array de objetos JSON. */
+const SEPARATORS = [',', ';', '\t'];
+
+/** Escolhe o separador pelo cabeçalho: o que mais aparece fora de aspas, e
+ * vírgula no empate. O Excel em português salva CSV com ";", porque a
+ * vírgula é o decimal; antes, tudo virava uma coluna só (ADR-089). */
+function detectSeparator(csv: string): string {
+  const counts = new Map(SEPARATORS.map((separator) => [separator, 0]));
+  let inQuotes = false;
+  for (const char of csv) {
+    if (char === '"') inQuotes = !inQuotes;
+    else if (!inQuotes && (char === '\n' || char === '\r')) break;
+    else if (!inQuotes && counts.has(char)) counts.set(char, counts.get(char)! + 1);
+  }
+  return SEPARATORS.reduce((best, separator) => (counts.get(separator)! > counts.get(best)! ? separator : best));
+}
+
+/** Converte um CSV (com cabeçalho na primeira linha) num array de objetos
+ * JSON. Separador detectado: vírgula, ponto e vírgula ou tab. */
 export function csvToJson(input: string): ConversionResult {
-  const rows = parseCsvRows(input.trim());
+  const trimmed = input.trim();
+  const rows = parseCsvRows(trimmed, detectSeparator(trimmed));
   if (rows.length === 0) {
     return { ok: false, error: 'CSV vazio.' };
   }
 
   const [headers, ...dataRows] = rows;
+  // Coluna a mais era descartada sem aviso. Linha com colunas a menos
+  // continua aceita (as que faltam ficam vazias), como em planilhas.
+  const longRow = dataRows.findIndex((row) => row.length > headers.length);
+  if (longRow !== -1) {
+    return {
+      ok: false,
+      error: `A linha ${longRow + 2} tem ${dataRows[longRow].length} colunas, mas o cabeçalho tem ${headers.length}.`,
+    };
+  }
   const objects = dataRows.map((row) => {
     const obj: Record<string, string> = {};
     headers.forEach((header, index) => {

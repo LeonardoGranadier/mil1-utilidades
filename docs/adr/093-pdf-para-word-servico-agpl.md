@@ -1,6 +1,6 @@
 # ADR-093 — PDF → Word num serviço separado de código público (pdf2docx + OCR)
 
-**Status:** aceito (deploy no Railway pendente)
+**Status:** aceito (em produção desde 2026-11-03)
 
 ## Contexto
 
@@ -69,8 +69,14 @@ O repositório do site é **privado**. A AGPL exige que quem usa o programa pela
   - o link do código-fonte aparece;
   - `FAQPage`, 360 px sem rolagem lateral, a busca "pdf para word" acha a ferramenta, nenhum erro de página.
 
+- **Produção (2026-11-03)**: serviço `pdf-para-word` no Railway, **sem domínio** (`railway domain list` vazio), build em ~90 s, healthcheck ok, variáveis do backend por referência.
+  - **A primeira conversão real falhou**: todo PDF dava "danificado". O log mostrou `OpenBLAS error: Memory allocation still failed`. O contêiner enxerga **48 núcleos** (`railway ssh … nproc`); localmente são 4. A OpenBLAS (do NumPy) reserva um buffer por núcleo e passou do `RLIMIT_AS` de 1,5 GB do processo filho. Simular mais núcleos localmente não reproduz, porque a OpenBLAS limita as threads aos núcleos reais.
+  - Correção no serviço (`3355e69`): `OPENBLAS_NUM_THREADS=1`, `OMP_NUM_THREADS=1` e `OMP_THREAD_LIMIT=1` no processo filho. O tesseract com uma thread foi **mais rápido** que com OpenMP (10 páginas escaneadas: 54 s contra 83 s). As páginas passaram a ser lidas em paralelo, até 4 por vez: 12 s localmente. Um teste novo garante que a ordem das páginas se mantém.
+  - Depois da correção, em produção: relatório → `completed` em ~3 s; escaneado → `completed` com `note`; 50 páginas em 12 s; 10 escaneadas em 8 s. O roteiro do navegador no site real passou 11/11.
+
 ## Consequências
 
+- Teste local não reproduz o hardware de produção: limites de memória por processo (`RLIMIT_AS`) precisam considerar bibliotecas que dimensionam buffers pelo número de núcleos. Conferir `nproc` no contêiner real.
 - Mais um serviço no Railway, com custo de memória enquanto ligado. A imagem tem ~840 MB (OpenCV e NumPy do pdf2docx, mais o tesseract).
 - Mudanças no conversor vão para o repositório público. Atualizar PyMuPDF ou pdf2docx é decisão explícita: rodar os testes de lá e conferir as conversões de exemplo.
 - Quem usa a ferramenta tem o link para o código, e isso cumpre a AGPL (§13) na interpretação usual. Não é parecer jurídico.

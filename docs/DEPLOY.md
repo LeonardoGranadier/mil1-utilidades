@@ -52,7 +52,7 @@ Serviço `pdf-para-word`, do repositório **público** `LeonardoGranadier/mil1-p
   ```
 
   Sem elas, só essa ferramenta responde `503`.
-- Medido localmente: ~0,4 s por página com texto, ~4,5 s por página escaneada, pico de ~230 MB.
+- Medido em produção (2026-11-03): 50 páginas com texto em 12 s, 10 escaneadas em 8 s. O contêiner enxerga 48 núcleos; por isso o processo de conversão roda com `OPENBLAS_NUM_THREADS=1`/`OMP_THREAD_LIMIT=1` (sem isso, a OpenBLAS estourava o limite de memória e toda conversão falhava).
 - **Testar localmente**:
 
   ```bash

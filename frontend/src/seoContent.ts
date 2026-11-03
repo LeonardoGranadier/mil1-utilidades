@@ -177,6 +177,40 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['pdf/excel-para-pdf', 'pdf/powerpoint-para-pdf', 'pdf/comprimir'],
   },
+  'pdf/pdf-para-word': {
+    intro: [
+      'Transforme um PDF num documento do Word (.docx) para editar o texto, corrigir um trecho ou reaproveitar o conteúdo. Parágrafos, tabelas, imagens, fontes e cores são reconstruídos, inclusive em PDFs com duas colunas.',
+      'PDF escaneado, em que as páginas são fotos, também funciona: o texto é reconhecido por OCR, em português e inglês. Nesse caso o Word sai só com o texto, sem tabelas, imagens nem formatação.',
+    ],
+    steps: ['Escolha o PDF (até 20 MB).', 'Clique em converter para Word e aguarde.', 'Baixe o .docx e confira o documento no Word, no LibreOffice ou no Google Docs.'],
+    faq: [
+      {
+        question: 'O Word fica idêntico ao PDF?',
+        answer:
+          'Fica próximo, mas não idêntico: o PDF guarda posições na página, não a estrutura do documento, e o Word precisa ser reconstruído. Marcadores de lista podem sumir, um parágrafo pode sair dividido em linhas, e o cabeçalho e o rodapé de página entram como texto no meio do documento. Confira antes de usar.',
+      },
+      {
+        question: 'Funciona com PDF escaneado?',
+        answer:
+          'Sim, até 20 páginas. O texto é lido das imagens por OCR e vem sem tabelas, imagens nem formatação. Confira nomes e números, porque o reconhecimento pode errar em letras pequenas ou digitalizações ruins.',
+      },
+      {
+        question: 'Qual o tamanho máximo?',
+        answer: 'PDF de até 20 MB e 50 páginas. Se for escaneado, até 20 páginas, porque o reconhecimento de texto é bem mais lento.',
+      },
+      {
+        question: 'E se o PDF tiver senha?',
+        answer: 'PDF com senha para abrir é recusado. Remova a senha com a ferramenta de desbloquear PDF e tente de novo.',
+      },
+      {
+        question: 'O código do conversor é aberto?',
+        answer:
+          'Sim. O conversor usa a biblioteca PyMuPDF, de licença AGPL, e por isso o código dele é público, em github.com/LeonardoGranadier/mil1-pdf-para-word.',
+      },
+      PRIVACY_FAQ,
+    ],
+    related: ['pdf/word-para-pdf', 'pdf/desbloquear', 'imagens/ocr'],
+  },
   'pdf/excel-para-pdf': {
     intro: [
       'Converta uma planilha do Excel em PDF sem precisar ter o Excel instalado: orçamento, controle de gastos, tabela de preços ou relatório viram um PDF pronto para enviar ou imprimir. Aceita .xlsx, o .xls antigo e o .ods do LibreOffice, de até 20 MB.',

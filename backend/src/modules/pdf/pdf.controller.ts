@@ -18,6 +18,7 @@ import { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 import { PdfService } from './pdf.service.js';
 import { createOfficeParseFilePipe, officeMulterOptions } from './office-upload.config.js';
 import { OfficeToPdfQueueService } from './office-to-pdf-queue.service.js';
+import { PdfToWordQueueService } from './pdf-to-word-queue.service.js';
 
 // Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
 // lentos — mesmo achado do endpoint de transcrição (ADR-019/ADR-020).
@@ -30,6 +31,7 @@ export class PdfController {
     private readonly compressQueueService: PdfCompressQueueService,
     private readonly toImageQueueService: PdfToImageQueueService,
     private readonly officeToPdfQueueService: OfficeToPdfQueueService,
+    private readonly pdfToWordQueueService: PdfToWordQueueService,
   ) {}
 
   @Post('merge')
@@ -240,5 +242,27 @@ export class PdfController {
   @Throttle(JOB_ENDPOINT_THROTTLE)
   getOfficeToPdfResult(@Param('jobId') jobId: string): StreamableFile {
     return streamJobResult(this.officeToPdfQueueService.getStatus(jobId));
+  }
+
+  // PDF → Word (ADR-093): conversão no serviço mil1-pdf-para-word (rede
+  // privada, código público por causa da AGPL do PyMuPDF). Só enfileira; o
+  // PDF é validado pela assinatura no pipe, como nas outras rotas de PDF.
+  @Post('to-word')
+  @HttpCode(202)
+  @UseInterceptors(FileInterceptor('file', pdfMulterOptions))
+  async toWord(@UploadedFile(createPdfParseFilePipe()) file: Express.Multer.File): Promise<EnqueuedJob> {
+    return { jobId: await this.pdfToWordQueueService.enqueue(file) };
+  }
+
+  @Get('to-word/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getToWordStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.pdfToWordQueueService.getStatus(jobId));
+  }
+
+  @Get('to-word/:jobId/result')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getToWordResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.pdfToWordQueueService.getStatus(jobId));
   }
 }

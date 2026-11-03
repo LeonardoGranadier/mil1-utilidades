@@ -49,6 +49,7 @@ import { PdfToImageForm } from './features/pdf/PdfToImageForm';
 import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
 import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
 import { PresentationToPdfForm, SpreadsheetToPdfForm, WordToPdfForm } from './features/pdf/OfficeToPdfForm';
+import { PdfToWordForm } from './features/pdf/PdfToWordForm';
 import { AgeCalculatorForm } from './features/productivity/AgeCalculatorForm';
 import { BusinessDaysForm } from './features/productivity/BusinessDaysForm';
 import { CalendarForm } from './features/productivity/CalendarForm';
@@ -256,7 +257,7 @@ export const CATEGORIES: Category[] = [
     icon: '📄',
     groups: [
       { label: 'Juntar/dividir', toolIds: ['juntar', 'paginas', 'separar'] },
-      { label: 'Converter', toolIds: ['word-para-pdf', 'excel-para-pdf', 'powerpoint-para-pdf', 'imagem-para-pdf', 'pdf-para-imagem'] },
+      { label: 'Converter', toolIds: ['word-para-pdf', 'pdf-para-word', 'excel-para-pdf', 'powerpoint-para-pdf', 'imagem-para-pdf', 'pdf-para-imagem'] },
       { label: 'Editar', toolIds: ['marca-dagua', 'numeracao', 'girar', 'proteger', 'desbloquear'] },
       { label: 'Comprimir', toolIds: ['comprimir'] },
     ],
@@ -288,6 +289,13 @@ export const CATEGORIES: Category[] = [
         icon: '📝',
         subtitle: 'Converta um documento do Word (.docx, .doc) ou .odt em PDF.',
         Component: WordToPdfForm,
+      },
+      {
+        id: 'pdf-para-word',
+        label: 'PDF → Word',
+        icon: '📃',
+        subtitle: 'Transforme um PDF num documento do Word (.docx) para editar.',
+        Component: PdfToWordForm,
       },
       {
         id: 'excel-para-pdf',

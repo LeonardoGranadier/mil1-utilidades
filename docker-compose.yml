@@ -56,6 +56,9 @@ services:
       GOTENBERG_URL: http://gotenberg:3000
       GOTENBERG_USERNAME: mil1
       GOTENBERG_PASSWORD: mil1_dev_gotenberg
+      PDF_TO_WORD_URL: http://pdf-para-word:8080
+      PDF_TO_WORD_USERNAME: mil1
+      PDF_TO_WORD_PASSWORD: mil1_dev_pdf_para_word
     ports:
       - "3000:3000"
     volumes:
@@ -76,6 +79,15 @@ services:
       PORT: 3000
       GOTENBERG_API_BASIC_AUTH_USERNAME: mil1
       GOTENBERG_API_BASIC_AUTH_PASSWORD: mil1_dev_gotenberg
+
+  # Conversor PDF → Word (ADR-093). Código público (AGPL, por causa do
+  # PyMuPDF), num repositório à parte: o build vem direto dele. Sem `ports`.
+  pdf-para-word:
+    build:
+      context: https://github.com/LeonardoGranadier/mil1-pdf-para-word.git#main
+    environment:
+      AUTH_USERNAME: mil1
+      AUTH_PASSWORD: mil1_dev_pdf_para_word
 
   frontend:
     build:

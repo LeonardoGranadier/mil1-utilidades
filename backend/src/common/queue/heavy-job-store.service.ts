@@ -9,6 +9,7 @@ export interface HeavyJobRecord {
   resultPath?: string;
   contentType?: string;
   filename?: string;
+  note?: string;
   errorMessage?: string;
 }
 
@@ -44,8 +45,8 @@ export class HeavyJobStore {
     this.update(jobId, { status: 'completed', text });
   }
 
-  markCompletedWithFile(jobId: string, resultPath: string, contentType: string, filename: string): void {
-    this.update(jobId, { status: 'completed', resultPath, contentType, filename });
+  markCompletedWithFile(jobId: string, resultPath: string, contentType: string, filename: string, note?: string): void {
+    this.update(jobId, { status: 'completed', resultPath, contentType, filename, note });
   }
 
   markFailed(jobId: string, errorMessage: string): void {

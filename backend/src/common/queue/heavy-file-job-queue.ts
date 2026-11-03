@@ -11,6 +11,9 @@ export interface FileJobResult {
   buffer: Buffer;
   contentType: string;
   filename: string;
+  /** Aviso para mostrar junto do resultado (ex.: PDF → Word feito por OCR,
+   * ADR-093). Vai no status do job, não no arquivo. */
+  note?: string;
 }
 
 export interface TextJobResult {
@@ -113,7 +116,7 @@ export class HeavyFileJobQueue<TExtra = undefined> {
       } else {
         const resultPath = path.join(tmpdir(), `heavy-job-result-${job.id}`);
         await writeFile(resultPath, result.buffer);
-        this.jobStore.markCompletedWithFile(job.id, resultPath, result.contentType, result.filename);
+        this.jobStore.markCompletedWithFile(job.id, resultPath, result.contentType, result.filename, result.note);
       }
     } finally {
       await unlink(job.data.inputPath).catch(() => {

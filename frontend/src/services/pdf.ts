@@ -90,3 +90,22 @@ export function getOfficeToPdfJobStatus(kind: OfficeToPdfKind, jobId: string): P
 export function getOfficeToPdfResult(kind: OfficeToPdfKind, jobId: string): Promise<Blob> {
   return apiGetForBlob(`${OFFICE_ROUTE[kind]}/${jobId}/result`);
 }
+
+// PDF → Word (ADR-093) — fila assíncrona; a conversão roda no serviço
+// mil1-pdf-para-word (rede privada do servidor). Quando o PDF é escaneado,
+// o status traz `note` explicando que o Word saiu por OCR.
+export interface PdfToWordJobStatus extends JobStatusLike {
+  note?: string;
+}
+
+export function enqueuePdfToWord(file: File): Promise<EnqueuedJob> {
+  return apiPostFileForJson('/pdf/to-word', 'file', file);
+}
+
+export function getPdfToWordJobStatus(jobId: string): Promise<PdfToWordJobStatus> {
+  return apiGet(`/pdf/to-word/${jobId}`);
+}
+
+export function getPdfToWordResult(jobId: string): Promise<Blob> {
+  return apiGetForBlob(`/pdf/to-word/${jobId}/result`);
+}

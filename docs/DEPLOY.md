@@ -9,6 +9,7 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
 - **backend** — Docker, root directory `backend/` (usa `backend/Dockerfile`, já existente).
 - **frontend** — Docker, root directory `frontend/` (usa `frontend/Dockerfile`, já existente — build Vite servido por nginx).
 - **gotenberg** — Docker, root directory `gotenberg/` (usa `gotenberg/Dockerfile` + `railway.json`). Word, Excel e PowerPoint → PDF (ADR-085/086). **Sem domínio público**: só a rede privada do Railway.
+- **pdf-para-word** — Docker, **outro repositório, público** (`LeonardoGranadier/mil1-pdf-para-word`, AGPL por causa do PyMuPDF). PDF → Word (ADR-093). **Sem domínio público**: só a rede privada do Railway.
 - **media-api** — Docker, **outro repositório** (`LeonardoGranadier/youtube_downloader_api`, usa o `Dockerfile`/`railway.json` de lá). Download de vídeo por link (ADR-070). **Sem domínio público**: só a rede privada do Railway.
 
 ## Passo a passo
@@ -27,7 +28,40 @@ Decisão registrada em ADR-022. **Em produção**, com domínio próprio: `https
      TRANSCRIPTION_PROVIDER=openai
      OPENAI_API_KEY=<só a key, começando com "sk-" — nada de "OPENAI_API_KEY=" na frente>
      FRONTEND_URL=http://localhost
-     GOOGLE_CLIENT_ID=<do OAuth Client ID criado no Google Cloud Console, ver "## Login com Google (ADR-040)">
+     GOOGLE_CLIENT_ID=<do OAuth Client ID criado no Google Cloud Console, ver "## PDF → Word (ADR-093)
+
+Serviço `pdf-para-word`, do repositório **público** `LeonardoGranadier/mil1-pdf-para-word` (o código precisa ser público por causa da AGPL do PyMuPDF; o resto do site continua privado).
+
+1. `railway add --service pdf-para-word` → **Empty Service**.
+2. Senha (gerar com `python3 -c "import secrets;print(secrets.token_urlsafe(32))"`), definida **com a saída descartada**:
+
+   ```bash
+   railway variables --service pdf-para-word --set "AUTH_USERNAME=mil1" --set "AUTH_PASSWORD=..." --set "PORT=8080" >/dev/null
+   ```
+
+3. Healthcheck e reinício na instância (`serviceInstanceUpdate`, como no gotenberg): `healthcheckPath:"/health"`, `restartPolicyType:ON_FAILURE`.
+4. `railway service source connect --service pdf-para-word --repo LeonardoGranadier/mil1-pdf-para-word --branch main`.
+
+- **Não gerar domínio.** O backend alcança por `http://pdf-para-word.railway.internal:8080`. O uvicorn escuta em IPv4 e IPv6 (`--host ''`; `--host ::` deixava o IPv4 recusado, visto testando).
+- **Variáveis no backend** (por referência):
+
+  ```
+  PDF_TO_WORD_URL=http://pdf-para-word.railway.internal:8080
+  PDF_TO_WORD_USERNAME=${{pdf-para-word.AUTH_USERNAME}}
+  PDF_TO_WORD_PASSWORD=${{pdf-para-word.AUTH_PASSWORD}}
+  ```
+
+  Sem elas, só essa ferramenta responde `503`.
+- Medido localmente: ~0,4 s por página com texto, ~4,5 s por página escaneada, pico de ~230 MB.
+- **Testar localmente**:
+
+  ```bash
+  docker build -t mil1-pdf-para-word https://github.com/LeonardoGranadier/mil1-pdf-para-word.git#main
+  docker run -d -p 8099:8080 -e AUTH_USERNAME=mil1 -e AUTH_PASSWORD=teste mil1-pdf-para-word
+  PDF_TO_WORD_URL=http://localhost:8099 PDF_TO_WORD_USERNAME=mil1 PDF_TO_WORD_PASSWORD=teste npm run test:e2e -- test/pdf-to-word.e2e-spec.ts   # em backend/
+  ```
+
+## Login com Google (ADR-040)">
      GOOGLE_CLIENT_SECRET=<idem>
      GOOGLE_CALLBACK_URL=https://<domínio do backend>/api/v1/auth/google/callback
      JWT_SECRET=<string aleatória longa, ex.: openssl rand -hex 32 — nunca reaproveitar o valor de dev>

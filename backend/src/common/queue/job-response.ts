@@ -9,6 +9,8 @@ export interface EnqueuedJob {
 export interface JobStatusResponse {
   status: HeavyJobStatus;
   message?: string;
+  /** Aviso sobre o resultado, quando o processamento o define (ADR-093). */
+  note?: string;
 }
 
 export interface TextJobStatusResponse extends JobStatusResponse {
@@ -20,7 +22,7 @@ export function toJobStatusResponse(record: HeavyJobRecord | undefined): JobStat
   if (!record) {
     throw new NotFoundException('Job não encontrado.');
   }
-  return { status: record.status, message: record.errorMessage };
+  return record.note ? { status: record.status, message: record.errorMessage, note: record.note } : { status: record.status, message: record.errorMessage };
 }
 
 /**

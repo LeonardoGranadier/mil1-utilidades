@@ -2097,7 +2097,7 @@ A primeira passada agrupou por tema e comprimiu demais — estes itens concretos
 Não são "livres" (§106.1/§107.2) nem claramente "decisão de negócio" (§106.2) — são "não sei se dá pra fazer bem sem custo/dependência grande, preciso investigar antes de prometer":
 
 - ~~**Remover fundo de imagem**: pode ser 100% client-side com uma lib WASM (ex.: `@imgly/background-removal`, mesmo espírito do `heic-convert` já usado) ou pode exigir API paga — não avaliado ainda.~~ **Implementado (ADR-052, 2026-09-25)** — pesquisa de licença descartou `@imgly/background-removal` (AGPLv3) e o modelo RMBG da BRIA (comercial pago); usada a combinação 100% permissiva `@huggingface/transformers` + MODNet (Apache-2.0), 100% client-side. Trade-off aceito: só funciona bem em foto de pessoa/retrato.
-- **PDF → Word (.docx)**: gerar `.docx` de verdade preservando formatação é tecnicamente difícil; não confirmado se existe lib leve e boa o suficiente pra isso.
+- **PDF → Word (.docx)**: gerar `.docx` de verdade preservando formatação é tecnicamente difícil; não confirmado se existe lib leve e boa o suficiente pra isso. **Resolvido no ADR-093** (2026-11-03): pdf2docx + OCR num serviço separado de código público (AGPL).
 
 ## 107.4 Novo, mas conflita com uma decisão já tomada
 

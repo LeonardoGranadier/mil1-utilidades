@@ -110,6 +110,16 @@ Status e resultado (`Content-Type: application/pdf`, só quando `completed`). As
 - não foi possível converter: por exemplo, uma senha que só aparece na conversão;
 - conversor indisponível: problema no serviço, não no arquivo.
 
+    POST /api/v1/pdf/to-word
+    multipart/form-data, campo "file" (PDF, até 20 MB)
+
+**Assíncrono (ADR-020)**. Converte o PDF em Word (`.docx`) no serviço `mil1-pdf-para-word` (ADR-093), separado e só na rede privada, de código público (AGPL). PDF com texto passa pelo pdf2docx; PDF escaneado (sem camada de texto) passa por OCR. `400` se o arquivo não for PDF (assinatura) ou faltar; `413` acima de 20 MB; `503` na hora se o serviço não estiver configurado (`PDF_TO_WORD_*`). Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/pdf/to-word/:jobId
+    GET /api/v1/pdf/to-word/:jobId/result
+
+Status e resultado (`Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document`). Quando o Word saiu por OCR, o status `completed` traz `note` com o aviso para o usuário. Em `failed`, `message` explica: PDF com senha, danificado, mais de 50 páginas (escaneado: mais de 20), sem texto nem no OCR, conversão demorada demais, ou conversor indisponível.
+
     POST /api/v1/media/extract-audio
     multipart/form-data, campo "file"
 

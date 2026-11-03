@@ -1,0 +1,24 @@
+.pdf-to-word-form {
+  text-align: left;
+  --file-drop-accent: rgba(0, 255, 65, 0.6);
+  --file-drop-tint: rgba(0, 255, 65, 0.1);
+  --file-drop-tint-strong: rgba(0, 255, 65, 0.2);
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
+}
+
+.pdf-to-word-form form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pdf-to-word-form .pdf-to-word-note {
+  border-left: 3px solid var(--tool-accent);
+  padding-left: 10px;
+}
+
+.pdf-to-word-form .hint a {
+  color: inherit;
+}

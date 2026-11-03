@@ -45,6 +45,7 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'pdf/paginas': { label: 'Select pages', subtitle: 'Create a new PDF with only the chosen pages.' },
   'pdf/separar': { label: 'Split PDF', subtitle: 'Split a PDF into several smaller files.' },
   'pdf/imagem-para-pdf': { label: 'Image → PDF', subtitle: 'Turn a JPEG or PNG image into a PDF.' },
+  'pdf/pdf-para-word': { label: 'PDF → Word', subtitle: 'Turn a PDF into a Word document (.docx) you can edit.' },
   'pdf/pdf-para-imagem': { label: 'PDF → Image', subtitle: 'Convert a PDF page into an image.' },
   'pdf/comprimir': { label: 'Compress PDF', subtitle: 'Reduce the PDF file size.' },
   'pdf/word-para-pdf': { label: 'Word → PDF', subtitle: 'Convert a Word document (.docx, .doc) or .odt to PDF.' },

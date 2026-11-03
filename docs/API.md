@@ -23,9 +23,9 @@ Todo endpoint que dispara um processo filho pesado (ffmpeg, whisper-cli, tessera
 Retorna `{ "status": "ok", "timestamp": "<ISO 8601>" }` com `200 OK`. Sem dependências externas (não consulta banco).
 
     POST /api/v1/links
-    Body: { "url": "https://..." }  (apenas http/https)
+    Body: { "url": "https://..." }  (apenas http/https, até 8192 caracteres)
 
-Cria um link curto. Retorna `201` com `{ "code", "originalUrl", "createdAt" }`. `400` se a URL for inválida/protocolo não permitido, se apontar para um alvo interno/privado (`localhost`, IP privado/link-local, incluindo metadata de cloud — ADR-018), ou se o body tiver campos além de `url`.
+Cria um link curto. Retorna `201` com `{ "code", "originalUrl", "createdAt" }`. `400` (mensagens em PT, ADR-091) se a URL for inválida/protocolo não permitido, se passar de 8192 caracteres, se apontar para um alvo interno/privado (`localhost`, IP privado/link-local, incluindo metadata de cloud — ADR-018 — e IPv4 embutido em IPv6, `::ffff:a.b.c.d` — ADR-091), se tiver usuário/senha antes do `@` (ADR-091), ou se o body tiver campos além de `url`. O formulário acrescenta `https://` quando o endereço vem sem esquema.
 
     GET /api/v1/links/:code
 
@@ -263,11 +263,11 @@ Cotação de uma ação ou FII da B3 pelo ticker (brapi.dev — ADR-047), com at
 
     GET /api/v1/utilities/cotacoes?tickers=PETR4,VALE3,ITUB4
 
-Cotação de 2 a 5 ativos numa chamada só (comparador — ADR-048), mesmo formato de resposta de `cotacao/:ticker`, mas como array. Rota própria (plural), não `cotacao/comparar` — evita colidir com a rota de ticker único. `400` se `tickers` tiver menos de 2 ou mais de 5 valores, ou se algum não tiver formato válido. `404` se nenhum ticker for encontrado.
+Cotação de 2 a 5 ativos (comparador — ADR-048), mesmo formato de resposta de `cotacao/:ticker`, mas como array, na ordem pedida. Rota própria (plural), não `cotacao/comparar` — evita colidir com a rota de ticker único. O backend consulta a brapi.dev **um ticker por vez, em sequência** (ADR-091): o plano gratuito aceita 1 ativo por requisição e recusa requisições simultâneas. Tickers repetidos (ignorando maiúsculas/espaços) e vazios são descartados. `400` se sobrarem menos de 2 ou mais de 5 tickers diferentes, ou se algum não tiver formato válido. `404` com os códigos que não existem ("Ticker não encontrado: XXXX9."). `502` se a brapi.dev estiver indisponível.
 
     GET /api/v1/utilities/ranking/:tipo?limite=10
 
-Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume", "logoUrl" }` (`logoUrl` vem `null` quando a brapi.dev não retorna logo pro ativo — ADR-050). Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
+Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume", "logoUrl" }` (`logoUrl` vem `null` quando a brapi.dev não retorna logo pro ativo — ADR-050 — ou quando devolve o logo genérico da própria brapi, `icons/BRAPI.svg` — ADR-091). Tickers do mercado fracionário (`…F`, ex.: `PETR4F`) ficam de fora em todos os tipos (ADR-091). Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
 
     POST /api/v1/media/download-url
     Body: { "url": "https://... ou http://...", "mediaType": "video" | "audio", "quality"?: "<altura exata, ex.: 360>" }

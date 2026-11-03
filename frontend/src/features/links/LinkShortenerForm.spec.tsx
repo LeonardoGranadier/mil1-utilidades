@@ -2,6 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LanguageProvider } from '../../context/LanguageProvider';
 import { createShortLink } from '../../services/links';
+import { normalizeUrlInput } from '../../utils/normalizeUrlInput';
 import { LinkShortenerForm } from './LinkShortenerForm';
 
 vi.mock('../../services/links', async (importOriginal) => {
@@ -31,6 +32,18 @@ describe('LinkShortenerForm', () => {
 
     expect(await screen.findByRole('link')).toHaveTextContent('/links/abc1234');
     expect(createShortLinkMock).toHaveBeenCalledWith('https://example.com');
+  });
+
+  it('accepts an address without https:// (the browser used to block it) and sends it with https://', async () => {
+    createShortLinkMock.mockResolvedValue({ code: 'abc1234', originalUrl: 'https://www.exemplo.com.br/a', createdAt: new Date().toISOString() });
+    const user = userEvent.setup();
+    render(<LinkShortenerForm />);
+
+    await user.type(screen.getByLabelText('URL para encurtar'), '  www.exemplo.com.br/a  ');
+    await user.click(screen.getByRole('button', { name: 'Encurtar' }));
+
+    expect(await screen.findByRole('link')).toHaveTextContent('/links/abc1234');
+    expect(createShortLinkMock).toHaveBeenCalledWith('https://www.exemplo.com.br/a');
   });
 
   it('shows the backend error message on failure', async () => {
@@ -85,5 +98,19 @@ describe('LinkShortenerForm', () => {
     await user.click(screen.getByRole('button', { name: 'Shorten' }));
 
     expect(await screen.findByRole('link')).toHaveTextContent('/links/abc1234');
+  });
+});
+
+describe('normalizeUrlInput', () => {
+  it.each([
+    ['exemplo.com', 'https://exemplo.com'],
+    [' exemplo.com/a?b=1 ', 'https://exemplo.com/a?b=1'],
+    ['exemplo.com:8080/x', 'https://exemplo.com:8080/x'],
+    ['https://exemplo.com', 'https://exemplo.com'],
+    ['HTTP://exemplo.com', 'HTTP://exemplo.com'],
+    ['ftp://exemplo.com', 'ftp://exemplo.com'],
+    ['', ''],
+  ])('%j → %j', (input, expected) => {
+    expect(normalizeUrlInput(input)).toBe(expected);
   });
 });

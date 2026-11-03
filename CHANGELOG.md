@@ -239,3 +239,7 @@
 - **Formatador de SQL entende PostgreSQL, MySQL, SQL Server e outros** (ADR-090): consultas válidas desses bancos davam "SQL inválido". Agora há um seletor de dialeto, e o modo automático diz qual usou.
 - **Corrigido: JSX no formatador de JavaScript** (ADR-090): o código saía quebrado.
 - **Cron → texto avisa armadilhas** (ADR-090): datas que não existem (31 de fevereiro), que só existem em ano bissexto, e expressões com dia do mês e dia da semana juntos, que no cron rodam nos dois casos.
+- **Texto explicativo por ferramenta (SEO), Investidor e Links** (ADR-091): visão geral, cotação, comparador, ranking e encurtador ganham o card "Sobre" e o texto no prerender, com `FAQPage`. As 95 ferramentas têm texto.
+- **Corrigido: comparador de ações só funcionava com PETR4, VALE3, MGLU3 e ITUB4** (ADR-091): qualquer outro par dava "Valor inválido.". Agora cada ticker é consultado separadamente, o erro diz qual código não existe e tickers repetidos são ignorados.
+- **Ranking do dia mais completo** (ADR-091): "ver todos" chega a 20 ações (antes, 8 nas altas), sem repetir a ação do mercado fracionário (PETR4F) e sem mostrar o logo da brapi no lugar do da empresa.
+- **Encurtador de links** (ADR-091): aceita endereço sem https:// ("exemplo.com"), mensagens de erro em português, URLs de até 8192 caracteres, e recusa links com usuário e senha (`banco.com.br@golpe.com`) e endereços internos escritos como IPv6 (`[::ffff:127.0.0.1]`).

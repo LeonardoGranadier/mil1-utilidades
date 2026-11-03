@@ -39,8 +39,25 @@ describe('Links (e2e)', () => {
       .expect('Location', 'https://example.com/e2e-test');
   });
 
-  it('rejects an invalid URL', () => {
-    return request(app.getHttpServer()).post('/api/v1/links').send({ url: 'not-a-url' }).expect(400);
+  it('rejects an invalid URL with a Portuguese message', async () => {
+    for (const url of ['not-a-url', 'exemplo.com', 'https://exemplo', 'javascript:alert(1)']) {
+      const response = await request(app.getHttpServer()).post('/api/v1/links').send({ url }).expect(400);
+      expect((response.body as { message: string }).message).toBe('URL inválida. Use um endereço completo, como https://exemplo.com/pagina.');
+    }
+  });
+
+  it('accepts a long URL (above the old 2084 limit) and rejects one above 8192 with its own message', async () => {
+    const long = `https://exemplo.com/${'a'.repeat(3000)}`;
+    await request(app.getHttpServer()).post('/api/v1/links').send({ url: long }).expect(201);
+
+    const tooLong = `https://exemplo.com/${'a'.repeat(9000)}`;
+    const response = await request(app.getHttpServer()).post('/api/v1/links').send({ url: tooLong }).expect(400);
+    expect((response.body as { message: string }).message).toBe('A URL é longa demais (máximo de 8192 caracteres).');
+  });
+
+  it('rejects a missing or non-string URL in Portuguese', async () => {
+    const response = await request(app.getHttpServer()).post('/api/v1/links').send({}).expect(400);
+    expect((response.body as { message: string }).message).toContain('Informe a URL.');
   });
 
   it('rejects a URL pointing to an internal/private target (SSRF-via-redirect, ADR-018)', () => {

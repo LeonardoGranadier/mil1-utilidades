@@ -62,11 +62,33 @@ function isBlockedIpv4(ip: string): boolean {
   return false;
 }
 
+// IPv4 embutido num IPv6 (::ffff:127.0.0.1, que o URL normaliza para
+// ::ffff:7f00:1): o navegador conecta no IPv4 de dentro — sem isso, era
+// um jeito de passar pelo bloqueio de 127.0.0.1/192.168.x (ADR-091).
+const IPV4_MAPPED_HEX = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/;
+const IPV4_MAPPED_DOTTED = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/;
+
+function embeddedIpv4(ip: string): string | null {
+  const dotted = IPV4_MAPPED_DOTTED.exec(ip);
+  if (dotted) return dotted[1];
+
+  const hex = IPV4_MAPPED_HEX.exec(ip);
+  if (!hex) return null;
+  const high = parseInt(hex[1], 16);
+  const low = parseInt(hex[2], 16);
+  return [high >> 8, high & 0xff, low >> 8, low & 0xff].join('.');
+}
+
 function isBlockedIpv6(ip: string): boolean {
   if (ip === '::1') return true; // loopback
   if (ip === '::') return true; // unspecified
 
   const normalized = ip.toLowerCase();
+  const ipv4 = embeddedIpv4(normalized);
+  if (ipv4 !== null) {
+    return isBlockedIpv4(ipv4);
+  }
+
   if (normalized.startsWith('fe8') || normalized.startsWith('fe9') || normalized.startsWith('fea') || normalized.startsWith('feb')) {
     return true; // link-local (fe80::/10)
   }

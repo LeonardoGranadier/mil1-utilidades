@@ -15,6 +15,11 @@ export class LinksService {
     if (isBlockedRedirectTarget(dto.url)) {
       throw new BadRequestException('Não é possível encurtar links para endereços internos/privados.');
     }
+    if (hasCredentials(dto.url)) {
+      throw new BadRequestException(
+        'Links com usuário e senha (usuario:senha@site) não são aceitos: a senha ficaria visível para quem abrir o link, e esse formato é usado para disfarçar o site de destino.',
+      );
+    }
 
     for (let attempt = 0; attempt < MAX_CODE_ATTEMPTS; attempt++) {
       const code = generateShortCode();
@@ -56,6 +61,17 @@ function isCodeCollision(error: unknown): boolean {
     Array.isArray(error.meta?.target) &&
     error.meta.target.includes('code')
   );
+}
+
+// https://banco.com.br@golpe.com abre golpe.com — o trecho antes do "@" é
+// usuário, não o site (ADR-091).
+function hasCredentials(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return parsed.username !== '' || parsed.password !== '';
+  } catch {
+    return false;
+  }
 }
 
 function isExpired(link: ShortLink): boolean {

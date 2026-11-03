@@ -40,6 +40,18 @@ describe('isBlockedRedirectTarget', () => {
     expect(isBlockedRedirectTarget('http://[fd12:3456::1]/')).toBe(true);
   });
 
+  it('blocks a private/loopback IPv4 embedded in an IPv6 (::ffff:a.b.c.d), in both spellings', () => {
+    expect(isBlockedRedirectTarget('http://[::ffff:127.0.0.1]/')).toBe(true);
+    expect(isBlockedRedirectTarget('http://[::ffff:7f00:1]/')).toBe(true);
+    expect(isBlockedRedirectTarget('http://[::ffff:192.168.0.1]/')).toBe(true);
+    expect(isBlockedRedirectTarget('http://[::ffff:a9fe:a9fe]/')).toBe(true); // 169.254.169.254
+    expect(isBlockedRedirectTarget('http://[::FFFF:10.0.0.1]/')).toBe(true);
+  });
+
+  it('allows a public IPv4 embedded in an IPv6', () => {
+    expect(isBlockedRedirectTarget('http://[::ffff:8.8.8.8]/')).toBe(false);
+  });
+
   it('allows a normal public IPv6', () => {
     expect(isBlockedRedirectTarget('http://[2001:4860:4860::8888]/')).toBe(false); // DNS público do Google
   });

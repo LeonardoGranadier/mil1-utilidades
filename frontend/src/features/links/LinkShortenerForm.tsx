@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ShareButton } from '../../components/ShareButton';
 import { useLanguage } from '../../context/useLanguage';
 import { buildShortUrl, createShortLink } from '../../services/links';
+import { normalizeUrlInput } from '../../utils/normalizeUrlInput';
 import type { ShortLink } from '../../types/link';
 import './LinkShortenerForm.css';
 
@@ -51,7 +52,7 @@ export function LinkShortenerForm() {
     setState({ phase: 'loading' });
 
     try {
-      const link = await createShortLink(url);
+      const link = await createShortLink(normalizeUrlInput(url));
       setState({ phase: 'success', link });
     } catch (error) {
       setState({
@@ -71,7 +72,11 @@ export function LinkShortenerForm() {
         </label>
         <input
           id="link-url"
-          type="url"
+          type="text"
+          inputMode="url"
+          autoComplete="url"
+          autoCapitalize="off"
+          spellCheck={false}
           required
           placeholder={t.placeholder}
           value={url}

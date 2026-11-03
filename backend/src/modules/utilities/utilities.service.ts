@@ -59,7 +59,23 @@ const MAX_RANKING_LIMIT = 20;
 // Quantos itens buscar da brapi.dev antes de filtrar ruído (ver
 // getStockRanking) — maior que MAX_RANKING_LIMIT de propósito, já que
 // parte dos itens brutos é descartada pelo filtro de volume mínimo.
-const RANKING_FETCH_BATCH_SIZE = 50;
+// 50 deixava "altas" com 8 de 20 num dia real (2026-11-03): a maioria do
+// topo é ticker fracionário ou sem volume. Com 200 sobraram 48 — uma
+// requisição só, o tamanho do lote não pesa na cota.
+const RANKING_FETCH_BATCH_SIZE = 200;
+
+// Mercado fracionário (PETR4F, MRSA3BF): o mesmo papel do lote padrão,
+// com outro código. No ranking aparecia duplicado (RAIZ4 e RAIZ4F).
+const FRACTIONAL_TICKER = /\dB?F$/;
+
+// Logo genérico que a brapi devolve para empresa sem logo — é a marca da
+// própria brapi, não da empresa. Tratado como "sem logo" (o front mostra
+// a inicial).
+const BRAPI_PLACEHOLDER_LOGO = /\/icons\/BRAPI\.svg$/i;
+
+function realLogo(url: string | undefined): string | null {
+  return url && !BRAPI_PLACEHOLDER_LOGO.test(url) ? url : null;
+}
 
 // Achado real testando antes de implementar: ordenar só por "maior alta
 // %" sem esse filtro traz ações com volume de 1 dígito no topo (saltos
@@ -84,7 +100,7 @@ function mapBrapiQuote(quote: BrapiQuoteRaw): StockQuote {
     marketTime: quote.regularMarketTime,
     priceEarnings: quote.priceEarnings ?? null,
     earningsPerShare: quote.earningsPerShare ?? null,
-    logoUrl: quote.logourl ?? null,
+    logoUrl: realLogo(quote.logourl),
   };
 }
 
@@ -245,33 +261,42 @@ export class UtilitiesService {
     return mapBrapiQuote(quote);
   }
 
-  // Compara vários tickers numa consulta só — a brapi.dev já suporta uma
-  // lista separada por vírgula no mesmo endpoint de cotação, sem precisar
-  // de N chamadas separadas (confirmado testando antes de implementar).
+  // Uma consulta por ticker, uma de cada vez. A brapi aceita lista
+  // separada por vírgula, mas o plano gratuito limita a 1 ativo por
+  // requisição (QUOTES_PER_REQUEST_EXCEEDED) — só os 4 tickers de
+  // demonstração passavam, e qualquer outro par dava "Valor inválido."
+  // (ADR-091). Em sequência, não em paralelo: o plano também recusa
+  // requisições simultâneas (429 RATE_LIMITED, visto testando).
   async getStockComparison(tickers: string[]): Promise<StockQuote[]> {
-    if (tickers.length < 2 || tickers.length > MAX_COMPARE_TICKERS) {
-      throw new BadRequestException(`Escolha entre 2 e ${MAX_COMPARE_TICKERS} tickers pra comparar.`);
+    const symbols = [...new Set(tickers.map((ticker) => ticker.trim().toUpperCase()).filter(Boolean))];
+    if (symbols.length < 2 || symbols.length > MAX_COMPARE_TICKERS) {
+      throw new BadRequestException(`Escolha entre 2 e ${MAX_COMPARE_TICKERS} tickers diferentes pra comparar.`);
     }
 
-    const symbols = tickers.map((ticker) => {
-      const symbol = ticker.trim().toUpperCase();
+    for (const symbol of symbols) {
       if (!TICKER_PATTERN.test(symbol)) {
-        throw new BadRequestException(`Ticker inválido: "${ticker}" — use o código da B3 (ex.: PETR4, HGLG11).`);
+        throw new BadRequestException(`Ticker inválido: "${symbol}" — use o código da B3 (ex.: PETR4, HGLG11).`);
       }
-      return symbol;
-    });
-
-    const apiKey = this.getBrapiApiKey();
-    const raw = await fetchExternalJson<BrapiQuoteResponse>(
-      `${BRAPI_BASE}/quote/${symbols.join(',')}`,
-      'Nenhum dos tickers foi encontrado.',
-      { Authorization: `Bearer ${apiKey}` },
-    );
-    if (!raw.results || raw.results.length === 0) {
-      throw new NotFoundException('Nenhum dos tickers foi encontrado.');
     }
 
-    return raw.results.map(mapBrapiQuote);
+    const quotes: StockQuote[] = [];
+    const missing: string[] = [];
+    for (const symbol of symbols) {
+      try {
+        quotes.push(await this.getStockQuote(symbol));
+      } catch (error) {
+        if (!(error instanceof NotFoundException)) throw error;
+        missing.push(symbol);
+      }
+    }
+
+    if (missing.length > 0) {
+      throw new NotFoundException(
+        missing.length === 1 ? `Ticker não encontrado: ${missing[0]}.` : `Tickers não encontrados: ${missing.join(', ')}.`,
+      );
+    }
+
+    return quotes;
   }
 
   // Ranking do dia (maiores altas/baixas/mais negociadas) — achado real
@@ -298,7 +323,7 @@ export class UtilitiesService {
       { Authorization: `Bearer ${apiKey}` },
     );
 
-    const entries = raw.stocks ?? [];
+    const entries = (raw.stocks ?? []).filter((entry) => !FRACTIONAL_TICKER.test(entry.stock));
     const filtered = tipo === 'volume' ? entries : entries.filter((entry) => entry.volume >= MIN_RANKING_VOLUME);
 
     return filtered.slice(0, limite).map((entry) => ({
@@ -307,7 +332,7 @@ export class UtilitiesService {
       price: entry.close,
       changePercent: entry.change,
       volume: entry.volume,
-      logoUrl: entry.logo ?? null,
+      logoUrl: realLogo(entry.logo),
     }));
   }
 

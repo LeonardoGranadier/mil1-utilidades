@@ -13,7 +13,7 @@ describe('ToolAbout', () => {
   });
 
   it('renders nothing for a tool without content', () => {
-    const { container } = render(<ToolAbout categoryId="links" toolId="encurtar" label="Encurtar link" />);
+    const { container } = render(<ToolAbout categoryId="links" toolId="nao-existe" label="Sem texto" />);
 
     expect(container).toBeEmptyDOMElement();
   });

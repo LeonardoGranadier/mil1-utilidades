@@ -330,38 +330,94 @@ describe('UtilitiesService', () => {
       process.env.BRAPI_API_KEY = originalApiKey;
     });
 
-    it('calls brapi.dev with a comma-separated list and maps every result', async () => {
-      fetchMock.mockResolvedValue(
-        fakeFetchResponse({
-          results: [
-            { symbol: 'PETR4', currency: 'BRL', regularMarketPrice: 48.28, regularMarketDayHigh: 1, regularMarketDayLow: 1, regularMarketChangePercent: -1.99, regularMarketPreviousClose: 1, regularMarketTime: 't' },
-            { symbol: 'VALE3', currency: 'BRL', regularMarketPrice: 70.44, regularMarketDayHigh: 1, regularMarketDayLow: 1, regularMarketChangePercent: -0.31, regularMarketPreviousClose: 1, regularMarketTime: 't' },
-          ],
-        }),
-      );
+    function quoteFor(symbol: string) {
+      return {
+        results: [
+          { symbol, currency: 'BRL', regularMarketPrice: 10, regularMarketDayHigh: 1, regularMarketDayLow: 1, regularMarketChangePercent: 1, regularMarketPreviousClose: 1, regularMarketTime: 't' },
+        ],
+      };
+    }
 
-      const result = await service.getStockComparison(['petr4', 'vale3']);
+    function routeBySymbol(notFound: string[] = []) {
+      fetchMock.mockImplementation((url: string) => {
+        const symbol = url.split('/').pop()!;
+        return Promise.resolve(notFound.includes(symbol) ? fakeFetchResponse({ error: true }, 404) : fakeFetchResponse(quoteFor(symbol)));
+      });
+    }
+
+    // Plano gratuito da brapi: 1 ativo por requisição — lista com vírgula
+    // dava 400 QUOTES_PER_REQUEST_EXCEEDED pra qualquer par fora dos
+    // tickers de demonstração (ADR-091).
+    it('calls brapi.dev once per ticker (never a comma-separated list) and keeps the order', async () => {
+      routeBySymbol();
+
+      const result = await service.getStockComparison(['petr4', 'hglg11', 'VALE3']);
+
+      expect(result.map((r) => r.symbol)).toEqual(['PETR4', 'HGLG11', 'VALE3']);
+      const urls = fetchMock.mock.calls.map(([url]) => url as string);
+      expect(urls).toEqual(['https://brapi.dev/api/quote/PETR4', 'https://brapi.dev/api/quote/HGLG11', 'https://brapi.dev/api/quote/VALE3']);
+      expect(urls.some((url) => url.includes(','))).toBe(false);
+    });
+
+    // O plano gratuito também recusa requisições simultâneas (429).
+    it('never has two brapi.dev requests in flight at the same time', async () => {
+      let inFlight = 0;
+      let maxInFlight = 0;
+      fetchMock.mockImplementation(async (url: string) => {
+        inFlight++;
+        maxInFlight = Math.max(maxInFlight, inFlight);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        inFlight--;
+        return fakeFetchResponse(quoteFor(url.split('/').pop()!));
+      });
+
+      await service.getStockComparison(['PETR4', 'VALE3', 'HGLG11', 'ITUB4', 'BBDC4']);
+
+      expect(fetchMock).toHaveBeenCalledTimes(5);
+      expect(maxInFlight).toBe(1);
+    });
+
+    it('drops repeated tickers (case/spaces ignored) and blank entries', async () => {
+      routeBySymbol();
+
+      const result = await service.getStockComparison(['PETR4', ' petr4 ', '', 'VALE3']);
 
       expect(result.map((r) => r.symbol)).toEqual(['PETR4', 'VALE3']);
-      const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe('https://brapi.dev/api/quote/PETR4,VALE3');
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('rejects when fewer than 2 different tickers remain', async () => {
+      await expect(service.getStockComparison(['PETR4', 'petr4'])).rejects.toThrow('tickers diferentes');
+      expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('rejects fewer than 2 or more than the maximum tickers without calling the network', async () => {
       await expect(service.getStockComparison(['PETR4'])).rejects.toThrow(BadRequestException);
-      await expect(service.getStockComparison(['A', 'B', 'C', 'D', 'E', 'F'])).rejects.toThrow(BadRequestException);
+      await expect(service.getStockComparison(['AAAA1', 'BBBB1', 'CCCC1', 'DDDD1', 'EEEE1', 'FFFF1'])).rejects.toThrow(BadRequestException);
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it('rejects when any ticker has an invalid format, without calling the network', async () => {
-      await expect(service.getStockComparison(['PETR4', 'xy'])).rejects.toThrow(BadRequestException);
+      await expect(service.getStockComparison(['PETR4', 'xy'])).rejects.toThrow('Ticker inválido: "XY"');
       expect(fetchMock).not.toHaveBeenCalled();
     });
 
-    it('throws NotFoundException when brapi.dev returns no results at all', async () => {
-      fetchMock.mockResolvedValue(fakeFetchResponse({ results: [] }));
+    it('names the ticker that does not exist', async () => {
+      routeBySymbol(['XXXX9']);
 
-      await expect(service.getStockComparison(['PETR4', 'VALE3'])).rejects.toThrow('Nenhum dos tickers foi encontrado.');
+      await expect(service.getStockComparison(['PETR4', 'XXXX9'])).rejects.toThrow('Ticker não encontrado: XXXX9.');
+    });
+
+    it('names every ticker that does not exist', async () => {
+      routeBySymbol(['XXXX9', 'YYYY8']);
+
+      await expect(service.getStockComparison(['XXXX9', 'PETR4', 'YYYY8'])).rejects.toThrow('Tickers não encontrados: XXXX9, YYYY8.');
+    });
+
+    it('propagates an upstream outage as-is (not as "not found")', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ error: true }, 503));
+
+      await expect(service.getStockComparison(['PETR4', 'VALE3'])).rejects.toThrow('Serviço externo indisponível');
     });
   });
 
@@ -418,7 +474,7 @@ describe('UtilitiesService', () => {
         },
       ]);
       const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
-      expect(url).toBe('https://brapi.dev/api/quote/list?type=stock&sortBy=change&sortOrder=desc&limit=50');
+      expect(url).toBe('https://brapi.dev/api/quote/list?type=stock&sortBy=change&sortOrder=desc&limit=200');
     });
 
     it('defaults logoUrl to null when brapi.dev omits it', async () => {
@@ -441,6 +497,32 @@ describe('UtilitiesService', () => {
 
       await service.getStockRanking('volume', 5);
       expect((fetchMock.mock.calls[1] as [string])[0]).toContain('sortBy=volume&sortOrder=desc');
+    });
+
+    it('drops fractional-market tickers (same stock, another code) in every ranking type', async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          stocks: [
+            { stock: 'RAIZ4', name: 'Raizen', close: 1, change: 7.14, volume: 34_342_700, type: 'stock' },
+            { stock: 'RAIZ4F', name: 'Raizen', close: 1, change: 7.1, volume: 600_000, type: 'stock' },
+            { stock: 'MRSA3BF', name: 'MRS', close: 1, change: 20, volume: 900_000, type: 'stock' },
+            { stock: 'MRSA3B', name: 'MRS', close: 1, change: 16, volume: 300_000, type: 'stock' },
+          ],
+        }),
+      );
+
+      expect((await service.getStockRanking('altas', 10)).map((e) => e.symbol)).toEqual(['RAIZ4', 'MRSA3B']);
+      expect((await service.getStockRanking('volume', 10)).map((e) => e.symbol)).toEqual(['RAIZ4', 'MRSA3B']);
+    });
+
+    it("treats brapi's own placeholder logo (BRAPI.svg) as no logo", async () => {
+      fetchMock.mockResolvedValue(
+        fakeFetchResponse({
+          stocks: [{ stock: 'FASA3', name: 'FASA', close: 0.29, change: 38.1, volume: 189_000, type: 'stock', logo: 'https://icons.brapi.dev/icons/BRAPI.svg' }],
+        }),
+      );
+
+      expect((await service.getStockRanking('altas', 1))[0].logoUrl).toBeNull();
     });
 
     it('truncates to the requested limit after filtering', async () => {

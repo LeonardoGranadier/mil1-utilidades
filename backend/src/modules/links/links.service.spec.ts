@@ -78,6 +78,16 @@ describe('LinksService', () => {
     expect(prisma.shortLink.create).not.toHaveBeenCalled();
   });
 
+  it('rejects a URL with user/password (user:pass@host) before touching the database', async () => {
+    const prisma = createPrismaMock();
+    const service = new LinksService(prisma as unknown as PrismaService);
+
+    for (const url of ['https://banco.com.br@golpe.com/', 'https://user:pass@exemplo.com/', 'https://:senha@exemplo.com/']) {
+      await expect(service.create({ url })).rejects.toThrow('usuário e senha');
+    }
+    expect(prisma.shortLink.create).not.toHaveBeenCalled();
+  });
+
   it('finds an active link by code', async () => {
     const prisma = createPrismaMock();
     prisma.shortLink.findUnique.mockResolvedValue(baseLink());

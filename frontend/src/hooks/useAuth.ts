@@ -15,6 +15,12 @@ export function useAuth() {
       .then((result) => {
         if (!cancelled) setUser(result);
       })
+      // Backend fora do ar / sem rede: segue como "sem conta" (o site
+      // funciona igual, ADR-039). Sem este catch, virava promise rejeitada
+      // sem tratamento a cada carregamento de página (ADR-092).
+      .catch(() => {
+        if (!cancelled) setUser(null);
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });

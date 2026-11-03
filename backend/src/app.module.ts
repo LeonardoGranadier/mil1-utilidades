@@ -37,12 +37,16 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     // e2e conseguirem sobrescrever RATE_LIMIT_MAX por teste (ADR-016).
     ThrottlerModule.forRootAsync({
       imports: [],
-      useFactory: () => [
-        {
-          ttl: Number(process.env.RATE_LIMIT_TTL_SECONDS ?? 60) * 1000,
-          limit: Number(process.env.RATE_LIMIT_MAX ?? 60),
-        },
-      ],
+      useFactory: () => ({
+        throttlers: [
+          {
+            ttl: Number(process.env.RATE_LIMIT_TTL_SECONDS ?? 60) * 1000,
+            limit: Number(process.env.RATE_LIMIT_MAX ?? 60),
+          },
+        ],
+        // Padrão da biblioteca: "ThrottlerException: Too Many Requests" (ADR-092).
+        errorMessage: 'Muitas requisições em pouco tempo. Aguarde um pouco e tente de novo.',
+      }),
     }),
     PrismaModule,
     HeavyJobModule,

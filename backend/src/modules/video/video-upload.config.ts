@@ -22,9 +22,11 @@ export const mediaMulterOptions: MulterOptions = {
   limits: { fileSize: MAX_VIDEO_UPLOAD_BYTES, files: 1 },
 };
 
+export const MAX_MERGE_MEDIA_FILES = 10;
+
 export const mergeMediaMulterOptions: MulterOptions = {
   storage: memoryStorage(),
-  limits: { fileSize: MAX_VIDEO_UPLOAD_BYTES, files: 10 },
+  limits: { fileSize: MAX_VIDEO_UPLOAD_BYTES, files: MAX_MERGE_MEDIA_FILES },
 };
 
 export function createVideoParseFilePipe(): ParseFilePipe {

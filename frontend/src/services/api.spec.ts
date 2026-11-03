@@ -39,7 +39,52 @@ describe('api', () => {
       const fetchMock = vi.fn().mockResolvedValue(new Response('<html>Bad Gateway</html>', { status: 502 }));
       vi.stubGlobal('fetch', fetchMock);
 
-      await expect(apiGet('/qualquer')).rejects.toThrow('Erro 502 ao chamar /qualquer');
+      await expect(apiGet('/qualquer')).rejects.toThrow('O servidor está indisponível no momento. Tente de novo em instantes.');
+    });
+
+    it.each([
+      [413, 'O arquivo é grande demais para esta ferramenta.'],
+      [429, 'Muitas requisições em pouco tempo. Aguarde um pouco e tente de novo.'],
+      [404, 'Erro 404. Tente de novo.'],
+    ])('sem "message" no corpo, status %i vira mensagem legível', async (status, expected) => {
+      vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html></html>', { status })));
+
+      await expect(apiGet('/qualquer')).rejects.toThrow(expected);
+    });
+
+    // ADR-092: "Failed to fetch" (Chrome), "Load failed" (Safari),
+    // "NetworkError when attempting to fetch resource." (Firefox).
+    it.each(['Failed to fetch', 'Load failed', 'NetworkError when attempting to fetch resource.'])(
+      'falha de rede (%s) vira mensagem em PT, em todas as funções',
+      async (browserMessage) => {
+        vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError(browserMessage)));
+        const expected = 'Não foi possível conectar ao servidor. Verifique sua internet e tente de novo.';
+
+        await expect(apiGet('/x')).rejects.toThrow(expected);
+        await expect(apiPost('/x', {})).rejects.toThrow(expected);
+        await expect(apiPostFile('/x', fakeFile())).rejects.toThrow(expected);
+        await expect(apiPostFileForBlob('/x', 'file', fakeFile())).rejects.toThrow(expected);
+        await expect(apiPostFilesForBlob('/x', 'files', [fakeFile()])).rejects.toThrow(expected);
+        await expect(apiPostFileForJson('/x', 'file', fakeFile())).rejects.toThrow(expected);
+        await expect(apiPostNoBody('/x')).rejects.toThrow(expected);
+        await expect(apiPostVoid('/x', {})).rejects.toThrow(expected);
+        await expect(apiDelete('/x')).rejects.toThrow(expected);
+      },
+    );
+
+    it('falha de rede em inglês quando o site está em EN', async () => {
+      localStorage.setItem('mil1:language', 'en');
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+      await expect(apiGet('/x')).rejects.toThrow('Could not reach the server. Check your connection and try again.');
+      localStorage.clear();
+    });
+
+    it('cancelamento (AbortError) passa como está', async () => {
+      const abort = new DOMException('The operation was aborted.', 'AbortError');
+      vi.stubGlobal('fetch', vi.fn().mockRejectedValue(abort));
+
+      await expect(apiGet('/x')).rejects.toBe(abort);
     });
   });
 

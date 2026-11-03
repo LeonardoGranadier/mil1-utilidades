@@ -25,6 +25,20 @@ describe('useAuth', () => {
     expect(result.current.user).toBeNull();
   });
 
+  it('treats a failed session check (backend down / offline) as logged out, without an unhandled rejection', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    vi.mocked(authService.getCurrentUser).mockRejectedValue(new Error('Não foi possível conectar ao servidor.'));
+    const { result } = renderHook(() => useAuth());
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    process.off('unhandledRejection', unhandled);
+
+    expect(result.current.user).toBeNull();
+    expect(unhandled).not.toHaveBeenCalled();
+  });
+
   it('resolves to the current user when logged in', async () => {
     vi.mocked(authService.getCurrentUser).mockResolvedValue(FAKE_USER);
     const { result } = renderHook(() => useAuth());

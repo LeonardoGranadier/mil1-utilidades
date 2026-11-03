@@ -89,6 +89,10 @@ describe('AppModule (e2e)', () => {
           if (body.statusCode !== 429) {
             throw new Error(`expected statusCode 429, got ${body.statusCode}`);
           }
+          // ADR-092: antes, "ThrottlerException: Too Many Requests".
+          if (body.message !== 'Muitas requisições em pouco tempo. Aguarde um pouco e tente de novo.') {
+            throw new Error(`unexpected 429 message: ${body.message}`);
+          }
         });
     });
   });

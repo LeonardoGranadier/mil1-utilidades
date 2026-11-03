@@ -1,4 +1,4 @@
-import { apiDelete, apiPostNoBody } from './api';
+import { apiDelete, apiPostNoBody, request } from './api';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -20,7 +20,7 @@ export function googleLoginUrl(): string {
  * esperado de "ninguém logado", não uma falha a tratar como as outras
  * chamadas de API. */
 export async function getCurrentUser(): Promise<AuthUser | null> {
-  const response = await fetch(`${API_URL}/auth/me`, { credentials: 'include' });
+  const response = await request(`${API_URL}/auth/me`, { credentials: 'include' });
   if (response.status === 401) return null;
   if (!response.ok) throw new Error(`Erro ${response.status} ao verificar sessão`);
   return response.json() as Promise<AuthUser>;

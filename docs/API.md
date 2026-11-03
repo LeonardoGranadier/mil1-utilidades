@@ -4,7 +4,9 @@ Prefixo: `/api/v1`.
 
 ## Limite de requisições (ADR-016)
 
-Todo endpoint responde `429` se um mesmo IP exceder `RATE_LIMIT_MAX` requisições (padrão 60) em `RATE_LIMIT_TTL_SECONDS` (padrão 60s). Guard global — não precisa ser marcado endpoint por endpoint.
+Todo endpoint responde `429` se um mesmo IP exceder `RATE_LIMIT_MAX` requisições (padrão 60) em `RATE_LIMIT_TTL_SECONDS` (padrão 60s). Guard global — não precisa ser marcado endpoint por endpoint. Mensagem do `429`: "Muitas requisições em pouco tempo. Aguarde um pouco e tente de novo." (ADR-092).
+
+Erros de upload do framework vêm em PT (ADR-092): `413` "O arquivo passa do limite de N MB desta ferramenta." (limite real da rota), `400` "Envie no máximo N arquivos." / "Envie só um arquivo." / "Envie um arquivo." / envio interrompido. Corpo JSON acima de 100 kb: `413` "O conteúdo enviado é grande demais.".
 
 ## Endpoints assíncronos (fila BullMQ, ADR-019/ADR-020)
 

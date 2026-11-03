@@ -13,13 +13,7 @@ import { MIN_SPEED, MAX_SPEED } from './speed-media.js';
 import { MuteVideoQueueService } from './mute-video-queue.service.js';
 import { SpeedMediaQueueService } from './speed-media-queue.service.js';
 import { TrimMediaQueueService } from './trim-media-queue.service.js';
-import {
-  createMediaParseFilePipe,
-  createVideoParseFilePipe,
-  mediaMulterOptions,
-  mergeMediaMulterOptions,
-  videoMulterOptions,
-} from './video-upload.config.js';
+import { MAX_MERGE_MEDIA_FILES, createMediaParseFilePipe, createVideoParseFilePipe, mediaMulterOptions, mergeMediaMulterOptions, videoMulterOptions } from './video-upload.config.js';
 import { VideoConvertQueueService } from './video-convert-queue.service.js';
 import { VideoExtractAudioQueueService } from './video-extract-audio-queue.service.js';
 import { VideoToGifQueueService } from './video-to-gif-queue.service.js';
@@ -116,7 +110,7 @@ export class VideoController {
   // "Juntar PDFs" (400 imediato em vez de esperar o job falhar depois).
   @Post('merge')
   @HttpCode(202)
-  @UseInterceptors(FilesInterceptor('files', 10, mergeMediaMulterOptions))
+  @UseInterceptors(FilesInterceptor('files', MAX_MERGE_MEDIA_FILES, mergeMediaMulterOptions))
   async merge(@UploadedFiles(createMediaParseFilePipe()) files: Express.Multer.File[]): Promise<EnqueuedJob> {
     if (files.length < 2) {
       throw new BadRequestException('Envie pelo menos 2 arquivos para juntar.');

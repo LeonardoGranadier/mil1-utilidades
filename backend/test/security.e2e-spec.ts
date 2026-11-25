@@ -93,6 +93,14 @@ describe('Segurança (e2e)', () => {
       );
     });
 
+    // ADR-095: o Express manda "X-Powered-By: Express" por padrão. Não é falha,
+    // mas entrega a stack de graça para fingerprinting. O middleware remove.
+    it('não vaza o X-Powered-By do Express', async () => {
+      const response = await request(app.getHttpServer()).get('/api/v1/health').expect(200);
+
+      expect(response.headers['x-powered-by']).toBeUndefined();
+    });
+
     // O motivo de ser middleware e não interceptor (ADR-094): as respostas de
     // erro são justamente as que um atacante provoca de propósito. Se os
     // cabeçalhos sumirem num 401, é sinal de que algo mudou de camada.
@@ -346,6 +354,10 @@ describe('Segurança (e2e)', () => {
       'http://169.254.169.254/latest/meta-data/',
       'http://0.0.0.0/',
       'http://localhost:3000/',
+      // ADR-095: subdomínio .localhost resolve para o loopback (RFC 6761). Um
+      // pentest automatizado encurtou http://admin.localhost/ (-> ::1) porque
+      // a checagem antiga só cobria o nome exato "localhost".
+      'http://admin.localhost/',
       'http://[::1]/',
       'http://[::ffff:127.0.0.1]/',
       'http://[fd00::1]/',
@@ -357,8 +369,8 @@ describe('Segurança (e2e)', () => {
         const response = await request(app.getHttpServer()).post('/api/v1/links').send({ url });
 
         // 400 é o esperado; se o IsUrl recusar antes da checagem de SSRF,
-        // também é 400 — o importante é não virar 201.
-        expect([400, 201]).not.toContain(201);
+        // também é 400 — o importante é não virar 201 (link criado). O
+        // próprio toBe(400) já garante que não é 201.
         expect(response.status).toBe(400);
       }
     });

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Pentest automatizado local (ADR-095): 51 ataques das classes mais conhecidas (headers, JWT `alg:none`/forjado, SQLi incluindo time-based, SSRF, path traversal, open redirect, rate limit, DoS/payload, mass assignment, prototype pollution, CORS, CRLF, métodos HTTP) contra o backend buildado — 47 passaram. Dois achados corrigidos e um risco residual registrado. Script e resultado fora do Git (ambiente de teste).
 - Starter kit AI-ready.
 - SKILL mestre completo.
 - CLAUDE.md e AGENTS.md.
@@ -246,3 +247,7 @@
 - **Mensagens de erro em português** (ADR-092): sem internet ou com o servidor fora do ar, o site diz "Não foi possível conectar ao servidor" em vez de "Failed to fetch". Arquivo grande demais diz o limite da ferramenta ("passa do limite de 20 MB") em vez de "File too large"; arquivos demais, envio sem arquivo, upload interrompido e excesso de requisições também ganharam mensagem em português.
 - **Corrigido: conteúdo grande demais dava erro 500** (ADR-092): agora é 413, com mensagem clara, e não é mais registrado como falha do servidor.
 - **PDF → Word** (ADR-093): nova ferramenta que transforma um PDF num documento do Word (.docx) editável, com parágrafos, tabelas, imagens, fontes e cores. PDF escaneado também funciona, por reconhecimento de texto (só o texto). Até 20 MB e 50 páginas (escaneado: 20). O conversor tem código aberto, em github.com/LeonardoGranadier/mil1-pdf-para-word.
+- **SSRF do encurtador: subdomínio `.localhost` aceito** (ADR-095): um pentest automatizado local encurtou `http://admin.localhost/` (`POST /links` → 201), e esse nome resolve para o loopback (`::1`) — a RFC 6761 reserva `localhost` e todos os seus subdomínios para a máquina local. A checagem anterior (ADR-091) só cobria o nome exato `localhost`. `validate-redirect-target.ts` passa a bloquear o nome **e** o sufixo `.localhost`, sem over-block de domínios públicos que apenas contêm a palavra (`localhost.example.com` segue liberado). Coberto por teste unitário e e2e, e verificado ao vivo contra o backend buildado.
+- **`X-Powered-By: Express` removido de toda resposta da API** (ADR-095): o mesmo pentest apontou o header, que entrega a stack de graça para fingerprinting (não é vulnerabilidade). `SecurityHeadersMiddleware` (ADR-094) passa a fazer `removeHeader('X-Powered-By')` — no middleware, não em `main.ts`, para valer também nos testes e2e, que compartilham o `AppModule`.
+- **Asserção sempre-falsa no `security.e2e-spec.ts`** (ADR-095): `expect([400, 201]).not.toContain(201)` era um array literal que sempre contém 201, logo falharia em qualquer execução (o arquivo não tinha sido rodado contra um Postgres real). Trocada por `expect(response.status).toBe(400)`, que já expressa a intenção de "não virar 201".
+- **Risco residual registrado, não corrigido** (ADR-095/ADR-018): encurtar `http://169.254.169.254.nip.io/` (nome público que resolve para o IP do metadata de cloud) segue aceito. É a classe DNS-para-IP-interno que o ADR-018 declara fora de escopo — mitigar exige resolver e checar o IP no momento do uso. O encurtador só redireciona (302), não busca a URL; o risco é indireto.

@@ -4,16 +4,20 @@ import { SecurityHeadersMiddleware } from './security-headers.middleware.js';
 describe('SecurityHeadersMiddleware', () => {
   function setup() {
     const headers: Record<string, string> = {};
+    const removed: string[] = [];
     const response = {
       setHeader: (name: string, value: string) => {
         headers[name] = value;
+      },
+      removeHeader: (name: string) => {
+        removed.push(name);
       },
     } as unknown as Response;
     const next = vi.fn() as NextFunction;
 
     new SecurityHeadersMiddleware().use({} as Request, response, next);
 
-    return { headers, next };
+    return { headers, removed, next };
   }
 
   it('chama next() e define todos os cabeçalhos de segurança (ADR-094)', () => {
@@ -26,6 +30,12 @@ describe('SecurityHeadersMiddleware', () => {
     expect(headers['Referrer-Policy']).toBe('no-referrer');
     expect(headers['Permissions-Policy']).toBe('camera=(), microphone=(), geolocation=()');
     expect(headers['Content-Security-Policy']).toContain("default-src 'none'");
+  });
+
+  it('remove o X-Powered-By que o Express adiciona por padrão (ADR-095)', () => {
+    const { removed } = setup();
+
+    expect(removed).toContain('X-Powered-By');
   });
 
   it('não promete HSTS longo antes do TLS estar confirmado', () => {

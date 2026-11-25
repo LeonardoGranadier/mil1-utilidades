@@ -21,6 +21,14 @@ import type { NextFunction, Request, Response } from 'express';
 @Injectable()
 export class SecurityHeadersMiddleware implements NestMiddleware {
   use(_request: Request, response: Response, next: NextFunction): void {
+    // Remove o `X-Powered-By: Express` que o framework adiciona por padrão
+    // (ADR-095). Não é uma vulnerabilidade — é fingerprinting: revela a stack
+    // de graça para quem procura exploits específicos do Express. O middleware
+    // de init do Express já escreveu o header quando este roda, então
+    // `removeHeader` aqui resolve num lugar só, valendo também para os testes
+    // e2e (que compartilham este middleware, mas não passam pelo main.ts).
+    response.removeHeader('X-Powered-By');
+
 
     // O Railway já entrega HTTPS nos domínios (docs/SECURITY.md). O HSTS
     // começa com 5 minutos DE PROPÓSITO: o navegador memoriza o domínio e

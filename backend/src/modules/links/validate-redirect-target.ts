@@ -1,7 +1,5 @@
 import { isIP } from 'node:net';
 
-const BLOCKED_HOSTNAMES = new Set(['localhost']);
-
 /**
  * Bloqueia encurtar links para alvos internos/privados (docs/SECURITY.md,
  * seção "URLs": SSRF, destinos internos perigosos, metadata services).
@@ -30,7 +28,13 @@ export function isBlockedRedirectTarget(url: string): boolean {
     return true;
   }
 
-  if (BLOCKED_HOSTNAMES.has(hostname)) {
+  // `localhost` e qualquer subdomínio `.localhost` (ADR-095). Pela RFC 6761,
+  // o nome `localhost` e todos os seus subdomínios são reservados para o
+  // loopback — `admin.localhost` resolve para 127.0.0.1/::1 na maioria dos
+  // sistemas. Um teste automatizado contra o backend local criou um link
+  // curto para `http://admin.localhost/` porque a checagem antiga só cobria o
+  // nome exato `localhost`. Sufixo (não um Set), para pegar qualquer rótulo.
+  if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
     return true;
   }
 

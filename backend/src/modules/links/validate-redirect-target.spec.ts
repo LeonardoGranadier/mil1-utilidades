@@ -12,6 +12,22 @@ describe('isBlockedRedirectTarget', () => {
     expect(isBlockedRedirectTarget('http://LOCALHOST:3000/')).toBe(true);
   });
 
+  // ADR-095: a RFC 6761 reserva `localhost` e TODOS os seus subdomínios para o
+  // loopback. Um pentest automatizado criou um link para `http://admin.localhost/`
+  // (resolve para ::1) porque a checagem antiga só cobria o nome exato.
+  it('blocks any .localhost subdomain (RFC 6761)', () => {
+    expect(isBlockedRedirectTarget('http://admin.localhost/')).toBe(true);
+    expect(isBlockedRedirectTarget('http://foo.bar.localhost/')).toBe(true);
+    expect(isBlockedRedirectTarget('http://API.LOCALHOST/path')).toBe(true);
+  });
+
+  // Não confundir com um domínio público que apenas CONTÉM "localhost": só o
+  // rótulo final `.localhost` é reservado. `localhost.evil.com` é público.
+  it('does not block a public domain that merely contains the word localhost', () => {
+    expect(isBlockedRedirectTarget('http://localhost.evil.example.com/')).toBe(false);
+    expect(isBlockedRedirectTarget('http://notlocalhost.com/')).toBe(false);
+  });
+
   it('blocks IPv4 loopback and private ranges', () => {
     expect(isBlockedRedirectTarget('http://127.0.0.1/')).toBe(true);
     expect(isBlockedRedirectTarget('http://127.1.2.3/')).toBe(true);

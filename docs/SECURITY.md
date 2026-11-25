@@ -20,6 +20,12 @@ Validação, CORS explícito, erros seguros, rate limiting conforme necessidade 
 
 **Revisado (2026-09-19):** validação (`ValidationPipe` global), CORS explícito (`enableCors` com `FRONTEND_URL`), erros seguros (`AllExceptionsFilter`, sem stack trace), rate limiting (ADR-016). Autenticação para funções privadas: não se aplica ainda — não existem funções privadas (contas/login são V0.6, ainda não implementado). OK, nenhuma ação necessária.
 
+## Cabeçalhos HTTP
+Enviar ao navegador as instruções de segurança que ele não recebe por padrão: HSTS, `nosniff`, anti-clickjacking, `Referrer-Policy`, `Permissions-Policy` e CSP.
+
+**Revisado (ADR-094):** o `securityheaders.com` dava **F** em `https://www.mil1utilidades.com.br/`. Causa: nenhum cabeçalho de segurança em `frontend/nginx.conf` e nenhum na API — não era falha de código, e o TLS do Railway já estava correto. Corrigido na API com o `SecurityHeadersMiddleware` (seis cabeçalhos, CSP `default-src 'none'` porque só devolve JSON). **Ainda pendente no frontend:** o bloco `add_header` do `frontend/nginx.conf` está especificado no ADR-094 e não foi aplicado — enquanto não for, o domínio do site continua sem nota. Dois cuidados registrados lá: `camera=(self)` (o leitor de QR code e de código de barras usa `getUserMedia` — ADR-084/087, `camera=()` quebraria as duas ferramentas) e HSTS com `max-age=300` até `www.` e `api.` estarem confirmados, porque o navegador memoriza o domínio e não há como desfazer do lado do visitante. A CSP estrita com `script-src`/`default-src` fica em `Report-Only` antes de bloquear: exige inventário de origens (bundle, `api.`, login Google, wasm do zxing, onnxruntime) e no chute deixaria o site em branco.
+
+
 ## Plataformas
 Não implementar bypass de DRM, paywalls, autenticação ou controles técnicos.
 

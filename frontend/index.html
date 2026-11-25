@@ -7,6 +7,11 @@
          de Início" — só esse link (ADR-046, PWA). -->
     <link rel="apple-touch-icon" href="/pwa-192x192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Nenhum header HTTP de segurança no nginx ainda (ADR-094): o
+         Referrer-Policy é a única diretiva que o HTML consegue aplicar por
+         conta própria, e evita vazar a URL completa da ferramenta para sites
+         de terceiros. O header do nginx, quando existir, tem precedência. -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <!-- Cor da barra de status/UI do navegador (Android Chrome e afins) —
          diferente de theme_color do manifest, que só vale com o app já
          instalado; os dois usam a mesma cor (ADR-046). -->

@@ -7,6 +7,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { SentryModule } from '@sentry/nestjs/setup';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
+import { SecurityHeadersMiddleware } from './common/middleware/security-headers.middleware.js';
 import { HeavyJobModule } from './common/queue/heavy-job.module.js';
 import { AudioModule } from './modules/audio/audio.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
@@ -65,6 +66,9 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(RequestLoggerMiddleware).forRoutes('*');
+    // Cabeçalhos de segurança primeiro (ADR-094): assim eles também estão
+    // presentes nas respostas que um atacante provoca de propósito (401, 429
+    // do ThrottlerGuard, 400 do ValidationPipe).
+    consumer.apply(SecurityHeadersMiddleware, RequestLoggerMiddleware).forRoutes('*');
   }
 }

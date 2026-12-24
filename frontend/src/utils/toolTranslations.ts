@@ -22,6 +22,10 @@ export interface ToolTranslation {
 export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   // Links
   'links/encurtar': { label: 'Shorten link', subtitle: 'Create a short, easy-to-share link.' },
+  'links/link-whatsapp': {
+    label: 'WhatsApp link',
+    subtitle: 'Create a link that opens the chat directly, with a pre-filled message.',
+  },
 
   // Imagens
   'imagens/ocr': { label: 'Image to text (OCR)', subtitle: 'Extract text from an image automatically.' },
@@ -90,6 +94,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   // Dev Tools
   'dev-tools/json-formatter': { label: 'Format/validate JSON', subtitle: 'Format, validate, or minify JSON.' },
   'dev-tools/json-csv': { label: 'JSON ↔ CSV', subtitle: 'Convert between JSON (array of objects) and CSV.' },
+  'dev-tools/json-typescript': {
+    label: 'JSON → TypeScript',
+    subtitle: 'Generate TypeScript interfaces from a JSON sample.',
+  },
   'dev-tools/yaml-json': { label: 'YAML ↔ JSON', subtitle: 'Convert between YAML and JSON.' },
   'dev-tools/base64': { label: 'Base64', subtitle: 'Encode or decode text as Base64.' },
   'dev-tools/url-encode': { label: 'URL encode/decode', subtitle: 'Encode or decode text for use in URLs.' },
@@ -154,6 +162,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Financing/loan',
     subtitle: 'Simulate fixed installments (Price Table amortization) for financing or a loan.',
   },
+  'matematica-financas/alcool-gasolina': {
+    label: 'Ethanol or gasoline',
+    subtitle: 'Find out which fuel pays off based on price and your car\'s mileage.',
+  },
 
   // Produtividade
   'produtividade/pomodoro': { label: 'Pomodoro', subtitle: 'Alternate focus and break cycles with the Pomodoro technique.' },
@@ -204,6 +216,18 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'utilitarios/numeros-aleatorios': {
     label: 'Random number generator',
     subtitle: 'Draw numbers within a range, with or without repetition.',
+  },
+  'utilitarios/gerador-pix': {
+    label: 'Pix generator',
+    subtitle: 'Create a Pix QR code and copy-paste code, with or without an amount.',
+  },
+  'utilitarios/sorteio-nomes': {
+    label: 'Random name picker',
+    subtitle: 'Paste the list of participants and draw one or more winners.',
+  },
+  'utilitarios/contador-caracteres': {
+    label: 'Character counter',
+    subtitle: 'Count characters, words, sentences and paragraphs as you type.',
   },
   'utilitarios/paleta-de-cores-gerador': {
     label: 'Color palette generator',

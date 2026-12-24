@@ -1,0 +1,126 @@
+/* Compartilhado pelas ferramentas novas com textarea e resultado simples
+   (ADR-096): Pix, sorteio de nomes, contador e link do WhatsApp. Mesmo
+   raciocínio do devtools-shared.css/mathfinance-shared.css. */
+
+.local-tool-form {
+  text-align: left;
+  --tool-accent: rgba(0, 255, 65, 0.55);
+  --tool-glow: rgba(0, 255, 65, 0.3);
+}
+
+.local-tool-form input[type='text'],
+.local-tool-form input[type='tel'],
+.local-tool-form textarea,
+.local-tool-form select {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px;
+}
+
+.local-tool-form textarea {
+  resize: vertical;
+}
+
+.local-tool-form label {
+  display: block;
+  margin: 10px 0 4px;
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.local-tool-form .local-tool-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.local-tool-form .local-tool-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.local-tool-form .local-tool-row > div {
+  flex: 1;
+  min-width: 140px;
+}
+
+.local-tool-form .local-tool-actions {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.local-tool-form .error {
+  margin: 12px 0 0;
+  color: #ff6b6b;
+}
+
+.local-tool-form .result {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  box-shadow: 0 4px 16px rgba(0, 255, 65, 0.18);
+}
+
+.local-tool-form .result p {
+  margin: 0 0 8px;
+}
+
+.local-tool-form .result strong {
+  color: var(--matrix-green);
+}
+
+.local-tool-form .result img {
+  display: block;
+  max-width: 240px;
+  width: 100%;
+  margin: 0 auto 12px;
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  box-sizing: border-box;
+}
+
+.local-tool-form .local-tool-code {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+}
+
+.local-tool-form .result ol {
+  margin: 0 0 8px;
+  padding-left: 28px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.local-tool-form .local-tool-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.local-tool-form .local-tool-stats dt {
+  font-size: 12.5px;
+  color: var(--text);
+}
+
+.local-tool-form .local-tool-stats dd {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--matrix-green);
+}
+
+.local-tool-form .hint {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--text);
+}

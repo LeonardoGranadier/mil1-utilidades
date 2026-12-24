@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { useLanguage } from '../context/useLanguage';
 import { DownloadFromUrlForm } from '../features/video/DownloadFromUrlForm';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 import { CATEGORIES } from '../tools';
 import { getCategoryAccent, hexToRgba } from '../utils/categoryAccents';
 import { translateCategoryLabel } from '../utils/i18n';
 import { toolPath } from '../utils/routes';
 import { translateToolLabel, translateToolSubtitle } from '../utils/toolTranslations';
+import { HomeHighlights } from './HomeHighlights';
 import { HomeShortcuts } from './HomeShortcuts';
 import { SearchBar } from './SearchBar';
 import { ToolLink } from './ToolLink';
@@ -18,6 +21,10 @@ interface AllToolsDirectoryProps {
   recent?: string[];
 }
 
+// Categorias abertas no celular. Fica fora do componente para a pessoa que
+// abre uma ferramenta e volta encontrar a home do jeito que deixou.
+const rememberedOpenIds = new Set<string>();
+
 /** Página inicial (hash vazio, ver App.tsx `isHomeView`) — substitui a
  * antiga dupla "Ferramentas populares" (curadoria de 9) + ferramenta
  * padrão aberta (ADR-063): agora lista o catálogo inteiro, agrupado por
@@ -30,6 +37,16 @@ interface AllToolsDirectoryProps {
 export function AllToolsDirectory({ onNavigate, favorites = [], recent = [] }: AllToolsDirectoryProps) {
   const { language, t: translations } = useLanguage();
   const t = translations.home;
+  // No celular as categorias começam recolhidas (ADR-097): com 102 cards em
+  // uma coluna, a home tinha quase 14 telas de rolagem.
+  const isCollapsible = useMediaQuery('(max-width: 720px)');
+  const [openIds, setOpenIds] = useState<readonly string[]>(() => [...rememberedOpenIds]);
+
+  function toggleCategory(id: string) {
+    if (!rememberedOpenIds.delete(id)) rememberedOpenIds.add(id);
+    setOpenIds([...rememberedOpenIds]);
+  }
+
   return (
     <div className="all-tools-directory">
       <header className="all-tools-hero">
@@ -50,6 +67,8 @@ export function AllToolsDirectory({ onNavigate, favorites = [], recent = [] }: A
           visitou alguma ferramenta; o visitante novo vê a home de sempre. */}
       <HomeShortcuts favorites={favorites} recent={recent} onNavigate={onNavigate} />
 
+      <HomeHighlights onNavigate={onNavigate} />
+
       {/* Ferramenta em destaque (ADR-072): o baixador de vídeo fica usável
           direto na home, antes do catálogo. Reaproveita o card de
           `.tool-spotlight` (App.css) pra herdar o mesmo estilo de formulário
@@ -66,37 +85,60 @@ export function AllToolsDirectory({ onNavigate, favorites = [], recent = [] }: A
       {CATEGORIES.map((category) => {
         const accent = getCategoryAccent(category.id);
         const categoryLabel = translateCategoryLabel(language, category.id, category.label);
+        const isOpen = !isCollapsible || openIds.includes(category.id);
         return (
           <section key={category.id} className="all-tools-category">
-            <h2 className="all-tools-category-title" style={{ color: accent, borderColor: hexToRgba(accent, 0.4) }}>
-              <span aria-hidden="true">{category.icon}</span> {categoryLabel}
-            </h2>
-            <div className="all-tools-grid">
-              {category.tools.map((tool) => (
-                <ToolLink
-                  key={tool.id}
-                  className="all-tools-card"
-                  to={toolPath(category.id, tool.id)}
-                  onNavigate={onNavigate}
-                  style={{
-                    borderColor: hexToRgba(accent, 0.45),
-                    boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
-                  }}
+            {isCollapsible ? (
+              <h2 className="all-tools-category-heading">
+                <button
+                  type="button"
+                  className="all-tools-category-toggle"
+                  aria-expanded={isOpen}
+                  onClick={() => toggleCategory(category.id)}
                 >
-                  <span
-                    className="all-tools-icon"
-                    aria-hidden="true"
-                    style={{ background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.5) }}
+                  <span aria-hidden="true">{category.icon}</span> {categoryLabel}{' '}
+                  <span className="all-tools-category-count">
+                    <span aria-hidden="true">{category.tools.length}</span>
+                    <span className="sr-only">{t.toolCount(category.tools.length)}</span>
+                  </span>
+                  <span className={`category-nav-chevron${isOpen ? ' open' : ''}`} aria-hidden="true">
+                    ▾
+                  </span>
+                </button>
+              </h2>
+            ) : (
+              <h2 className="all-tools-category-title" style={{ color: accent, borderColor: hexToRgba(accent, 0.4) }}>
+                <span aria-hidden="true">{category.icon}</span> {categoryLabel}
+              </h2>
+            )}
+            {isOpen && (
+              <div className="all-tools-grid">
+                {category.tools.map((tool) => (
+                  <ToolLink
+                    key={tool.id}
+                    className="all-tools-card"
+                    to={toolPath(category.id, tool.id)}
+                    onNavigate={onNavigate}
+                    style={{
+                      borderColor: hexToRgba(accent, 0.45),
+                      boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.08)} inset, 0 4px 18px ${hexToRgba(accent, 0.18)}`,
+                    }}
                   >
-                    {tool.icon}
-                  </span>
-                  <span className="all-tools-text">
-                    <span className="all-tools-label">{translateToolLabel(language, category.id, tool.id, tool.label)}</span>
-                    <span className="all-tools-subtitle">{translateToolSubtitle(language, category.id, tool.id, tool.subtitle)}</span>
-                  </span>
-                </ToolLink>
-              ))}
-            </div>
+                    <span
+                      className="all-tools-icon"
+                      aria-hidden="true"
+                      style={{ background: hexToRgba(accent, 0.16), borderColor: hexToRgba(accent, 0.5) }}
+                    >
+                      {tool.icon}
+                    </span>
+                    <span className="all-tools-text">
+                      <span className="all-tools-label">{translateToolLabel(language, category.id, tool.id, tool.label)}</span>
+                      <span className="all-tools-subtitle">{translateToolSubtitle(language, category.id, tool.id, tool.subtitle)}</span>
+                    </span>
+                  </ToolLink>
+                ))}
+              </div>
+            )}
           </section>
         );
       })}

@@ -60,6 +60,42 @@
   font-weight: 700;
 }
 
+/* Categoria recolhível no celular (ADR-097): a linha inteira é o botão. */
+.all-tools-category-heading {
+  margin: 0;
+}
+
+.all-tools-category-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid rgba(0, 255, 65, 0.35);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--matrix-green);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.all-tools-category-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.all-tools-category-count {
+  margin-left: auto;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+}
+
 .all-tools-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -125,4 +161,19 @@
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
+}
+
+/* Mesma largura do `useMediaQuery` em AllToolsDirectory.tsx. */
+@media (max-width: 720px) {
+  .home-search {
+    margin-bottom: 28px;
+  }
+
+  .all-tools-category {
+    margin-bottom: 10px;
+  }
+
+  .all-tools-grid {
+    margin: 8px 0 18px;
+  }
 }

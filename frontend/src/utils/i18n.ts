@@ -60,6 +60,9 @@ export interface Translations {
     subtitle: string;
     featuredTitle: string;
     featuredSubtitle: string;
+    highlightsTitle: string;
+    /** Nome completo da contagem, para leitor de tela. */
+    toolCount: (count: number) => string;
   };
   popularTools: {
     title: string;
@@ -153,6 +156,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle: 'Ferramentas rápidas de arquivo — encurtar links, PDF, imagens, áudio e vídeo — sem cadastro.',
       featuredTitle: 'Baixe vídeos por link',
       featuredSubtitle: 'Cole o link, escolha a resolução e baixe — com som, sem cadastro.',
+      highlightsTitle: 'Destaques',
+      toolCount: (count) => `${count} ferramentas`,
     },
     popularTools: {
       title: '⭐ Ferramentas populares',
@@ -236,6 +241,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       subtitle: 'Fast file tools — shorten links, PDF, images, audio and video — no sign-up.',
       featuredTitle: 'Download videos by link',
       featuredSubtitle: 'Paste the link, pick the resolution and download — with sound, no sign-up.',
+      highlightsTitle: 'Highlights',
+      toolCount: (count) => `${count} tools`,
     },
     popularTools: {
       title: '⭐ Popular tools',

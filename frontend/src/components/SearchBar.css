@@ -85,7 +85,7 @@
   font-size: 13.5px;
 }
 
-/* Instância do cabeçalho (telas largas) — some abaixo de 720px, mesma
+/* Instância do cabeçalho (telas largas) — some abaixo de 960px, mesma
    quebra do .category-nav (vira o menu lateral, que já tem sua própria
    busca dentro dele). Cresce pra preencher o espaço livre entre a marca
    e o grupo de ícones à direita (referência trazida pelo usuário: busca
@@ -97,14 +97,22 @@
   max-width: 480px;
 }
 
-@media (max-width: 720px) {
+/* Cabeçalho compacto (App.css): parte de uma largura menor para não empurrar
+   o grupo da direita para outra linha; continua crescendo se sobrar espaço. */
+@media (min-width: 961px) and (max-width: 1400px) {
+  .global-search-desktop {
+    flex-basis: 160px;
+  }
+}
+
+@media (max-width: 960px) {
   .global-search-desktop {
     display: none;
   }
 }
 
 /* Instância dentro do menu lateral (mobile) — o próprio .mobile-menu já
-   fica escondido acima de 720px, não precisa de media query aqui. */
+   fica escondido acima de 960px, não precisa de media query aqui. */
 .mobile-menu-search {
   padding: 8px 16px 4px;
 }

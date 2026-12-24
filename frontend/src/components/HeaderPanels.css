@@ -5,7 +5,7 @@
   position: relative;
 }
 
-/* Instância do cabeçalho (telas largas) — some abaixo de 720px junto com
+/* Instância do cabeçalho (telas largas) — some abaixo de 960px junto com
    a busca desktop (mesma quebra do ADR-025/ADR-038); a instância dentro
    do menu lateral assume nesse ponto. */
 .header-panels-desktop {
@@ -14,14 +14,14 @@
   gap: 4px;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .header-panels-desktop {
     display: none;
   }
 }
 
 /* Instância dentro do menu lateral (mobile) — o próprio .mobile-menu já
-   fica escondido acima de 720px, não precisa de media query aqui. Volta
+   fica escondido acima de 960px, não precisa de media query aqui. Volta
    ao quadrado só-ícone original (30x30px): o rótulo de texto novo (ver
    .header-panel-trigger-label acima) não cabe no painel estreito
    (min(300px, 85vw)) ao lado do AccountMenu — o nome acessível do botão
@@ -88,6 +88,13 @@
 
 .header-panel-trigger-label {
   font-size: 13px;
+}
+
+/* Cabeçalho compacto (App.css): só o ícone; o nome vem do title/aria-label. */
+@media (min-width: 961px) and (max-width: 1400px) {
+  .header-panels-desktop .header-panel-trigger-label {
+    display: none;
+  }
 }
 
 .header-panel-badge {

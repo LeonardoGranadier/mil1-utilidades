@@ -66,9 +66,9 @@
   gap: 12px;
 }
 
-/* Cards "vidro escuro" (ADR-053/055, reaproveitados aqui pro catálogo
- * inteiro em vez de só uma curadoria) — fundo semi-transparente + blur
- * sobre o fundo cósmico da home, brilho/borda na cor da categoria. */
+/* Fundo sólido, não mais "vidro" (ADR-053/055): com a chuva de letras do
+ * tema Matrix (ADR-072) atrás, o fundo transparente deixava as letras
+ * passarem por trás do texto e atrapalhava a leitura. */
 .all-tools-card {
   display: flex;
   align-items: center;
@@ -76,9 +76,7 @@
   padding: 12px 14px;
   border: 1px solid rgba(0, 255, 65, 0.12);
   border-radius: 12px;
-  background: rgba(0, 255, 65, 0.05);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--surface-2);
   color: var(--text-h);
   text-decoration: none;
   transition:
@@ -89,7 +87,7 @@
 
 .all-tools-card:hover,
 .all-tools-card:focus-visible {
-  background: rgba(0, 255, 65, 0.09);
+  background: #072410;
   transform: translateY(-2px);
 }
 

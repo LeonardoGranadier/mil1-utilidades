@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Home: cards das ferramentas com fundo sólido, para as letras do tema Matrix não passarem por trás do texto, e título do baixador "Baixe vídeos por link" no lugar de "de qualquer site", porque alguns sites bloqueiam o download.
 - Seis ferramentas novas, todas no navegador (ADR-096): Gerador de Pix, Link para WhatsApp, Contador de caracteres, JSON → TypeScript, Sorteio de nomes e Álcool ou gasolina.
 - Pentest automatizado local (ADR-095): 51 ataques das classes mais conhecidas (headers, JWT `alg:none`/forjado, SQLi incluindo time-based, SSRF, path traversal, open redirect, rate limit, DoS/payload, mass assignment, prototype pollution, CORS, CRLF, métodos HTTP) contra o backend buildado — 47 passaram. Dois achados corrigidos e um risco residual registrado. Script e resultado fora do Git (ambiente de teste).
 - Starter kit AI-ready.

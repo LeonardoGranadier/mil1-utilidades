@@ -1,0 +1,71 @@
+/* Destaques da home (ADR-097) — cartões compactos logo abaixo da busca. */
+.home-highlights {
+  margin: 0 0 48px;
+}
+
+.home-highlights-title {
+  margin: 0 0 14px;
+  text-align: center;
+  color: var(--matrix-green);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.home-highlights-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-highlight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 255, 65, 0.45);
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: 0 0 14px rgba(0, 255, 65, 0.12);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.home-highlight:hover {
+  background: #072410;
+}
+
+.home-highlight:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.home-highlight-icon {
+  flex-shrink: 0;
+  font-size: 21px;
+}
+
+@media (max-width: 720px) {
+  .home-highlights {
+    margin-bottom: 36px;
+  }
+
+  .home-highlights-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .home-highlight {
+    padding: 10px;
+    font-size: 13px;
+  }
+}

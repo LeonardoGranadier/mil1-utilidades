@@ -2514,6 +2514,151 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['investidor/cotacao-b3', 'investidor/comparador-b3', 'matematica-financas/porcentagem'],
   },
+  'links/link-whatsapp': {
+    intro: [
+      'Crie um link que abre a conversa no WhatsApp direto com o seu número, sem a pessoa precisar salvar o contato. Útil para bio de rede social, anúncio, cartão de visita e site.',
+      'Dá para deixar uma mensagem pronta: ela aparece escrita na conversa, e quem clicou só precisa enviar. O link usa o endereço oficial do WhatsApp, wa.me.',
+    ],
+    steps: ['Digite o número com DDD.', 'Se quiser, escreva a mensagem que já deve aparecer pronta.', 'Clique em gerar, teste e copie o link.'],
+    faq: [
+      {
+        question: 'A mensagem é enviada sozinha?',
+        answer: 'Não. O link só abre a conversa com o texto preenchido. A pessoa pode mudar o texto e precisa tocar em enviar.',
+      },
+      {
+        question: 'Funciona com número de outro país?',
+        answer: 'Sim. Comece com + e o código do país, como +351 para Portugal. Sem o +, o número é tratado como brasileiro.',
+      },
+      {
+        question: 'A ferramenta confere se o número tem WhatsApp?',
+        answer: 'Não. Ela confere só o formato do número. Use o botão de teste para ver se a conversa abre com o contato certo.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['links/encurtar', 'utilitarios/qr-code', 'utilitarios/gerador-pix'],
+  },
+  'dev-tools/json-typescript': {
+    intro: [
+      'Cole um exemplo de JSON, como a resposta de uma API, e receba as interfaces TypeScript prontas para copiar ou baixar em um arquivo .ts.',
+      'Objetos dentro de objetos viram interfaces separadas. Numa lista, os itens são comparados entre si: o campo que falta em algum deles sai como opcional, e valores de tipos diferentes viram união, como string | number.',
+    ],
+    steps: ['Cole o JSON.', 'Escolha o nome do tipo principal.', 'Clique em gerar e copie ou baixe o resultado.'],
+    faq: [
+      {
+        question: 'Por que um campo saiu só como null?',
+        answer: 'Porque no exemplo ele só aparece como null, e não dá para saber o tipo real. Use um exemplo com o campo preenchido ou ajuste o tipo à mão.',
+      },
+      {
+        question: 'Datas viram Date?',
+        answer: 'Não. JSON não tem tipo de data: ela chega como texto, então o tipo certo para a resposta da API é string.',
+      },
+      {
+        question: 'O que acontece se o JSON tiver erro?',
+        answer: 'A ferramenta mostra a linha e a coluna do primeiro erro e mantém o texto para você corrigir.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/json-formatter', 'dev-tools/json-csv', 'dev-tools/yaml-json'],
+  },
+  'matematica-financas/alcool-gasolina': {
+    intro: [
+      'Descubra se compensa abastecer com álcool (etanol) ou gasolina. Só com os preços, a conta usa a regra dos 70%: o álcool compensa quando custa menos de 70% do preço da gasolina.',
+      'Se você informar quantos quilômetros o seu carro faz por litro com cada combustível, a conta usa o consumo real no lugar dos 70% e mostra o custo por quilômetro.',
+    ],
+    steps: ['Digite o preço do litro do álcool e da gasolina.', 'Se souber, preencha o consumo do carro com cada um.', 'Clique em calcular.'],
+    faq: [
+      {
+        question: 'De onde vem a regra dos 70%?',
+        answer: 'O álcool rende menos por litro do que a gasolina: em média, cerca de 70%. É uma aproximação, e o número muda conforme o carro e o jeito de dirigir.',
+      },
+      {
+        question: 'Como descubro o consumo do meu carro?',
+        answer: 'Encha o tanque e zere o hodômetro parcial. No próximo abastecimento, encha de novo e divida os quilômetros rodados pelos litros que entraram. Faça isso com cada combustível.',
+      },
+      {
+        question: 'Posso digitar o preço com três casas, como na bomba?',
+        answer: 'Sim. "5,899" e "5.899" são lidos como cinco reais e oitenta e nove centavos e nove décimos.',
+      },
+    ],
+    related: ['matematica-financas/regra-de-tres', 'matematica-financas/porcentagem', 'matematica-financas/desconto'],
+  },
+  'utilitarios/gerador-pix': {
+    intro: [
+      'Crie um QR Code Pix e o código copia e cola a partir da sua chave, com ou sem valor definido. Útil para balcão de loja, cobrança por mensagem, vaquinha e cartaz de evento.',
+      'O código segue o padrão do Banco Central para Pix estático: ele não expira e pode ser pago várias vezes. Se você deixar o valor em branco, quem paga digita quanto vai enviar.',
+    ],
+    steps: [
+      'Escolha o tipo da chave e digite a chave Pix.',
+      'Preencha nome e cidade de quem recebe e, se quiser, valor e descrição.',
+      'Clique em gerar, teste no app do seu banco e confira o nome antes de divulgar.',
+    ],
+    faq: [
+      {
+        question: 'A ferramenta avisa quando o Pix é pago?',
+        answer: 'Não. O QR Code estático só leva os dados do pagamento. Confira o recebimento sempre no app do seu banco, não no comprovante enviado por quem pagou.',
+      },
+      {
+        question: 'Vocês cobram taxa ou recebem o dinheiro?',
+        answer: 'Não. O dinheiro vai direto de quem paga para a conta ligada à chave. O site só monta o código e não participa do pagamento.',
+      },
+      {
+        question: 'Por que meu nome aparece sem acento ou cortado no código?',
+        answer: 'O padrão limita o nome a 25 letras e a cidade a 15, e tiramos os acentos para evitar erro de leitura. Na hora de pagar, o app do banco mostra o nome cadastrado na chave.',
+      },
+      {
+        question: 'A ferramenta confere se a chave existe?',
+        answer: 'Não. Ela confere só o formato, como os dígitos do CPF. Uma chave escrita certa, mas de outra pessoa, gera um código que paga essa outra pessoa. Por isso, teste antes de divulgar.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/qr-code', 'utilitarios/leitor-qr-code', 'links/link-whatsapp'],
+  },
+  'utilitarios/sorteio-nomes': {
+    intro: [
+      'Cole a lista de participantes e sorteie um ou mais ganhadores. Útil para sala de aula, equipes, brindes e para definir a ordem de apresentação.',
+      'Todos têm a mesma chance, e cada participante só pode sair uma vez por sorteio. Nomes repetidos contam uma vez só, mesmo com diferença de acento ou maiúscula; desmarque a opção se cada repetição valer uma chance.',
+    ],
+    steps: ['Cole os nomes, um por linha.', 'Escolha quantos quer sortear.', 'Clique em sortear e copie ou compartilhe o resultado.'],
+    faq: [
+      {
+        question: 'O sorteio é justo?',
+        answer: 'Sim. A escolha usa o gerador de números aleatórios seguro do próprio navegador, com a mesma chance para cada participante da lista.',
+      },
+      {
+        question: 'Posso provar o resultado para os participantes?',
+        answer: 'A ferramenta não gera comprovante. Para dar transparência, grave a tela mostrando a lista e o sorteio.',
+      },
+      {
+        question: 'Serve para promoção de empresa?',
+        answer: 'Ela faz só o sorteio. Promoção comercial com prêmio pode precisar de autorização do governo; consulte as regras antes de divulgar.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['utilitarios/numeros-aleatorios', 'utilitarios/contador-caracteres', 'utilitarios/gerador-senha'],
+  },
+  'utilitarios/contador-caracteres': {
+    intro: [
+      'Conte caracteres, palavras, frases, parágrafos e linhas de um texto enquanto digita. Útil para redação, trabalho com limite de tamanho, anúncio e publicação em rede social.',
+      'A ferramenta mostra o total de caracteres com e sem espaços, e o tempo de leitura estimado a 200 palavras por minuto.',
+    ],
+    steps: ['Digite ou cole o texto.', 'Veja os números mudarem na hora.', 'Ajuste o texto até chegar no tamanho que precisa.'],
+    faq: [
+      {
+        question: 'Espaços e quebras de linha contam como caractere?',
+        answer: 'Espaços contam no total e ficam de fora em "Sem espaços". Quebras de linha não contam em nenhum dos dois.',
+      },
+      {
+        question: 'Por que o número é diferente em outro programa?',
+        answer: 'Cada programa tem suas regras. Aqui, um emoji vale 1 caractere, e uma palavra com hífen, como guarda-chuva, vale 1 palavra. Algumas redes contam emoji como 2.',
+      },
+      {
+        question: 'Como as frases são contadas?',
+        answer: 'Pelos pontos finais, de exclamação e de interrogação, e pelas quebras de linha. Abreviações como "Dr. Silva" podem contar uma frase a mais.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['dev-tools/case-converter', 'dev-tools/diff-texto', 'utilitarios/lorem-ipsum'],
+  },
 };
 
 export function getToolSeoContent(categoryId: string, toolId: string): ToolSeoContent | undefined {

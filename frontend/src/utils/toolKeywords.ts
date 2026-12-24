@@ -17,6 +17,7 @@
 export const TOOL_KEYWORDS: Record<string, string[]> = {
   // Links
   'links/encurtar': ['encurtador', 'url curta', 'link curto', 'diminuir link', 'short link', 'shortener'],
+  'links/link-whatsapp': ['whatsapp', 'whats', 'zap', 'wa.me', 'link do zap', 'chamar no whatsapp', 'mensagem pronta', 'sem salvar contato'],
 
   // Imagens
   'imagens/ocr': ['extrair texto', 'copiar texto da foto', 'ler texto', 'foto', 'print', 'screenshot', 'digitalizar', 'scanner', 'image to text'],
@@ -64,6 +65,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   // Dev Tools
   'dev-tools/json-formatter': ['validar json', 'indentar', 'identar', 'beautify', 'minificar', 'pretty print'],
   'dev-tools/json-csv': ['planilha', 'excel', 'tabela', 'converter json'],
+  'dev-tools/json-typescript': ['ts', 'interface', 'gerar tipos', 'tipos', 'types', 'tipagem', 'converter json', 'json to typescript'],
   'dev-tools/yaml-json': ['yml', 'converter yaml', 'docker compose', 'kubernetes'],
   'dev-tools/base64': ['codificar', 'decodificar', 'encode', 'decode'],
   'dev-tools/url-encode': ['percent encoding', 'encodeuricomponent', 'query string', 'escape'],
@@ -92,6 +94,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'matematica-financas/juros-simples': ['juros', 'rendimento', 'emprestimo'],
   'matematica-financas/juros-compostos': ['juros', 'investimento', 'rendimento', 'poupanca', 'aplicacao'],
   'matematica-financas/financiamento': ['parcela', 'prestacao', 'emprestimo', 'carro', 'casa', 'price', 'sac', 'amortizacao'],
+  'matematica-financas/alcool-gasolina': ['etanol', 'combustivel', 'posto', 'abastecer', 'carro', 'flex', 'km por litro', 'consumo', 'fuel'],
 
   // Produtividade
   'produtividade/pomodoro': ['foco', 'estudar', 'timer', 'temporizador', 'concentracao'],
@@ -108,11 +111,14 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/numero-por-extenso': ['cheque', 'valor por extenso', 'escrever numero', 'reais por extenso'],
   'utilitarios/validar-email': ['verificar email', 'email valido', 'e-mail'],
   'utilitarios/codigo-de-barras': ['barcode', 'ean', 'etiqueta', 'produto'],
-  'utilitarios/qr-code': ['qr', 'qrcode', 'criar qr', 'gerar qr', 'pix', 'wifi', 'link'],
+  'utilitarios/qr-code': ['qr', 'qrcode', 'criar qr', 'gerar qr', 'wifi', 'link'],
   'utilitarios/leitor-qr-code': ['qr', 'qrcode', 'ler qr', 'escanear', 'scanner', 'scan', 'camera', 'decodificar', 'print', 'wifi', 'qr reader', 'ler codigo de barras', 'leitor de codigo de barras', 'boleto', 'linha digitavel', 'ler boleto', 'ean', 'barcode reader'],
   'utilitarios/gerador-senha': ['senha forte', 'password', 'senha segura', 'aleatoria'],
   'utilitarios/lorem-ipsum': ['texto de exemplo', 'placeholder', 'texto falso', 'dummy text'],
   'utilitarios/numeros-aleatorios': ['sorteio', 'sortear', 'random', 'dado', 'loteria', 'mega sena'],
+  'utilitarios/gerador-pix': ['pix', 'copia e cola', 'qr code pix', 'cobrar', 'cobranca', 'receber', 'pagamento', 'chave pix', 'payment'],
+  'utilitarios/sorteio-nomes': ['sortear', 'sorteador', 'rifa', 'ganhador', 'vencedor', 'participantes', 'lista de nomes', 'raffle'],
+  'utilitarios/contador-caracteres': ['contar palavras', 'contar letras', 'letras', 'palavras', 'redacao', 'tamanho do texto', 'word count', 'tempo de leitura'],
   'utilitarios/paleta-de-cores-gerador': ['cores', 'combinacao de cores', 'design', 'palette'],
   'utilitarios/gradiente-css': ['degrade', 'cores', 'background', 'gradient'],
   'utilitarios/consultar-cep': ['endereco', 'correios', 'rua', 'logradouro', 'buscar cep'],

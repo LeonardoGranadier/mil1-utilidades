@@ -10,6 +10,7 @@ import { DiffTextForm } from './features/devtools/DiffTextForm';
 import { HashGeneratorForm } from './features/devtools/HashGeneratorForm';
 import { JsonCsvForm } from './features/devtools/JsonCsvForm';
 import { JsonFormatterForm } from './features/devtools/JsonFormatterForm';
+import { JsonToTypeScriptForm } from './features/devtools/JsonToTypeScriptForm';
 import { JwtDecoderForm } from './features/devtools/JwtDecoderForm';
 import { RegexTesterForm } from './features/devtools/RegexTesterForm';
 import { TimestampConverterForm } from './features/devtools/TimestampConverterForm';
@@ -28,9 +29,11 @@ import { StockComparisonForm } from './features/investor/StockComparisonForm';
 import { StockQuoteForm } from './features/investor/StockQuoteForm';
 import { StockRankingForm } from './features/investor/StockRankingForm';
 import { LinkShortenerForm } from './features/links/LinkShortenerForm';
+import { WhatsappLinkForm } from './features/links/WhatsappLinkForm';
 import { AverageForm } from './features/mathfinance/AverageForm';
 import { CompoundInterestForm } from './features/mathfinance/CompoundInterestForm';
 import { DiscountForm } from './features/mathfinance/DiscountForm';
+import { FuelComparisonForm } from './features/mathfinance/FuelComparisonForm';
 import { LoanAmortizationForm } from './features/mathfinance/LoanAmortizationForm';
 import { PercentageForm } from './features/mathfinance/PercentageForm';
 import { ProfitMarginForm } from './features/mathfinance/ProfitMarginForm';
@@ -70,11 +73,14 @@ import { FipeLookupForm } from './features/utils/FipeLookupForm';
 import { GradientGeneratorForm } from './features/utils/GradientGeneratorForm';
 import { IpLookupForm } from './features/utils/IpLookupForm';
 import { LoremIpsumForm } from './features/utils/LoremIpsumForm';
+import { NameDrawForm } from './features/utils/NameDrawForm';
 import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
 import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
+import { PixGeneratorForm } from './features/utils/PixGeneratorForm';
 import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
 import { QrCodeReaderForm } from './features/utils/QrCodeReaderForm';
 import { RandomNumberForm } from './features/utils/RandomNumberForm';
+import { TextCounterForm } from './features/utils/TextCounterForm';
 import { ConvertVideoForm } from './features/video/ConvertVideoForm';
 import { DownloadFromUrlForm } from './features/video/DownloadFromUrlForm';
 import { ExtractAudioForm } from './features/video/ExtractAudioForm';
@@ -170,6 +176,13 @@ export const CATEGORIES: Category[] = [
         icon: '🔗',
         subtitle: 'Crie um link curto e fácil de compartilhar.',
         Component: LinkShortenerForm,
+      },
+      {
+        id: 'link-whatsapp',
+        label: 'Link para WhatsApp',
+        icon: '💬',
+        subtitle: 'Crie um link que abre a conversa direto, com mensagem pronta.',
+        Component: WhatsappLinkForm,
       },
     ],
   },
@@ -479,7 +492,7 @@ export const CATEGORIES: Category[] = [
     label: 'Dev Tools',
     icon: '👨‍💻',
     groups: [
-      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'yaml-json', 'base64', 'url-encode', 'jwt-decoder'] },
+      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'json-typescript', 'yaml-json', 'base64', 'url-encode', 'jwt-decoder'] },
       { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
       {
         label: 'Texto e tempo',
@@ -504,6 +517,13 @@ export const CATEGORIES: Category[] = [
         icon: '📊',
         subtitle: 'Converta entre JSON (array de objetos) e CSV.',
         Component: JsonCsvForm,
+      },
+      {
+        id: 'json-typescript',
+        label: 'JSON → TypeScript',
+        icon: '🧩',
+        subtitle: 'Gere interfaces TypeScript a partir de um exemplo de JSON.',
+        Component: JsonToTypeScriptForm,
       },
       {
         id: 'yaml-json',
@@ -632,7 +652,7 @@ export const CATEGORIES: Category[] = [
     icon: '🧮',
     groups: [
       { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media', 'calculadora-cientifica'] },
-      { label: 'Preços', toolIds: ['desconto', 'margem-markup'] },
+      { label: 'Preços', toolIds: ['desconto', 'margem-markup', 'alcool-gasolina'] },
       { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento'] },
     ],
     tools: [
@@ -698,6 +718,13 @@ export const CATEGORIES: Category[] = [
         icon: '🏦',
         subtitle: 'Simule parcelas fixas (Tabela Price) de um financiamento ou empréstimo.',
         Component: LoanAmortizationForm,
+      },
+      {
+        id: 'alcool-gasolina',
+        label: 'Álcool ou gasolina',
+        icon: '⛽',
+        subtitle: 'Descubra qual combustível compensa pelo preço e pelo consumo do seu carro.',
+        Component: FuelComparisonForm,
       },
     ],
   },
@@ -779,16 +806,19 @@ export const CATEGORIES: Category[] = [
         label: 'Geradores',
         toolIds: [
           'numero-por-extenso',
+          'gerador-pix',
           'codigo-de-barras',
           'qr-code',
           'leitor-qr-code',
           'gerador-senha',
           'lorem-ipsum',
           'numeros-aleatorios',
+          'sorteio-nomes',
           'paleta-de-cores-gerador',
           'gradiente-css',
         ],
       },
+      { label: 'Texto', toolIds: ['contador-caracteres'] },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
@@ -830,6 +860,13 @@ export const CATEGORIES: Category[] = [
         Component: QrCodeGeneratorForm,
       },
       {
+        id: 'gerador-pix',
+        label: 'Gerador de Pix',
+        icon: '💸',
+        subtitle: 'Crie um QR Code Pix e o código copia e cola, com ou sem valor.',
+        Component: PixGeneratorForm,
+      },
+      {
         id: 'leitor-qr-code',
         label: 'Leitor de QR e código de barras',
         icon: '📷',
@@ -856,6 +893,20 @@ export const CATEGORIES: Category[] = [
         icon: '🎲',
         subtitle: 'Sorteie números num intervalo, com ou sem repetição.',
         Component: RandomNumberForm,
+      },
+      {
+        id: 'sorteio-nomes',
+        label: 'Sorteio de nomes',
+        icon: '🎉',
+        subtitle: 'Cole a lista de participantes e sorteie um ou mais ganhadores.',
+        Component: NameDrawForm,
+      },
+      {
+        id: 'contador-caracteres',
+        label: 'Contador de caracteres',
+        icon: '🔢',
+        subtitle: 'Conte caracteres, palavras, frases e parágrafos enquanto digita.',
+        Component: TextCounterForm,
       },
       {
         id: 'paleta-de-cores-gerador',

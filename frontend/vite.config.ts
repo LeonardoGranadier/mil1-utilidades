@@ -44,17 +44,26 @@ export default defineConfig({
         // pra não somar mais complexidade de cache cross-origin a uma
         // ferramenta só; o cache HTTP normal do navegador já ajuda em
         // visitas repetidas dentro da mesma sessão de navegação.
-        globIgnores: ['**/GeneratePersonForm-*.js', '**/SqlFormatterForm-*.js', '**/RemoveBackgroundForm-*.js'],
+        //
+        // SignPdfForm e pdf.worker (pdf.js) e pdf-lib (ADR-098): mesmo motivo.
+        globIgnores: [
+          '**/GeneratePersonForm-*.js',
+          '**/SqlFormatterForm-*.js',
+          '**/RemoveBackgroundForm-*.js',
+          '**/SignPdfForm-*.js',
+          '**/pdf.worker*.js',
+          '**/pdf-lib-*.js',
+        ],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => /\/assets\/(GeneratePersonForm|SqlFormatterForm|RemoveBackgroundForm)-.*\.js$/.test(url.pathname),
+            urlPattern: ({ url }) => /\/assets\/(GeneratePersonForm|SqlFormatterForm|RemoveBackgroundForm|SignPdfForm|pdf\.worker|pdf-lib)[-.].*\.js$/.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'on-demand-tool-chunks',
-              // maxEntries maior que o número de ferramentas nesta lista (3)
+              // maxEntries maior que o número de arquivos nesta lista (6)
               // pra sobrar espaço durante a janela de deploy em que a versão
               // antiga e a nova coexistem (hashes de arquivo diferentes).
-              expiration: { maxEntries: 6, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 30 },
             },
           },
         ],
@@ -77,6 +86,14 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // Nome estável para o pdf-lib, para o PWA poder deixá-lo fora do precache.
+        codeSplitting: { groups: [{ name: 'pdf-lib', test: /node_modules[\\/](@pdf-lib|pdf-lib|pako)[\\/]/ }] },
+      },
+    },
+  },
   // Lê o .env compartilhado na raiz do monorepo (mesmo arquivo usado pelo backend).
   envDir: path.resolve(rootDir, '..'),
 })

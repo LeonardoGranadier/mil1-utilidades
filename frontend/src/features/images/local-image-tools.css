@@ -1,0 +1,58 @@
+/* Figurinha, foto 3x4 e assinatura de PDF (ADR-098). */
+
+/* Xadrez por trás da imagem, para a transparência ficar visível. */
+.local-tool-form .result img.transparent-preview {
+  background: repeating-conic-gradient(#d5d5d5 0% 25%, #fff 0% 50%) 50% / 20px 20px;
+}
+
+.local-tool-form input[type='range'] {
+  width: 100%;
+  accent-color: var(--matrix-green);
+}
+
+.id-photo-preview {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin: 12px auto;
+  border: 1px solid rgba(0, 255, 65, 0.5);
+  background: #fff;
+}
+
+.local-tool-form .result img.id-photo-sheet {
+  max-width: 360px;
+  padding: 0;
+  border-radius: 0;
+}
+
+.signature-pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  box-sizing: border-box;
+  border: 1px dashed rgba(0, 255, 65, 0.6);
+  border-radius: 8px;
+  background: #fff;
+  cursor: crosshair;
+  /* Sem isto, o dedo rola a página em vez de desenhar. */
+  touch-action: none;
+}
+
+.sign-page {
+  position: relative;
+  margin-top: 12px;
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  line-height: 0;
+  cursor: pointer;
+}
+
+.sign-page canvas {
+  width: 100%;
+  height: auto;
+}
+
+.sign-page img {
+  position: absolute;
+  outline: 1px dashed #0a7d2c;
+  pointer-events: none;
+}

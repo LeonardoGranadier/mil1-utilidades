@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Seis ferramentas novas, todas no navegador (ADR-098): Gerador de recibo, Assinar PDF, Foto 3x4 para imprimir, Remover dados ocultos da foto, Figurinha para WhatsApp e Dividir a conta.
 - Home (ADR-097): seção "Destaques" com 8 ferramentas logo abaixo da busca e, no celular, categorias recolhidas que abrem com um toque.
 - Cabeçalho compacto entre 961 e 1400px (notebook pequeno): categorias sempre em uma linha, Favoritos/Histórico só com ícone e status da API só com o ponto verde quando está tudo certo. A altura caiu de até 244px para 101px. O menu lateral agora assume até 960px (era 720px).
 - Home: cards das ferramentas com fundo sólido, para as letras do tema Matrix não passarem por trás do texto, e título do baixador "Baixe vídeos por link" no lugar de "de qualquer site", porque alguns sites bloqueiam o download.

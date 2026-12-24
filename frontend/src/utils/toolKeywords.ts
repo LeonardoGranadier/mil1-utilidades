@@ -22,13 +22,13 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   // Imagens
   'imagens/ocr': ['extrair texto', 'copiar texto da foto', 'ler texto', 'foto', 'print', 'screenshot', 'digitalizar', 'scanner', 'image to text'],
   'imagens/heic-para-imagem': ['iphone', 'foto', 'converter foto', 'apple', 'heif', 'jpg'],
-  'imagens/redimensionar-imagem': ['diminuir', 'aumentar', 'menor', 'maior', 'tamanho', 'pixels', 'resolucao', 'foto', 'resize'],
+  'imagens/redimensionar-imagem': ['foto menor', 'diminuir', 'aumentar', 'menor', 'maior', 'tamanho', 'pixels', 'resolucao', 'foto', 'resize'],
   'imagens/girar-espelhar-imagem': ['rotacionar', 'inverter', 'virar', 'foto', 'rotate', 'flip'],
   'imagens/cortar-imagem': ['recortar', 'crop', 'foto', 'enquadrar'],
   'imagens/marca-dagua-imagem': ['logo', 'assinatura', 'proteger foto', 'watermark', 'foto'],
   'imagens/paleta-de-cores': ['cores da foto', 'extrair cores', 'cores', 'hex', 'color picker'],
   'imagens/remover-fundo': ['tirar fundo', 'apagar fundo', 'fundo transparente', 'png transparente', 'recortar pessoa', 'foto', 'background remover'],
-  'imagens/converter-comprimir-imagem': ['diminuir tamanho', 'reduzir', 'otimizar', 'jpg', 'jpeg', 'png', 'webp', 'foto', 'menor', 'mais leve', 'pesada', 'compress image'],
+  'imagens/converter-comprimir-imagem': ['foto menor', 'diminuir tamanho', 'reduzir', 'otimizar', 'jpg', 'jpeg', 'png', 'webp', 'foto', 'menor', 'mais leve', 'pesada', 'compress image'],
 
   // PDF
   'pdf/juntar': ['unir', 'mesclar', 'combinar', 'merge'],
@@ -134,4 +134,10 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'investidor/cotacao-b3': ['bolsa', 'acao', 'fii', 'ticker', 'preco da acao', 'petr4', 'ibovespa'],
   'investidor/comparador-b3': ['bolsa', 'comparar acoes', 'fii', 'versus'],
   'investidor/ranking-b3': ['bolsa', 'maiores altas', 'maiores baixas', 'ibovespa', 'hoje'],
+  'imagens/foto-3x4': ['3x4', '3 x 4', 'foto documento', 'foto para documento', 'passaporte', 'visto', '5x7', 'curriculo', 'id photo'],
+  'imagens/remover-dados-ocultos': ['exif', 'metadados', 'gps', 'localizacao da foto', 'privacidade', 'metadata'],
+  'imagens/figurinha-whatsapp': ['figurinha', 'sticker', 'stickers', 'criar figurinha', 'whatsapp', 'zap'],
+  'pdf/assinar': ['assinatura', 'assinar documento', 'assinar contrato', 'rubrica', 'signature', 'sign'],
+  'matematica-financas/dividir-conta': ['rachar', 'rachar conta', 'bar', 'restaurante', 'churrasco', 'gorjeta', '10%', 'garcom', 'split bill'],
+  'utilitarios/recibo': ['recibo', 'comprovante', 'recibo de pagamento', 'recibo de aluguel', 'autonomo', 'receipt'],
 };

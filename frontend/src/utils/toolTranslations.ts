@@ -280,6 +280,30 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Daily ranking — B3 stocks',
     subtitle: "Today's top gainers, top losers, or most traded.",
   },
+  'imagens/foto-3x4': {
+    label: 'ID photo sheet',
+    subtitle: 'Crop your photo and build a sheet of copies at the right size.',
+  },
+  'imagens/remover-dados-ocultos': {
+    label: 'Remove hidden photo data',
+    subtitle: 'Remove location, device and date before sharing, with no quality loss.',
+  },
+  'imagens/figurinha-whatsapp': {
+    label: 'WhatsApp sticker',
+    subtitle: 'Turn an image into a sticker in the right format and size.',
+  },
+  'pdf/assinar': {
+    label: 'Sign PDF',
+    subtitle: 'Draw your signature and place it on the page, without uploading the file.',
+  },
+  'matematica-financas/dividir-conta': {
+    label: 'Split the bill',
+    subtitle: 'Split the bill with service, charging less from who did not drink.',
+  },
+  'utilitarios/recibo': {
+    label: 'Receipt generator',
+    subtitle: 'Fill in the details and download a PDF receipt in Portuguese.',
+  },
 };
 
 export function translateToolLabel(language: Language, categoryId: string, toolId: string, fallback: string): string {

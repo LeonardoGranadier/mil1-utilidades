@@ -139,6 +139,27 @@ const RemoveBackgroundForm = lazy(() =>
   import('./features/images/RemoveBackgroundForm').then((module) => ({ default: module.RemoveBackgroundForm })),
 );
 
+// Segundo pacote de ferramentas no navegador (ADR-098): carregadas só ao abrir,
+// porque trazem pdf-lib/pdf.js ou não interessam à maioria das visitas.
+const SignPdfForm = lazy(() =>
+  import('./features/pdf/SignPdfForm').then((module) => ({ default: module.SignPdfForm })),
+);
+const IdPhotoForm = lazy(() =>
+  import('./features/images/IdPhotoForm').then((module) => ({ default: module.IdPhotoForm })),
+);
+const RemoveMetadataForm = lazy(() =>
+  import('./features/images/RemoveMetadataForm').then((module) => ({ default: module.RemoveMetadataForm })),
+);
+const StickerForm = lazy(() =>
+  import('./features/images/StickerForm').then((module) => ({ default: module.StickerForm })),
+);
+const SplitBillForm = lazy(() =>
+  import('./features/mathfinance/SplitBillForm').then((module) => ({ default: module.SplitBillForm })),
+);
+const ReceiptForm = lazy(() =>
+  import('./features/utils/ReceiptForm').then((module) => ({ default: module.ReceiptForm })),
+);
+
 export type Tool = {
   id: string;
   label: string;
@@ -191,10 +212,10 @@ export const CATEGORIES: Category[] = [
     label: 'Imagens',
     icon: '🖼️',
     groups: [
-      { label: 'Converter', toolIds: ['heic-para-imagem', 'converter-comprimir-imagem'] },
+      { label: 'Converter', toolIds: ['heic-para-imagem', 'converter-comprimir-imagem', 'figurinha-whatsapp'] },
       {
         label: 'Editar',
-        toolIds: ['redimensionar-imagem', 'girar-espelhar-imagem', 'cortar-imagem', 'marca-dagua-imagem', 'remover-fundo'],
+        toolIds: ['redimensionar-imagem', 'girar-espelhar-imagem', 'cortar-imagem', 'marca-dagua-imagem', 'remover-fundo', 'foto-3x4', 'remover-dados-ocultos'],
       },
       { label: 'Extrair', toolIds: ['ocr', 'paleta-de-cores'] },
     ],
@@ -262,6 +283,27 @@ export const CATEGORIES: Category[] = [
         subtitle: 'Troque o formato (JPEG/PNG/WebP) e reduza o tamanho do arquivo.',
         Component: ConvertCompressImageForm,
       },
+      {
+        id: 'foto-3x4',
+        label: 'Foto 3x4 para imprimir',
+        icon: '🪪',
+        subtitle: 'Recorte sua foto e monte a folha com várias cópias no tamanho certo.',
+        Component: IdPhotoForm,
+      },
+      {
+        id: 'remover-dados-ocultos',
+        label: 'Remover dados ocultos da foto',
+        icon: '🕵️',
+        subtitle: 'Tire localização, aparelho e data antes de compartilhar, sem perder qualidade.',
+        Component: RemoveMetadataForm,
+      },
+      {
+        id: 'figurinha-whatsapp',
+        label: 'Figurinha para WhatsApp',
+        icon: '😜',
+        subtitle: 'Transforme uma imagem em figurinha no formato e tamanho certos.',
+        Component: StickerForm,
+      },
     ],
   },
   {
@@ -271,7 +313,7 @@ export const CATEGORIES: Category[] = [
     groups: [
       { label: 'Juntar/dividir', toolIds: ['juntar', 'paginas', 'separar'] },
       { label: 'Converter', toolIds: ['word-para-pdf', 'pdf-para-word', 'excel-para-pdf', 'powerpoint-para-pdf', 'imagem-para-pdf', 'pdf-para-imagem'] },
-      { label: 'Editar', toolIds: ['marca-dagua', 'numeracao', 'girar', 'proteger', 'desbloquear'] },
+      { label: 'Editar', toolIds: ['marca-dagua', 'numeracao', 'girar', 'assinar', 'proteger', 'desbloquear'] },
       { label: 'Comprimir', toolIds: ['comprimir'] },
     ],
     tools: [
@@ -379,6 +421,13 @@ export const CATEGORIES: Category[] = [
         icon: '🔓',
         subtitle: 'Remova a senha de um PDF protegido (você precisa saber a senha atual).',
         Component: PdfUnlockForm,
+      },
+      {
+        id: 'assinar',
+        label: 'Assinar PDF',
+        icon: '✍️',
+        subtitle: 'Desenhe sua assinatura e coloque na página, sem enviar o arquivo.',
+        Component: SignPdfForm,
       },
     ],
   },
@@ -652,7 +701,7 @@ export const CATEGORIES: Category[] = [
     icon: '🧮',
     groups: [
       { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media', 'calculadora-cientifica'] },
-      { label: 'Preços', toolIds: ['desconto', 'margem-markup', 'alcool-gasolina'] },
+      { label: 'Preços', toolIds: ['desconto', 'margem-markup', 'alcool-gasolina', 'dividir-conta'] },
       { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento'] },
     ],
     tools: [
@@ -725,6 +774,13 @@ export const CATEGORIES: Category[] = [
         icon: '⛽',
         subtitle: 'Descubra qual combustível compensa pelo preço e pelo consumo do seu carro.',
         Component: FuelComparisonForm,
+      },
+      {
+        id: 'dividir-conta',
+        label: 'Dividir a conta',
+        icon: '🍻',
+        subtitle: 'Divida a conta do bar com os 10% e cobre menos de quem não bebeu.',
+        Component: SplitBillForm,
       },
     ],
   },
@@ -807,6 +863,7 @@ export const CATEGORIES: Category[] = [
         toolIds: [
           'numero-por-extenso',
           'gerador-pix',
+          'recibo',
           'codigo-de-barras',
           'qr-code',
           'leitor-qr-code',
@@ -865,6 +922,13 @@ export const CATEGORIES: Category[] = [
         icon: '💸',
         subtitle: 'Crie um QR Code Pix e o código copia e cola, com ou sem valor.',
         Component: PixGeneratorForm,
+      },
+      {
+        id: 'recibo',
+        label: 'Gerador de recibo',
+        icon: '🧾',
+        subtitle: 'Preencha os dados e baixe um recibo em PDF, com o valor por extenso.',
+        Component: ReceiptForm,
       },
       {
         id: 'leitor-qr-code',

@@ -2659,6 +2659,183 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['dev-tools/case-converter', 'dev-tools/diff-texto', 'utilitarios/lorem-ipsum'],
   },
+  'imagens/foto-3x4': {
+    intro: [
+      'Recorte sua foto no tamanho 3x4 e monte uma folha com várias cópias, pronta para imprimir em papel de foto 10x15 ou em A4. Também faz 5x7 e o tamanho do visto americano.',
+      'A folha sai em 300 pontos por polegada, com linhas finas em volta de cada foto para ajudar no corte.',
+    ],
+    steps: [
+      'Escolha a foto, o tamanho e o papel.',
+      'Ajuste a aproximação e a posição do rosto na prévia.',
+      'Monte a folha, baixe em JPG ou PDF e imprima em 100%.',
+    ],
+    faq: [
+      {
+        question: 'Quantas fotos 3x4 cabem na folha?',
+        answer: 'Oito no papel 10x15 e 36 no A4.',
+      },
+      {
+        question: 'As fotos saíram menores que 3x4. O que houve?',
+        answer: 'A impressora provavelmente ajustou a folha à página. Escolha a opção tamanho real ou 100% e imprima de novo.',
+      },
+      {
+        question: 'A ferramenta troca o fundo para branco?',
+        answer: 'Não. Tire a foto em uma parede clara, ou use antes a ferramenta Remover fundo de imagem: as áreas transparentes saem brancas aqui.',
+      },
+      {
+        question: 'A foto vai ser aceita no meu documento?',
+        answer: 'Depende de cada órgão, que define fundo, data e enquadramento. A ferramenta só cuida do tamanho.',
+      },
+      LOCAL_IMAGE_FAQ,
+    ],
+    related: ['imagens/remover-fundo', 'imagens/cortar-imagem', 'imagens/remover-dados-ocultos'],
+  },
+  'imagens/remover-dados-ocultos': {
+    intro: [
+      'Fotos de celular costumam guardar, dentro do arquivo, o lugar exato onde foram tiradas, o modelo do aparelho e a data. Esta ferramenta mostra o que encontrou e gera uma cópia sem esses dados.',
+      'Só os dados ocultos são retirados. A imagem não é comprimida de novo, então não perde qualidade.',
+    ],
+    steps: [
+      'Escolha uma foto JPG, PNG ou WebP.',
+      'Veja se havia localização, aparelho e data.',
+      'Baixe a foto limpa e compartilhe essa cópia.',
+    ],
+    faq: [
+      {
+        question: 'O que é removido?',
+        answer: 'Os blocos de Exif, GPS, XMP, IPTC, comentários e miniaturas. Ficam só o perfil de cor e a orientação, para a foto não mudar de cor nem aparecer deitada.',
+      },
+      {
+        question: 'Funciona com foto do iPhone?',
+        answer: 'Com as fotos em JPG, sim. As fotos em HEIC precisam ser convertidas para JPG antes, na ferramenta HEIC para JPEG.',
+      },
+      {
+        question: 'A foto original é alterada?',
+        answer: 'Não. A original continua no seu aparelho com os dados. Compartilhe a cópia baixada.',
+      },
+      {
+        question: 'Isso esconde placas e rostos?',
+        answer: 'Não. A ferramenta não muda nada do que aparece na imagem.',
+      },
+      LOCAL_IMAGE_FAQ,
+    ],
+    related: ['imagens/converter-comprimir-imagem', 'imagens/heic-para-imagem', 'imagens/foto-3x4'],
+  },
+  'imagens/figurinha-whatsapp': {
+    intro: [
+      'Transforme uma foto ou desenho em um arquivo de figurinha: WebP de 512 por 512 pixels e até 100 KB, que é o limite do WhatsApp para figurinha parada.',
+      'Você escolhe entre mostrar a imagem inteira, com o resto transparente, ou preencher o quadrado.',
+    ],
+    steps: [
+      'Se quiser só a pessoa ou o objeto, remova o fundo antes e baixe em PNG.',
+      'Escolha a imagem e o enquadramento.',
+      'Crie, confira a prévia e baixe a figurinha.',
+    ],
+    faq: [
+      {
+        question: 'Como coloco a figurinha no WhatsApp?',
+        answer: 'Importe o arquivo em um aplicativo de figurinhas, que monta o pacote e adiciona ao WhatsApp. O próprio WhatsApp também tem a opção de criar figurinha a partir de uma imagem da galeria.',
+      },
+      {
+        question: 'Dá para fazer figurinha animada ou com som?',
+        answer: 'Aqui, não. Esta ferramenta cria só figurinhas paradas.',
+      },
+      {
+        question: 'Por que meu navegador diz que não cria WebP?',
+        answer: 'O Safari não grava imagens nesse formato. Use Chrome, Edge ou Firefox no computador ou no Android.',
+      },
+      LOCAL_IMAGE_FAQ,
+    ],
+    related: ['imagens/remover-fundo', 'imagens/cortar-imagem', 'links/link-whatsapp'],
+  },
+  'pdf/assinar': {
+    intro: [
+      'Desenhe sua assinatura com o dedo ou o mouse e coloque em qualquer página do PDF. Nem o documento nem a assinatura saem do seu aparelho.',
+      'O resultado é a imagem da sua assinatura sobre a página, como em um papel assinado e escaneado.',
+    ],
+    steps: [
+      'Escolha o PDF e desenhe a assinatura.',
+      'Escolha a página, toque no lugar certo e ajuste o tamanho.',
+      'Clique em assinar e baixar, e confira o arquivo.',
+    ],
+    faq: [
+      {
+        question: 'Tem o mesmo valor de uma assinatura digital?',
+        answer: 'Não é uma assinatura digital com certificado, como a do gov.br ou a ICP-Brasil. Se quem recebe exigir uma dessas, use o serviço oficial.',
+      },
+      {
+        question: 'Posso assinar em mais de uma página?',
+        answer: 'Uma por vez. Para assinar outra página, abra o arquivo já assinado e repita.',
+      },
+      {
+        question: 'Meu PDF tem senha. E agora?',
+        answer: 'Remova a proteção antes, na ferramenta Desbloquear PDF. Você precisa saber a senha.',
+      },
+      {
+        question: 'E se o PDF já tiver uma assinatura digital?',
+        answer: 'Não use esta ferramenta nele: qualquer mudança no arquivo invalida a assinatura digital que já existe.',
+      },
+      {
+        question: 'Meu documento é enviado para algum servidor?',
+        answer: 'Não. Tudo acontece no seu navegador.',
+      },
+    ],
+    related: ['pdf/desbloquear', 'pdf/juntar', 'pdf/proteger'],
+  },
+  'matematica-financas/dividir-conta': {
+    intro: [
+      'Divida a conta do bar ou restaurante entre as pessoas, com o serviço incluído. Se quiser, informe quanto foi de bebida alcoólica para quem não bebeu pagar menos.',
+      'Os valores são arredondados para cima no centavo, para a soma nunca ficar menor que a conta.',
+    ],
+    steps: [
+      'Digite o total sem o serviço, a porcentagem do serviço e quantas pessoas são.',
+      'Se for o caso, marque a opção para quem não bebeu pagar menos e informe o valor da bebida.',
+      'Veja quanto cada um paga e compartilhe com a turma.',
+    ],
+    faq: [
+      {
+        question: 'Os 10% são obrigatórios?',
+        answer: 'Não. A taxa de serviço é opcional. Digite 0 para tirar do cálculo.',
+      },
+      {
+        question: 'Como fica a parte de quem não bebeu?',
+        answer: 'O restante da conta é dividido entre todos, e a bebida só entre quem bebeu. O serviço acompanha o consumo de cada um.',
+      },
+      {
+        question: 'A conta já veio com os 10%. O que eu faço?',
+        answer: 'Digite o total com os 10% e coloque 0 no serviço. Se separar a bebida, some os 10% ao valor dela também.',
+      },
+      DECIMAL_INPUT_FAQ,
+    ],
+    related: ['matematica-financas/porcentagem', 'utilitarios/gerador-pix', 'matematica-financas/desconto'],
+  },
+  'utilitarios/recibo': {
+    intro: [
+      'Preencha quem pagou, quem recebeu e o motivo, e baixe um recibo em PDF pronto para imprimir e assinar. O valor por extenso é escrito automaticamente.',
+      'Serve para serviços, aluguel, venda de usados e outros pagamentos entre pessoas.',
+    ],
+    steps: [
+      'Digite o valor, a data, quem pagou e a que se refere.',
+      'Informe quem recebeu e, se quiser, os documentos e a forma de pagamento.',
+      'Gere, confira o texto, baixe o PDF e assine.',
+    ],
+    faq: [
+      {
+        question: 'O recibo substitui a nota fiscal?',
+        answer: 'Não. Ele comprova que o pagamento foi feito, mas não substitui a nota fiscal quando ela é obrigatória.',
+      },
+      {
+        question: 'Preciso preencher CPF ou CNPJ?',
+        answer: 'É opcional. Se preencher, a ferramenta confere se os dígitos são válidos, mas não consulta de quem é o documento.',
+      },
+      {
+        question: 'Como assino sem imprimir?',
+        answer: 'Baixe o recibo e abra na ferramenta Assinar PDF.',
+      },
+      LOCAL_UTILITY_FAQ,
+    ],
+    related: ['pdf/assinar', 'utilitarios/gerador-pix', 'utilitarios/numero-por-extenso'],
+  },
 };
 
 export function getToolSeoContent(categoryId: string, toolId: string): ToolSeoContent | undefined {

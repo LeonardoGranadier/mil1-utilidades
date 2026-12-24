@@ -65,14 +65,18 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /usr/local/bin/whisper-cli
-          key: whisper-cli-v1.8.3-${{ runner.os }}
+          key: whisper-cli-v1.8.3-portable-${{ runner.os }}-${{ runner.arch }}
 
+      # GGML_NATIVE=OFF: por padrão o ggml compila com -march=native, só para
+      # o processador da máquina que compilou. O binário fica em cache e pode
+      # ser restaurado em um runner com outro processador, onde morreria por
+      # instrução inexistente. Ao mudar flags aqui, mude também a chave acima.
       - name: Compila whisper.cpp v1.8.3
         if: steps.cache-whisper.outputs.cache-hit != 'true'
         run: |
           sudo apt-get install -y --no-install-recommends build-essential cmake git
           git clone --branch v1.8.3 --depth 1 https://github.com/ggerganov/whisper.cpp.git /tmp/whisper.cpp
-          cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+          cmake -B /tmp/whisper.cpp/build -S /tmp/whisper.cpp -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF
           cmake --build /tmp/whisper.cpp/build --config Release -j"$(nproc)"
           sudo cp /tmp/whisper.cpp/build/bin/whisper-cli /usr/local/bin/whisper-cli
 

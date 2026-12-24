@@ -1,4 +1,4 @@
-import { apiGet, apiGetForBlob, apiPostFileForJson, apiPostFilesForJson } from './api';
+import { apiGet, apiGetForBlob, apiPostFileForJson, apiPostFilesForJson, apiPostFormForJson } from './api';
 import type { EnqueuedJob, JobStatusLike } from '../types/job';
 
 // Fila BullMQ (ADR-020) — mesmo padrão do resto do projeto: enfileira,
@@ -106,4 +106,22 @@ export function getSpeedJobStatus(jobId: string): Promise<JobStatusLike> {
 
 export function getSpeedResult(jobId: string): Promise<Blob> {
   return apiGetForBlob(`/media/speed/${jobId}/result`);
+}
+
+// Imagem + áudio viram um MP4 curto para a figurinha com som (ADR-099).
+export function enqueueSoundSticker(image: File, audio: File, start: number, duration: number): Promise<EnqueuedJob> {
+  const formData = new FormData();
+  formData.append('image', image);
+  formData.append('audio', audio);
+  formData.append('start', String(start));
+  formData.append('duration', String(duration));
+  return apiPostFormForJson('/media/sound-sticker', formData);
+}
+
+export function getSoundStickerJobStatus(jobId: string): Promise<JobStatusLike> {
+  return apiGet(`/media/sound-sticker/${jobId}`);
+}
+
+export function getSoundStickerResult(jobId: string): Promise<Blob> {
+  return apiGetForBlob(`/media/sound-sticker/${jobId}/result`);
 }

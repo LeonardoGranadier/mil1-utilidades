@@ -2738,7 +2738,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
       {
         question: 'Dá para fazer figurinha animada ou com som?',
-        answer: 'Aqui, não. Esta ferramenta cria só figurinhas paradas.',
+        answer: 'Esta ferramenta cria só figurinhas paradas. Para juntar imagem e áudio, use a ferramenta Figurinha com som.',
       },
       {
         question: 'Por que meu navegador diz que não cria WebP?',
@@ -2746,7 +2746,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
       LOCAL_IMAGE_FAQ,
     ],
-    related: ['imagens/remover-fundo', 'imagens/cortar-imagem', 'links/link-whatsapp'],
+    related: ['audio-video/figurinha-com-som', 'imagens/remover-fundo', 'imagens/cortar-imagem'],
   },
   'pdf/assinar': {
     intro: [
@@ -2835,6 +2835,37 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       LOCAL_UTILITY_FAQ,
     ],
     related: ['pdf/assinar', 'utilitarios/gerador-pix', 'utilitarios/numero-por-extenso'],
+  },
+  'audio-video/figurinha-com-som': {
+    intro: [
+      'Junte uma imagem e um trecho de áudio em um vídeo quadrado de até 10 segundos. Depois, use esse vídeo na opção de criar figurinha do WhatsApp.',
+      'O WhatsApp ainda está liberando as figurinhas com som aos poucos. Se a opção de som não aparecer no seu aplicativo, o vídeo funciona normalmente, mas a figurinha pode sair sem áudio.',
+    ],
+    steps: [
+      'Escolha a imagem e o áudio, e diga em que segundo o trecho começa.',
+      'Escolha a duração, crie o vídeo e confira a prévia com som.',
+      'Baixe e selecione o vídeo no WhatsApp, em figurinhas, na opção Criar.',
+    ],
+    faq: [
+      {
+        question: 'Por que o resultado é um vídeo, e não a figurinha pronta?',
+        answer: 'O WhatsApp não divulgou o formato da figurinha com som. O caminho que funciona hoje é criar dentro do próprio aplicativo, a partir de um vídeo.',
+      },
+      {
+        question: 'Não encontrei a opção de som no WhatsApp. O que faço?',
+        answer: 'O recurso ainda não chegou para todo mundo. Atualize o aplicativo e tente de novo mais para a frente. O site não consegue liberar a função.',
+      },
+      {
+        question: 'Quais áudios posso usar?',
+        answer: 'MP3, WAV, OGG e FLAC, até 50 MB. Áudio recebido no WhatsApp costuma ser OGG. O M4A, do gravador do iPhone, não é aceito.',
+      },
+      {
+        question: 'E se o áudio for mais curto que a duração escolhida?',
+        answer: 'O vídeo termina junto com o áudio.',
+      },
+      PRIVACY_FAQ,
+    ],
+    related: ['imagens/figurinha-whatsapp', 'audio-video/cortar-media', 'audio-video/extrair-audio'],
   },
 };
 

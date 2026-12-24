@@ -21,6 +21,7 @@ const RULES: UploadLimit[] = [
   { pattern: /\/pdf\/merge(\/|$)/, maxBytes: MAX_PDF_UPLOAD_BYTES, maxFiles: MAX_MERGE_FILES },
   { pattern: /\/pdf\//, maxBytes: MAX_PDF_UPLOAD_BYTES, maxFiles: 1 },
   { pattern: /\/media\/merge(\/|$)/, maxBytes: MAX_VIDEO_UPLOAD_BYTES, maxFiles: MAX_MERGE_MEDIA_FILES },
+  { pattern: /\/media\/sound-sticker(\/|$)/, maxBytes: MAX_AUDIO_UPLOAD_BYTES, maxFiles: 2 },
   { pattern: /\/media\//, maxBytes: MAX_VIDEO_UPLOAD_BYTES, maxFiles: 1 },
 ];
 

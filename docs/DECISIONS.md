@@ -96,5 +96,6 @@
 - ADR-096 — Seis ferramentas novas só no navegador, sem dependência nova: Pix estático (EMV + CRC16; tipo de chave escolhido pela pessoa, sem consulta a banco), link para WhatsApp, contador de caracteres, JSON → TypeScript, sorteio de nomes (`crypto`, sem viés) e álcool ou gasolina.
 - ADR-097 — Home com "Destaques" (curadoria manual, sem alegar popularidade porque o site não mede uso) e categorias recolhidas até 720px, lembradas durante a visita.
 - ADR-098 — Segundo pacote no navegador (recibo, assinar PDF, foto 3x4, dados ocultos, figurinha, dividir conta), com `pdf-lib` e `pdfjs-dist` carregados só ao abrir a ferramenta.
+- ADR-099 — Figurinha com som sai como MP4 curto para o "Criar figurinha" do WhatsApp, porque não há formato público do arquivo final.
 
 Novas decisões duradouras devem receber ADR.

@@ -183,6 +183,7 @@ describe('searchTools — real catalog (ADR-081)', () => {
     ['foto para documento', 'foto-3x4'],
     ['tirar localização da foto', 'remover-dados-ocultos'],
     ['criar figurinha', 'figurinha-whatsapp'],
+    ['figurinha com áudio', 'figurinha-com-som'],
     ['assinar contrato', 'assinar'],
     ['rachar conta', 'dividir-conta'],
     ['recibo de pagamento', 'recibo'],

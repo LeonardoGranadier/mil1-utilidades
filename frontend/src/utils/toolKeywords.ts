@@ -140,4 +140,5 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'pdf/assinar': ['assinatura', 'assinar documento', 'assinar contrato', 'rubrica', 'signature', 'sign'],
   'matematica-financas/dividir-conta': ['rachar', 'rachar conta', 'bar', 'restaurante', 'churrasco', 'gorjeta', '10%', 'garcom', 'split bill'],
   'utilitarios/recibo': ['recibo', 'comprovante', 'recibo de pagamento', 'recibo de aluguel', 'autonomo', 'receipt'],
+  'audio-video/figurinha-com-som': ['figurinha com audio', 'figurinha sonora', 'sticker com som', 'figurinha falante', 'whatsapp', 'sound sticker'],
 };

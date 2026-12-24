@@ -200,6 +200,16 @@ Status e resultado (MP3 ou MP4, conforme o tipo de entrada, só quando `complete
 
 Status e resultado (`Content-Type: image/gif`, só quando `completed`) do job — GIF a 10fps, largura máxima 480px (sem esses limites o arquivo fica inviável). `message` quando `failed`. Timeout de processamento: 120s.
 
+    POST /api/v1/media/sound-sticker
+    multipart/form-data, campos de arquivo "image" (JPEG/PNG/WebP) e "audio" (MP3/WAV/OGG/FLAC) + campos de texto opcionais "start" (segundos, padrão 0) e "duration" (1 a 10 segundos, padrão 5)
+
+**Assíncrono (ADR-020/ADR-099)**. `400` se faltar um dos arquivos, se a assinatura não corresponder ou se `start`/`duration` forem inválidos. `413` com imagem acima de 10MB ou áudio acima de 50MB. Senão, `202` com `{ "jobId" }`.
+
+    GET /api/v1/media/sound-sticker/:jobId
+    GET /api/v1/media/sound-sticker/:jobId/result
+
+Status e resultado (`Content-Type: video/mp4`, só quando `completed`) do job — MP4 640x640 (H.264 + AAC), que termina junto com o áudio se ele for mais curto que `duration`. `message` quando `failed` (ex.: `start` além do fim do áudio). Timeout de processamento: 60s.
+
     POST /api/v1/media/extract-frame
     multipart/form-data, campo "file" + campo de texto "timestamp" (segundos ou "HH:MM:SS")
 

@@ -364,14 +364,14 @@ function App() {
             })}
           </nav>
 
-          {/* Busca global (ADR-038) — some abaixo de 720px (ver SearchBar.css),
+          {/* Busca global (ADR-038) — some abaixo de 960px (ver SearchBar.css),
               onde a instância dentro do menu lateral (abaixo) assume. */}
           <div className="global-search-desktop">
             <SearchBar id="global-search-desktop" />
           </div>
 
           <div className="site-header-right">
-            {/* Favoritos/Histórico (ADR-039) — some abaixo de 720px junto com
+            {/* Favoritos/Histórico (ADR-039) — some abaixo de 960px junto com
                 a busca desktop; ambos também vivem dentro do menu lateral. */}
             <div className="header-panels-desktop">
               <FavoritesPanel favorites={favorites} onToggle={toggleFavorite} />
@@ -387,9 +387,11 @@ function App() {
             <LanguageToggle language={language} onChange={setLanguage} />
             <span className={`api-status api-status--${apiState.phase}`}>
               <span className="api-status-dot" aria-hidden="true" />
-              {apiState.phase === 'loading' && t.header.apiLoading}
-              {apiState.phase === 'ok' && t.header.apiOk}
-              {apiState.phase === 'error' && t.header.apiError}
+              <span className="api-status-text">
+                {apiState.phase === 'loading' && t.header.apiLoading}
+                {apiState.phase === 'ok' && t.header.apiOk}
+                {apiState.phase === 'error' && t.header.apiError}
+              </span>
             </span>
             <a
               className="site-header-link"

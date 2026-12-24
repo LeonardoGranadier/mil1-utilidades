@@ -49,6 +49,7 @@ export function HistoryPanel({ history, onClear, onNavigate }: HistoryPanelProps
         aria-haspopup="true"
         aria-expanded={open}
         aria-label={t.title}
+        title={t.title}
         onClick={() => setOpen((value) => !value)}
       >
         <span aria-hidden="true">🕐</span>

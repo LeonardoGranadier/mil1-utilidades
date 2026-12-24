@@ -152,7 +152,7 @@
    resto na mesma linha. Categoria com 1 ferramenta é um link direto; com
    mais de uma, um botão que abre/fecha um menu suspenso abaixo (estilo
    iLovePDF), organizado em colunas quando a categoria define grupos (ver
-   tools.ts). Abaixo de 720px some de vez (vira o menu lateral/hambúrguer,
+   tools.ts). Abaixo de 960px some de vez (vira o menu lateral/hambúrguer,
    ver media query abaixo). */
 .category-nav {
   display: flex;
@@ -163,7 +163,7 @@
   order: 10;
 }
 
-/* Botão de hamburguer — só existe visualmente abaixo de 720px (ver
+/* Botão de hamburguer — só existe visualmente abaixo de 960px (ver
    media query mais abaixo). Acima disso a navegação em linha
    (.category-nav) já cabe numa faixa só; abaixo, 5 categorias quebravam
    em 2 linhas mal ajustadas (achado real reportado pelo usuário) — vira
@@ -189,7 +189,7 @@
   background: rgba(0, 255, 65, 0.08);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .category-nav {
     display: none;
   }
@@ -200,7 +200,7 @@
 }
 
 /* Menu lateral (estilo Gmail) — some da árvore de acessibilidade/tab
-   acima de 720px (a mesma media query que mostra o botão de abrir).
+   acima de 960px (a mesma media query que mostra o botão de abrir).
    Backdrop escurece o fundo e fecha ao clicar fora; o painel em si
    desliza da esquerda via transform (evita reflow, só composita). */
 .mobile-menu-backdrop {
@@ -232,7 +232,7 @@
   transition: transform 0.2s ease;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 960px) {
   .mobile-menu-backdrop,
   .mobile-menu {
     display: block;
@@ -382,6 +382,49 @@
 
 .category-nav-item {
   position: relative;
+}
+
+/* Cabeçalho compacto (notebook pequeno): entre o menu lateral (até 960px)
+   e a largura em que tudo cabe folgado. Sem isto, as categorias quebravam
+   em duas linhas e o grupo da direita caía para outra, e o cabeçalho fixo
+   chegava a 240px de altura. Os rótulos de Favoritos/Histórico somem em
+   HeaderPanels.css, na mesma faixa. */
+@media (min-width: 961px) and (max-width: 1400px) {
+  .site-header-inner {
+    column-gap: 20px;
+    row-gap: 4px;
+    max-width: none;
+    padding: 8px 24px;
+  }
+
+  .site-header-right {
+    gap: 14px;
+  }
+
+  .category-nav {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .category-nav a,
+  .category-nav-item button {
+    font-size: 13px;
+    padding: 8px 0 6px;
+    white-space: nowrap;
+  }
+
+  /* Tudo certo com a API: basta o ponto verde. O texto continua para leitor
+     de tela, e volta a aparecer se a API cair. */
+  .api-status--ok .api-status-text,
+  .api-status--loading .api-status-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 }
 
 .category-nav-chevron {

@@ -1,19 +1,23 @@
-import { BadRequestException, Body, Controller, Get, HttpCode, Param, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
-import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
+import { BadRequestException, Body, Controller, Get, HttpCode, Param, PayloadTooLargeException, Post, StreamableFile, UploadedFile, UploadedFiles, UseInterceptors } from '@nestjs/common';
+import { FileFieldsInterceptor, FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
 import { detectMediaType } from '../../common/validators/detect-media-type.js';
 import { streamJobResult, toJobStatusResponse, type EnqueuedJob, type JobStatusResponse } from '../../common/queue/job-response.js';
+import { createAudioParseFilePipe } from '../audio/audio-upload.config.js';
+import { createImageParseFilePipe, MAX_IMAGE_UPLOAD_BYTES } from '../images/image-upload.config.js';
 import { ConvertVideoDto } from './dto/convert-video.dto.js';
 import { ExtractFrameDto } from './dto/extract-frame.dto.js';
+import { SoundStickerDto } from './dto/sound-sticker.dto.js';
 import { SpeedMediaDto } from './dto/speed-media.dto.js';
 import { TrimMediaDto } from './dto/trim-media.dto.js';
 import { ExtractFrameQueueService } from './extract-frame-queue.service.js';
 import { MergeMediaQueueService } from './merge-media-queue.service.js';
 import { MIN_SPEED, MAX_SPEED } from './speed-media.js';
 import { MuteVideoQueueService } from './mute-video-queue.service.js';
+import { SoundStickerQueueService } from './sound-sticker-queue.service.js';
 import { SpeedMediaQueueService } from './speed-media-queue.service.js';
 import { TrimMediaQueueService } from './trim-media-queue.service.js';
-import { MAX_MERGE_MEDIA_FILES, createMediaParseFilePipe, createVideoParseFilePipe, mediaMulterOptions, mergeMediaMulterOptions, videoMulterOptions } from './video-upload.config.js';
+import { MAX_MERGE_MEDIA_FILES, createMediaParseFilePipe, createVideoParseFilePipe, mediaMulterOptions, mergeMediaMulterOptions, soundStickerMulterOptions, videoMulterOptions } from './video-upload.config.js';
 import { VideoConvertQueueService } from './video-convert-queue.service.js';
 import { VideoExtractAudioQueueService } from './video-extract-audio-queue.service.js';
 import { VideoToGifQueueService } from './video-to-gif-queue.service.js';
@@ -35,6 +39,7 @@ export class VideoController {
     private readonly extractFrameQueueService: ExtractFrameQueueService,
     private readonly muteQueueService: MuteVideoQueueService,
     private readonly speedQueueService: SpeedMediaQueueService,
+    private readonly soundStickerQueueService: SoundStickerQueueService,
   ) {}
 
   // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
@@ -154,6 +159,48 @@ export class VideoController {
   @Throttle(JOB_ENDPOINT_THROTTLE)
   getToGifResult(@Param('jobId') jobId: string): StreamableFile {
     return streamJobResult(this.toGifQueueService.getStatus(jobId));
+  }
+
+  // Imagem + áudio viram um MP4 quadrado e curto (ADR-099).
+  @Post('sound-sticker')
+  @HttpCode(202)
+  @UseInterceptors(
+    FileFieldsInterceptor(
+      [
+        { name: 'image', maxCount: 1 },
+        { name: 'audio', maxCount: 1 },
+      ],
+      soundStickerMulterOptions,
+    ),
+  )
+  async soundSticker(
+    @UploadedFiles() files: { image?: Express.Multer.File[]; audio?: Express.Multer.File[] },
+    @Body() dto: SoundStickerDto,
+  ): Promise<EnqueuedJob> {
+    const image = files.image?.[0];
+    const audio = files.audio?.[0];
+    if (!image || !audio) {
+      throw new BadRequestException('Envie uma imagem e um áudio.');
+    }
+    if (image.size > MAX_IMAGE_UPLOAD_BYTES) {
+      throw new PayloadTooLargeException('A imagem passa do limite de 10 MB desta ferramenta.');
+    }
+    await createImageParseFilePipe().transform(image);
+    await createAudioParseFilePipe().transform(audio);
+    const jobId = await this.soundStickerQueueService.enqueue(image.buffer, audio.buffer, { start: dto.start, duration: dto.duration });
+    return { jobId };
+  }
+
+  @Get('sound-sticker/:jobId')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getSoundStickerStatus(@Param('jobId') jobId: string): JobStatusResponse {
+    return toJobStatusResponse(this.soundStickerQueueService.getStatus(jobId));
+  }
+
+  @Get('sound-sticker/:jobId/result')
+  @Throttle(JOB_ENDPOINT_THROTTLE)
+  getSoundStickerResult(@Param('jobId') jobId: string): StreamableFile {
+    return streamJobResult(this.soundStickerQueueService.getStatus(jobId));
   }
 
   @Post('extract-frame')

@@ -159,6 +159,9 @@ const SplitBillForm = lazy(() =>
 const ReceiptForm = lazy(() =>
   import('./features/utils/ReceiptForm').then((module) => ({ default: module.ReceiptForm })),
 );
+const SoundStickerForm = lazy(() =>
+  import('./features/video/SoundStickerForm').then((module) => ({ default: module.SoundStickerForm })),
+);
 
 export type Tool = {
   id: string;
@@ -436,7 +439,7 @@ export const CATEGORIES: Category[] = [
     label: 'Áudio e vídeo',
     icon: '🎬',
     groups: [
-      { label: 'Converter', toolIds: ['extrair-audio', 'converter-video', 'converter-audio', 'video-para-gif'] },
+      { label: 'Converter', toolIds: ['extrair-audio', 'converter-video', 'converter-audio', 'video-para-gif', 'figurinha-com-som'] },
       { label: 'Editar', toolIds: ['cortar-media', 'juntar-media', 'remover-audio', 'velocidade-media', 'extrair-frame'] },
       { label: 'Texto', toolIds: ['transcrever', 'gerar-legenda'] },
       { label: 'Áudio', toolIds: ['normalizar-audio'] },
@@ -470,6 +473,13 @@ export const CATEGORIES: Category[] = [
         icon: '🖼️',
         subtitle: 'Transforme um vídeo em GIF animado.',
         Component: VideoToGifForm,
+      },
+      {
+        id: 'figurinha-com-som',
+        label: 'Figurinha com som',
+        icon: '🔊',
+        subtitle: 'Junte imagem e áudio em um vídeo curto para criar a figurinha no WhatsApp.',
+        Component: SoundStickerForm,
       },
       {
         id: 'cortar-media',

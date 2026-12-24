@@ -56,3 +56,22 @@
   outline: 1px dashed #0a7d2c;
   pointer-events: none;
 }
+
+/* Figurinha com som (ADR-099). */
+.sound-sticker-audio {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.sound-sticker-video {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  border-radius: 8px;
+}
+
+.local-tool-form .result .sound-sticker-steps {
+  font-size: 15px;
+}

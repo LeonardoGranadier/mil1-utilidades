@@ -2,6 +2,7 @@ import { MaxFileSizeValidator, ParseFilePipe } from '@nestjs/common';
 import type { MulterOptions } from '@nestjs/platform-express/multer/interfaces/multer-options.interface.js';
 import { memoryStorage } from 'multer';
 import { MediaSignatureValidator } from '../../common/validators/media-signature.validator.js';
+import { MAX_AUDIO_UPLOAD_BYTES } from '../audio/audio-upload.config.js';
 import { VideoSignatureValidator } from '../../common/validators/video-signature.validator.js';
 
 // Ponto de partida (SKILL.md §95) — vídeos são bem maiores que imagens/PDFs.
@@ -27,6 +28,13 @@ export const MAX_MERGE_MEDIA_FILES = 10;
 export const mergeMediaMulterOptions: MulterOptions = {
   storage: memoryStorage(),
   limits: { fileSize: MAX_VIDEO_UPLOAD_BYTES, files: MAX_MERGE_MEDIA_FILES },
+};
+
+// Figurinha com som (ADR-099): uma imagem e um áudio. O Multer só aceita um
+// limite para os dois; o da imagem, menor, é conferido no controller.
+export const soundStickerMulterOptions: MulterOptions = {
+  storage: memoryStorage(),
+  limits: { fileSize: MAX_AUDIO_UPLOAD_BYTES, files: 2 },
 };
 
 export function createVideoParseFilePipe(): ParseFilePipe {

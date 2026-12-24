@@ -196,6 +196,11 @@ export async function apiPostFileForJson<T>(
   return handleResponse<T>(response);
 }
 
+// Para o endpoint que recebe arquivos em campos diferentes (figurinha com som, ADR-099).
+export async function apiPostFormForJson<T>(path: string, formData: FormData): Promise<T> {
+  return handleResponse<T>(await request(`${API_URL}${path}`, { method: 'POST', body: formData }));
+}
+
 // Igual apiPostFileForJson, mas para os poucos endpoints (ex.: juntar
 // áudios/vídeos) que recebem múltiplos arquivos no mesmo campo E são
 // assíncronos (respondem { jobId }, não o resultado direto) — diferente

@@ -304,6 +304,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Receipt generator',
     subtitle: 'Fill in the details and download a PDF receipt in Portuguese.',
   },
+  'audio-video/figurinha-com-som': {
+    label: 'Sticker with sound',
+    subtitle: 'Join an image and audio in a short video to create the sticker in WhatsApp.',
+  },
 };
 
 export function translateToolLabel(language: Language, categoryId: string, toolId: string, fallback: string): string {

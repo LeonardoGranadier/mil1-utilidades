@@ -24,7 +24,7 @@ describe('AllToolsDirectory', () => {
 
   it('shows the video downloader as the featured tool, usable right on the home (ADR-072)', () => {
     render(<AllToolsDirectory />);
-    expect(screen.getByRole('heading', { level: 2, name: /Baixe vídeos de qualquer site/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: /Baixe vídeos por link/ })).toBeInTheDocument();
     expect(screen.getByLabelText('Link do vídeo')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Ver opções' })).toBeInTheDocument();
   });

@@ -79,6 +79,11 @@ export interface Translations {
     copied: string;
   };
   loading: string;
+  /** Saudações de fim de ano (ADR-100). */
+  season: {
+    christmas: string;
+    newYear: (year: number) => string;
+  };
 }
 
 /** Preparação de infraestrutura de i18n (ADR-064) — traduz só o "chrome"
@@ -174,6 +179,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       copied: 'Copiado!',
     },
     loading: 'Carregando…',
+    season: {
+      christmas: 'Feliz Natal!',
+      newYear: (year) => `Feliz ${year}!`,
+    },
   },
   en: {
     categories: {
@@ -259,6 +268,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       copied: 'Copied!',
     },
     loading: 'Loading…',
+    season: {
+      christmas: 'Merry Christmas!',
+      newYear: (year) => `Happy ${year}!`,
+    },
   },
 };
 

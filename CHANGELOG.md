@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Tema de fim de ano (ADR-100): Natal de 1º a 25/12 e ano novo de 26/12 a 1º/01, com chuva digital colorida, pisca-pisca no cabeçalho, saudação na home e fogos no ano novo. Liga e desliga sozinho pela data.
 - Figurinha com som (ADR-099): junta imagem e áudio em um MP4 quadrado de até 10 s, para usar no "Criar figurinha" do WhatsApp. Novo `POST /api/v1/media/sound-sticker`.
 - Seis ferramentas novas, todas no navegador (ADR-098): Gerador de recibo, Assinar PDF, Foto 3x4 para imprimir, Remover dados ocultos da foto, Figurinha para WhatsApp e Dividir a conta.
 - Home (ADR-097): seção "Destaques" com 8 ferramentas logo abaixo da busca e, no celular, categorias recolhidas que abrem com um toque.

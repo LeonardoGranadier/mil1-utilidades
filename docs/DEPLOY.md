@@ -42,11 +42,11 @@ Serviço `pdf-para-word`, do repositório **público** `LeonardoGranadier/mil1-p
 3. Healthcheck e reinício na instância (`serviceInstanceUpdate`, como no gotenberg): `healthcheckPath:"/health"`, `restartPolicyType:ON_FAILURE`.
 4. `railway service source connect --service pdf-para-word --repo LeonardoGranadier/mil1-pdf-para-word --branch main`.
 
-- **Não gerar domínio.** O backend alcança por `http://pdf-para-word.railway.internal:8080`. O uvicorn escuta em IPv4 e IPv6 (`--host ''`; `--host ::` deixava o IPv4 recusado, visto testando).
+- **Não gerar domínio.** O backend alcança por `http://SEU-SERVICO.railway.internal:8080`. O uvicorn escuta em IPv4 e IPv6 (`--host ''`; `--host ::` deixava o IPv4 recusado, visto testando).
 - **Variáveis no backend** (por referência):
 
   ```
-  PDF_TO_WORD_URL=http://pdf-para-word.railway.internal:8080
+  PDF_TO_WORD_URL=http://SEU-SERVICO.railway.internal:8080
   PDF_TO_WORD_USERNAME=${{pdf-para-word.AUTH_USERNAME}}
   PDF_TO_WORD_PASSWORD=${{pdf-para-word.AUTH_PASSWORD}}
   ```
@@ -101,12 +101,12 @@ Serviço `media-api` criado em 2026-10-09 via CLI, a partir do repositório da A
 railway add --service media-api --repo LeonardoGranadier/youtube_downloader_api --branch main --variables "PORT=8000"
 ```
 
-- **Não gerar domínio** para ele ("Generate Domain"/`railway domain`). O backend alcança por `http://media-api.railway.internal:8000`; ninguém de fora precisa.
+- **Não gerar domínio** para ele ("Generate Domain"/`railway domain`). O backend alcança por `http://SEU-SERVICO.railway.internal:8000`; ninguém de fora precisa.
 - **Chave**: gerar com `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` e definir com `railway variables --service media-api --set "MEDIA_API_KEY=..." >/dev/null`. **Tropeço real**: passar a chave em `railway add --variables` faz a CLI **imprimir o valor na tela** ao confirmar; a chave exibida foi trocada na hora. Use sempre `--set` com a saída descartada.
 - **Variáveis no backend** (referência, para a chave nunca ser copiada à mão):
 
   ```
-  MEDIA_API_URL=http://media-api.railway.internal:8000/api/v1
+  MEDIA_API_URL=http://SEU-SERVICO.railway.internal:8000/api/v1
   MEDIA_API_KEY=${{media-api.MEDIA_API_KEY}}
   ```
 
@@ -115,7 +115,7 @@ railway add --service media-api --repo LeonardoGranadier/youtube_downloader_api 
 - **Verificar** (de dentro do backend, sem expor nada):
 
   ```bash
-  railway ssh --service backend -- node -e 'fetch("http://media-api.railway.internal:8000/api/v1/health").then(r=>r.text()).then(console.log)'
+  railway ssh --service backend -- node -e 'fetch("http://SEU-SERVICO.railway.internal:8000/api/v1/health").then(r=>r.text()).then(console.log)'
   ```
 
 ## Word, Excel e PowerPoint → PDF (ADR-085/086)
@@ -137,7 +137,7 @@ Ordem usada na ativação (2026-11-01), para o primeiro build já sair do diret�
    Pelo painel é o mesmo: Settings → Source → Root Directory = `/gotenberg`.
 4. `railway service source connect --service gotenberg --repo LeonardoGranadier/mil1-utilidades --branch main` (dispara o primeiro build, ~45s).
 
-- **Não gerar domínio** para ele. O backend alcança por `http://gotenberg.railway.internal:<PORT>`.
+- **Não gerar domínio** para ele. O backend alcança por `http://SEU-SERVICO.railway.internal:<PORT>`.
 - **Senha**: gerar com `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` e definir **com a saída descartada** (mesmo tropeço do media-api):
 
   ```bash
@@ -147,7 +147,7 @@ Ordem usada na ativação (2026-11-01), para o primeiro build já sair do diret�
 - **Variáveis no backend** (por referência, a senha nunca é copiada à mão):
 
   ```
-  GOTENBERG_URL=http://gotenberg.railway.internal:3000
+  GOTENBERG_URL=http://SEU-SERVICO.railway.internal:3000
   GOTENBERG_USERNAME=${{gotenberg.GOTENBERG_API_BASIC_AUTH_USERNAME}}
   GOTENBERG_PASSWORD=${{gotenberg.GOTENBERG_API_BASIC_AUTH_PASSWORD}}
   ```
@@ -165,7 +165,7 @@ Ordem usada na ativação (2026-11-01), para o primeiro build já sair do diret�
 - **Verificar em produção**: pela API pública, enviando `backend/test/fixtures/sample-document.docx` para `POST /api/v1/pdf/from-word` e seguindo o `jobId` (deve sair um PDF A4 de 2 páginas). Ou, de dentro do backend:
 
   ```bash
-  railway ssh --service backend -- node -e 'fetch("http://gotenberg.railway.internal:3000/health").then(r=>r.text()).then(console.log)'
+  railway ssh --service backend -- node -e 'fetch("http://SEU-SERVICO.railway.internal:3000/health").then(r=>r.text()).then(console.log)'
   ```
 
 ## Login com Google (ADR-040)

@@ -12,7 +12,8 @@ services:
       # instalado (setup manual do README). Containers usam "postgres:5432"
       # internamente via rede do Docker — essa porta externa é só para
       # acesso do host (ex.: psql/cliente gráfico), não afeta o backend.
-      - "5433:5432"
+      # 127.0.0.1: só esta máquina conecta, não os outros aparelhos da rede.
+      - "127.0.0.1:5433:5432"
     volumes:
       # A partir da imagem oficial do Postgres 18, o mount esperado é
       # /var/lib/postgresql (não .../data) — o próprio Postgres cria uma
@@ -46,6 +47,8 @@ services:
       API_PORT: 3000
       DATABASE_URL: postgresql://mil1:${POSTGRES_PASSWORD:?defina no .env (veja .env.example)}@postgres:5432/mil1_utilidades
       REDIS_URL: redis://redis:6379
+      # Obrigatório com NODE_ENV=production: assina o cookie de sessão.
+      JWT_SECRET: ${JWT_SECRET:?defina no .env (veja .env.example)}
       FRONTEND_URL: http://localhost:5175
       WHISPER_MODEL_PATH: /app/models/ggml-base.bin
       # 1: whisper-cli já usa várias threads sozinho — 2+ transcrições

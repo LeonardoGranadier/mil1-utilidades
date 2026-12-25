@@ -9,6 +9,7 @@ import { HistoryPanel } from './components/HistoryPanel';
 import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
+import { SeasonGreeting, SeasonLights } from './components/SeasonDecor';
 import { ToolAbout } from './components/ToolAbout';
 import { ToolLink } from './components/ToolLink';
 import { useLanguage } from './context/useLanguage';
@@ -23,6 +24,7 @@ import { CATEGORIES, type Category, type Tool } from './tools';
 import { getCategoryAccent, hexToRgba } from './utils/categoryAccents';
 import { translateCategoryLabel } from './utils/i18n';
 import { HOME_PATH, navigate, parseToolPath, toolPath } from './utils/routes';
+import { currentSeason } from './utils/season';
 import { translateToolLabel, translateToolSubtitle } from './utils/toolTranslations';
 import './App.css';
 
@@ -111,6 +113,8 @@ function keepDropdownOnScreen(element: HTMLDivElement | null) {
 }
 
 function App() {
+  // Tema de fim de ano (ADR-100): decidido uma vez, ao abrir a página.
+  const [season] = useState(() => currentSeason());
   const [apiState, setApiState] = useState<ApiState>({ phase: 'loading' });
   const [active, setActive] = useState<ActiveTool>(() => {
     redirectLegacyHash();
@@ -241,7 +245,7 @@ function App() {
     <>
       {/* Fundo "chuva digital" (ADR-072) — substitui o fundo cósmico de
           estrelas e os mascotes-estrela das laterais. */}
-      <MatrixRain />
+      <MatrixRain season={season} />
 
       {/* Barra única no topo (logo + categorias + status/GitHub), estilo
           referência enviada pelo usuário (zendocs): uma só faixa, sem
@@ -403,6 +407,7 @@ function App() {
             </a>
           </div>
         </div>
+        {season && <SeasonLights season={season} />}
       </header>
 
       {/* Menu lateral estilo Gmail (só telas estreitas — ver App.css),
@@ -510,6 +515,7 @@ function App() {
       </nav>
 
       <main className="page">
+        {season && isHomeView && <SeasonGreeting season={season} />}
         {/* Home (hash vazio) agora é um diretório com o catálogo inteiro
             agrupado por categoria (ADR-063) — substitui a dupla antiga
             "Ferramentas populares" + ferramenta padrão aberta por baixo

@@ -56,9 +56,10 @@ Testado de ponta a ponta (health, banco de dados, OCR/Tesseract, transcrição/w
    curl -sSL -o backend/models/ggml-base.bin \
      https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
    ```
-2. `docker compose up --build` — sobe PostgreSQL (porta 5433 no host — 5432 fica livre para uma instância local, se houver), Redis (sem porta exposta ao host — só o backend precisa alcançar, via rede interna do Docker; ADR-019), backend (porta 3000; compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (porta 5175; build Vite servido por nginx).
-3. Na primeira vez (banco vazio), aplique as migrations: `docker compose run --rm backend npx prisma migrate deploy --config prisma7.config.ts`.
-4. Frontend em `http://localhost:5175`, API em `http://localhost:3000/api/v1`.
+2. Defina `POSTGRES_PASSWORD`, `GOTENBERG_PASSWORD` e `PDF_TO_WORD_PASSWORD` no `.env` da raiz (modelo em `.env.example`; gere com `openssl rand -hex 24`). Sem elas o compose para com um aviso.
+3. `docker compose up --build` — sobe PostgreSQL (porta 5433 no host — 5432 fica livre para uma instância local, se houver), Redis (sem porta exposta ao host — só o backend precisa alcançar, via rede interna do Docker; ADR-019), backend (porta 3000; compila `whisper-cli` da fonte + Tesseract/poppler-utils/Ghostscript/FFmpeg via apt) e frontend (porta 5175; build Vite servido por nginx).
+4. Na primeira vez (banco vazio), aplique as migrations: `docker compose run --rm backend npx prisma migrate deploy --config prisma7.config.ts`.
+5. Frontend em `http://localhost:5175`, API em `http://localhost:3000/api/v1`.
 
 As portas do host (5433, 5175) não são as portas "padrão" (5432, 5173) de propósito — evita colidir com instâncias locais já rodando. Ajuste `docker-compose.yml` se preferir outras.
 

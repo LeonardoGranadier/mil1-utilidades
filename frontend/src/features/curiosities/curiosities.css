@@ -1,0 +1,73 @@
+.geography-form .curiosities-action {
+  margin-top: 14px;
+}
+
+.decade-bars {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.decade-bars li {
+  display: grid;
+  grid-template-columns: 62px 1fr 76px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.decade-bars li > span:last-child {
+  color: var(--text-h);
+  text-align: right;
+}
+
+.decade-track span {
+  display: block;
+  min-width: 2px;
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: var(--matrix-green);
+}
+
+.day-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.day-list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.day-list img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.day-list strong {
+  display: block;
+  color: var(--matrix-green);
+}
+
+.day-list a {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.day-list a:hover,
+.day-list a:focus-visible {
+  text-decoration: underline;
+}

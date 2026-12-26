@@ -122,6 +122,8 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/paleta-de-cores-gerador': ['cores', 'combinacao de cores', 'design', 'palette'],
   'utilitarios/gradiente-css': ['degrade', 'cores', 'background', 'gradient'],
   'utilitarios/consultar-ddd': ['ddd', 'telefone', 'celular', 'codigo de area', 'ligacao', 'operadora', 'phone', 'area code'],
+  'utilitarios/popularidade-nomes': ['nome', 'nomes', 'bebe', 'censo', 'ibge', 'xara', 'quantas pessoas', 'mais comuns', 'baby names'],
+  'utilitarios/neste-dia': ['historia', 'hoje', 'aniversario', 'nasceu', 'efemerides', 'data', 'aconteceu', 'curiosidade', 'on this day'],
   'utilitarios/consultar-cep': ['endereco', 'correios', 'rua', 'logradouro', 'buscar cep'],
   'utilitarios/consultar-cnpj': ['empresa', 'razao social', 'receita federal', 'buscar cnpj'],
   'utilitarios/loterias': ['loteria', 'mega sena', 'megasena', 'mega da virada', 'lotofacil', 'quina', 'lotomania', 'timemania', 'dupla sena', 'dia de sorte', 'mais milionaria', 'conferir aposta', 'caixa', 'sorteio', 'lottery'],

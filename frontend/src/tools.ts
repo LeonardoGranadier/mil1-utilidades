@@ -222,6 +222,12 @@ const RatesForm = lazy(() =>
 const SavingsForm = lazy(() =>
   import('./features/mathfinance/SavingsForm').then((module) => ({ default: module.SavingsForm })),
 );
+const NamePopularityForm = lazy(() =>
+  import('./features/curiosities/NamePopularityForm').then((module) => ({ default: module.NamePopularityForm })),
+);
+const OnThisDayForm = lazy(() =>
+  import('./features/curiosities/OnThisDayForm').then((module) => ({ default: module.OnThisDayForm })),
+);
 
 export type Tool = {
   id: string;
@@ -971,6 +977,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
+      { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia'] },
     ],
     tools: [
       {
@@ -1105,6 +1112,20 @@ export const CATEGORIES: Category[] = [
         icon: '🏢',
         subtitle: 'Veja os dados públicos de uma empresa pelo CNPJ.',
         Component: CnpjLookupForm,
+      },
+      {
+        id: 'popularidade-nomes',
+        label: 'Popularidade de nomes',
+        icon: '👶',
+        subtitle: 'Quantas pessoas têm o seu nome no Brasil, e em que época ele esteve na moda.',
+        Component: NamePopularityForm,
+      },
+      {
+        id: 'neste-dia',
+        label: 'Neste dia na história',
+        icon: '📅',
+        subtitle: 'O que aconteceu, quem nasceu e quem morreu em qualquer dia do ano.',
+        Component: OnThisDayForm,
       },
       {
         id: 'feriados',

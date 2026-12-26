@@ -1,11 +1,13 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-112). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-113). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
 import { INDICATOR_IDS, parseIndicators, parseOutline, type CityIndicators, type CityOutline } from '../utils/cityProfile';
 import { FORECAST_QUERY, parseForecast, type Forecast } from '../utils/weather';
 import { focusUrl, parseFocus, parseLatest, RATE_SERIES, seriesUrl, type FocusForecast, type RateId, type Rates } from '../utils/rates';
+import { parseNameFigures, type NameFigures } from '../utils/namePopularity';
+import { parseOnThisDay, type DayEvent, type DayEventType } from '../utils/onThisDay';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -191,4 +193,26 @@ export async function getRates(ids: readonly RateId[] = Object.keys(RATE_SERIES)
 /** Medianas do boletim Focus para este ano e o próximo. */
 export async function getFocusForecasts(): Promise<FocusForecast[]> {
   return parseFocus(await (await fetchPublic(focusUrl())).json(), new Date().getFullYear());
+}
+
+/** Popularidade de um primeiro nome (minúsculo e sem acento) no Censo 2022.
+ * `locality` 0 é o Brasil; senão, o código do estado. */
+export async function getNameFigures(name: string, locality: number): Promise<NameFigures | 'unknown'> {
+  try {
+    const response = await fetchPublic(
+      `https://servicodados.ibge.gov.br/api/v3/nomes/2022/nome/${encodeURIComponent(name)}?localidade=${locality}`,
+    );
+    return parseNameFigures(await response.json());
+  } catch (error) {
+    // O IBGE não divulga nomes muito raros.
+    if (error instanceof Error && error.message === 'HTTP 404') return 'unknown';
+    throw error;
+  }
+}
+
+/** Efemérides da Wikipédia para um dia e mês. */
+export async function getOnThisDay(language: 'pt' | 'en', type: DayEventType, month: number, day: number): Promise<DayEvent[]> {
+  const date = [month, day].map((part) => String(part).padStart(2, '0')).join('/');
+  const response = await fetchPublic(`https://api.wikimedia.org/feed/v1/wikipedia/${language}/onthisday/${type}/${date}`);
+  return parseOnThisDay(await response.json(), language, type);
 }

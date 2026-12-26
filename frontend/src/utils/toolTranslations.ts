@@ -261,6 +261,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Brazilian area codes',
     subtitle: 'Find where a Brazilian area code or phone number is from, or the code of a city.',
   },
+  'utilitarios/popularidade-nomes': {
+    label: 'Name popularity in Brazil',
+    subtitle: 'How many people share your name in Brazil, and when it was in fashion.',
+  },
+  'utilitarios/neste-dia': {
+    label: 'On this day',
+    subtitle: 'What happened, who was born and who died on any day of the year.',
+  },
   'utilitarios/consultar-cep': {
     label: 'CEP lookup',
     subtitle: 'Look up the address for a Brazilian postal code (CEP).',

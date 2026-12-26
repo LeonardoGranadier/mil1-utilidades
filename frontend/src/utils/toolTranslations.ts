@@ -269,6 +269,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'On this day',
     subtitle: 'What happened, who was born and who died on any day of the year.',
   },
+  'utilitarios/codigos-bancos': {
+    label: 'Brazilian bank codes',
+    subtitle: 'Find the number of a bank by its name, or the bank by its number.',
+  },
   'utilitarios/consultar-cep': {
     label: 'CEP lookup',
     subtitle: 'Look up the address for a Brazilian postal code (CEP).',
@@ -319,6 +323,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'geografia/previsao-do-tempo': {
     label: 'Weather forecast',
     subtitle: 'Weather now, in the next hours and over 7 days, in any city in Brazil.',
+  },
+  'geografia/qualidade-do-ar': {
+    label: 'Air quality',
+    subtitle: 'How the air is in any city in Brazil, and the forecast for tomorrow.',
+  },
+  'geografia/fases-da-lua': {
+    label: 'Moon phases',
+    subtitle: 'The Moon today or on any date, and when the next phases are.',
   },
   'geografia/fusos-horarios': {
     label: 'Time zones',

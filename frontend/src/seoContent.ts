@@ -1549,6 +1549,27 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/popularidade-nomes', 'utilitarios/feriados', 'produtividade/calculadora-idade'],
   },
+  'utilitarios/codigos-bancos': {
+    intro: [
+      'Encontre o código de um banco pelo nome, ou descubra de qual banco é um número. Útil para fazer uma TED, cadastrar uma conta ou conferir um boleto.',
+    ],
+    steps: ['Digite o nome ou o número do banco.', 'Veja o código de 3 números, o ISPB e o nome oficial.'],
+    faq: [
+      {
+        question: 'O que é o ISPB?',
+        answer: 'É o número de 8 dígitos que identifica a instituição no Banco Central. Ele aparece no Pix e em alguns formulários no lugar do código de 3 números.',
+      },
+      {
+        question: 'Como sei de qual banco é um boleto?',
+        answer: 'Pelos 3 primeiros números da linha digitável: são o código do banco que emitiu. Isso vale para boletos comuns, não para contas de luz, água e telefone, que começam com 8. Se o banco não combinar com quem está cobrando, desconfie.',
+      },
+      {
+        question: 'Por que o nome do banco aparece diferente?',
+        answer: 'A lista usa o nome registrado no Banco Central. O Nubank, por exemplo, aparece como Nu Pagamentos.',
+      },
+    ],
+    related: ['utilitarios/consultar-cnpj', 'matematica-financas/poupanca-ou-cdb', 'utilitarios/consultar-cep'],
+  },
   'utilitarios/consultar-cep': {
     intro: [
       'Descubra o endereço de um CEP: rua, bairro, cidade e estado. Útil para conferir um endereço antes de enviar uma encomenda ou preencher um cadastro.',
@@ -2750,6 +2771,50 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
     ],
     related: ['geografia/nascer-por-do-sol', 'geografia/raio-x-municipio', 'geografia/distancia-viagem'],
+  },
+  'geografia/qualidade-do-ar': {
+    intro: [
+      'Veja se o ar está bom para respirar em qualquer cidade do Brasil, com os principais poluentes e a pior hora prevista para hoje e amanhã.',
+      'Ajuda a decidir sobre exercícios ao ar livre, principalmente em dias secos ou de queimada.',
+    ],
+    steps: ['Digite o nome da cidade.', 'Escolha a cidade na lista.', 'Veja a classificação, o conselho e os poluentes.'],
+    faq: [
+      {
+        question: 'Qual índice é usado?',
+        answer: 'O AQI dos Estados Unidos, que vai de 0 a 500: quanto maior, pior. Ele é diferente do índice das agências ambientais brasileiras, então os números não são comparáveis.',
+      },
+      {
+        question: 'O dado vem de um medidor na minha cidade?',
+        answer: 'Não. Ele vem do modelo europeu CAMS, que calcula uma média para áreas de dezenas de quilômetros. Uma avenida movimentada ou uma queimada próxima pode estar bem pior.',
+      },
+      {
+        question: 'O que é o PM2,5?',
+        answer: 'São partículas muito finas, de fumaça e escapamento, que chegam ao fundo do pulmão. Costumam ser as que mais preocupam em época de queimadas.',
+      },
+    ],
+    related: ['geografia/previsao-do-tempo', 'geografia/raio-x-municipio', 'geografia/nascer-por-do-sol'],
+  },
+  'geografia/fases-da-lua': {
+    intro: [
+      'Descubra em que fase a Lua está hoje, quanto dela aparece iluminado e quando são as próximas luas nova, crescente, cheia e minguante.',
+      'Dá para escolher outra data: um aniversário, uma pescaria, uma noite de acampamento.',
+    ],
+    steps: ['A tela abre na data de hoje. Se quiser, escolha outra.', 'Veja a fase e a parte iluminada.', 'Confira as datas das próximas fases.'],
+    faq: [
+      {
+        question: 'A fase da Lua é a mesma no mundo todo?',
+        answer: 'Sim, a fase muda no mesmo instante em todo lugar. O que muda é o horário local e o lado em que ela aparece iluminada: o desenho segue a visão do hemisfério sul.',
+      },
+      {
+        question: 'Os horários são exatos?',
+        answer: 'São calculados no seu navegador. Comparados com os do Observatório Naval dos Estados Unidos em quatro anos diferentes, a diferença foi de no máximo 2 minutos.',
+      },
+      {
+        question: 'Quanto tempo dura um ciclo da Lua?',
+        answer: 'Cerca de 29 dias e meio de uma lua nova à outra. Por isso, às vezes, um mês tem duas luas cheias.',
+      },
+    ],
+    related: ['geografia/nascer-por-do-sol', 'geografia/previsao-do-tempo', 'geografia/estacao-espacial'],
   },
   'geografia/fusos-horarios': {
     intro: [

@@ -1,5 +1,5 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-113). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-114). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
@@ -8,6 +8,8 @@ import { FORECAST_QUERY, parseForecast, type Forecast } from '../utils/weather';
 import { focusUrl, parseFocus, parseLatest, RATE_SERIES, seriesUrl, type FocusForecast, type RateId, type Rates } from '../utils/rates';
 import { parseNameFigures, type NameFigures } from '../utils/namePopularity';
 import { parseOnThisDay, type DayEvent, type DayEventType } from '../utils/onThisDay';
+import { AIR_QUERY, parseAirQuality, type AirQuality } from '../utils/airQuality';
+import { parseBanks, type Bank } from '../utils/banks';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -215,4 +217,17 @@ export async function getOnThisDay(language: 'pt' | 'en', type: DayEventType, mo
   const date = [month, day].map((part) => String(part).padStart(2, '0')).join('/');
   const response = await fetchPublic(`https://api.wikimedia.org/feed/v1/wikipedia/${language}/onthisday/${type}/${date}`);
   return parseOnThisDay(await response.json(), language, type);
+}
+
+/** Qualidade do ar agora e até amanhã, no horário local do ponto. */
+export async function getAirQuality(latitude: number, longitude: number): Promise<AirQuality> {
+  const response = await fetchPublic(
+    `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&${AIR_QUERY}`,
+  );
+  return parseAirQuality(await response.json());
+}
+
+/** Todos os bancos com código. */
+export async function getBanks(): Promise<Bank[]> {
+  return parseBanks(await (await fetchPublic('https://brasilapi.com.br/api/banks/v1')).json());
 }

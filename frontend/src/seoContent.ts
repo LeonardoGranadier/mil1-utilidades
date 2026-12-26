@@ -2652,6 +2652,31 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/comparador', 'geografia/mapa-do-brasil', 'geografia/perto-de-mim'],
   },
+  'geografia/distancia-viagem': {
+    intro: [
+      'Veja a distância entre duas cidades do Brasil e calcule quanto custa a viagem de carro: litros, combustível, pedágio, tempo na estrada e quanto fica para cada pessoa.',
+      'Já sabe quantos quilômetros são? Pule as cidades e preencha só os dados da viagem.',
+    ],
+    steps: ['Escolha a cidade de partida e a de chegada.', 'Confira os km de estrada e troque pelo valor do seu aplicativo de mapas, se tiver.', 'Preencha o consumo do carro, o preço do combustível e quantas pessoas vão.'],
+    faq: [
+      {
+        question: 'A distância em km de estrada é exata?',
+        answer:
+          'Não. A distância em linha reta é calculada, mas os km de estrada são uma estimativa: 20% a mais que a linha reta. Em 15 viagens que comparamos, a diferença real foi de 8% a 64%. Para um valor certo, use o do seu aplicativo de mapas.',
+      },
+      {
+        question: 'Como o custo é calculado?',
+        answer:
+          'Os km de estrada divididos pelo consumo do carro dão os litros. Os litros vezes o preço dão o combustível. Somamos o pedágio e dividimos pelo número de pessoas. Ida e volta dobra os km e o pedágio.',
+      },
+      {
+        question: 'E se não houver estrada entre as cidades?',
+        answer:
+          'A ferramenta não sabe disso. Em partes da Amazônia e em ilhas, só se chega de barco ou avião, e o cálculo de carro não vale.',
+      },
+    ],
+    related: ['matematica-financas/alcool-gasolina', 'matematica-financas/dividir-conta', 'geografia/raio-x-municipio'],
+  },
   'geografia/perto-de-mim': {
     intro: [
       'Descubra museus, igrejas, estações, parques e outros lugares com artigo na Wikipédia, em um raio de até 10 km.',

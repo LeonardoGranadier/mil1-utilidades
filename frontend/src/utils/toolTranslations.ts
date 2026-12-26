@@ -300,6 +300,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Brazilian city profile',
     subtitle: 'Population, GDP, wages, education, sanitation and health of any city in Brazil.',
   },
+  'geografia/distancia-viagem': {
+    label: 'Distance and trip cost',
+    subtitle: 'Distance between Brazilian cities, time, fuel, tolls and the share of each person.',
+  },
   'geografia/perto-de-mim': {
     label: 'What is near me',
     subtitle: 'Places with a Wikipedia article around you or around a Brazilian city.',

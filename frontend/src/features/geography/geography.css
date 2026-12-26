@@ -523,3 +523,90 @@
 .geography-form .trip-check input {
   width: auto;
 }
+
+.ddd-cities {
+  columns: 110px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.coordinates-list {
+  margin: 0 0 12px;
+}
+
+.coordinates-list div + div {
+  margin-top: 12px;
+}
+
+.coordinates-list dt {
+  font-size: 13px;
+}
+
+.coordinates-list dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.geography-form .zones-now {
+  margin-top: 10px;
+}
+
+.zones-list {
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zones-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.zones-list span {
+  flex: 1;
+  min-width: 0;
+}
+
+.zones-list strong,
+.zones-list small {
+  display: block;
+}
+
+.zones-list strong {
+  color: var(--text-h);
+}
+
+.zones-list time {
+  color: var(--matrix-green);
+  font-size: 20px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.geography-form .zones-list button {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+}
+
+.quiz-question {
+  margin: 20px 0;
+  text-align: center;
+}
+
+.quiz-question strong {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-h);
+  font-size: 24px;
+}

@@ -249,6 +249,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'CSS gradient generator',
     subtitle: 'Build a linear or radial gradient and copy the ready-made CSS.',
   },
+  'utilitarios/consultar-ddd': {
+    label: 'Brazilian area codes',
+    subtitle: 'Find where a Brazilian area code or phone number is from, or the code of a city.',
+  },
   'utilitarios/consultar-cep': {
     label: 'CEP lookup',
     subtitle: 'Look up the address for a Brazilian postal code (CEP).',
@@ -291,6 +295,18 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'geografia/quiz-bandeiras': {
     label: 'Flag quiz',
     subtitle: 'Guess the country from its flag, worldwide or by continent.',
+  },
+  'geografia/quiz-capitais': {
+    label: 'Capitals quiz',
+    subtitle: 'Guess the capital of countries around the world or of the states of Brazil.',
+  },
+  'geografia/fusos-horarios': {
+    label: 'Time zones',
+    subtitle: 'What time it is in other cities of the world, now or on any date.',
+  },
+  'geografia/coordenadas': {
+    label: 'Coordinate converter',
+    subtitle: 'Convert latitude and longitude between decimal, degrees, minutes and seconds, and UTM.',
   },
   'geografia/comparador': {
     label: 'Compare places',

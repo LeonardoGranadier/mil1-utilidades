@@ -201,6 +201,18 @@ const CityProfileForm = lazy(() =>
 const TripForm = lazy(() =>
   import('./features/geography/TripForm').then((module) => ({ default: module.TripForm })),
 );
+const AreaCodeForm = lazy(() =>
+  import('./features/geography/AreaCodeForm').then((module) => ({ default: module.AreaCodeForm })),
+);
+const CoordinatesForm = lazy(() =>
+  import('./features/geography/CoordinatesForm').then((module) => ({ default: module.CoordinatesForm })),
+);
+const TimeZonesForm = lazy(() =>
+  import('./features/geography/TimeZonesForm').then((module) => ({ default: module.TimeZonesForm })),
+);
+const CapitalQuizForm = lazy(() =>
+  import('./features/geography/CapitalQuizForm').then((module) => ({ default: module.CapitalQuizForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1057,6 +1069,13 @@ export const CATEGORIES: Category[] = [
         Component: CepLookupForm,
       },
       {
+        id: 'consultar-ddd',
+        label: 'Consulta de DDD',
+        icon: '☎️',
+        subtitle: 'Descubra de onde é um DDD ou telefone, ou qual é o DDD de uma cidade.',
+        Component: AreaCodeForm,
+      },
+      {
         id: 'consultar-cnpj',
         label: 'Consulta de CNPJ',
         icon: '🏢',
@@ -1148,11 +1167,32 @@ export const CATEGORIES: Category[] = [
         Component: FlagQuizForm,
       },
       {
+        id: 'quiz-capitais',
+        label: 'Quiz de capitais',
+        icon: '🎯',
+        subtitle: 'Acerte a capital de países do mundo ou dos estados do Brasil.',
+        Component: CapitalQuizForm,
+      },
+      {
         id: 'comparador',
         label: 'Comparador de lugares',
         icon: '⚖️',
         subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
         Component: ComparePlacesForm,
+      },
+      {
+        id: 'fusos-horarios',
+        label: 'Fusos horários',
+        icon: '🕐',
+        subtitle: 'Que horas são em outras cidades do mundo, agora ou em qualquer data.',
+        Component: TimeZonesForm,
+      },
+      {
+        id: 'coordenadas',
+        label: 'Conversor de coordenadas',
+        icon: '🧭',
+        subtitle: 'Converta latitude e longitude entre decimal, graus, minutos e segundos, e UTM.',
+        Component: CoordinatesForm,
       },
       {
         id: 'distancia-viagem',

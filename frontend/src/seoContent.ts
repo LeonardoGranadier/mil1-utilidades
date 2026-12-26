@@ -1440,6 +1440,28 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/paleta-de-cores-gerador', 'imagens/paleta-de-cores', 'utilitarios/lorem-ipsum'],
   },
+  'utilitarios/consultar-ddd': {
+    intro: [
+      'Recebeu ligação de um número desconhecido? Digite o DDD ou o telefone e veja de qual estado e de quais cidades ele é.',
+      'Também funciona ao contrário: busque uma cidade do Brasil e descubra o DDD dela.',
+    ],
+    steps: ['Digite o DDD ou o telefone com DDD, ou busque uma cidade.', 'Veja o estado e todas as cidades que usam aquele código.'],
+    faq: [
+      {
+        question: 'A ferramenta mostra quem é o dono do número?',
+        answer: 'Não. Ela mostra só a região do DDD. O telefone que você digita não sai do seu navegador.',
+      },
+      {
+        question: 'Quem ligou está mesmo naquela cidade?',
+        answer: 'Não dá para saber. O DDD é o de onde a linha foi registrada, e um celular funciona no país todo. Golpistas também conseguem falsificar o número que aparece.',
+      },
+      {
+        question: 'Por que um DDD tem cidades de dois estados?',
+        answer: 'As áreas nem sempre seguem as divisas. O 61, por exemplo, atende o Distrito Federal e cidades vizinhas de Goiás.',
+      },
+    ],
+    related: ['utilitarios/consultar-cep', 'geografia/raio-x-municipio', 'geografia/mapa-do-brasil'],
+  },
   'utilitarios/consultar-cep': {
     intro: [
       'Descubra o endereço de um CEP: rua, bairro, cidade e estado. Útil para conferir um endereço antes de enviar uma encomenda ou preencher um cadastro.',
@@ -2601,6 +2623,69 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
     ],
     related: ['geografia/paises', 'geografia/quiz-estados', 'geografia/mapa-do-brasil'],
+  },
+  'geografia/quiz-capitais': {
+    intro: [
+      'Teste se você sabe as capitais: do mundo todo, de um continente ou dos estados do Brasil. São 10 perguntas por partida, com quatro opções cada.',
+    ],
+    steps: ['Escolha de onde serão as capitais.', 'Toque na capital certa.', 'Veja a resposta e siga até o resultado.'],
+    faq: [
+      {
+        question: 'Por que alguns lugares não aparecem?',
+        answer:
+          'Ficam de fora aqueles em que o nome entrega a resposta, como México, Singapura e o estado de São Paulo. Israel também fica, porque a capital é motivo de disputa internacional.',
+      },
+      {
+        question: 'De onde vêm as capitais?',
+        answer: 'Do IBGE. Quando um país tem mais de uma sede, como a Bolívia e a África do Sul, vale a que o IBGE informa.',
+      },
+    ],
+    related: ['geografia/quiz-bandeiras', 'geografia/quiz-estados', 'geografia/paises'],
+  },
+  'geografia/fusos-horarios': {
+    intro: [
+      'Compare o horário de várias cidades do mundo ao mesmo tempo. Serve para marcar uma reunião, ligar para alguém fora do país ou saber a que horas começa um evento.',
+      'O horário de verão de cada lugar entra na conta, de acordo com a data escolhida.',
+    ],
+    steps: ['Escolha a cidade de referência.', 'Deixe em "agora" ou informe data e hora.', 'Adicione as cidades que quer comparar.'],
+    faq: [
+      {
+        question: 'O horário de verão é considerado?',
+        answer: 'Sim, com as regras que o seu navegador conhece para cada cidade e data. Se um país mudar as regras, pode levar um tempo até o navegador ser atualizado.',
+      },
+      {
+        question: 'O Brasil tem quantos fusos?',
+        answer:
+          'Quatro. O de Brasília vale para a maior parte do país. Fernando de Noronha fica uma hora à frente; Amazonas, Mato Grosso e vizinhos, uma hora atrás; o Acre e o oeste do Amazonas, duas horas atrás.',
+      },
+      {
+        question: 'O horário de agora é exato?',
+        answer: 'Ele usa o relógio do seu aparelho. Se o aparelho estiver errado, o resultado também estará.',
+      },
+    ],
+    related: ['geografia/nascer-por-do-sol', 'geografia/paises', 'geografia/distancia-viagem'],
+  },
+  'geografia/coordenadas': {
+    intro: [
+      'Cole uma coordenada em decimal ou em graus, minutos e segundos e veja nos outros formatos, inclusive UTM. Também dá para partir do UTM.',
+      'Útil para trabalhos escolares, trilhas, topografia, drones e para levar um ponto de um aplicativo para outro.',
+    ],
+    steps: ['Escolha o formato de entrada.', 'Digite ou cole a coordenada.', 'Copie o resultado ou abra o ponto no mapa.'],
+    faq: [
+      {
+        question: 'Quais formatos posso colar?',
+        answer: 'Decimal, como -25.4284, -49.2733 ou -25,4284; -49,2733, e graus com letras, como 25°25\'42"S 49°16\'24"W. O oeste pode ser W ou O.',
+      },
+      {
+        question: 'Qual sistema de referência é usado?',
+        answer: 'O WGS84, o mesmo do GPS. Para usos comuns, ele equivale ao SIRGAS 2000, o oficial do Brasil. Coordenadas antigas em SAD 69 ou Córrego Alegre ficam deslocadas em dezenas de metros.',
+      },
+      {
+        question: 'Posso usar em um levantamento oficial?',
+        answer: 'Não. Divisas, registros e obras precisam de um profissional habilitado e de equipamento próprio.',
+      },
+    ],
+    related: ['geografia/perto-de-mim', 'geografia/raio-x-municipio', 'geografia/distancia-viagem'],
   },
   'geografia/comparador': {
     intro: [

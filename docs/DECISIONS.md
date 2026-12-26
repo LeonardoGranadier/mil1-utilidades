@@ -107,5 +107,6 @@
 - ADR-107 — Localização só com clique e permissão, arredondada para cerca de 100 m e enviada só à Wikipédia; escolher uma cidade é sempre uma alternativa.
 - ADR-108 — Raio-x do município: três consultas independentes ao IBGE (números, indicadores e contorno); a falha de uma não esconde as outras.
 - ADR-109 — Custo de viagem sem API de rotas: km de estrada estimados em 1,2 vez a linha reta, sempre editáveis.
+- ADR-110 — DDD, fusos, coordenadas e quiz de capitais sem nenhuma API: tudo com dados do próprio site ou do navegador.
 
 Novas decisões duradouras devem receber ADR.

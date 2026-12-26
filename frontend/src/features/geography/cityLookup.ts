@@ -8,6 +8,7 @@ export interface FoundCity {
   uf: string;
   latitude: number;
   longitude: number;
+  ddd: number;
 }
 
 function normalize(text: string): string {
@@ -20,8 +21,8 @@ function normalize(text: string): string {
 }
 
 const CITIES = BRAZIL_STATES.flatMap(({ id: stateId, uf, capital }) =>
-  BRAZIL_CITIES[stateId].map(([name, latitude, longitude, , id]) => ({
-    city: { id, name, uf, latitude, longitude } satisfies FoundCity,
+  BRAZIL_CITIES[stateId].map(([name, latitude, longitude, , id, ddd]) => ({
+    city: { id, name, uf, latitude, longitude, ddd } satisfies FoundCity,
     key: normalize(name),
     full: normalize(`${name} ${uf}`),
     capital: name === capital,

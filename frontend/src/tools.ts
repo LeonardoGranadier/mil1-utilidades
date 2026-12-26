@@ -183,6 +183,15 @@ const FlagQuizForm = lazy(() =>
 const EarthquakesForm = lazy(() =>
   import('./features/geography/EarthquakesForm').then((module) => ({ default: module.EarthquakesForm })),
 );
+const AsteroidsForm = lazy(() =>
+  import('./features/geography/AsteroidsForm').then((module) => ({ default: module.AsteroidsForm })),
+);
+const SolarEnergyForm = lazy(() =>
+  import('./features/geography/SolarEnergyForm').then((module) => ({ default: module.SolarEnergyForm })),
+);
+const DictionaryForm = lazy(() =>
+  import('./features/curiosities/DictionaryForm').then((module) => ({ default: module.DictionaryForm })),
+);
 const SpaceStationForm = lazy(() =>
   import('./features/geography/SpaceStationForm').then((module) => ({ default: module.SpaceStationForm })),
 );
@@ -1041,6 +1050,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Congresso Nacional', toolIds: ['deputados-federais', 'senadores'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
       { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia'] },
+      { label: 'Idiomas', toolIds: ['dicionario-ingles'] },
     ],
     tools: [
       {
@@ -1226,6 +1236,13 @@ export const CATEGORIES: Category[] = [
         Component: OnThisDayForm,
       },
       {
+        id: 'dicionario-ingles',
+        label: 'Dicionário de inglês',
+        icon: '📖',
+        subtitle: 'Significado, exemplos, sinônimos e pronúncia de palavras em inglês.',
+        Component: DictionaryForm,
+      },
+      {
         id: 'feriados',
         label: 'Feriados nacionais',
         icon: '📅',
@@ -1385,6 +1402,20 @@ export const CATEGORIES: Category[] = [
         icon: '🌋',
         subtitle: 'Onde a terra tremeu nas últimas 24 horas ou na semana, no mapa-múndi.',
         Component: EarthquakesForm,
+      },
+      {
+        id: 'asteroides',
+        label: 'Asteroides perto da Terra',
+        icon: '☄️',
+        subtitle: 'Quais passam perto da Terra nos próximos 30 dias, a que distância e de que tamanho.',
+        Component: AsteroidsForm,
+      },
+      {
+        id: 'energia-solar',
+        label: 'Energia solar',
+        icon: '☀️',
+        subtitle: 'Quantas placas solares cobrem o seu consumo e quanto elas geram na sua cidade.',
+        Component: SolarEnergyForm,
       },
       {
         id: 'estacao-espacial',

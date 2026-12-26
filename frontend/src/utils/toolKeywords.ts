@@ -127,6 +127,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/gradiente-css': ['degrade', 'cores', 'background', 'gradient'],
   'utilitarios/consultar-ddd': ['ddd', 'telefone', 'celular', 'codigo de area', 'ligacao', 'operadora', 'phone', 'area code'],
   'utilitarios/popularidade-nomes': ['nome', 'nomes', 'bebe', 'censo', 'ibge', 'xara', 'quantas pessoas', 'mais comuns', 'baby names'],
+  'utilitarios/dicionario-ingles': ['ingles', 'traducao', 'significado', 'palavra', 'sinonimo', 'pronuncia', 'vocabulario', 'dictionary'],
   'utilitarios/neste-dia': ['historia', 'hoje', 'aniversario', 'nasceu', 'efemerides', 'data', 'aconteceu', 'curiosidade', 'on this day'],
   'utilitarios/codigos-bancos': ['banco', 'bancos', 'codigo', 'numero do banco', 'ispb', 'ted', 'doc', 'boleto', 'nubank', 'bank'],
   'utilitarios/historico-cambio': ['dolar', 'euro', 'libra', 'cambio', 'grafico', 'historico', 'moeda', 'exchange'],
@@ -162,6 +163,8 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'geografia/distancia-viagem': ['distancia', 'viagem', 'km', 'quilometros', 'combustivel', 'gasolina', 'pedagio', 'carona', 'rachar', 'trip', 'fuel'],
   'geografia/perto-de-mim': ['perto', 'proximo', 'localizacao', 'turismo', 'pontos turisticos', 'wikipedia', 'passeio', 'nearby'],
   'geografia/nascer-por-do-sol': ['sol', 'amanhecer', 'anoitecer', 'por do sol', 'nascer do sol', 'crepusculo', 'solsticio', 'sunrise', 'sunset'],
+  'geografia/asteroides': ['asteroide', 'meteoro', 'cometa', 'nasa', 'espaco', 'astronomia', 'asteroid'],
+  'geografia/energia-solar': ['placa solar', 'painel solar', 'fotovoltaica', 'conta de luz', 'kwh', 'sol', 'telhado', 'solar panel'],
   'geografia/terremotos': ['terremoto', 'tremor', 'sismo', 'abalo', 'magnitude', 'richter', 'usgs', 'earthquake'],
   'geografia/estacao-espacial': ['iss', 'estacao espacial', 'nasa', 'satelite', 'espaco', 'orbita', 'space station'],
 

@@ -58,6 +58,9 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Histórico de câmbio**: a Frankfurter recebe a moeda e o período que você escolheu.
 - **Consulta nutricional**: o Open Food Facts recebe o código de barras do produto. A foto do código não é enviada.
 - **Códigos de bancos**: a BrasilAPI recebe só o pedido da lista. O que você digita na busca não é enviado.
+- **Dicionário de inglês**: o dictionaryapi.dev recebe a palavra digitada. A leitura em voz alta usa a voz do seu aparelho ou navegador; alguns navegadores geram essa voz na internet.
+- **Energia solar**: a NASA recebe as coordenadas da cidade que você escolheu, nunca a sua localização. O consumo e o preço não são enviados.
+- **Asteroides perto da Terra**: a lista chega pelo nosso servidor, que consulta a NASA sem repassar nada sobre você.
 - **Qualidade do ar**: o Open-Meteo recebe as coordenadas da cidade que você escolheu, nunca a sua localização.
 - **Popularidade de nomes**: o IBGE recebe o primeiro nome e o estado que você consultou.
 - **Neste dia na história**: a Wikipédia recebe o dia e o mês que você escolheu.

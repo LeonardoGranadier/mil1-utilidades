@@ -947,7 +947,7 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Texto', toolIds: ['contador-caracteres'] },
-      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
+      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-ddd', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
     ],

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Geografia e Utilitários (ADR-110): Fusos horários, Conversor de coordenadas, Quiz de capitais e Consulta de DDD.
 - Geografia (ADR-109): Distância e custo de viagem entre cidades do Brasil.

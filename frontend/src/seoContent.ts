@@ -2602,6 +2602,28 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/paises', 'geografia/quiz-estados', 'geografia/mapa-do-brasil'],
   },
+  'geografia/comparador': {
+    intro: [
+      'Coloque dois lugares lado a lado: países, estados do Brasil ou cidades do Brasil. Você compara população, área, densidade e PIB. Entre países, também PIB por pessoa, expectativa de vida, população urbana e uso de internet.',
+      'O maior valor de cada linha aparece destacado, junto com quantas vezes ele é o outro.',
+    ],
+    steps: ['Escolha comparar países, estados ou cidades.', 'Escolha os dois lugares.', 'Veja os números lado a lado, com o ano de cada um.'],
+    faq: [
+      {
+        question: 'De onde vêm os dados?',
+        answer: 'Os números dos países vêm do Banco Mundial, e a área vem do IBGE. Tudo sobre estados e cidades do Brasil vem do IBGE.',
+      },
+      {
+        question: 'O que é densidade?',
+        answer: 'É quantas pessoas vivem, em média, em cada quilômetro quadrado: a população dividida pela área.',
+      },
+      {
+        question: 'Posso comparar uma cidade com um país?',
+        answer: 'Não. As fontes e os anos são diferentes, e o PIB dos países está em dólares, enquanto o dos estados e cidades está em reais.',
+      },
+    ],
+    related: ['geografia/paises', 'geografia/mapa-do-brasil', 'geografia/quiz-bandeiras'],
+  },
   'geografia/terremotos': {
     intro: [
       'Veja no mapa-múndi onde a terra tremeu nas últimas 24 horas ou nos últimos 7 dias, com a magnitude, o lugar, o horário e a profundidade de cada terremoto.',
@@ -2631,7 +2653,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       'Acompanhe ao vivo por onde passa a Estação Espacial Internacional: o país ou o mar que está embaixo dela, a altitude, a velocidade e se lá em cima é dia ou noite.',
       'A linha no mapa mostra a próxima volta. A estação dá a volta na Terra em cerca de uma hora e meia, a mais de 27 mil km/h.',
     ],
-    steps: ['Abra a página e espere a estação aparecer no mapa.', 'Acompanhe os números, atualizados a cada 5 segundos.', 'Use pausar para congelar a posição.'],
+    steps: ['Abra a página e espere a estação aparecer no mapa.', 'Acompanhe os números, atualizados a cada poucos segundos.', 'Use pausar para congelar a posição.'],
     faq: [
       {
         question: 'Por que a linha da órbita é curva?',

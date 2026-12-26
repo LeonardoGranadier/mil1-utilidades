@@ -29,7 +29,7 @@ describe('cities', () => {
     response([
       ['1', 'Aracaju - SE', '600000'],
       ['2', "Itaporanga d'Ajuda - SE", '35000'],
-      ['3', 'São Cristóvão - SE', '95000'],
+      ['3', 'São Cristóvão (SE)', '95000'],
       ['4', 'Sem Dado - SE', '...'],
     ]),
   );

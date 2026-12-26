@@ -1510,6 +1510,45 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/consultar-cep', 'geografia/raio-x-municipio', 'geografia/mapa-do-brasil'],
   },
+  'utilitarios/popularidade-nomes': {
+    intro: [
+      'Descubra quantas pessoas têm o seu nome no Brasil ou no seu estado, em que posição ele está entre os mais comuns e em que década nasceu mais gente com ele.',
+      'Os números são do Censo 2022, do IBGE. Serve para matar a curiosidade ou ajudar a escolher o nome de um bebê.',
+    ],
+    steps: ['Digite só o primeiro nome, com ou sem acento.', 'Escolha o Brasil todo ou um estado.', 'Clique em consultar.'],
+    faq: [
+      {
+        question: 'Por que meu nome não aparece?',
+        answer: 'O IBGE não divulga nomes muito raros, para proteger a identidade das pessoas. Confira também a grafia: Luis e Luiz são contados separados.',
+      },
+      {
+        question: 'Funciona com nome composto?',
+        answer: 'Não. O IBGE conta só o primeiro nome: uma Ana Clara entra na conta de Ana.',
+      },
+      {
+        question: 'Por que há menos gente nas décadas antigas?',
+        answer: 'A conta é de quem estava vivo em 2022, pela década de nascimento, e não de todos os que já tiveram o nome. A década de 2020 vai só até a data do Censo.',
+      },
+    ],
+    related: ['utilitarios/neste-dia', 'utilitarios/gerador-pessoas', 'geografia/raio-x-municipio'],
+  },
+  'utilitarios/neste-dia': {
+    intro: [
+      'Veja o que aconteceu, quem nasceu, quem morreu e o que se comemora em qualquer dia do ano: hoje, no seu aniversário ou em uma data importante para você.',
+    ],
+    steps: ['Escolha o dia e o mês. A tela abre no dia de hoje.', 'Escolha entre acontecimentos, nascimentos, mortes e datas comemorativas.', 'Toque em um item para ler mais na Wikipédia.'],
+    faq: [
+      {
+        question: 'De onde vêm as informações?',
+        answer: 'Da Wikipédia, escrita por voluntários. Pode haver erros e faltas, então confira em outra fonte antes de usar em um trabalho.',
+      },
+      {
+        question: 'Por que a lista muda com o idioma do site?',
+        answer: 'Em português, ela vem da Wikipédia em português; em inglês, da Wikipédia em inglês. São listas diferentes, feitas por pessoas diferentes.',
+      },
+    ],
+    related: ['utilitarios/popularidade-nomes', 'utilitarios/feriados', 'produtividade/calculadora-idade'],
+  },
   'utilitarios/consultar-cep': {
     intro: [
       'Descubra o endereço de um CEP: rua, bairro, cidade e estado. Útil para conferir um endereço antes de enviar uma encomenda ou preencher um cadastro.',

@@ -25,7 +25,7 @@ for (const row of names) {
   const offset = OFFSETS[place?.fuso_horario];
   const inBrazil = place && place.latitude > -34 && place.latitude < 6 && place.longitude > -74 && place.longitude < -32;
   if (!offset || !inBrazil) throw new Error(`Cidade sem coordenada ou fuso: ${row['municipio-nome']}`);
-  (states[row['UF-id']] ??= []).push([row['municipio-nome'], +place.latitude.toFixed(2), +place.longitude.toFixed(2), offset]);
+  (states[row['UF-id']] ??= []).push([row['municipio-nome'], +place.latitude.toFixed(2), +place.longitude.toFixed(2), offset, row['municipio-id']]);
 }
 const lines = Object.entries(states).map(([id, cities]) => {
   if (new Set(cities.map(([name]) => name)).size !== cities.length) throw new Error(`Nome repetido no estado ${id}`);
@@ -36,8 +36,8 @@ const lines = Object.entries(states).map(([id, cities]) => {
 await writeFile(new URL('../src/features/geography/brazilCities.ts', import.meta.url), `// Gerado por scripts/build-cities.mjs — não editar à mão. Coordenadas e fusos:
 // github.com/kelvins/municipios-brasileiros (MIT, Copyright (c) 2016 Kelvin S.
 // do Prado). Nomes: IBGE.
-/** Nome, latitude, longitude e fuso em horas de UTC. */
-export type BrazilCity = [name: string, latitude: number, longitude: number, utcOffset: number];
+/** Nome, latitude, longitude, fuso em horas de UTC e código do IBGE. */
+export type BrazilCity = [name: string, latitude: number, longitude: number, utcOffset: number, id: number];
 
 /** Cidades de cada estado, pelo código do IBGE, em ordem alfabética. */
 export const BRAZIL_CITIES: Record<number, BrazilCity[]> = {

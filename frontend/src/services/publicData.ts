@@ -1,8 +1,9 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-107). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-108). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
+import { INDICATOR_IDS, parseIndicators, parseOutline, type CityIndicators, type CityOutline } from '../utils/cityProfile';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -145,4 +146,21 @@ export async function getNearbyArticles(language: 'pt' | 'en', latitude: number,
   });
   const response = await fetchPublic(`https://${language}.wikipedia.org/w/api.php?${query}`);
   return parseNearby(await response.json(), language, { latitude, longitude });
+}
+
+/** Indicadores sociais de uma cidade, cada um com o último ano publicado. */
+export async function getCityIndicators(cityId: number): Promise<CityIndicators> {
+  const ids = INDICATOR_IDS.join('|');
+  const response = await fetchPublic(
+    `https://servicodados.ibge.gov.br/api/v1/pesquisas/indicadores/${encodeURIComponent(ids)}/resultados/${cityId}`,
+  );
+  return parseIndicators(await response.json());
+}
+
+/** Contorno da cidade, pronto para um SVG. */
+export async function getCityOutline(cityId: number): Promise<CityOutline> {
+  const response = await fetchPublic(
+    `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/${cityId}?formato=${encodeURIComponent('application/vnd.geo+json')}&qualidade=intermediaria`,
+  );
+  return parseOutline(await response.json());
 }

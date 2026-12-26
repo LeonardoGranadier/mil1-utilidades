@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Geografia (ADR-108): Raio-x do município, com busca por nome ou código do IBGE.
 - Segurança: o site agora envia os cabeçalhos do ADR-094 (contra página embutida em outro site, troca de tipo de arquivo e uso indevido de câmera, microfone e localização).
 - Geografia (ADR-107): O que tem perto de mim, com lugares da Wikipédia em volta da pessoa ou de uma cidade do Brasil.
 - Geografia (ADR-106): Nascer e pôr do sol em qualquer cidade do Brasil, calculado no navegador.

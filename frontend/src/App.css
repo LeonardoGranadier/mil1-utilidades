@@ -458,11 +458,13 @@
   left: 50%;
   transform: translateX(calc(-50% + var(--dropdown-shift, 0px)));
   z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
   width: max-content;
-  max-width: min(92vw, 640px);
+  /* O cabeçalho é fixo: rolar a página não alcança o que passar da tela, então
+     o menu rola por dentro. `--dropdown-top` vem do App.tsx. */
+  max-height: calc(100dvh - var(--dropdown-top, 110px) - 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(0, 255, 65, 0.5) transparent;
   padding: 20px 24px;
   border-radius: 14px;
   /* Vidro escuro (ADR-055) — mesmo tratamento dos cards da home/Investidor:
@@ -475,12 +477,40 @@
   box-shadow: 0 16px 32px rgba(0, 0, 0, 0.5);
 }
 
-@media (max-width: 480px) {
-  .category-dropdown {
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px;
-  }
+.category-dropdown-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  max-width: min(calc(92vw - 48px), 590px);
+}
+
+/* Categoria com muitos grupos: os curtos se empilham na mesma coluna, para
+   caber tudo à vista em vez de sobrar para baixo. */
+.category-dropdown-packed {
+  width: min(calc(92vw - 48px), 1020px);
+  columns: 4 225px;
+  column-gap: 16px;
+}
+
+.category-dropdown-packed .category-dropdown-column {
+  break-inside: avoid;
+  padding-bottom: 14px;
+}
+
+.category-dropdown .category-dropdown-packed a {
+  padding-block: 4px;
+}
+
+/* Lista comprida sem grupos (Geografia): duas colunas. */
+.category-dropdown-split .category-dropdown-column {
+  display: block;
+  width: min(calc(92vw - 48px), 520px);
+  columns: 2;
+}
+
+.category-dropdown .category-dropdown-split a {
+  display: flex;
+  break-inside: avoid;
 }
 
 .category-dropdown-column {

@@ -98,9 +98,17 @@ function categoryColumns(category: Category): { label?: string; tools: Tool[] }[
   }));
 }
 
+/** Muitos grupos ou uma lista comprida ganham mais colunas, para o menu caber
+ * à vista num notebook (App.css). */
+function dropdownLayout(category: Category) {
+  if (category.groups) return category.groups.length > 4 ? 'category-dropdown-packed' : 'category-dropdown-columns';
+  return category.tools.length > 10 ? 'category-dropdown-split' : 'category-dropdown-columns';
+}
+
 /** O menu suspenso abre centralizado na categoria; nas primeiras/últimas
  * categorias isso o fazia sair pela borda da tela. Ao montar, mede a posição
- * real e empurra pra dentro (variável CSS usada no transform, App.css). */
+ * real e empurra pra dentro (variável CSS usada no transform, App.css). O topo
+ * medido limita a altura, para o menu nunca passar do fim da tela. */
 function keepDropdownOnScreen(element: HTMLDivElement | null) {
   if (!element) return;
   element.style.setProperty('--dropdown-shift', '0px');
@@ -110,6 +118,7 @@ function keepDropdownOnScreen(element: HTMLDivElement | null) {
   if (rect.left < margin) shift = margin - rect.left;
   else if (rect.right > window.innerWidth - margin) shift = window.innerWidth - margin - rect.right;
   element.style.setProperty('--dropdown-shift', `${shift}px`);
+  element.style.setProperty('--dropdown-top', `${Math.round(rect.top)}px`);
 }
 
 function App() {
@@ -333,34 +342,36 @@ function App() {
                         boxShadow: `0 0 0 1px ${hexToRgba(accent, 0.1)} inset, 0 16px 32px rgba(0, 0, 0, 0.5), 0 0 24px ${hexToRgba(accent, 0.15)}`,
                       }}
                     >
-                      {categoryColumns(category).map((column, index) => (
-                        <div className="category-dropdown-column" key={column.label ?? index}>
-                          {column.label && (
-                            <div className="category-dropdown-label" style={{ color: accent }}>
-                              {column.label}
-                            </div>
-                          )}
-                          {column.tools.map((tool) => {
-                            const isActiveTool = isActiveCategory && tool.id === activeTool.id;
-                            return (
-                              <ToolLink
-                                key={tool.id}
-                                to={toolPath(category.id, tool.id)}
-                                role="menuitem"
-                                className={isActiveTool ? 'active' : undefined}
-                                style={
-                                  isActiveTool
-                                    ? { background: hexToRgba(accent, 0.22), boxShadow: `0 4px 14px ${hexToRgba(accent, 0.35)}` }
-                                    : undefined
-                                }
-                                onNavigate={() => setOpenCategoryId(null)}
-                              >
-                                <span aria-hidden="true">{tool.icon}</span> {translateToolLabel(language, category.id, tool.id, tool.label)}
-                              </ToolLink>
-                            );
-                          })}
-                        </div>
-                      ))}
+                      <div className={dropdownLayout(category)}>
+                        {categoryColumns(category).map((column, index) => (
+                          <div className="category-dropdown-column" key={column.label ?? index}>
+                            {column.label && (
+                              <div className="category-dropdown-label" style={{ color: accent }}>
+                                {column.label}
+                              </div>
+                            )}
+                            {column.tools.map((tool) => {
+                              const isActiveTool = isActiveCategory && tool.id === activeTool.id;
+                              return (
+                                <ToolLink
+                                  key={tool.id}
+                                  to={toolPath(category.id, tool.id)}
+                                  role="menuitem"
+                                  className={isActiveTool ? 'active' : undefined}
+                                  style={
+                                    isActiveTool
+                                      ? { background: hexToRgba(accent, 0.22), boxShadow: `0 4px 14px ${hexToRgba(accent, 0.35)}` }
+                                      : undefined
+                                  }
+                                  onNavigate={() => setOpenCategoryId(null)}
+                                >
+                                  <span aria-hidden="true">{tool.icon}</span> {translateToolLabel(language, category.id, tool.id, tool.label)}
+                                </ToolLink>
+                              );
+                            })}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                 </div>

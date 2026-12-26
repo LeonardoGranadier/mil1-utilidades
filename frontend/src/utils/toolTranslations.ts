@@ -404,6 +404,26 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Sunrise and sunset',
     subtitle: 'When the sun rises and sets in any Brazilian city, and how long the day lasts.',
   },
+  'geografia/clima-passado': {
+    label: 'Weather on a past day',
+    subtitle: 'What the weather was like in a Brazilian city on any day since 1940, such as the day you were born.',
+  },
+  'geografia/comparar-clima': {
+    label: 'Compare the climate of cities',
+    subtitle: 'Temperature and rain in two Brazilian cities, month by month, averaged over 10 years.',
+  },
+  'geografia/altitude': {
+    label: 'Elevation of a place',
+    subtitle: 'The elevation of a Brazilian city or any coordinates, with air pressure and the boiling point of water.',
+  },
+  'geografia/feriados-mundo': {
+    label: 'World holidays',
+    subtitle: 'The holidays of about 200 countries, up to 50 years back or ahead.',
+  },
+  'utilitarios/livros': {
+    label: 'Books and ISBN',
+    subtitle: 'Search for a book by title, author or ISBN and see the publisher, year and editions.',
+  },
   'geografia/asteroides': {
     label: 'Asteroids near Earth',
     subtitle: 'Which ones pass near Earth in the next 30 days, how far away and how big.',

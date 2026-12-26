@@ -201,6 +201,21 @@ const StorageUnitsForm = lazy(() =>
 const AsteroidsForm = lazy(() =>
   import('./features/geography/AsteroidsForm').then((module) => ({ default: module.AsteroidsForm })),
 );
+const PastWeatherForm = lazy(() =>
+  import('./features/geography/PastWeatherForm').then((module) => ({ default: module.PastWeatherForm })),
+);
+const CompareClimateForm = lazy(() =>
+  import('./features/geography/CompareClimateForm').then((module) => ({ default: module.CompareClimateForm })),
+);
+const ElevationForm = lazy(() =>
+  import('./features/geography/ElevationForm').then((module) => ({ default: module.ElevationForm })),
+);
+const WorldHolidaysForm = lazy(() =>
+  import('./features/geography/WorldHolidaysForm').then((module) => ({ default: module.WorldHolidaysForm })),
+);
+const BooksForm = lazy(() =>
+  import('./features/curiosities/BooksForm').then((module) => ({ default: module.BooksForm })),
+);
 const SolarEnergyForm = lazy(() =>
   import('./features/geography/SolarEnergyForm').then((module) => ({ default: module.SolarEnergyForm })),
 );
@@ -1100,7 +1115,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'historico-cambio', 'localizador-ip'] },
       { label: 'Congresso Nacional', toolIds: ['deputados-federais', 'senadores'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
-      { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia'] },
+      { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia', 'livros'] },
       { label: 'Idiomas', toolIds: ['dicionario-ingles'] },
     ],
     tools: [
@@ -1287,6 +1302,13 @@ export const CATEGORIES: Category[] = [
         Component: OnThisDayForm,
       },
       {
+        id: 'livros',
+        label: 'Livros e ISBN',
+        icon: '📚',
+        subtitle: 'Procure um livro pelo título, autor ou ISBN e veja editora, ano e edições.',
+        Component: BooksForm,
+      },
+      {
         id: 'dicionario-ingles',
         label: 'Dicionário de inglês',
         icon: '📖',
@@ -1453,6 +1475,34 @@ export const CATEGORIES: Category[] = [
         icon: '🌋',
         subtitle: 'Onde a terra tremeu nas últimas 24 horas ou na semana, no mapa-múndi.',
         Component: EarthquakesForm,
+      },
+      {
+        id: 'clima-passado',
+        label: 'Tempo em um dia do passado',
+        icon: '🕰️',
+        subtitle: 'Como estava o tempo em uma cidade em qualquer dia desde 1940, como o do seu nascimento.',
+        Component: PastWeatherForm,
+      },
+      {
+        id: 'comparar-clima',
+        label: 'Comparar o clima de cidades',
+        icon: '🌡️',
+        subtitle: 'Temperatura e chuva de duas cidades, mês a mês, na média de 10 anos.',
+        Component: CompareClimateForm,
+      },
+      {
+        id: 'altitude',
+        label: 'Altitude de um lugar',
+        icon: '⛰️',
+        subtitle: 'A altitude de uma cidade ou coordenada, com a pressão do ar e a fervura da água.',
+        Component: ElevationForm,
+      },
+      {
+        id: 'feriados-mundo',
+        label: 'Feriados pelo mundo',
+        icon: '🎌',
+        subtitle: 'Os feriados de cerca de 200 países, até 50 anos para trás ou para a frente.',
+        Component: WorldHolidaysForm,
       },
       {
         id: 'asteroides',

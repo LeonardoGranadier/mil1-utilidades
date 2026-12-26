@@ -3191,6 +3191,116 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/mapa-do-brasil', 'geografia/estacao-espacial', 'geografia/comparador'],
   },
+  'geografia/clima-passado': {
+    intro: [
+      'Descubra como estava o tempo em uma cidade do Brasil em qualquer dia desde 1940: máxima, mínima, chuva e vento.',
+      'Serve para matar a curiosidade sobre o dia do nascimento, de um casamento ou de uma viagem.',
+    ],
+    steps: ['Escolha a cidade.', 'Escolha o dia.', 'Veja a temperatura, a chuva e o vento daquele dia.'],
+    faq: [
+      {
+        question: 'De onde vêm dados tão antigos?',
+        answer: 'Do ERA5, um trabalho europeu que reconstrói o tempo do passado juntando medições de estações, navios, balões e satélites.',
+      },
+      {
+        question: 'O número bate com o do termômetro da cidade?',
+        answer: 'Costuma ficar perto, mas não é igual. O modelo dá um valor para uma área de alguns quilômetros.',
+      },
+      {
+        question: 'Serve como prova de que choveu?',
+        answer: 'Não. Para seguro ou processo, peça um laudo ao INMET ou a um meteorologista.',
+      },
+    ],
+    related: ['geografia/comparar-clima', 'geografia/previsao-do-tempo', 'utilitarios/neste-dia'],
+  },
+  'geografia/comparar-clima': {
+    intro: [
+      'Compare o clima de duas cidades do Brasil: temperatura, chuva e dias chuvosos em cada mês.',
+      'Ajuda a escolher a época de uma viagem ou a pensar em uma mudança de cidade.',
+    ],
+    steps: ['Escolha a primeira cidade.', 'Escolha a segunda.', 'Compare o resumo do ano e troque o dado para ver mês a mês.'],
+    faq: [
+      {
+        question: 'De que período é a média?',
+        answer: 'Dos últimos 10 anos completos. O período aparece embaixo do resultado.',
+      },
+      {
+        question: 'Por que é diferente da média oficial?',
+        answer: 'A média oficial do INMET usa 30 anos e uma estação. Aqui são 10 anos de um modelo, que mostra melhor o clima recente.',
+      },
+      {
+        question: 'O que conta como dia de chuva?',
+        answer: 'Um dia com pelo menos 1 mm de chuva.',
+      },
+    ],
+    related: ['geografia/clima-passado', 'geografia/previsao-do-tempo', 'geografia/comparador'],
+  },
+  'geografia/altitude': {
+    intro: [
+      'Veja a altitude de uma cidade do Brasil ou de qualquer coordenada do mundo.',
+      'A página também calcula a pressão do ar e a temperatura em que a água ferve nessa altitude.',
+    ],
+    steps: ['Escolha se quer procurar por cidade ou por coordenadas.', 'Escolha a cidade, ou cole a latitude e a longitude.', 'Veja a altitude, a pressão e o ponto de fervura.'],
+    faq: [
+      {
+        question: 'Por que o pico de uma montanha aparece mais baixo?',
+        answer: 'A altitude é a média de um quadrado de uns 90 metros. Em um pico estreito, a média inclui as encostas.',
+      },
+      {
+        question: 'Por que a água ferve antes de 100 °C no alto?',
+        answer: 'Com menos ar em cima, a pressão é menor e a água vira vapor com menos calor. Por isso a comida demora mais para cozinhar.',
+      },
+      {
+        question: 'Onde encontro as coordenadas de um lugar?',
+        answer: 'No aplicativo de mapas do celular, toque e segure o ponto. As coordenadas aparecem para copiar.',
+      },
+    ],
+    related: ['geografia/coordenadas', 'geografia/raio-x-municipio', 'geografia/comparar-clima'],
+  },
+  'geografia/feriados-mundo': {
+    intro: [
+      'Consulte os feriados de cerca de 200 países, com o nome local, o dia da semana e se valem no país todo ou só em uma parte.',
+      'Útil para planejar uma viagem, marcar uma reunião com outro país ou saber quando o comércio fecha.',
+    ],
+    steps: ['Escolha o país.', 'Digite o ano.', 'Veja a lista, com os avisos de feriado regional ou facultativo.'],
+    faq: [
+      {
+        question: 'Todos os países estão na lista?',
+        answer: 'Quase todos: são cerca de 200. Alguns, como a Índia, ainda faltam.',
+      },
+      {
+        question: 'O que significa valer só em parte do país?',
+        answer: 'Em países como Alemanha e Estados Unidos, cada estado define parte dos feriados. As siglas mostram onde ele vale.',
+      },
+      {
+        question: 'Posso confiar em um ano distante?',
+        answer: 'As datas fixas e as ligadas à Páscoa são calculadas. As que dependem de decreto ainda podem mudar.',
+      },
+    ],
+    related: ['utilitarios/feriados', 'geografia/fusos-horarios', 'geografia/paises'],
+  },
+  'utilitarios/livros': {
+    intro: [
+      'Procure um livro pelo título, pelo autor ou pelo ISBN, o código de barras da contracapa.',
+      'Com o ISBN, você vê a editora, o ano, as páginas e a capa daquela edição.',
+    ],
+    steps: ['Digite o título, o autor ou o ISBN.', 'Clique em consultar.', 'Abra um livro para ver mais na Open Library.'],
+    faq: [
+      {
+        question: 'O que é o ISBN?',
+        answer: 'É o número que identifica uma edição de um livro. Tem 13 dígitos nos livros atuais e 10 nos anteriores a 2007.',
+      },
+      {
+        question: 'Dá para ler o livro aqui?',
+        answer: 'Não. A página mostra os dados do livro. A Open Library empresta a versão digital de alguns.',
+      },
+      {
+        question: 'Por que falta a capa ou a editora?',
+        answer: 'As bases são abertas e nem todo livro está completo. Um ISBN brasileiro costuma trazer pelo menos o título e a editora.',
+      },
+    ],
+    related: ['utilitarios/dicionario-ingles', 'utilitarios/neste-dia', 'utilitarios/codigo-de-barras'],
+  },
   'geografia/asteroides': {
     intro: [
       'Veja os asteroides conhecidos que passam a menos de 7,5 milhões de quilômetros da Terra nos próximos 30 dias, com data, distância, tamanho e velocidade.',

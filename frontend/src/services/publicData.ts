@@ -18,6 +18,10 @@ import { parseGithub, type GithubProfile } from '../utils/githubProfile';
 import { parseDownloads, parseManifest, parseVulnerabilities, type NpmPackage } from '../utils/npmPackage';
 import { parseWordEntries, type WordEntry } from '../utils/englishDictionary';
 import { parseSunlight } from '../utils/solarEnergy';
+import { BOOK_FIELDS, mergeBooks, parseBooks, parseBrazilianBook, type Book } from '../utils/books';
+import { CLIMATE_FIELDS, climatePeriod, parseClimate, parsePastDay, PAST_DAY_FIELDS, type ClimateMonth, type PastDay } from '../utils/climate';
+import { parseElevation } from '../utils/elevation';
+import { parseHolidayCountries, parseHolidays, type WorldHoliday } from '../utils/worldHolidays';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -370,4 +374,74 @@ export async function getGithubProfile(login: string): Promise<GithubProfile | '
     if (isStatus(error, 403, 429)) return 'limit';
     throw error;
   }
+}
+
+/** Altitude em metros. */
+export async function getElevation(latitude: number, longitude: number): Promise<number> {
+  const response = await fetchPublic(`https://api.open-meteo.com/v1/elevation?latitude=${latitude}&longitude=${longitude}`);
+  return parseElevation(await response.json());
+}
+
+async function getHistory(latitude: number, longitude: number, start: string, end: string, fields: string): Promise<unknown> {
+  const response = await fetchPublic(
+    `https://archive-api.open-meteo.com/v1/archive?latitude=${latitude}&longitude=${longitude}&start_date=${start}&end_date=${end}&daily=${fields}&timezone=auto`,
+  );
+  return response.json();
+}
+
+/** O tempo em um dia que já passou; 'unknown' se ainda não há dados dele. */
+export async function getPastDay(latitude: number, longitude: number, date: string): Promise<PastDay | 'unknown'> {
+  return parsePastDay(await getHistory(latitude, longitude, date, date, PAST_DAY_FIELDS)) ?? 'unknown';
+}
+
+/** Médias de cada mês nos últimos 10 anos completos. */
+export async function getClimate(latitude: number, longitude: number): Promise<ClimateMonth[]> {
+  const [first, last] = climatePeriod();
+  return parseClimate(await getHistory(latitude, longitude, `${first}-01-01`, `${last}-12-31`, CLIMATE_FIELDS));
+}
+
+/** Siglas dos países com feriados cadastrados. */
+export async function getHolidayCountries(): Promise<string[]> {
+  return parseHolidayCountries(await (await fetchPublic('https://date.nager.at/api/v3/AvailableCountries')).json());
+}
+
+export async function getWorldHolidays(country: string, year: number): Promise<WorldHoliday[]> {
+  const response = await fetchPublic(`https://date.nager.at/api/v3/PublicHolidays/${year}/${country}`);
+  // 204, sem corpo, quando não há feriados cadastrados.
+  return response.status === 204 ? [] : parseHolidays(await response.json());
+}
+
+async function searchBooks(search: string, language: 'pt' | 'en', limit: number, exact: boolean): Promise<Book[]> {
+  const response = await fetchPublic(
+    `https://openlibrary.org/search.json?${search}&limit=${limit}&lang=${language}&fields=${BOOK_FIELDS}`,
+  );
+  return parseBooks(await response.json(), exact);
+}
+
+async function getBrazilianBook(isbn: string): Promise<Book | null> {
+  try {
+    return parseBrazilianBook(await (await fetchPublic(`https://brasilapi.com.br/api/isbn/v1/${isbn}`)).json());
+  } catch (error) {
+    // Para ISBN de fora do Brasil, ela responde 400.
+    if (isStatus(error, 400) || isStatus(error, 404)) return null;
+    throw error;
+  }
+}
+
+/** `query` vem de `parseBookQuery`. */
+export async function getBooks(query: string, language: 'pt' | 'en'): Promise<Book[]> {
+  if (!query.startsWith('isbn:')) {
+    return searchBooks(`q=${encodeURIComponent(query.slice('text:'.length))}`, language, 10, false);
+  }
+  const isbn = query.slice('isbn:'.length);
+  const [world, brazil] = await Promise.allSettled([searchBooks(`isbn=${isbn}`, language, 1, true), getBrazilianBook(isbn)]);
+  const book = mergeBooks(
+    world.status === 'fulfilled' ? (world.value[0] ?? null) : null,
+    brazil.status === 'fulfilled' ? brazil.value : null,
+  );
+  if (book) return [book];
+  // Só dá para dizer que o livro não existe se as duas responderam.
+  const failure = [world, brazil].find((result) => result.status === 'rejected');
+  if (failure) throw failure.reason;
+  return [];
 }

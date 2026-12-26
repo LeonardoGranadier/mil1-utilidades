@@ -1,0 +1,50 @@
+.book-cover {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 90px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  object-fit: contain;
+  font-size: 28px;
+}
+
+.book-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.book-heading .book-cover {
+  width: 100px;
+  height: 150px;
+}
+
+.book-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-list li {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.book-list li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.book-list li > span:last-child > * {
+  display: block;
+}
+
+.book-list small {
+  margin-top: 4px;
+  color: var(--text);
+}

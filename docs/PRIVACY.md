@@ -61,6 +61,10 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Dicionário de inglês**: o dictionaryapi.dev recebe a palavra digitada. A leitura em voz alta usa a voz do seu aparelho ou navegador; alguns navegadores geram essa voz na internet.
 - **Energia solar**: a NASA recebe as coordenadas da cidade que você escolheu, nunca a sua localização. O consumo e o preço não são enviados.
 - **Asteroides perto da Terra**: a lista chega pelo nosso servidor, que consulta a NASA sem repassar nada sobre você.
+- **Tempo em um dia do passado e comparação do clima**: o Open-Meteo recebe as coordenadas das cidades que você escolheu e a data, nunca a sua localização.
+- **Altitude de um lugar**: o Open-Meteo recebe as coordenadas da cidade escolhida ou as que você digitar.
+- **Feriados pelo mundo**: o Nager.Date recebe o país e o ano.
+- **Livros e ISBN**: o título, autor ou ISBN digitado vai para a Open Library, que também envia as capas. Um ISBN vai ainda para a BrasilAPI.
 - **Qualidade do ar**: o Open-Meteo recebe as coordenadas da cidade que você escolheu, nunca a sua localização.
 - **Popularidade de nomes**: o IBGE recebe o primeiro nome e o estado que você consultou.
 - **Neste dia na história**: a Wikipédia recebe o dia e o mês que você escolheu.

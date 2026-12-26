@@ -824,3 +824,85 @@
 .asteroid-list strong {
   font-size: 16px;
 }
+
+.geography-facts dd small {
+  display: block;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.holidays-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.holidays-title img {
+  width: 36px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.holidays-list {
+  margin: 8px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.holidays-list li {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.holidays-list small {
+  display: block;
+  color: var(--text);
+}
+
+.holidays-list .holidays-note {
+  color: #ffcf40;
+}
+
+/* Verde e roxo: par conferido para daltonismo sobre o fundo do site. */
+.climate-side-1 {
+  background: #00a83a;
+}
+
+.climate-side-2 {
+  background: #b07cff;
+}
+
+.climate-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.climate-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 12px 0 4px;
+  color: var(--text-h);
+  font-size: 14px;
+}
+
+.climate-months > div {
+  row-gap: 2px;
+  padding: 5px 0;
+}
+
+.climate-months dt {
+  grid-row: span 2;
+}
+
+.climate-months dd {
+  grid-column: 2;
+}

@@ -4,6 +4,7 @@ import { getForecast } from '../../services/publicData';
 import type { Sky } from '../../utils/weather';
 import { CitySearch } from './CitySearch';
 import type { FoundCity } from './cityLookup';
+import { SKY_ICONS, SKY_NAMES } from './sky';
 import { useLoad } from './useLoad';
 import './geography.css';
 
@@ -13,16 +14,6 @@ const TEXT = {
     heading: 'Previsão do tempo',
     search: 'Cidade',
     now: (time: string) => `Agora, ${time} na cidade`,
-    sky: {
-      clear: 'Céu limpo',
-      partly: 'Parcialmente nublado',
-      cloudy: 'Nublado',
-      fog: 'Neblina',
-      drizzle: 'Garoa',
-      rain: 'Chuva',
-      snow: 'Neve',
-      storm: 'Tempestade',
-    } satisfies Record<Sky, string>,
     feelsLike: 'Sensação',
     humidity: 'Umidade',
     wind: 'Vento',
@@ -41,16 +32,6 @@ const TEXT = {
     heading: 'Weather forecast',
     search: 'City',
     now: (time: string) => `Now, ${time} in the city`,
-    sky: {
-      clear: 'Clear sky',
-      partly: 'Partly cloudy',
-      cloudy: 'Cloudy',
-      fog: 'Fog',
-      drizzle: 'Drizzle',
-      rain: 'Rain',
-      snow: 'Snow',
-      storm: 'Thunderstorm',
-    } satisfies Record<Sky, string>,
     feelsLike: 'Feels like',
     humidity: 'Humidity',
     wind: 'Wind',
@@ -64,17 +45,6 @@ const TEXT = {
     source: 'Weather data:',
     hint: 'Forecasts come from models and can be wrong. In case of danger, follow the local authorities.',
   },
-};
-
-const ICONS: Record<Sky, string> = {
-  clear: '☀️',
-  partly: '⛅',
-  cloudy: '☁️',
-  fog: '🌫️',
-  drizzle: '🌦️',
-  rain: '🌧️',
-  snow: '❄️',
-  storm: '⛈️',
 };
 
 const load = (point: string) => {
@@ -97,8 +67,8 @@ export function WeatherForm() {
   const time = (local: string) => format(local, { hour: '2-digit', minute: '2-digit' });
   const icon = (sky: Sky | null, night = false) =>
     sky && (
-      <span role="img" aria-label={t.sky[sky]} title={t.sky[sky]}>
-        {night && sky === 'clear' ? '🌙' : ICONS[sky]}
+      <span role="img" aria-label={SKY_NAMES[language][sky]} title={SKY_NAMES[language][sky]}>
+        {night && sky === 'clear' ? '🌙' : SKY_ICONS[sky]}
       </span>
     );
   const fact = (label: string, value: string) => (
@@ -133,7 +103,7 @@ export function WeatherForm() {
           <p>{t.now(time(data.now.time))}</p>
           <p className="weather-now">
             {icon(data.now.sky, !data.now.isDay)} <strong>{degrees(data.now.temperature)}C</strong>
-            {data.now.sky && <span>{t.sky[data.now.sky]}</span>}
+            {data.now.sky && <span>{SKY_NAMES[language][data.now.sky]}</span>}
           </p>
           <dl className="geography-facts">
             {data.now.feelsLike !== null && fact(t.feelsLike, `${degrees(data.now.feelsLike)}C`)}

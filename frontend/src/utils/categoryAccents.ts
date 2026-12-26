@@ -17,6 +17,7 @@ export const CATEGORY_ACCENTS: Record<string, string> = {
   'matematica-financas': MATRIX_GREEN,
   produtividade: MATRIX_GREEN,
   utilitarios: MATRIX_GREEN,
+  geografia: MATRIX_GREEN,
   investidor: MATRIX_GREEN,
 };
 

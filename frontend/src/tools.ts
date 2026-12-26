@@ -166,6 +166,15 @@ const SoundStickerForm = lazy(() =>
   import('./features/video/SoundStickerForm').then((module) => ({ default: module.SoundStickerForm })),
 );
 
+// Geografia (ADR-102): as duas dividem o arquivo com o contorno dos estados
+// (~22 KB comprimido), que só interessa a quem abre a categoria.
+const BrazilMapForm = lazy(() =>
+  import('./features/geography/BrazilMapForm').then((module) => ({ default: module.BrazilMapForm })),
+);
+const StateQuizForm = lazy(() =>
+  import('./features/geography/StateQuizForm').then((module) => ({ default: module.StateQuizForm })),
+);
+
 export type Tool = {
   id: string;
   label: string;
@@ -1068,6 +1077,27 @@ export const CATEGORIES: Category[] = [
         icon: '🧑',
         subtitle: 'Gere dados fictícios de uma pessoa para teste (nome, CPF, endereço etc.).',
         Component: GeneratePersonForm,
+      },
+    ],
+  },
+  {
+    id: 'geografia',
+    label: 'Geografia',
+    icon: '🌎',
+    tools: [
+      {
+        id: 'mapa-do-brasil',
+        label: 'Mapa do Brasil interativo',
+        icon: '🗺️',
+        subtitle: 'Toque em um estado e veja capital, população, área, PIB e todas as cidades.',
+        Component: BrazilMapForm,
+      },
+      {
+        id: 'quiz-estados',
+        label: 'Que estado é esse?',
+        icon: '🧩',
+        subtitle: 'Adivinhe o estado do Brasil só pelo contorno, em 10 rodadas.',
+        Component: StateQuizForm,
       },
     ],
   },

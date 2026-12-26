@@ -427,6 +427,19 @@
   }
 }
 
+/* Com a décima categoria (Geografia, ADR-102), a linha única passava 47px
+   da tela nas janelas mais estreitas desta faixa. */
+@media (min-width: 961px) and (max-width: 1060px) {
+  .category-nav {
+    gap: 6px;
+  }
+
+  .category-nav a,
+  .category-nav-item button {
+    font-size: 12px;
+  }
+}
+
 .category-nav-chevron {
   font-size: 11px;
   transition: transform 0.15s ease;

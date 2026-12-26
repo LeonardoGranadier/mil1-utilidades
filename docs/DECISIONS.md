@@ -99,5 +99,6 @@
 - ADR-099 — Figurinha com som sai como MP4 curto para o "Criar figurinha" do WhatsApp, porque não há formato público do arquivo final.
 - ADR-100 — Tema de fim de ano automático pela data do aparelho: Natal de 1º a 25/12 e ano novo de 26/12 a 1º/01, sobre o tema Matrix. `?tema=` mostra um tema fora da data.
 - ADR-101 — Loterias, inflação e senha vazada consultam a fonte pública direto do navegador (a Caixa recusa o servidor do Railway). Só o começo do SHA-1 da senha sai do aparelho.
+- ADR-102 — Categoria Geografia: contorno dos estados gerado uma vez da malha do IBGE e guardado no site; população, área, PIB e cidades vêm do IBGE na hora, direto do navegador.
 
 Novas decisões duradouras devem receber ADR.

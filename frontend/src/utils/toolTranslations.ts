@@ -300,6 +300,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Capitals quiz',
     subtitle: 'Guess the capital of countries around the world or of the states of Brazil.',
   },
+  'geografia/previsao-do-tempo': {
+    label: 'Weather forecast',
+    subtitle: 'Weather now, in the next hours and over 7 days, in any city in Brazil.',
+  },
   'geografia/fusos-horarios': {
     label: 'Time zones',
     subtitle: 'What time it is in other cities of the world, now or on any date.',

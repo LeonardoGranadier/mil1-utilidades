@@ -23,11 +23,14 @@
   font-size: 17px;
   line-height: 1.5;
   color: var(--text-h);
-  text-transform: capitalize;
 }
 
 .number-to-words-form .hint {
   margin: 16px 0 0;
   font-size: 13px;
   color: var(--text);
+}
+
+.number-to-words-form .result p::first-letter {
+  text-transform: uppercase;
 }

@@ -5,6 +5,9 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Inglês em mais 11 telas de Utilitários, que fica completo (ADR-120).
+- CNPJ com letras (emitido desde julho de 2026) aceito no validador, na consulta e no recibo.
+- Correção: o gerador de números aleatórios sorteava "NaN" com "1,5" e lia "1.000" como 1.
 - Inglês nas consultas de CEP, CNPJ, feriados, FIPE, moedas e IP (ADR-119).
 - Correção: o conversor de moedas recusava "49,90" e lia "1.000" como 1. No site em inglês, as calculadoras liam "1,000" como 1.
 - Aviso de nova versão (ADR-118), e correção da tela vazia ao abrir uma ferramenta logo depois de uma atualização do site.

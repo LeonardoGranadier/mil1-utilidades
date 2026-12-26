@@ -40,4 +40,20 @@ describe('RandomNumberForm', () => {
 
     expect(await screen.findByText('O valor mínimo não pode ser maior que o máximo.')).toBeInTheDocument();
   });
+
+  it('reads limits as Brazilians write them, and never draws NaN', async () => {
+    render(<RandomNumberForm />);
+    const set = async (label: string, value: string) => {
+      await userEvent.clear(screen.getByLabelText(label));
+      await userEvent.type(screen.getByLabelText(label), value);
+    };
+    await set('Mínimo', '1.000');
+    await set('Máximo', '1.000');
+    await set('Quantidade', '1');
+    await userEvent.click(screen.getByRole('button', { name: 'Gerar' }));
+    expect(screen.getByText('1000')).toBeInTheDocument();
+    await set('Mínimo', 'abc');
+    await userEvent.click(screen.getByRole('button', { name: 'Gerar' }));
+    expect(screen.getByText('Digite números válidos no mínimo e no máximo.')).toBeInTheDocument();
+  });
 });

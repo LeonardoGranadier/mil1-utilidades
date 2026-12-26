@@ -88,3 +88,16 @@ describe('generateFakeCpf', () => {
     }
   });
 });
+
+describe('CNPJ with letters (since July 2026)', () => {
+  it('validates the official example', () => {
+    expect(validateCpfOrCnpj('12.ABC.345/01DE-35')).toEqual({ kind: 'cnpj', valid: true, formatted: '12.ABC.345/01DE-35', digits: '12ABC34501DE35' });
+    expect(validateCpfOrCnpj('cnpj: 12abc34501de35').valid).toBe(true);
+    expect(validateCpfOrCnpj('12.ABC.345/01DE-36').valid).toBe(false);
+  });
+
+  it('does not accept letters as check digits or in a CPF', () => {
+    expect(validateCpfOrCnpj('12ABC34501DEAB').kind).toBeNull();
+    expect(validateCpfOrCnpj('CPF 123.456.789-09')).toMatchObject({ kind: 'cpf', valid: true });
+  });
+});

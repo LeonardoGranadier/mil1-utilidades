@@ -1,6 +1,6 @@
 export type GradientType = 'linear' | 'radial';
 
-export type GradientResult = { ok: true; css: string } | { ok: false; error: string };
+export type GradientResult = { ok: true; css: string } | { ok: false; error: string; invalidColor?: string };
 
 const HEX_RE = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
@@ -16,7 +16,7 @@ export function generateGradientCss(type: GradientType, colors: string[], angleD
   }
   const invalidColor = colors.find((color) => !HEX_RE.test(color.trim()));
   if (invalidColor) {
-    return { ok: false, error: `"${invalidColor}" não é uma cor HEX válida (ex.: #ff0000).` };
+    return { ok: false, error: `"${invalidColor}" não é uma cor HEX válida (ex.: #ff0000).`, invalidColor };
   }
 
   const stops = colors

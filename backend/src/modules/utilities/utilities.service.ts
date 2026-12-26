@@ -147,11 +147,12 @@ export class UtilitiesService {
   }
 
   async getCnpj(cnpj: string): Promise<CnpjResult> {
-    const digits = onlyDigits(cnpj);
-    if (digits.length !== 14) {
-      throw new BadRequestException('CNPJ deve ter 14 dígitos.');
+    // Desde julho de 2026, os 12 primeiros caracteres podem ter letras (ADR-120).
+    const code = cnpj.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (!/^[A-Z0-9]{12}\d{2}$/.test(code)) {
+      throw new BadRequestException('CNPJ deve ter 14 caracteres.');
     }
-    return fetchBrasilApi<CnpjResult>(`/cnpj/v1/${digits}`, 'CNPJ não encontrado.');
+    return fetchBrasilApi<CnpjResult>(`/cnpj/v1/${code}`, 'CNPJ não encontrado.');
   }
 
   // Só feriados NACIONAIS — a BrasilAPI (e nenhuma outra fonte gratuita

@@ -258,7 +258,7 @@ Consulta de CEP (BrasilAPI — ADR-029). Retorna `200` com `{ "cep", "state", "c
 
     GET /api/v1/utilities/cnpj/:cnpj
 
-Consulta de CNPJ, dados públicos da Receita Federal (BrasilAPI — ADR-029). Retorna `200` com `{ "cnpj", "razao_social", "nome_fantasia", "descricao_situacao_cadastral", "logradouro", "numero", "bairro", "municipio", "uf", "cep", "ddd_telefone_1", "cnae_fiscal_descricao" }` (e outros campos da BrasilAPI, repassados como vêm). `400` se não tiver 14 dígitos. `404` se o CNPJ não existir. `502` se a BrasilAPI estiver indisponível.
+Consulta de CNPJ, dados públicos da Receita Federal (BrasilAPI — ADR-029). Retorna `200` com `{ "cnpj", "razao_social", "nome_fantasia", "descricao_situacao_cadastral", "logradouro", "numero", "bairro", "municipio", "uf", "cep", "ddd_telefone_1", "cnae_fiscal_descricao" }` (e outros campos da BrasilAPI, repassados como vêm). Aceita o CNPJ com letras (desde julho de 2026). `400` se não tiver 14 caracteres. `404` se o CNPJ não existir. `502` se a BrasilAPI estiver indisponível.
 
     GET /api/v1/utilities/feriados/:ano
 

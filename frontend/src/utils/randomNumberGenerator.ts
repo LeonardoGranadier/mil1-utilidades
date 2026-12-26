@@ -6,7 +6,9 @@ export interface RandomNumberOptions {
   decimals: number;
 }
 
-export type RandomNumberResult = { ok: true; numbers: number[] } | { ok: false; error: string };
+export type RandomNumberError = 'range' | 'order' | 'quantity' | 'decimals' | 'none' | 'few';
+
+export type RandomNumberResult = { ok: true; numbers: number[] } | { ok: false; error: RandomNumberError };
 
 // Remove o ruído de ponto flutuante antes de arredondar pra cima/baixo
 // (ex.: 0.29 * 100 = 28.999999999999996, que `Math.floor` levaria a 28).
@@ -31,31 +33,26 @@ function randomOnGrid(low: number, high: number, factor: number, decimals: numbe
 export function generateRandomNumbers(options: RandomNumberOptions): RandomNumberResult {
   const { min, max, quantity, unique, decimals } = options;
 
-  if (min > max) return { ok: false, error: 'O valor mínimo não pode ser maior que o máximo.' };
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return { ok: false, error: 'range' };
+  if (min > max) return { ok: false, error: 'order' };
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
-    return { ok: false, error: 'A quantidade deve ser um número inteiro entre 1 e 1000.' };
+    return { ok: false, error: 'quantity' };
   }
   if (!Number.isInteger(decimals) || decimals < 0 || decimals > 10) {
-    return { ok: false, error: 'As casas decimais devem ser um número inteiro entre 0 e 10.' };
+    return { ok: false, error: 'decimals' };
   }
 
   const factor = 10 ** decimals;
   const low = Math.ceil(scaleToGrid(min, factor));
   const high = Math.floor(scaleToGrid(max, factor));
   if (high < low) {
-    return { ok: false, error: 'Não há nenhum número com essa quantidade de casas decimais entre o mínimo e o máximo.' };
+    return { ok: false, error: 'none' };
   }
   const draw = () => randomOnGrid(low, high, factor, decimals);
 
   if (unique) {
     if (high - low + 1 < quantity) {
-      return {
-        ok: false,
-        error:
-          decimals === 0
-            ? 'O intervalo não tem números inteiros suficientes para essa quantidade sem repetir.'
-            : 'O intervalo não tem números suficientes com essas casas decimais para essa quantidade sem repetir.',
-      };
+      return { ok: false, error: 'few' };
     }
 
     const numbers = new Set<number>();
@@ -69,7 +66,7 @@ export function generateRandomNumbers(options: RandomNumberOptions): RandomNumbe
       attempts++;
     }
     if (numbers.size < quantity) {
-      return { ok: false, error: 'Não foi possível sortear números suficientes sem repetir nesse intervalo.' };
+      return { ok: false, error: 'few' };
     }
     return { ok: true, numbers: [...numbers] };
   }

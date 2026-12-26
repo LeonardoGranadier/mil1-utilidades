@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { downloadDataUrl } from '../../utils/downloadDataUrl';
 import { generateQrCodeDataUrl } from '../../utils/generateQrCodeDataUrl';
 import './QrCodeGeneratorForm.css';
@@ -9,7 +10,34 @@ type FormState =
   | { phase: 'result'; dataUrl: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Gerador de QR Code',
+    text: 'Texto ou link',
+    placeholder: 'https://exemplo.com ou qualquer texto',
+    submit: 'Gerar',
+    submitting: 'Gerando…',
+    error: 'Não foi possível gerar o QR Code — o texto pode ser longo demais.',
+    alt: (text: string) => `QR Code para "${text}"`,
+    download: 'Baixar PNG',
+    hint: 'Gerado inteiro no seu navegador — nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'QR code generator',
+    text: 'Text or link',
+    placeholder: 'https://example.com or any text',
+    submit: 'Generate',
+    submitting: 'Generating…',
+    error: 'Could not generate the QR code. The text may be too long.',
+    alt: (text: string) => `QR code for "${text}"`,
+    download: 'Download PNG',
+    hint: 'Made entirely in your browser. Nothing is sent to our servers.',
+  },
+};
+
 export function QrCodeGeneratorForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [text, setText] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
 
@@ -21,7 +49,7 @@ export function QrCodeGeneratorForm() {
       const dataUrl = await generateQrCodeDataUrl(text);
       setState({ phase: 'result', dataUrl });
     } catch {
-      setState({ phase: 'error', message: 'Não foi possível gerar o QR Code — o texto pode ser longo demais.' });
+      setState({ phase: 'error', message: t.error });
     }
   }
 
@@ -29,22 +57,22 @@ export function QrCodeGeneratorForm() {
 
   return (
     <section className="qrcode-generator-form">
-      <h3>Gerador de QR Code</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="qrcode-text" className="sr-only">
-          Texto ou link
+          {t.text}
         </label>
         <input
           id="qrcode-text"
           type="text"
           required
-          placeholder="https://exemplo.com ou qualquer texto"
+          placeholder={t.placeholder}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
         <button type="submit" disabled={isBusy}>
-          {isBusy ? 'Gerando…' : 'Gerar'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -52,14 +80,14 @@ export function QrCodeGeneratorForm() {
 
       {state.phase === 'result' && (
         <div className="result">
-          <img src={state.dataUrl} alt={`QR Code para "${text}"`} />
+          <img src={state.dataUrl} alt={t.alt(text)} />
           <button type="button" onClick={() => downloadDataUrl(state.dataUrl, 'qrcode.png')}>
-            Baixar PNG
+            {t.download}
           </button>
         </div>
       )}
 
-      <p className="hint">Gerado inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

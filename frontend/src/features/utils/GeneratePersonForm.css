@@ -23,7 +23,7 @@
 .generate-person-form dl {
   margin: 0 0 16px;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: fit-content(96px) 1fr;
   gap: 6px 12px;
 }
 
@@ -46,4 +46,10 @@
   margin: 16px 0 0;
   font-size: 13px;
   color: var(--text);
+}
+
+/* E-mail e endereço compridos quebram em vez de vazar no celular. */
+.generate-person-form dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

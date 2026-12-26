@@ -129,5 +129,6 @@
 - ADR-129 — Cinco conversores locais sem biblioteca nova; XML → JSON mantém tudo como texto e recusa entidades próprias.
 - ADR-130 — Clima do passado, altitude, feriados do mundo e livros direto do navegador; clima pela média de 10 anos do ERA5; ISBN em duas bases.
 - ADR-131 — Bibliotecas pelo OSV.dev e deps.dev, direto do navegador; arquivo lido localmente; "sem falhas" só para versão que existe.
+- ADR-132 — Enciclopédia de espécies com iNaturalist e GBIF; só fotos com licença Creative Commons sem restrição a obras derivadas, sempre com autor e licença.
 
 Novas decisões duradouras devem receber ADR.

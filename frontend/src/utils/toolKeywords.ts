@@ -175,6 +175,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'geografia/comparar-clima': ['clima', 'temperatura media', 'chuva', 'mudar de cidade', 'melhor epoca', 'viagem', 'climate'],
   'geografia/altitude': ['altura', 'nivel do mar', 'elevacao', 'montanha', 'pressao', 'relevo', 'elevation'],
   'geografia/feriados-mundo': ['feriado', 'feriados de outros paises', 'eua', 'portugal', 'viagem', 'folga', 'calendario', 'holidays'],
+  'utilitarios/animais-plantas': ['animal', 'bicho', 'planta', 'especie', 'passaro', 'ave', 'arvore', 'flor', 'inseto', 'peixe', 'cobra', 'cogumelo', 'extincao', 'biologia', 'fauna', 'flora', 'species'],
   'utilitarios/livros': ['livro', 'isbn', 'autor', 'editora', 'biblioteca', 'leitura', 'book'],
   'geografia/asteroides': ['asteroide', 'meteoro', 'cometa', 'nasa', 'espaco', 'astronomia', 'asteroid'],
   'geografia/energia-solar': ['placa solar', 'painel solar', 'fotovoltaica', 'conta de luz', 'kwh', 'sol', 'telhado', 'solar panel'],

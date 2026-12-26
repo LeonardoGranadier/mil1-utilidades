@@ -216,6 +216,9 @@ const WorldHolidaysForm = lazy(() =>
 const BooksForm = lazy(() =>
   import('./features/curiosities/BooksForm').then((module) => ({ default: module.BooksForm })),
 );
+const SpeciesForm = lazy(() =>
+  import('./features/curiosities/SpeciesForm').then((module) => ({ default: module.SpeciesForm })),
+);
 const SolarEnergyForm = lazy(() =>
   import('./features/geography/SolarEnergyForm').then((module) => ({ default: module.SolarEnergyForm })),
 );
@@ -1146,7 +1149,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'historico-cambio', 'localizador-ip'] },
       { label: 'Congresso Nacional', toolIds: ['deputados-federais', 'senadores'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
-      { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia', 'livros'] },
+      { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia', 'livros', 'animais-plantas'] },
       { label: 'Idiomas', toolIds: ['dicionario-ingles'] },
     ],
     tools: [
@@ -1331,6 +1334,13 @@ export const CATEGORIES: Category[] = [
         icon: '📅',
         subtitle: 'O que aconteceu, quem nasceu e quem morreu em qualquer dia do ano.',
         Component: OnThisDayForm,
+      },
+      {
+        id: 'animais-plantas',
+        label: 'Enciclopédia de animais e plantas',
+        icon: '🐾',
+        subtitle: 'Fotos, classificação, onde vive e risco de extinção de qualquer espécie.',
+        Component: SpeciesForm,
       },
       {
         id: 'livros',

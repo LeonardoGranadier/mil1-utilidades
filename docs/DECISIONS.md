@@ -101,5 +101,6 @@
 - ADR-101 — Loterias, inflação e senha vazada consultam a fonte pública direto do navegador (a Caixa recusa o servidor do Railway). Só o começo do SHA-1 da senha sai do aparelho.
 - ADR-102 — Categoria Geografia: contorno dos estados gerado uma vez da malha do IBGE e guardado no site; população, área, PIB e cidades vêm do IBGE na hora, direto do navegador.
 - ADR-103 — Países: dados fixos do IBGE e bandeiras guardados no site; números do Banco Mundial na hora, porque a API do IBGE vem vazia para 14 países.
+- ADR-104 — Terremotos (USGS) e Estação Espacial (wheretheiss.at) direto do navegador, sobre um mapa-múndi próprio de domínio público.
 
 Novas decisões duradouras devem receber ADR.

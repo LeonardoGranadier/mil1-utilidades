@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Geografia (ADR-104): Terremotos no mundo (24 horas ou 7 dias, no mapa-múndi) e Onde está a Estação Espacial, ao vivo.
 - Geografia (ADR-103): Raio-x dos países (bandeira, capital, idioma, moeda, população, PIB e mais) e Quiz de bandeiras, do mundo todo ou por continente.
 - Categoria Geografia (ADR-102), com Mapa do Brasil interativo (dados e cidades de cada estado, do IBGE) e o quiz "Que estado é esse?".
 - Três ferramentas novas com dados públicos (ADR-101): Resultado das loterias (com conferência da aposta), Correção pela inflação (IPCA e IGP-M) e Minha senha já vazou?. Consultam Caixa, Banco Central e Pwned Passwords direto do navegador, em português e inglês.

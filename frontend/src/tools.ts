@@ -180,6 +180,12 @@ const CountryFactsForm = lazy(() =>
 const FlagQuizForm = lazy(() =>
   import('./features/geography/FlagQuizForm').then((module) => ({ default: module.FlagQuizForm })),
 );
+const EarthquakesForm = lazy(() =>
+  import('./features/geography/EarthquakesForm').then((module) => ({ default: module.EarthquakesForm })),
+);
+const SpaceStationForm = lazy(() =>
+  import('./features/geography/SpaceStationForm').then((module) => ({ default: module.SpaceStationForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1118,6 +1124,20 @@ export const CATEGORIES: Category[] = [
         icon: '🏁',
         subtitle: 'Adivinhe o país pela bandeira, do mundo todo ou de um continente.',
         Component: FlagQuizForm,
+      },
+      {
+        id: 'terremotos',
+        label: 'Terremotos no mundo',
+        icon: '🌋',
+        subtitle: 'Onde a terra tremeu nas últimas 24 horas ou na semana, no mapa-múndi.',
+        Component: EarthquakesForm,
+      },
+      {
+        id: 'estacao-espacial',
+        label: 'Onde está a Estação Espacial',
+        icon: '🛰️',
+        subtitle: 'A posição ao vivo da Estação Espacial Internacional e a próxima volta na Terra.',
+        Component: SpaceStationForm,
       },
     ],
   },

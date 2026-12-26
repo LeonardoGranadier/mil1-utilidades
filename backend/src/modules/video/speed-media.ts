@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { Logger } from '@nestjs/common';
 import { detectMediaType } from '../../common/validators/detect-media-type.js';
 import { probeMediaBuffer } from './probe-media.js';
+import { sendInput } from '../../common/process/send-input.js';
 
 const TIMEOUT_MS = 180_000;
 const MAX_OUTPUT_BYTES = 300 * 1024 * 1024;
@@ -141,7 +142,6 @@ function runFfmpeg(mediaBuffer: Buffer, args: string[], contentType: string, ext
       resolve({ buffer: Buffer.concat(stdoutChunks), contentType, extension });
     });
 
-    child.stdin.write(mediaBuffer);
-    child.stdin.end();
+    sendInput(child, mediaBuffer);
   });
 }

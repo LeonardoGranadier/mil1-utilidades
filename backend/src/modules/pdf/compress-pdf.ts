@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { Logger } from '@nestjs/common';
+import { sendInput } from '../../common/process/send-input.js';
 
 const TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 50 * 1024 * 1024;
@@ -62,7 +63,6 @@ export function compressPdf(pdfBuffer: Buffer, quality: PdfCompressionQuality): 
       resolve(Buffer.concat(stdoutChunks));
     });
 
-    child.stdin.write(pdfBuffer);
-    child.stdin.end();
+    sendInput(child, pdfBuffer);
   });
 }

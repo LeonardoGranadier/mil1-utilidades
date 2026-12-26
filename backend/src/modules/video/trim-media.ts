@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { Logger } from '@nestjs/common';
 import { detectMediaType } from '../../common/validators/detect-media-type.js';
+import { sendInput } from '../../common/process/send-input.js';
 
 const TIMEOUT_MS = 120_000;
 const MAX_OUTPUT_BYTES = 200 * 1024 * 1024;
@@ -100,7 +101,6 @@ export function trimMedia(mediaBuffer: Buffer, start: string, end: string): Prom
       resolve({ buffer: Buffer.concat(stdoutChunks), contentType, extension });
     });
 
-    child.stdin.write(mediaBuffer);
-    child.stdin.end();
+    sendInput(child, mediaBuffer);
   });
 }

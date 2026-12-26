@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { OcrService } from './ocr.service.js';
+import { sendInput } from '../../../common/process/send-input.js';
 
 const TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 5 * 1024 * 1024;
@@ -62,7 +63,6 @@ function runTesseract(imageBuffer: Buffer): Promise<string> {
       resolve(Buffer.concat(stdoutChunks).toString('utf-8').trim());
     });
 
-    child.stdin.write(imageBuffer);
-    child.stdin.end();
+    sendInput(child, imageBuffer);
   });
 }

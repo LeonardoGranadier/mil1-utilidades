@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Envio de arquivos aos programas externos (ffmpeg, Ghostscript, Tesseract, pdftoppm) unificado e mais robusto (ADR-124).
 - Inglês nas 11 telas restantes de PDF, que fica completa, e nas mensagens de erro do servidor dessas ferramentas (ADR-123).
 - Correção: foto tirada com o celular em pé saía deitada em Imagem → PDF.
 - Correção: marca d'água comprida saía cortada; marca e numeração saíam do lugar em páginas giradas ou recortadas.

@@ -1,7 +1,9 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-103). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-104). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
+import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
+import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
 import { parseLotteryResult, type LotteryId, type LotteryResult } from '../utils/lottery';
 import { parseCities, parseStateFigures, type AggregateResponse, type City, type StateFigures } from '../utils/stateData';
@@ -81,4 +83,35 @@ export async function getCountryFigures(code: string): Promise<CountryFigures> {
     `https://api.worldbank.org/v2/country/${code}/indicator/${indicators}?source=2&format=json&mrnev=1&per_page=50`,
   );
   return parseCountryFigures(await response.json());
+}
+
+export type EarthquakeFeed = '2.5_day' | '4.5_week';
+
+export async function getEarthquakes(feed: EarthquakeFeed): Promise<Earthquake[]> {
+  const response = await fetchPublic(`https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/${feed}.geojson`);
+  return parseEarthquakes(await response.json());
+}
+
+const ISS_API = 'https://api.wheretheiss.at/v1';
+
+export async function getStationPosition(): Promise<StationPosition> {
+  return parsePosition(await (await fetchPublic(`${ISS_API}/satellites/25544`)).json());
+}
+
+/** A próxima volta completa da estação, em ordem. */
+export async function getStationTrack(): Promise<StationPosition[]> {
+  const groups = await Promise.all(
+    nextOrbitTimestamps(Date.now() / 1000).map(async (timestamps) => {
+      const response = await fetchPublic(`${ISS_API}/satellites/25544/positions?timestamps=${timestamps.join(',')}`);
+      return ((await response.json()) as Parameters<typeof parsePosition>[0][]).map(parsePosition);
+    }),
+  );
+  return groups.flat();
+}
+
+/** País embaixo de um ponto (ISO de duas letras), ou `null` no mar. */
+export async function getCountryAt(latitude: number, longitude: number): Promise<string | null> {
+  const response = await fetchPublic(`${ISS_API}/coordinates/${latitude.toFixed(3)},${longitude.toFixed(3)}`);
+  const { country_code: code } = (await response.json()) as { country_code?: string };
+  return code && /^[A-Z]{2}$/.test(code) ? code : null;
 }

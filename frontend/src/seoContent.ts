@@ -2602,6 +2602,53 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/paises', 'geografia/quiz-estados', 'geografia/mapa-do-brasil'],
   },
+  'geografia/terremotos': {
+    intro: [
+      'Veja no mapa-múndi onde a terra tremeu nas últimas 24 horas ou nos últimos 7 dias, com a magnitude, o lugar, o horário e a profundidade de cada terremoto.',
+      'Quanto maior o círculo, mais forte foi o tremor. A lista pode começar pelos mais recentes ou pelos mais fortes.',
+    ],
+    steps: ['Escolha o período.', 'Toque em um círculo do mapa ou em um lugar da lista.', 'Veja os detalhes e, se quiser, abra a página do USGS.'],
+    faq: [
+      {
+        question: 'De onde vêm os dados?',
+        answer:
+          'Do USGS, o serviço geológico dos Estados Unidos, que acompanha terremotos do mundo todo. Os primeiros números são automáticos e podem ser revisados depois.',
+      },
+      {
+        question: 'Por que um tremor que eu senti não aparece?',
+        answer:
+          'A lista mostra magnitude 2,5 ou mais nas últimas 24 horas, e 4,5 ou mais na semana. Tremores fracos fora dos Estados Unidos muitas vezes não entram no catálogo do USGS.',
+      },
+      {
+        question: 'Posso usar como alerta de terremoto?',
+        answer: 'Não. Os dados chegam depois do tremor. Em uma emergência, siga a Defesa Civil.',
+      },
+    ],
+    related: ['geografia/estacao-espacial', 'geografia/paises', 'geografia/mapa-do-brasil'],
+  },
+  'geografia/estacao-espacial': {
+    intro: [
+      'Acompanhe ao vivo por onde passa a Estação Espacial Internacional: o país ou o mar que está embaixo dela, a altitude, a velocidade e se lá em cima é dia ou noite.',
+      'A linha no mapa mostra a próxima volta. A estação dá a volta na Terra em cerca de uma hora e meia, a mais de 27 mil km/h.',
+    ],
+    steps: ['Abra a página e espere a estação aparecer no mapa.', 'Acompanhe os números, atualizados a cada 5 segundos.', 'Use pausar para congelar a posição.'],
+    faq: [
+      {
+        question: 'Por que a linha da órbita é curva?',
+        answer: 'A órbita é quase um círculo inclinado em volta da Terra. Esticada em um mapa plano, ela vira uma onda.',
+      },
+      {
+        question: 'Dá para ver a estação do chão?',
+        answer:
+          'Dá, a olho nu, como um ponto muito brilhante cruzando o céu em poucos minutos. As melhores chances são logo depois do pôr do sol ou antes do amanhecer, com céu limpo. Esta página não calcula os horários para a sua cidade.',
+      },
+      {
+        question: 'A página usa a minha localização?',
+        answer: 'Não. Ela só consulta a posição da estação.',
+      },
+    ],
+    related: ['geografia/terremotos', 'geografia/paises', 'geografia/quiz-bandeiras'],
+  },
   'investidor/visao-geral': {
     intro: [
       'Ferramentas gratuitas para consultar ações, fundos imobiliários (FIIs), ETFs e BDRs negociados na B3 pelo código do ativo (ticker), sem cadastro.',

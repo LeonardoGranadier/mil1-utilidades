@@ -292,6 +292,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Flag quiz',
     subtitle: 'Guess the country from its flag, worldwide or by continent.',
   },
+  'geografia/terremotos': {
+    label: 'Earthquakes around the world',
+    subtitle: 'Where the ground shook in the last 24 hours or week, on a world map.',
+  },
+  'geografia/estacao-espacial': {
+    label: 'Where is the Space Station',
+    subtitle: 'The live position of the International Space Station and its next orbit.',
+  },
   'investidor/visao-geral': {
     label: 'Overview',
     subtitle: 'Lookup tools for B3 (Brazilian stock exchange) stocks and REITs.',

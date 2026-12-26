@@ -10,7 +10,8 @@
 
 .mathfinance-form input[type='text'],
 .mathfinance-form input[type='number'],
-.mathfinance-form select {
+.mathfinance-form select,
+.mathfinance-form textarea {
   width: 100%;
   box-sizing: border-box;
   font: inherit;

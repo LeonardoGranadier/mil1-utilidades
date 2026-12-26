@@ -53,4 +53,13 @@ describe('ProfitMarginForm', () => {
 
     expect(await screen.findByText('Preencha os dois campos com números válidos.')).toBeInTheDocument();
   });
+
+  it('refuses a zero cost instead of showing a markup of 0%', async () => {
+    const user = userEvent.setup();
+    render(<ProfitMarginForm />);
+    await user.type(screen.getByLabelText('Custo (R$)'), '0');
+    await user.type(screen.getByLabelText('Preço de venda (R$)'), '100');
+    await user.click(screen.getByRole('button', { name: 'Calcular' }));
+    expect(screen.getByText('O custo e o preço de venda devem ser maiores que zero.')).toBeInTheDocument();
+  });
 });

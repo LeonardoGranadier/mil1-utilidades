@@ -1,5 +1,5 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-115). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-116). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
@@ -12,6 +12,10 @@ import { AIR_QUERY, parseAirQuality, type AirQuality } from '../utils/airQuality
 import { parseBanks, type Bank } from '../utils/banks';
 import { PRODUCT_FIELDS, parseProduct, type Product } from '../utils/nutrition';
 import { parseRateHistory, type RatePoint } from '../utils/rateHistory';
+import { parseDnsAnswer, readMail, type DnsReport, type RecordType } from '../utils/dnsRecords';
+import { domainCandidates, parseDomain, rdapServer, type DomainInfo } from '../utils/domainInfo';
+import { parseGithub, type GithubProfile } from '../utils/githubProfile';
+import { parseDownloads, parseManifest, parseVulnerabilities, type NpmPackage } from '../utils/npmPackage';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -21,8 +25,10 @@ import { countInRange, sha1Hex } from '../utils/leakedPassword';
 
 const TIMEOUT_MS = 15_000;
 
-async function fetchPublic(url: string, headers?: Record<string, string>): Promise<Response> {
+async function fetchPublic(url: string, headers?: Record<string, string>, body?: string): Promise<Response> {
   const response = await fetch(url, {
+    method: body === undefined ? 'GET' : 'POST',
+    body,
     headers,
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
@@ -247,6 +253,100 @@ export async function getProduct(barcode: string): Promise<Product | 'unknown'> 
     return parseProduct(await response.json());
   } catch (error) {
     if (error instanceof Error && error.message === 'HTTP 404') return 'unknown';
+    throw error;
+  }
+}
+
+const isStatus = (error: unknown, ...codes: number[]) => error instanceof Error && codes.some((code) => error.message === `HTTP ${code}`);
+
+/** Registros de DNS de um nome já conferido, pela Cloudflare. */
+export async function getDns(host: string): Promise<DnsReport | 'unknown'> {
+  const query = async (name: string, type: RecordType) => {
+    const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`;
+    return parseDnsAnswer(await (await fetchPublic(url, { Accept: 'application/dns-json' })).json(), type);
+  };
+  const types: RecordType[] = ['A', 'AAAA', 'CNAME', 'MX', 'NS', 'TXT'];
+  const [answers, dmarc] = await Promise.all([
+    Promise.all(types.map((type) => query(host, type))),
+    query(`_dmarc.${host}`, 'TXT'),
+  ]);
+  if (answers.every((answer) => answer === 'missing')) return 'unknown';
+  const records = Object.fromEntries(
+    types.map((type, index) => {
+      const answer = answers[index];
+      return [type, answer === 'missing' ? [] : answer];
+    }),
+  ) as DnsReport['records'];
+  return { records, mail: readMail(records.MX, records.TXT, dmarc === 'missing' ? [] : dmarc) };
+}
+
+let rdapList: Promise<unknown> | null = null;
+
+/** Dados de registro de um domínio, no servidor oficial do final dele.
+ * `'unsupported'`: esse final não oferece a consulta. */
+export async function getDomain(host: string): Promise<DomainInfo | 'unknown' | 'unsupported'> {
+  let server: string | null = 'https://rdap.registro.br/';
+  if (!host.endsWith('.br')) {
+    rdapList ??= fetchPublic('https://data.iana.org/rdap/dns.json').then((response) => response.json());
+    try {
+      server = rdapServer(await rdapList, host);
+    } catch (error) {
+      rdapList = null;
+      throw error;
+    }
+  }
+  if (!server) return 'unsupported';
+  let refused: unknown = null;
+  let missing = false;
+  for (const name of domainCandidates(host)) {
+    try {
+      const domain = parseDomain(await (await fetchPublic(`${server}domain/${name}`)).json());
+      if (domain) return domain;
+      missing = true;
+    } catch (error) {
+      // Para um subdomínio, uns registros respondem 404 e outros, 400.
+      if (isStatus(error, 404)) missing = true;
+      else if (isStatus(error, 400)) refused = error;
+      else throw error;
+    }
+  }
+  // Só diz que não existe se o registro disse isso.
+  if (!missing) throw refused;
+  return 'unknown';
+}
+
+/** Pacote do npm, com downloads e falhas conhecidas (OSV) da versão. */
+export async function getNpmPackage(name: string, version: string): Promise<NpmPackage | 'unknown'> {
+  let manifest;
+  try {
+    const url = `https://registry.npmjs.org/${name.replace('/', '%2F')}/${encodeURIComponent(version)}`;
+    manifest = parseManifest(await (await fetchPublic(url)).json());
+  } catch (error) {
+    if (isStatus(error, 404)) return 'unknown';
+    throw error;
+  }
+  const query = JSON.stringify({ package: { name: manifest.name, ecosystem: 'npm' }, version: manifest.version });
+  // Uma parte fora do ar não esconde o resto.
+  const [downloads, vulnerabilities] = await Promise.all([
+    fetchPublic(`https://api.npmjs.org/downloads/range/last-year/${manifest.name}`)
+      .then(async (response) => parseDownloads(await response.json()))
+      .catch(() => []),
+    fetchPublic('https://api.osv.dev/v1/query', { 'Content-Type': 'application/json' }, query)
+      .then(async (response) => parseVulnerabilities(await response.json()))
+      .catch(() => null),
+  ]);
+  return { ...manifest, downloads, vulnerabilities };
+}
+
+/** Perfil público do GitHub. `'limit'`: passou das 60 consultas por hora. */
+export async function getGithubProfile(login: string): Promise<GithubProfile | 'unknown' | 'limit'> {
+  const url = `https://api.github.com/users/${login}`;
+  try {
+    const [user, repos] = await Promise.all([fetchPublic(url), fetchPublic(`${url}/repos?per_page=100&sort=pushed`)]);
+    return parseGithub(await user.json(), await repos.json());
+  } catch (error) {
+    if (isStatus(error, 404)) return 'unknown';
+    if (isStatus(error, 403, 429)) return 'limit';
     throw error;
   }
 }

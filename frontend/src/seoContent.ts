@@ -2370,6 +2370,94 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['dev-tools/timestamp-converter', 'dev-tools/base64', 'dev-tools/json-formatter'],
   },
+  'dev-tools/consulta-dns': {
+    intro: [
+      'Veja os registros de DNS de um domínio: endereços do site (A e AAAA), apelidos (CNAME), servidores de e-mail (MX), servidores de DNS (NS) e textos (TXT).',
+      'Se o domínio recebe e-mail, a ferramenta também mostra se ele tem SPF e DMARC, que dificultam o envio de mensagens falsas em nome dele.',
+    ],
+    steps: ['Digite o domínio ou cole o endereço do site.', 'Clique em consultar.', 'Veja os registros separados por tipo.'],
+    faq: [
+      {
+        question: 'Mudei o DNS e ainda aparece o valor antigo. Por quê?',
+        answer: 'As respostas ficam guardadas pelo tempo indicado em cada registro, o TTL. Até ele acabar, servidores podem devolver o valor antigo.',
+      },
+      {
+        question: 'O que são SPF e DMARC?',
+        answer: 'O SPF lista os servidores que podem enviar e-mail pelo domínio. O DMARC diz o que fazer com as mensagens que não passam na verificação: só observar, mandar para o spam ou recusar.',
+      },
+      {
+        question: 'Quem recebe o domínio que eu digito?',
+        answer: 'O serviço público de DNS da Cloudflare, que responde à consulta. Nada passa pelos servidores do Mil1.',
+      },
+    ],
+    related: ['dev-tools/dados-dominio', 'utilitarios/localizador-ip', 'dev-tools/url-encode'],
+  },
+  'dev-tools/dados-dominio': {
+    intro: [
+      'Descubra quando um domínio foi registrado, quando vence, qual empresa cuida do registro e quais são os servidores de DNS dele.',
+      'Se o domínio não existir no registro, a ferramenta avisa: ele pode estar livre para você registrar.',
+    ],
+    steps: ['Digite o domínio.', 'Clique em consultar.', 'Confira as datas e os servidores.'],
+    faq: [
+      {
+        question: 'Por que o nome do dono não aparece?',
+        answer: 'Porque pode ser o nome de uma pessoa. A ferramenta mostra só os dados técnicos do registro.',
+      },
+      {
+        question: 'Funciona com qualquer final?',
+        answer: 'Funciona com .br, .com, .org, .net, .dev e com mais de mil outros. Alguns, como .io, .co e .me, não oferecem essa consulta pública.',
+      },
+      {
+        question: 'Se aparecer que não está registrado, posso comprar?',
+        answer: 'Provavelmente, mas confirme em uma empresa de registro. Alguns nomes são reservados, e outra pessoa pode registrar antes.',
+      },
+    ],
+    related: ['dev-tools/consulta-dns', 'utilitarios/localizador-ip', 'dev-tools/perfil-github'],
+  },
+  'dev-tools/pacote-npm': {
+    intro: [
+      'Consulte um pacote do npm antes de instalar: versão atual, licença, tamanho, dependências e um gráfico de downloads do último ano.',
+      'A ferramenta também procura falhas de segurança conhecidas da versão na base aberta OSV e avisa se o autor não recomenda mais o pacote.',
+    ],
+    steps: ['Digite o nome do pacote. Para uma versão específica, use nome@versão.', 'Clique em consultar.', 'Confira os avisos e as falhas conhecidas.'],
+    faq: [
+      {
+        question: 'Sem falhas conhecidas, o pacote é seguro?',
+        answer: 'Não há garantia. A ferramenta mostra só o que já foi publicado sobre aquela versão, e não verifica as dependências dela. No seu projeto, rode também npm audit.',
+      },
+      {
+        question: 'O número de downloads é de pessoas?',
+        answer: 'Não. Ele inclui robôs e servidores que instalam os pacotes automaticamente, muitas vezes por dia.',
+      },
+      {
+        question: 'Posso ver uma versão antiga?',
+        answer: 'Sim. Escreva a versão depois de um arroba, como em lodash@4.17.15.',
+      },
+    ],
+    related: ['dev-tools/perfil-github', 'dev-tools/json-formatter', 'dev-tools/js-formatter'],
+  },
+  'dev-tools/perfil-github': {
+    intro: [
+      'Veja um resumo público de um usuário ou de uma organização do GitHub: desde quando está lá, seguidores, linguagens mais usadas e repositórios mais populares.',
+      'As linguagens são contadas por repositório, e as cópias de projetos de outras pessoas ficam de fora.',
+    ],
+    steps: ['Digite o nome de usuário ou cole o endereço do perfil.', 'Clique em consultar.', 'Toque em um repositório para abrir no GitHub.'],
+    faq: [
+      {
+        question: 'Apareceu que o limite acabou. O que é isso?',
+        answer: 'O GitHub permite 60 consultas sem login por hora em cada rede, e cada busca usa duas. Espere um pouco e tente de novo.',
+      },
+      {
+        question: 'Os repositórios privados aparecem?',
+        answer: 'Não. A ferramenta só vê o que qualquer pessoa vê no GitHub.',
+      },
+      {
+        question: 'Por que uma linguagem que eu uso não aparece?',
+        answer: 'A ferramenta considera só a linguagem principal de cada repositório, e no máximo os 100 atualizados mais recentemente.',
+      },
+    ],
+    related: ['dev-tools/pacote-npm', 'dev-tools/dados-dominio', 'dev-tools/markdown-to-html'],
+  },
   'dev-tools/uuid-generator': {
     intro: [
       'Gere UUIDs versão 4, identificadores aleatórios de 128 bits no formato 8-4-4-4-12 (por exemplo, 3f2b8c1e-…). São usados como chave em bancos de dados, nomes de arquivo e IDs de requisição.',

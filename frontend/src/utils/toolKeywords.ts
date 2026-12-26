@@ -63,6 +63,10 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'audio-video/baixar-por-link': ['download', 'baixar', 'salvar video', 'mp4', 'mp3', 'url', 'downloader'],
 
   // Dev Tools
+  'dev-tools/consulta-dns': ['nslookup', 'dig', 'mx', 'cname', 'txt', 'spf', 'dmarc', 'nameserver', 'registros dns'],
+  'dev-tools/dados-dominio': ['whois', 'rdap', 'registro br', 'dominio livre', 'vencimento', 'site', 'domain'],
+  'dev-tools/pacote-npm': ['node', 'javascript', 'biblioteca', 'vulnerabilidade', 'dependencia', 'library', 'cve'],
+  'dev-tools/perfil-github': ['git', 'repositorio', 'programador', 'codigo', 'open source', 'repository'],
   'dev-tools/json-formatter': ['validar json', 'indentar', 'identar', 'beautify', 'minificar', 'pretty print'],
   'dev-tools/json-csv': ['planilha', 'excel', 'tabela', 'converter json'],
   'dev-tools/json-typescript': ['ts', 'interface', 'gerar tipos', 'tipos', 'types', 'tipagem', 'converter json', 'json to typescript'],

@@ -1,0 +1,68 @@
+.lookup-result {
+  margin-top: 14px;
+}
+
+.lookup-result h4 {
+  margin: 0 0 6px;
+  overflow-wrap: anywhere;
+}
+
+.lookup-result h5 {
+  margin: 16px 0 6px;
+}
+
+.lookup-result p {
+  margin: 6px 0;
+}
+
+.lookup-result .rates-list dd {
+  overflow-wrap: break-word;
+}
+
+.lookup-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lookup-list li {
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.lookup-list small {
+  display: block;
+  color: var(--text);
+}
+
+.lookup-list code {
+  font-size: 13.5px;
+}
+
+.lookup-warning {
+  padding: 10px 12px;
+  border-left: 4px solid #ffb020;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.lookup-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lookup-person img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+
+.lookup-person small {
+  display: block;
+  color: var(--text);
+  font-weight: 400;
+}

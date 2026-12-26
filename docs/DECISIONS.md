@@ -114,5 +114,6 @@
 - ADR-114 — Fases da Lua calculadas no navegador; qualidade do ar pelo Open-Meteo com o AQI dos EUA; bancos pela BrasilAPI, com a busca feita no navegador.
 - ADR-115 — Histórico de câmbio pela Frankfurter, com gráfico próprio; nutrição pelo Open Food Facts, com a foto lida no aparelho; depósitos nos juros compostos.
 - ADR-116 — Consultas para programadores direto do navegador (Cloudflare, RDAP, npm, OSV e GitHub), sem mostrar o dono do domínio.
+- ADR-117 — Deputados e senadores pelo backend, com cache; valor pago da cota corrigido e conferido com o site da Câmara; sem ranking.
 
 Novas decisões duradouras devem receber ADR.

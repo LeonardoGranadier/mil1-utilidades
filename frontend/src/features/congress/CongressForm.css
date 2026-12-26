@@ -1,0 +1,112 @@
+.congress-list,
+.congress-votes {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.geography-form .congress-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(0, 255, 65, 0.25);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-h);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.geography-form .congress-list button:hover {
+  border-color: var(--matrix-green);
+}
+
+.congress-list img {
+  width: 40px;
+  height: 52px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.congress-list small,
+.congress-person small {
+  display: block;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.geography-form .congress-back {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  background: transparent;
+  color: var(--text-h);
+}
+
+.congress-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.congress-person img {
+  width: 84px;
+  height: 110px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.congress-person h4 {
+  margin: 0;
+}
+
+.congress-person a {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.geography-form h6 {
+  margin: 14px 0 0;
+  color: var(--text-h);
+  font-size: 15px;
+}
+
+.congress-total {
+  font-weight: 700;
+}
+
+.geography-form .congress-note {
+  color: var(--text);
+  font-size: 13px;
+}
+
+.congress-votes li {
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  overflow-wrap: anywhere;
+}
+
+.congress-votes p {
+  margin: 0 0 6px;
+}
+
+.congress-votes .congress-vote {
+  color: var(--text-h);
+}
+
+.congress-votes small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+}
+
+/* A foto do Senado demora: o lugar dela já fica marcado. */
+.congress-list img,
+.congress-person img {
+  flex: none;
+  background: rgba(255, 255, 255, 0.08);
+}

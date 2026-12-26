@@ -1614,6 +1614,50 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/leitor-qr-code', 'geografia/qualidade-do-ar', 'produtividade/conversor-unidades'],
   },
+  'utilitarios/deputados-federais': {
+    intro: [
+      'Consulte os deputados federais em exercício: partido, estado, gastos da cota parlamentar por tipo e como cada um votou nas últimas votações nominais do Plenário.',
+      'Os dados vêm da Câmara dos Deputados. A lista é alfabética, sem ranking, nota ou opinião.',
+    ],
+    steps: ['Escreva o nome ou o partido, ou escolha um estado.', 'Toque na pessoa.', 'Escolha o ano dos gastos e veja as últimas votações.'],
+    faq: [
+      {
+        question: 'O que é a cota parlamentar?',
+        answer: 'É a verba que paga despesas do mandato, como passagens, combustível e escritório de apoio. Ela não inclui o salário nem a equipe de gabinete, e o limite mensal varia por estado.',
+      },
+      {
+        question: 'Por que aparece "Sem voto registrado"?',
+        answer: 'A pessoa pode estar de licença, em missão oficial, fora do cargo naquele dia ou simplesmente não ter votado. A ferramenta não tenta adivinhar o motivo.',
+      },
+      {
+        question: 'Votar "Sim" é ser a favor do projeto?',
+        answer: 'Nem sempre. Muitas votações são sobre uma parte do texto ou um pedido. Leia o que estava em votação em cada item.',
+      },
+    ],
+    related: ['utilitarios/senadores', 'geografia/raio-x-municipio', 'matematica-financas/correcao-inflacao'],
+  },
+  'utilitarios/senadores': {
+    intro: [
+      'Consulte os senadores em exercício: partido, estado, gastos por tipo e como cada um votou nas últimas votações do Plenário.',
+      'Os dados vêm do Senado Federal. A lista é alfabética, sem ranking, nota ou opinião.',
+    ],
+    steps: ['Escreva o nome ou o partido, ou escolha um estado.', 'Toque na pessoa.', 'Escolha o ano dos gastos e veja as últimas votações.'],
+    faq: [
+      {
+        question: 'Posso comparar com os gastos dos deputados?',
+        answer: 'Não diretamente. Cada casa tem regras e limites próprios, e o Senado mostra também gastos fora da cota, como viagens oficiais.',
+      },
+      {
+        question: 'Por que aparece "Sem voto registrado"?',
+        answer: 'A pessoa pode estar de licença, em missão oficial, fora do cargo naquele dia ou simplesmente não ter votado. A ferramenta não tenta adivinhar o motivo.',
+      },
+      {
+        question: 'Votar "Sim" é ser a favor do projeto?',
+        answer: 'Nem sempre. Muitas votações são sobre uma parte do texto ou um pedido. Leia o que estava em votação em cada item.',
+      },
+    ],
+    related: ['utilitarios/deputados-federais', 'geografia/raio-x-municipio', 'matematica-financas/correcao-inflacao'],
+  },
   'utilitarios/consultar-cep': {
     intro: [
       'Descubra o endereço de um CEP: rua, bairro, cidade e estado. Útil para conferir um endereço antes de enviar uma encomenda ou preencher um cadastro.',

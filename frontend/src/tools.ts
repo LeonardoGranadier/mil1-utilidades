@@ -255,6 +255,12 @@ const NpmPackageForm = lazy(() =>
 const GithubProfileForm = lazy(() =>
   import('./features/devtools/GithubProfileForm').then((module) => ({ default: module.GithubProfileForm })),
 );
+const DeputiesForm = lazy(() =>
+  import('./features/congress/CongressForm').then((module) => ({ default: module.DeputiesForm })),
+);
+const SenatorsForm = lazy(() =>
+  import('./features/congress/CongressForm').then((module) => ({ default: module.SenatorsForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1032,6 +1038,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Texto', toolIds: ['contador-caracteres'] },
       { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-ddd', 'codigos-bancos', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias', 'consulta-nutricional'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'historico-cambio', 'localizador-ip'] },
+      { label: 'Congresso Nacional', toolIds: ['deputados-federais', 'senadores'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
       { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia'] },
     ],
@@ -1189,6 +1196,20 @@ export const CATEGORIES: Category[] = [
         icon: '🥫',
         subtitle: 'Calorias, açúcar, sódio e mais, pelo código de barras do produto.',
         Component: NutritionForm,
+      },
+      {
+        id: 'deputados-federais',
+        label: 'Deputados federais',
+        icon: '🏛️',
+        subtitle: 'Partido, gastos da cota e como votou cada deputado, com dados oficiais.',
+        Component: DeputiesForm,
+      },
+      {
+        id: 'senadores',
+        label: 'Senadores',
+        icon: '📜',
+        subtitle: 'Partido, gastos e como votou cada senador, com dados oficiais.',
+        Component: SenatorsForm,
       },
       {
         id: 'popularidade-nomes',

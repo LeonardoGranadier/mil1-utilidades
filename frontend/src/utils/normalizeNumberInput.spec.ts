@@ -61,3 +61,19 @@ describe('parseNumberInput', () => {
     }
   });
 });
+
+describe('parseNumberInput with the site in English', () => {
+  beforeEach(() => localStorage.setItem('mil1:language', 'en'));
+  afterEach(() => localStorage.clear());
+
+  it.each([
+    ['1,000', 1000],
+    ['1,234.56', 1234.56],
+    ['2,500,000', 2500000],
+    ['1.000', 1],
+    ['49.90', 49.9],
+    ['49,90', 49.9],
+    ['1.234,56', 1234.56],
+    ['0,125', 0.125],
+  ])('reads %s as %d', (typed, value) => expect(parseNumberInput(typed)).toBe(value));
+});

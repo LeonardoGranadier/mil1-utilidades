@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import userEvent from '@testing-library/user-event';
 import { getCep } from '../../services/utilities';
 import { CepLookupForm } from './CepLookupForm';
@@ -43,5 +44,20 @@ describe('CepLookupForm', () => {
     await user.click(screen.getByRole('button', { name: 'Consultar' }));
 
     expect(await screen.findByText('CEP não encontrado.')).toBeInTheDocument();
+  });
+
+  it('works in English', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getCepMock.mockResolvedValue({ cep: '18170000', state: 'SP', city: 'Piedade', neighborhood: '', street: '' });
+    render(
+      <LanguageProvider>
+        <CepLookupForm />
+      </LanguageProvider>,
+    );
+    await userEvent.type(screen.getByLabelText('CEP'), '18170000');
+    await userEvent.click(screen.getByRole('button', { name: 'Look up' }));
+    expect(await screen.findByText('Piedade - SP')).toBeInTheDocument();
+    expect(screen.queryByText(',')).not.toBeInTheDocument();
+    localStorage.clear();
   });
 });

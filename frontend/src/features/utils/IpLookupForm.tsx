@@ -1,10 +1,38 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { getIpLocation, type IpLocation } from '../../services/utilities';
 import './IpLookupForm.css';
 
 type FormState = { phase: 'idle' } | { phase: 'loading' } | { phase: 'result'; data: IpLocation } | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Localizador de IP',
+    address: 'Endereço IP',
+    placeholder: '8.8.8.8 ou 2001:4860:4860::8888',
+    submit: 'Consultar',
+    submitting: 'Consultando…',
+    unknownError: 'Erro desconhecido',
+    provider: 'Provedor',
+    timezone: 'Fuso horário',
+    hint: 'Localização aproximada, baseada no bloco de rede do IP — não é a posição exata de um dispositivo. Fonte: ipwho.is (dados públicos, sem custo).',
+  },
+  en: {
+    heading: 'IP locator',
+    address: 'IP address',
+    placeholder: '8.8.8.8 or 2001:4860:4860::8888',
+    submit: 'Look up',
+    submitting: 'Looking up…',
+    unknownError: 'Unknown error',
+    provider: 'Provider',
+    timezone: 'Time zone',
+    hint: 'Approximate location, based on the IP network block. It is not the exact position of a device. Source: ipwho.is (public data, free).',
+  },
+};
+
 export function IpLookupForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [ip, setIp] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
 
@@ -16,7 +44,7 @@ export function IpLookupForm() {
       const data = await getIpLocation(ip);
       setState({ phase: 'result', data });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknownError });
     }
   }
 
@@ -24,22 +52,22 @@ export function IpLookupForm() {
 
   return (
     <section className="ip-lookup-form">
-      <h3>Localizador de IP</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <label htmlFor="ip-lookup-input" className="sr-only">
-          Endereço IP
+          {t.address}
         </label>
         <input
           id="ip-lookup-input"
           type="text"
           required
-          placeholder="8.8.8.8 ou 2001:4860:4860::8888"
+          placeholder={t.placeholder}
           value={ip}
           onChange={(event) => setIp(event.target.value)}
         />
         <button type="submit" disabled={isBusy}>
-          {isBusy ? 'Consultando…' : 'Consultar'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -50,8 +78,12 @@ export function IpLookupForm() {
           <p className="location">
             {state.data.city}, {state.data.region} — {state.data.country}
           </p>
-          <p>Provedor: {state.data.isp}</p>
-          <p>Fuso horário: {state.data.timezoneId}</p>
+          <p>
+            {t.provider}: {state.data.isp}
+          </p>
+          <p>
+            {t.timezone}: {state.data.timezoneId}
+          </p>
           <p className="coords">
             {state.data.latitude.toFixed(4)}, {state.data.longitude.toFixed(4)}
           </p>
@@ -59,8 +91,7 @@ export function IpLookupForm() {
       )}
 
       <p className="hint">
-        Localização aproximada, baseada no bloco de rede do IP — não é a posição exata de um dispositivo. Fonte:
-        ipwho.is (dados públicos, sem custo).
+        {t.hint}
       </p>
     </section>
   );

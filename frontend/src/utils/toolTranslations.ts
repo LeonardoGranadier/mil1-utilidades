@@ -285,6 +285,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Nutrition facts',
     subtitle: 'Calories, sugar, sodium and more, from the barcode of the product.',
   },
+  'utilitarios/deputados-federais': {
+    label: 'Federal deputies of Brazil',
+    subtitle: 'Party, allowance expenses and votes of each deputy, from official data.',
+  },
+  'utilitarios/senadores': {
+    label: 'Senators of Brazil',
+    subtitle: 'Party, expenses and votes of each senator, from official data.',
+  },
   'utilitarios/consultar-cep': {
     label: 'CEP lookup',
     subtitle: 'Look up the address for a Brazilian postal code (CEP).',

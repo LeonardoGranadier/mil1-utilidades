@@ -131,6 +131,8 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/codigos-bancos': ['banco', 'bancos', 'codigo', 'numero do banco', 'ispb', 'ted', 'doc', 'boleto', 'nubank', 'bank'],
   'utilitarios/historico-cambio': ['dolar', 'euro', 'libra', 'cambio', 'grafico', 'historico', 'moeda', 'exchange'],
   'utilitarios/consulta-nutricional': ['calorias', 'alimento', 'comida', 'nutricao', 'acucar', 'sodio', 'dieta', 'rotulo', 'food'],
+  'utilitarios/deputados-federais': ['politico', 'politica', 'camara', 'congresso', 'cota parlamentar', 'votacao', 'transparencia', 'congressman'],
+  'utilitarios/senadores': ['politico', 'politica', 'senado', 'congresso', 'ceaps', 'votacao', 'transparencia'],
   'utilitarios/consultar-cep': ['endereco', 'correios', 'rua', 'logradouro', 'buscar cep'],
   'utilitarios/consultar-cnpj': ['empresa', 'razao social', 'receita federal', 'buscar cnpj'],
   'utilitarios/loterias': ['loteria', 'mega sena', 'megasena', 'mega da virada', 'lotofacil', 'quina', 'lotomania', 'timemania', 'dupla sena', 'dia de sorte', 'mais milionaria', 'conferir aposta', 'caixa', 'sorteio', 'lottery'],

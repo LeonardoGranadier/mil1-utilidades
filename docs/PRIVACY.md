@@ -54,6 +54,7 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Dados de um domínio**: o registro oficial do final do domínio (como o Registro.br) recebe o domínio digitado, e a IANA informa qual é esse registro. O nome do dono não é mostrado.
 - **Pacote do npm**: o npm e o OSV.dev recebem o nome e a versão do pacote.
 - **Perfil do GitHub**: o GitHub recebe o nome de usuário digitado.
+- **Deputados federais e Senadores**: os dados chegam pelo nosso servidor, que consulta a Câmara e o Senado sem repassar nada sobre você. As fotos são carregadas direto dos sites oficiais.
 - **Histórico de câmbio**: a Frankfurter recebe a moeda e o período que você escolheu.
 - **Consulta nutricional**: o Open Food Facts recebe o código de barras do produto. A foto do código não é enviada.
 - **Códigos de bancos**: a BrasilAPI recebe só o pedido da lista. O que você digita na busca não é enviado.

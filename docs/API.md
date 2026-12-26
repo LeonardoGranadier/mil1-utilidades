@@ -291,6 +291,15 @@ Cotação de 2 a 5 ativos (comparador — ADR-048), mesmo formato de resposta de
 
 Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limite` opcional (padrão 10, máximo 20). Retorna `200` com um array de `{ "symbol", "name", "price", "changePercent", "volume", "logoUrl" }` (`logoUrl` vem `null` quando a brapi.dev não retorna logo pro ativo — ADR-050 — ou quando devolve o logo genérico da própria brapi, `icons/BRAPI.svg` — ADR-091). Tickers do mercado fracionário (`…F`, ex.: `PETR4F`) ficam de fora em todos os tipos (ADR-091). Para `altas`/`baixas`, exclui ações com volume abaixo de 100 mil no dia (achado real: sem esse filtro, o topo do ranking por variação % é dominado por ações com liquidez irrisória) — `volume` não precisa desse filtro, já ordena por liquidez de propósito. `400` se `tipo` for inválido ou `limite` estiver fora de 1-20.
 
+    GET /api/v1/congress/deputies
+    GET /api/v1/congress/deputies/:id/expenses/:year
+    GET /api/v1/congress/deputies/:id/votes
+    GET /api/v1/congress/senators
+    GET /api/v1/congress/senators/:id/expenses/:year
+    GET /api/v1/congress/senators/:id/votes
+
+Parlamentares em exercício, dos dados abertos da Câmara e do Senado (ADR-117). A lista devolve `{ "id", "name", "party", "state", "photo", "page" }[]`. `expenses` devolve `{ "year", "quota": { "total", "items": { "name", "value" }[] }, "others" }` (`others` é `null` na Câmara). `votes` devolve até 10 votações `{ "id", "date", "bill", "summary", "question", "result", "vote" }`, com `vote` `null` se não há registro. Cache em memória: 6 horas (listas e gastos) e 1 hora (votações). `400` se o ano for inválido (de 2019 ao atual). `404` se o id não estiver na lista em exercício. `502` se a fonte estiver indisponível ou se faltar qualquer página dos gastos.
+
     POST /api/v1/media/download-url
     Body: { "url": "https://... ou http://...", "mediaType": "video" | "audio", "quality"?: "<altura exata, ex.: 360>" }
 

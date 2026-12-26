@@ -11,6 +11,7 @@ import { SecurityHeadersMiddleware } from './common/middleware/security-headers.
 import { HeavyJobModule } from './common/queue/heavy-job.module.js';
 import { AudioModule } from './modules/audio/audio.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { CongressModule } from './modules/congress/congress.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { ImagesModule } from './modules/images/images.module.js';
 import { LinksModule } from './modules/links/links.module.js';
@@ -59,6 +60,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     MediaDownloadModule,
     AudioModule,
     UtilitiesModule,
+    CongressModule,
     AuthModule,
     SyncModule,
   ],

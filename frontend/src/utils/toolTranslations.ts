@@ -296,6 +296,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Compare places',
     subtitle: 'Two countries, Brazilian states or cities side by side: population, area, GDP and more.',
   },
+  'geografia/nascer-por-do-sol': {
+    label: 'Sunrise and sunset',
+    subtitle: 'When the sun rises and sets in any Brazilian city, and how long the day lasts.',
+  },
   'geografia/terremotos': {
     label: 'Earthquakes around the world',
     subtitle: 'Where the ground shook in the last 24 hours or week, on a world map.',

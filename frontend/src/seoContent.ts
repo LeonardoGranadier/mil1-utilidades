@@ -2624,6 +2624,35 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/paises', 'geografia/mapa-do-brasil', 'geografia/quiz-bandeiras'],
   },
+  'geografia/nascer-por-do-sol': {
+    intro: [
+      'Escolha uma cidade do Brasil e uma data para ver a que horas o sol nasce e se põe, quando começa a clarear, quando termina de escurecer e quanto dura o dia.',
+      'Aparecem também o dia mais longo e o mais curto do ano naquela cidade. Estão aqui os 5.571 municípios do IBGE.',
+    ],
+    steps: ['Escolha o estado e a cidade.', 'Deixe a data de hoje ou escolha outra.', 'Veja os horários, sempre no horário local da cidade.'],
+    faq: [
+      {
+        question: 'Qual é a precisão dos horários?',
+        answer:
+          'Cerca de um minuto, para um horizonte plano. Morros, prédios e nuvens podem atrasar o sol que você vê nascer ou adiantar o que você vê se pôr.',
+      },
+      {
+        question: 'Por que clareia antes do nascer do sol?',
+        answer:
+          'Porque a atmosfera espalha a luz do sol quando ele ainda está abaixo do horizonte. É o crepúsculo civil: já dá para enxergar bem sem luz artificial.',
+      },
+      {
+        question: 'Por que o dia quase não muda de tamanho no Norte e no Nordeste?',
+        answer:
+          'Quanto mais perto da linha do Equador, mais parecidos são os dias o ano todo. No Sul, a diferença entre o verão e o inverno passa de três horas.',
+      },
+      {
+        question: 'Minha localização é usada?',
+        answer: 'Não. Você escolhe a cidade em uma lista, e o cálculo é feito no seu navegador, sem enviar nada.',
+      },
+    ],
+    related: ['geografia/mapa-do-brasil', 'geografia/estacao-espacial', 'geografia/comparador'],
+  },
   'geografia/terremotos': {
     intro: [
       'Veja no mapa-múndi onde a terra tremeu nas últimas 24 horas ou nos últimos 7 dias, com a magnitude, o lugar, o horário e a profundidade de cada terremoto.',

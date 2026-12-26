@@ -189,6 +189,9 @@ const SpaceStationForm = lazy(() =>
 const ComparePlacesForm = lazy(() =>
   import('./features/geography/ComparePlacesForm').then((module) => ({ default: module.ComparePlacesForm })),
 );
+const SunTimesForm = lazy(() =>
+  import('./features/geography/SunTimesForm').then((module) => ({ default: module.SunTimesForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1134,6 +1137,13 @@ export const CATEGORIES: Category[] = [
         icon: '⚖️',
         subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
         Component: ComparePlacesForm,
+      },
+      {
+        id: 'nascer-por-do-sol',
+        label: 'Nascer e pôr do sol',
+        icon: '🌅',
+        subtitle: 'A que horas o sol nasce e se põe em qualquer cidade do Brasil, e quanto dura o dia.',
+        Component: SunTimesForm,
       },
       {
         id: 'terremotos',

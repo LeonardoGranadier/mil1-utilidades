@@ -243,6 +243,18 @@ const RateHistoryForm = lazy(() =>
 const NutritionForm = lazy(() =>
   import('./features/curiosities/NutritionForm').then((module) => ({ default: module.NutritionForm })),
 );
+const DnsForm = lazy(() =>
+  import('./features/devtools/DnsForm').then((module) => ({ default: module.DnsForm })),
+);
+const DomainForm = lazy(() =>
+  import('./features/devtools/DomainForm').then((module) => ({ default: module.DomainForm })),
+);
+const NpmPackageForm = lazy(() =>
+  import('./features/devtools/NpmPackageForm').then((module) => ({ default: module.NpmPackageForm })),
+);
+const GithubProfileForm = lazy(() =>
+  import('./features/devtools/GithubProfileForm').then((module) => ({ default: module.GithubProfileForm })),
+);
 
 export type Tool = {
   id: string;
@@ -634,6 +646,7 @@ export const CATEGORIES: Category[] = [
     groups: [
       { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'json-typescript', 'yaml-json', 'base64', 'url-encode', 'jwt-decoder'] },
       { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
+      { label: 'Consultas na internet', toolIds: ['consulta-dns', 'dados-dominio', 'pacote-npm', 'perfil-github'] },
       {
         label: 'Texto e tempo',
         toolIds: ['regex-tester', 'timestamp-converter', 'color-converter', 'case-converter', 'cron-to-text', 'diff-texto'],
@@ -644,6 +657,34 @@ export const CATEGORIES: Category[] = [
       },
     ],
     tools: [
+      {
+        id: 'consulta-dns',
+        label: 'Consulta de DNS',
+        icon: '🛰️',
+        subtitle: 'Registros A, MX, TXT e outros de um domínio, e a proteção de e-mail.',
+        Component: DnsForm,
+      },
+      {
+        id: 'dados-dominio',
+        label: 'Dados de um domínio',
+        icon: '🏷️',
+        subtitle: 'Quando foi criado, quando vence e quem registra, ou se está livre.',
+        Component: DomainForm,
+      },
+      {
+        id: 'pacote-npm',
+        label: 'Pacote do npm',
+        icon: '📦',
+        subtitle: 'Versão, downloads e falhas de segurança conhecidas de um pacote.',
+        Component: NpmPackageForm,
+      },
+      {
+        id: 'perfil-github',
+        label: 'Perfil do GitHub',
+        icon: '🐙',
+        subtitle: 'Linguagens e repositórios mais populares de um usuário ou organização.',
+        Component: GithubProfileForm,
+      },
       {
         id: 'json-formatter',
         label: 'Formatar/validar JSON',

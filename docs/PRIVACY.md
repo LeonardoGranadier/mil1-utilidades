@@ -50,6 +50,10 @@ Essa ferramenta roda inteiramente no seu navegador — sua imagem **nunca** é e
 Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem passar pelo nosso servidor. Como em qualquer acesso a outro site, a fonte vê o seu endereço IP:
 
 - **Resultado das loterias**: a Caixa recebe a loteria e o número do concurso. As dezenas da sua aposta não são enviadas.
+- **Consulta de DNS**: a Cloudflare recebe o domínio digitado.
+- **Dados de um domínio**: o registro oficial do final do domínio (como o Registro.br) recebe o domínio digitado, e a IANA informa qual é esse registro. O nome do dono não é mostrado.
+- **Pacote do npm**: o npm e o OSV.dev recebem o nome e a versão do pacote.
+- **Perfil do GitHub**: o GitHub recebe o nome de usuário digitado.
 - **Histórico de câmbio**: a Frankfurter recebe a moeda e o período que você escolheu.
 - **Consulta nutricional**: o Open Food Facts recebe o código de barras do produto. A foto do código não é enviada.
 - **Códigos de bancos**: a BrasilAPI recebe só o pedido da lista. O que você digita na busca não é enviado.

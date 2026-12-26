@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Dev Tools (ADR-116): Consulta de DNS, Dados de um domínio, Pacote do npm e Perfil do GitHub.
 - Utilitários e Finanças (ADR-115): Histórico de câmbio, Consulta nutricional e depósitos por período nos Juros compostos.
 - Geografia e Utilitários (ADR-114): Fases da Lua, Qualidade do ar e Códigos de bancos.
 - Utilitários (ADR-113): Popularidade de nomes e Neste dia na história.

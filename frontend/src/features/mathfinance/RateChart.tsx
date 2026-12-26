@@ -8,11 +8,13 @@ interface RateChartProps {
   formatValue: (value: number) => string;
   formatTick: (value: number) => string;
   formatDate: (date: string) => string;
+  /** Data do ponto escolhido, se precisar de mais palavras que o eixo. */
+  describeDate?: (date: string) => string;
 }
 
 /** Linha de uma série no tempo, com leitura por mouse, toque e teclado. O SVG
  * estica com a tela; os textos ficam em HTML para não encolherem no celular. */
-export function RateChart({ points, label, formatValue, formatTick, formatDate }: RateChartProps) {
+export function RateChart({ points, label, formatValue, formatTick, formatDate, describeDate = formatDate }: RateChartProps) {
   const [selected, setSelected] = useState<number | null>(null);
 
   const values = points.map(({ value }) => value);
@@ -60,7 +62,7 @@ export function RateChart({ points, label, formatValue, formatTick, formatDate }
   return (
     <div className="rate-chart">
       <p className="rate-reading">
-        <strong>{formatValue(point.value)}</strong> {formatDate(point.date)}
+        <strong>{formatValue(point.value)}</strong> {describeDate(point.date)}
       </p>
       <div className="rate-frame">
         <div className="rate-ticks" aria-hidden="true">
@@ -78,7 +80,7 @@ export function RateChart({ points, label, formatValue, formatTick, formatDate }
           aria-valuemin={0}
           aria-valuemax={points.length - 1}
           aria-valuenow={current}
-          aria-valuetext={`${formatDate(point.date)}: ${formatValue(point.value)}`}
+          aria-valuetext={`${describeDate(point.date)}: ${formatValue(point.value)}`}
           onPointerMove={selectAt}
           onPointerDown={selectAt}
           onPointerLeave={(event) => {

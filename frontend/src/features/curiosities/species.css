@@ -1,0 +1,102 @@
+.species-result {
+  /* O cabeçalho fixo não pode cobrir o começo ao rolar até aqui. */
+  scroll-margin-top: 140px;
+}
+
+.species-list,
+.species-photos,
+.species-tree {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.species-list li {
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.species-list button,
+.species-tree button,
+.species-back {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--matrix-green);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.species-list button {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 0;
+  align-items: center;
+  font-weight: 700;
+}
+
+.species-back {
+  min-height: 44px;
+}
+
+.species-list button:hover,
+.species-tree button:hover,
+.species-back:hover {
+  text-decoration: underline;
+}
+
+.species-list small,
+.species-tree small {
+  display: block;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.species-tree small,
+.species-name + p i {
+  font-style: italic;
+}
+
+.species-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+/* A foto aparece inteira: sem corte, a obra não é alterada. */
+.species-photos img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  object-fit: contain;
+}
+
+.species-photos small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.species-summary {
+  color: var(--text-h);
+}
+
+.species-tree li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.species-tree span {
+  color: var(--text);
+}

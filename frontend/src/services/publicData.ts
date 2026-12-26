@@ -27,6 +27,18 @@ import {
   type VersionDetails,
 } from '../utils/libraries';
 import { parsePythonRelease, type PythonPackage } from '../utils/pythonPackage';
+import {
+  BRAZIL_PLACE,
+  parseFacet,
+  parseMatch,
+  parseSpecies,
+  parseSpeciesList,
+  parseThreat,
+  stateFromGadm,
+  type FoundSpecies,
+  type Species,
+  type SpeciesRange,
+} from '../utils/species';
 import { parseWordEntries, type WordEntry } from '../utils/englishDictionary';
 import { parseSunlight } from '../utils/solarEnergy';
 import { BOOK_FIELDS, mergeBooks, parseBooks, parseBrazilianBook, type Book } from '../utils/books';
@@ -575,5 +587,43 @@ export async function getLibrarySummary(ecosystem: Ecosystem, name: string): Pro
     dependencies,
     weeklyDownloads,
     flaws,
+  };
+}
+
+const INATURALIST = 'https://api.inaturalist.org/v1/taxa';
+const speciesLocale = (language: 'pt' | 'en') =>
+  language === 'pt' ? `locale=pt-BR&preferred_place_id=${BRAZIL_PLACE}` : 'locale=en';
+
+/** Animais, plantas e fungos pelo nome popular ou científico. */
+export async function searchSpecies(query: string, language: 'pt' | 'en'): Promise<FoundSpecies[]> {
+  const url = `${INATURALIST}/autocomplete?q=${encodeURIComponent(query)}&per_page=30&${speciesLocale(language)}`;
+  return parseSpeciesList(await (await fetchPublic(url)).json(), query);
+}
+
+export async function getSpecies(id: number, language: 'pt' | 'en'): Promise<Species> {
+  return parseSpecies(await (await fetchPublic(`${INATURALIST}/${id}?${speciesLocale(language)}`)).json());
+}
+
+const GBIF = 'https://api.gbif.org/v1';
+
+/** Onde a espécie já foi registrada; `null` se o GBIF não a conhece. */
+export async function getSpeciesRange(scientific: string, rank: string, kingdom: string): Promise<SpeciesRange | null> {
+  const read = async (path: string) => (await fetchPublic(`${GBIF}${path}`)).json() as Promise<unknown>;
+  const query = new URLSearchParams({ name: scientific, rank: rank.toUpperCase(), ...(kingdom && { kingdom }) });
+  const key = parseMatch(await read(`/species/match?${query}`));
+  if (key === null) return null;
+  const search = `/occurrence/search?taxonKey=${key}&limit=0&occurrenceStatus=PRESENT&hasGeospatialIssue=false`;
+  const [countries, states, threat] = await Promise.all([
+    read(`${search}&facet=country&facetLimit=12`).then(parseFacet),
+    read(`${search}&country=BR&facet=gadmLevel1Gid&facetLimit=60`).then(parseFacet),
+    // Só espécies têm avaliação; sem ela, a resposta vem vazia.
+    rank === 'species' ? read(`/species/${key}/iucnRedListCategory`).then(parseThreat).catch(() => null) : null,
+  ]);
+  return {
+    key,
+    records: countries.count,
+    countries: countries.names.filter((code) => code !== 'ZZ'),
+    states: states.names.flatMap((id) => stateFromGadm(id) ?? []),
+    threat,
   };
 }

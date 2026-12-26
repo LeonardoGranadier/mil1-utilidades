@@ -423,6 +423,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'World holidays',
     subtitle: 'The holidays of about 200 countries, up to 50 years back or ahead.',
   },
+  'utilitarios/animais-plantas': {
+    label: 'Encyclopedia of animals and plants',
+    subtitle: 'Photos, classification, range and extinction risk of any species.',
+  },
   'utilitarios/livros': {
     label: 'Books and ISBN',
     subtitle: 'Search for a book by title, author or ISBN and see the publisher, year and editions.',

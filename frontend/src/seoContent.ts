@@ -3345,6 +3345,32 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/feriados', 'geografia/fusos-horarios', 'geografia/paises'],
   },
+  'utilitarios/animais-plantas': {
+    intro: [
+      'Procure um animal, uma planta ou um fungo pelo nome popular ou científico e veja fotos, um resumo, a classificação e o risco de extinção.',
+      'Um mapa mostra onde a espécie já foi registrada no mundo, com a lista de estados do Brasil.',
+    ],
+    steps: ['Digite o nome popular ou científico.', 'Escolha a espécie na lista.', 'Veja as fotos, o mapa e a classificação. Toque em um grupo, como a família, para abrir a página dele.'],
+    faq: [
+      {
+        question: 'Por que o mesmo nome mostra várias espécies?',
+        answer: 'O nome popular muda de região para região e costuma servir para mais de uma espécie. O nome científico é único.',
+      },
+      {
+        question: 'O mapa mostra onde a espécie vive?',
+        answer: 'Mostra onde alguém a registrou. Zoológicos, jardins e museus também entram, e regiões pouco visitadas ficam vazias mesmo que ela viva lá.',
+      },
+      {
+        question: 'Posso usar as fotos?',
+        answer: 'Depende da licença escrita embaixo de cada uma. A maioria pede o nome do autor e proíbe o uso comercial.',
+      },
+      {
+        question: 'Serve para saber se um cogumelo é comestível?',
+        answer: 'Não. Espécies venenosas são muito parecidas com as comestíveis. Só um especialista, com o cogumelo na mão, pode dizer.',
+      },
+    ],
+    related: ['utilitarios/neste-dia', 'geografia/perto-de-mim', 'geografia/mapa-do-brasil'],
+  },
   'utilitarios/livros': {
     intro: [
       'Procure um livro pelo título, pelo autor ou pelo ISBN, o código de barras da contracapa.',

@@ -67,6 +67,7 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Tempo em um dia do passado e comparação do clima**: o Open-Meteo recebe as coordenadas das cidades que você escolheu e a data, nunca a sua localização.
 - **Altitude de um lugar**: o Open-Meteo recebe as coordenadas da cidade escolhida ou as que você digitar.
 - **Feriados pelo mundo**: o Nager.Date recebe o país e o ano.
+- **Enciclopédia de animais e plantas**: o iNaturalist recebe o nome que você digita e envia as fotos; o GBIF recebe o nome científico e envia o mapa.
 - **Livros e ISBN**: o título, autor ou ISBN digitado vai para a Open Library, que também envia as capas. Um ISBN vai ainda para a BrasilAPI.
 - **Qualidade do ar**: o Open-Meteo recebe as coordenadas da cidade que você escolheu, nunca a sua localização.
 - **Popularidade de nomes**: o IBGE recebe o primeiro nome e o estado que você consultou.

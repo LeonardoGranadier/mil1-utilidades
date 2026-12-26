@@ -2128,4 +2128,110 @@ Triagem revisada em 2026-09-25 depois que o usuário perguntou diretamente "cons
 
 ---
 
+# 108. Ideias recebidas de um terceiro prompt externo (GPT), 2026-12-26 ("expansão com APIs públicas")
+
+Mesmo tratamento dos §106 e §107: tirar as ideias, sem recomeçar o projeto do zero. Por isso não há `PROGRESS.md`, auditoria geral nem camada nova de arquitetura: o que o prompt pede ali já está em `ARCHITECTURE.md`, `docs/SECURITY.md`, `ROADMAP.md` e nos ADRs. Nada foi implementado; a escolha do lote é do usuário.
+
+O site tem 121 ferramentas nesta data. Das 61 tarefas com código do prompt: 12 já existem, 5 são melhorias de ferramentas que existem, 36 são novas e viáveis, 8 têm impedimento. Das 25 ferramentas locais (Fase 6), 19 já existem.
+
+## 108.1 Já existem
+
+GEO-003, GEO-004 (Comparador de lugares e Raio-x dos países), GEO-009 (Consulta de CEP), GEO-012 (Mapa do Brasil, sem o contorno dos municípios), CLI-005 (Nascer e pôr do sol), CLI-006 (Terremotos), FIN-001 (Conversor de moedas), FIN-005 (Correção pela inflação), FIN-008 (Tabela FIPE), FIN-009 (Consulta de CNPJ), EDU-009 (Leitor de QR e código de barras), DEV-006 (Localizador de IP).
+
+## 108.2 Melhorias em ferramentas que existem
+
+| Tarefa | O que falta | Tamanho |
+|---|---|---|
+| GEO-002 | Comparador: até 4 lugares e indicadores sociais das cidades | M |
+| GEO-013 | Raio-x dos países: escolher no mapa-múndi | M |
+| GEO-014 | Quiz de capitais do Brasil e do mundo (o `QuizGame` já serve) | P |
+| FIN-006 | Juros compostos: aportes mensais | P |
+| FIN-011 | Feriados: outros países (Nager.Date) | P |
+
+## 108.3 Novas e viáveis
+
+| Tarefa | Fonte | Tamanho |
+|---|---|---|
+| GEO-001 Raio-x do município (PIB por pessoa, escolarização, esgoto, mortalidade infantil, Ideb, contorno) | IBGE | M |
+| GEO-005 e GEO-006 Distância entre cidades e custo da viagem | sem API (coordenadas do ADR-106); km de estrada digitado pela pessoa | M |
+| GEO-007 Conversor de coordenadas | sem API | P |
+| GEO-010 Consulta de DDD | BrasilAPI `/ddd/v1` | P |
+| GEO-011 Altitude | Open-Meteo | P |
+| GEO-015 Fusos horários | sem API (`Intl`) | P |
+| CLI-001 a CLI-004 Previsão, comparação, histórico e qualidade do ar | Open-Meteo | M cada |
+| CLI-008 Asteroides próximos | NASA/JPL, pelo backend (sem CORS) | M |
+| CLI-009 Energia solar | NASA POWER | M |
+| CLI-010 Biodiversidade | GBIF e iNaturalist (licença foto a foto) | G |
+| CLI-011 Fases da Lua | sem API | P |
+| FIN-002 Histórico de câmbio | Frankfurter | M |
+| FIN-003, FIN-004 e FIN-012 Simulador de renda fixa (CDI, Selic, poupança) | Banco Central | M |
+| FIN-007 Painel de indicadores (Selic, CDI, IPCA, dólar, Focus) | Banco Central | M |
+| FIN-010 Códigos de bancos | BrasilAPI | P |
+| FIN-014 Deputados | Câmara, pelo backend (sem CORS) | G |
+| FIN-015 Senadores | Senado | M |
+| EDU-001 e EDU-002 Livros e ISBN | Open Library e BrasilAPI | M |
+| EDU-005 Neste dia na história | Wikipédia | P |
+| EDU-006 Dicionário de inglês | dictionaryapi.dev | P |
+| EDU-008 Consulta nutricional | Open Food Facts | M |
+| DEV-001 e DEV-002 Perfil e repositório do GitHub | GitHub, sem chave | M |
+| DEV-004 DNS | Google Public DNS | P |
+| DEV-005 Domínio (RDAP) | registro.br e Verisign | M |
+| DEV-007 Vulnerabilidades | OSV | M |
+| DEV-008 a DEV-010 Pacotes npm e PyPI, com comparação | npm e PyPI | M |
+
+Fase 6, o que falta: JSON para Java, XML para JSON, sub-rede IPv4, bases numéricas e unidades de armazenamento (todas P), e a prévia ao vivo no Markdown.
+
+## 108.4 Com impedimento
+
+| Tarefa | Motivo |
+|---|---|
+| GEO-008 Endereço para coordenada | O Nominatim público proíbe autocompletar e limita a 1 consulta por segundo somando todos os usuários. Exigiria outro provedor ou servidor próprio |
+| CLI-007 Foto astronômica do dia | Parte das fotos tem direitos autorais de terceiros, e a NASA diz que não pode autorizar o uso. A API falhou 2 vezes no teste |
+| FIN-013 Gastos públicos | Exige chave (cadastro do usuário) |
+| EDU-003 Biblioteca digital | O Gutendex não respondeu em 2 testes e pede servidor próprio para uso contínuo |
+| EDU-004 Enciclopédia | Repetiria a Wikipédia sem acrescentar nada |
+| EDU-007 Pokédex | Nomes e imagens são marcas da Nintendo |
+| EDU-010 Receitas | A chave gratuita do TheMealDB é para desenvolvimento e educação; conteúdo só em inglês |
+| DEV-003 Desempenho de sites | O PageSpeed sem chave respondeu 429. Exige chave do Google |
+
+## 108.5 APIs testadas em 2026-12-26
+
+Uma chamada real a cada uma. "Navegador" quer dizer CORS liberado, então o limite conta por visitante, e não pelo site inteiro.
+
+| API | Chamada | Limites e condições |
+|---|---|---|
+| IBGE, SIDRA, Banco Central (SGS, PTAX, Focus), Senado | navegador | dados públicos; nenhum limite encontrado |
+| Câmara | só backend | sem CORS; limite não confirmado |
+| BrasilAPI | navegador | pede volume de uma pessoa real; proíbe varredura |
+| ViaCEP | navegador | sem ganho sobre a BrasilAPI |
+| Open-Meteo | navegador | **só uso não comercial**: 600/min, 5 mil/hora, 10 mil/dia. Anúncio ou assinatura no site conta como comercial |
+| Frankfurter | navegador | sem cota; permite uso comercial |
+| AwesomeAPI | navegador | repete a Frankfurter |
+| World Bank, USGS, Wikipédia | navegador | já em uso (ADR-103, 104 e 107) |
+| Nager.Date | navegador | declara não ter limite |
+| NASA POWER, GBIF | navegador | limite exato não confirmado |
+| NASA/JPL (asteroides) | só backend | sem CORS |
+| iNaturalist | navegador | limites não confirmados na página oficial; licença varia por foto |
+| Open Food Facts | navegador | 15 produtos/min e 10 buscas/min por IP; licença ODbL, com atribuição; pede cadastro do uso |
+| Open Library | navegador | não serve como base de alto tráfego; resposta de 2,3 s |
+| dictionaryapi.dev | navegador | 450 por janela, pelo cabeçalho da resposta |
+| GitHub | navegador | 60 por hora por IP, sem chave |
+| npm, PyPI, OSV, Google DNS, RDAP do registro.br e da Verisign | navegador | OSV declara não ter limite; nos outros, não confirmado |
+| rdap.org | navegador | 10 a 20 s para responder; usar os servidores finais |
+| OSRM (servidor de demonstração) | navegador | 424 km entre São Paulo e Rio no teste; sem garantia, pode ser cortado |
+| OpenRouteService | não testada com chave | 2 mil rotas/dia, 40/min, **uso comercial proibido** no plano grátis; o endereço antigo respondeu 410 |
+| GeoNames, OpenTopography, Portal da Transparência, IPinfo, OpenWeather | exigem conta ou chave | dispensáveis: há alternativa sem chave, menos para a Transparência |
+| Open Topo Data, INMET, CPTEC | variável | reservas do Open-Meteo |
+| CountriesNow, geoBoundaries, Sunrise Sunset | navegador | dispensáveis: os dados já estão no site |
+
+## 108.6 Decisões em aberto
+
+1. Qual lote fazer primeiro.
+2. Usar o Open-Meteo aceitando que, se o site tiver anúncios ou assinatura, será preciso pagar ou trocar de fonte.
+3. Deputados e senadores: assunto político em um site de utilidades, só com dados oficiais e sem ranking.
+
+Regras do prompt já em prática e mantidas: branch pequena por pacote, testes sem chamar APIs reais no CI, merge só com autorização. Os commits continuam no padrão atual do projeto.
+
+---
+
 **Fim do documento mestre — Mil1 Utilidades.**

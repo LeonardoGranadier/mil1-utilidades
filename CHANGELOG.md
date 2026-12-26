@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Geografia (ADR-107): O que tem perto de mim, com lugares da Wikipédia em volta da pessoa ou de uma cidade do Brasil.
 - Geografia (ADR-106): Nascer e pôr do sol em qualquer cidade do Brasil, calculado no navegador.
 - Geografia (ADR-105): Comparador de lugares, com países, estados e cidades do Brasil. A posição da Estação Espacial se atualiza mais rápido quando a fonte demora.
 - Geografia (ADR-104): Terremotos no mundo (24 horas ou 7 dias, no mapa-múndi) e Onde está a Estação Espacial, ao vivo.

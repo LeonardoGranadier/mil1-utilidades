@@ -1,8 +1,9 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-105). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-107). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
+import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
 import { parseLotteryResult, type LotteryId, type LotteryResult } from '../utils/lottery';
@@ -120,4 +121,28 @@ export async function getCountryAt(latitude: number, longitude: number): Promise
   const response = await fetchPublic(`${ISS_API}/coordinates/${latitude.toFixed(3)},${longitude.toFixed(3)}`);
   const { country_code: code } = (await response.json()) as { country_code?: string };
   return code && /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+/** Artigos da Wikipédia num raio de 10 km, o máximo da API. O ponto vai
+ * arredondado para cerca de 100 m: a Wikipédia não precisa do endereço exato,
+ * e a distância é calculada aqui. */
+export async function getNearbyArticles(language: 'pt' | 'en', latitude: number, longitude: number): Promise<NearbyArticle[]> {
+  const query = new URLSearchParams({
+    action: 'query',
+    format: 'json',
+    formatversion: '2',
+    origin: '*',
+    generator: 'geosearch',
+    ggscoord: `${latitude.toFixed(3)}|${longitude.toFixed(3)}`,
+    ggsradius: '10000',
+    ggslimit: '50',
+    prop: 'coordinates|description|pageimages',
+    colimit: '50',
+    piprop: 'thumbnail',
+    pithumbsize: '160',
+    pilicense: 'free',
+    pilimit: '50',
+  });
+  const response = await fetchPublic(`https://${language}.wikipedia.org/w/api.php?${query}`);
+  return parseNearby(await response.json(), language, { latitude, longitude });
 }

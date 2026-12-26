@@ -55,6 +55,7 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Mapa do Brasil interativo**: o IBGE recebe qual estado você abriu.
 - **Raio-x dos países**: o Banco Mundial recebe qual país você abriu.
 - **Comparador de lugares**: o Banco Mundial (países) ou o IBGE (estados e cidades) recebe quais lugares você comparou.
+- **O que tem perto de mim**: a Wikipédia recebe o ponto da busca. Se você escolher usar a sua localização e permitir no navegador, esse ponto é onde você está, arredondado para cerca de 100 metros. Nós não o recebemos nem guardamos. Se escolher uma cidade, vai só a posição dela.
 - **Terremotos no mundo**: o USGS (serviço geológico dos Estados Unidos) recebe o período escolhido.
 - **Onde está a Estação Espacial**: o site Where the ISS at? (wheretheiss.at) recebe os pedidos de posição da estação, nunca a sua localização.
 

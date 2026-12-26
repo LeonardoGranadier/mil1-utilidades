@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLanguage } from '../../context/useLanguage';
 import { getCountryFigures, getPlaceFigures, getStateCities } from '../../services/publicData';
 import { compare, fromBrazil, fromCountry, type Metric, type PlaceFigures } from '../../utils/placeComparison';
@@ -6,6 +6,7 @@ import type { City } from '../../utils/stateData';
 import { BRAZIL_STATES } from './brazilStates';
 import { flagUrl } from './continents';
 import { COUNTRIES } from './countries';
+import { useLoad } from './useLoad';
 import './geography.css';
 
 type Kind = 'country' | 'state' | 'city';
@@ -85,38 +86,6 @@ async function loadFigures(key: string): Promise<PlaceFigures> {
 }
 
 const loadCities = (stateId: string) => getStateCities(Number(stateId));
-
-/** Busca de novo quando `key` muda; `null` não busca nada. `load` precisa ser
- * uma função fixa, fora do componente. */
-function useLoad<T>(key: string | null, load: (key: string) => Promise<T>) {
-  const [attempt, setAttempt] = useState(0);
-  // A resposta guarda de qual pedido veio, para nunca valer por outro lugar.
-  const [answer, setAnswer] = useState<{ request: string; data: T | null } | null>(null);
-  const request = `${key}#${attempt}`;
-
-  useEffect(() => {
-    if (key === null) return;
-    let stopped = false;
-    load(key).then(
-      (data) => {
-        if (!stopped) setAnswer({ request, data });
-      },
-      () => {
-        if (!stopped) setAnswer({ request, data: null });
-      },
-    );
-    return () => {
-      stopped = true;
-    };
-  }, [key, request, load]);
-
-  const current = key !== null && answer?.request === request ? answer : null;
-  return {
-    data: current?.data ?? null,
-    failed: current !== null && current.data === null,
-    retry: () => setAttempt((value) => value + 1),
-  };
-}
 
 interface Choice {
   country: string;

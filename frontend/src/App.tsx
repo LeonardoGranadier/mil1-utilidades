@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { AccountMenu } from './components/AccountMenu';
 import { AllToolsDirectory } from './components/AllToolsDirectory';
 import { MatrixRain } from './components/MatrixRain';
+import { UpdateNotice } from './components/UpdateNotice';
 import { DonateButton } from './components/DonateButton';
 import { FavoritesPanel } from './components/FavoritesPanel';
 import { FavoriteToggleButton } from './components/FavoriteToggleButton';
@@ -583,6 +584,7 @@ function App() {
           <DonateButton />
         </footer>
       </main>
+      <UpdateNotice />
     </>
   );
 }

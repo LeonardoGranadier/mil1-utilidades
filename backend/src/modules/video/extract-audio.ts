@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { Logger } from '@nestjs/common';
+import { sendInput } from '../../common/process/send-input.js';
 
 // Vídeo pode demorar mais para processar que OCR/PDF — timeout maior.
 const TIMEOUT_MS = 120_000;
@@ -61,7 +62,6 @@ export function extractAudioFromVideo(videoBuffer: Buffer): Promise<Buffer> {
       resolve(Buffer.concat(stdoutChunks));
     });
 
-    child.stdin.write(videoBuffer);
-    child.stdin.end();
+    sendInput(child, videoBuffer);
   });
 }

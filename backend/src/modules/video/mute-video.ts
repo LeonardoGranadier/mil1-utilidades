@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { Logger } from '@nestjs/common';
+import { sendInput } from '../../common/process/send-input.js';
 
 const TIMEOUT_MS = 180_000;
 const MAX_OUTPUT_BYTES = 300 * 1024 * 1024;
@@ -60,7 +61,6 @@ export function muteVideo(videoBuffer: Buffer): Promise<Buffer> {
       resolve(Buffer.concat(stdoutChunks));
     });
 
-    child.stdin.write(videoBuffer);
-    child.stdin.end();
+    sendInput(child, videoBuffer);
   });
 }

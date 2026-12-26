@@ -4,6 +4,7 @@ import { readFile, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Logger } from '@nestjs/common';
+import { sendInput } from '../../common/process/send-input.js';
 
 const TIMEOUT_MS = 30_000;
 const DPI = 150;
@@ -63,7 +64,6 @@ function runPdftoppm(input: Buffer, args: string[]): Promise<void> {
       resolve();
     });
 
-    child.stdin.write(input);
-    child.stdin.end();
+    sendInput(child, input);
   });
 }

@@ -121,5 +121,6 @@
 - ADR-121 — Inglês no restante de Matemática e Finanças; correções na calculadora científica.
 - ADR-122 — Intervalos de páginas conferidos antes de montar a lista; no máximo 2.000 páginas por seleção.
 - ADR-123 — Inglês no restante de PDF e nas mensagens do servidor; foto em pé, marca d'água e numeração corrigidas.
+- ADR-124 — Um só ponto (`sendInput`) manda arquivos à entrada dos programas externos.
 
 Novas decisões duradouras devem receber ADR.

@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { Logger } from '@nestjs/common';
+import { sendInput } from '../../common/process/send-input.js';
 
 const TIMEOUT_MS = 60_000;
 const MAX_OUTPUT_BYTES = 100 * 1024 * 1024;
@@ -48,7 +49,6 @@ export function normalizeAudio(audioBuffer: Buffer): Promise<Buffer> {
       resolve(Buffer.concat(stdoutChunks));
     });
 
-    child.stdin.write(audioBuffer);
-    child.stdin.end();
+    sendInput(child, audioBuffer);
   });
 }

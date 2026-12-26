@@ -1,3 +1,4 @@
+import { compareVersions } from './libraries';
 import type { RatePoint } from './rateHistory';
 
 export type Severity = 'malicious' | 'critical' | 'high' | 'moderate' | 'low' | 'unknown';
@@ -6,6 +7,8 @@ export interface Vulnerability {
   id: string;
   summary: string;
   severity: Severity;
+  /** Primeira versão corrigida depois da consultada, se já existe. */
+  fixed?: string | null;
 }
 
 export interface NpmManifest {
@@ -69,20 +72,55 @@ export function parseDownloads(raw: unknown): RatePoint[] {
 
 const SEVERITIES: Severity[] = ['malicious', 'critical', 'high', 'moderate', 'low', 'unknown'];
 
-export function parseVulnerabilities(raw: unknown): Vulnerability[] {
+type Affected = { package?: { name?: string }; ranges?: { type?: string; events?: { introduced?: string; fixed?: string }[] }[] }[];
+
+function fixedVersion(affected: Affected | undefined, name: string, version: string): string | null {
+  const fixes: string[] = [];
+  for (const item of affected ?? []) {
+    if (item.package?.name?.toLowerCase() !== name.toLowerCase()) continue;
+    for (const { type, events } of item.ranges ?? []) {
+      if (type === 'GIT') continue;
+      let inside = false;
+      for (const { introduced, fixed } of events ?? []) {
+        if (introduced !== undefined) inside = introduced === '0' || compareVersions(introduced, version) <= 0;
+        else if (fixed !== undefined && inside && compareVersions(fixed, version) > 0) {
+          fixes.push(fixed);
+          inside = false;
+        }
+      }
+    }
+  }
+  return fixes.sort(compareVersions)[0] ?? null;
+}
+
+export function parseVulnerabilities(raw: unknown, name = '', version = ''): Vulnerability[] {
   if (!raw || typeof raw !== 'object') throw new Error('Unexpected vulnerabilities format');
   // Sem falhas conhecidas, a resposta é um objeto vazio.
   const { vulns = [] } = raw as { vulns?: Record<string, unknown>[] };
-  return vulns
-    .filter(({ id, withdrawn }) => typeof id === 'string' && !withdrawn)
-    .map((vuln) => {
-      const id = vuln.id as string;
-      const level = String((vuln.database_specific as { severity?: unknown } | undefined)?.severity).toLowerCase() as Severity;
-      return {
-        id,
-        summary: typeof vuln.summary === 'string' ? vuln.summary : '',
-        severity: id.startsWith('MAL-') ? ('malicious' as const) : SEVERITIES.includes(level) ? level : ('unknown' as const),
-      };
-    })
-    .sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity));
+  const valid = vulns.filter(({ id, withdrawn }) => typeof id === 'string' && !withdrawn);
+  const ids = new Set(valid.map(({ id }) => id as string));
+  return (
+    valid
+      // No Python, a mesma falha vem do GitHub (GHSA) e do PyPI (PYSEC).
+      .filter(({ id, aliases }) => (id as string).startsWith('GHSA-') || !(aliases as string[] | undefined)?.some((alias) => alias.startsWith('GHSA-') && ids.has(alias)))
+      .map((vuln) => {
+        const id = vuln.id as string;
+        const level = String((vuln.database_specific as { severity?: unknown } | undefined)?.severity).toLowerCase() as Severity;
+        return {
+          id,
+          summary: typeof vuln.summary === 'string' ? vuln.summary : '',
+          severity: id.startsWith('MAL-') ? ('malicious' as const) : SEVERITIES.includes(level) ? level : ('unknown' as const),
+          fixed: fixedVersion(vuln.affected as Affected | undefined, name, version),
+        };
+      })
+      .sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity))
+  );
+}
+
+/** Versão que resolve todas as falhas da lista; `null` se alguma não tem
+ * correção. */
+export function safeVersion(flaws: Vulnerability[]): string | null {
+  const fixes = flaws.map(({ fixed }) => fixed ?? null);
+  if (fixes.length === 0 || fixes.includes(null)) return null;
+  return (fixes as string[]).sort(compareVersions)[fixes.length - 1];
 }

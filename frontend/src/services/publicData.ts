@@ -15,7 +15,18 @@ import { parseRateHistory, type RatePoint } from '../utils/rateHistory';
 import { parseDnsAnswer, readMail, type DnsReport, type RecordType } from '../utils/dnsRecords';
 import { domainCandidates, parseDomain, rdapServer, type DomainInfo } from '../utils/domainInfo';
 import { parseGithub, type GithubProfile } from '../utils/githubProfile';
-import { parseDownloads, parseManifest, parseVulnerabilities, type NpmPackage } from '../utils/npmPackage';
+import { parseDownloads, parseManifest, parseVulnerabilities, type NpmPackage, type Vulnerability } from '../utils/npmPackage';
+import {
+  ECOSYSTEMS,
+  parseVersionDetails,
+  parseVersions,
+  type Ecosystem,
+  type Library,
+  type LibraryCheck,
+  type LibrarySummary,
+  type VersionDetails,
+} from '../utils/libraries';
+import { parsePythonRelease, type PythonPackage } from '../utils/pythonPackage';
 import { parseWordEntries, type WordEntry } from '../utils/englishDictionary';
 import { parseSunlight } from '../utils/solarEnergy';
 import { BOOK_FIELDS, mergeBooks, parseBooks, parseBrazilianBook, type Book } from '../utils/books';
@@ -340,6 +351,16 @@ export async function getDomain(host: string): Promise<DomainInfo | 'unknown' | 
   return 'unknown';
 }
 
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
+
+/** Falhas conhecidas de uma versão. Para uma biblioteca que não existe, o OSV
+ * responde o mesmo que para uma sem falhas. */
+async function getFlaws(ecosystem: Ecosystem, name: string, version: string): Promise<Vulnerability[]> {
+  const query = JSON.stringify({ package: { name, ecosystem }, version });
+  const response = await fetchPublic('https://api.osv.dev/v1/query', JSON_HEADERS, query);
+  return parseVulnerabilities(await response.json(), name, version);
+}
+
 /** Pacote do npm, com downloads e falhas conhecidas (OSV) da versão. */
 export async function getNpmPackage(name: string, version: string): Promise<NpmPackage | 'unknown'> {
   let manifest;
@@ -350,15 +371,12 @@ export async function getNpmPackage(name: string, version: string): Promise<NpmP
     if (isStatus(error, 404)) return 'unknown';
     throw error;
   }
-  const query = JSON.stringify({ package: { name: manifest.name, ecosystem: 'npm' }, version: manifest.version });
   // Uma parte fora do ar não esconde o resto.
   const [downloads, vulnerabilities] = await Promise.all([
     fetchPublic(`https://api.npmjs.org/downloads/range/last-year/${manifest.name}`)
       .then(async (response) => parseDownloads(await response.json()))
       .catch(() => []),
-    fetchPublic('https://api.osv.dev/v1/query', { 'Content-Type': 'application/json' }, query)
-      .then(async (response) => parseVulnerabilities(await response.json()))
-      .catch(() => null),
+    getFlaws('npm', manifest.name, manifest.version).catch(() => null),
   ]);
   return { ...manifest, downloads, vulnerabilities };
 }
@@ -444,4 +462,118 @@ export async function getBooks(query: string, language: 'pt' | 'en'): Promise<Bo
   const failure = [world, brazil].find((result) => result.status === 'rejected');
   if (failure) throw failure.reason;
   return [];
+}
+
+/** Pacote do PyPI; sem `version`, a atual. */
+export async function getPythonPackage(name: string, version: string): Promise<PythonPackage | 'unknown'> {
+  try {
+    const path = version ? `${name}/${encodeURIComponent(version)}` : name;
+    const release = parsePythonRelease(await (await fetchPublic(`https://pypi.org/pypi/${path}/json`)).json());
+    return { ...release, vulnerabilities: await getFlaws('PyPI', release.name, release.version).catch(() => null) };
+  } catch (error) {
+    if (isStatus(error, 404)) return 'unknown';
+    throw error;
+  }
+}
+
+const depsUrl = (ecosystem: Ecosystem, name: string) =>
+  `https://api.deps.dev/v3/systems/${ECOSYSTEMS[ecosystem].system}/packages/${encodeURIComponent(name)}`;
+const depsVersionUrl = (ecosystem: Ecosystem, { name, version }: Library) =>
+  `${depsUrl(ecosystem, name)}/versions/${encodeURIComponent(ecosystem === 'Go' ? `v${version.replace(/^v/, '')}` : version)}`;
+
+async function versionExists(ecosystem: Ecosystem, library: Library): Promise<boolean | null> {
+  try {
+    await fetchPublic(depsVersionUrl(ecosystem, library));
+    return true;
+  } catch (error) {
+    return isStatus(error, 404) ? false : null;
+  }
+}
+
+/** Poucos pedidos por vez, para não sobrecarregar um serviço gratuito. */
+async function mapInTurns<T, R>(items: T[], run: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results: R[] = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await run(items[index], index);
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return results;
+}
+
+/** Procura falhas conhecidas em uma lista de bibliotecas. */
+export async function checkLibraries(ecosystem: Ecosystem, libraries: Library[]): Promise<LibraryCheck[]> {
+  const queries = libraries.map(({ name, version }) => ({ package: { name, ecosystem }, version }));
+  const response = await fetchPublic('https://api.osv.dev/v1/querybatch', JSON_HEADERS, JSON.stringify({ queries }));
+  const { results } = (await response.json()) as { results?: { vulns?: unknown[] }[] };
+  if (results?.length !== libraries.length) throw new Error('Unexpected batch response');
+
+  return mapInTurns(libraries, async (library, index) => {
+    if (results[index]?.vulns?.length) {
+      const flaws = await getFlaws(ecosystem, library.name, library.version).catch(() => null);
+      return { ...library, flaws, exists: true };
+    }
+    return { ...library, flaws: [], exists: await versionExists(ecosystem, library) };
+  });
+}
+
+/** Direto da origem: o deps.dev demora a calcular as das versões novas. */
+async function countDependencies(ecosystem: Ecosystem, name: string, version: string): Promise<number | null> {
+  if (ecosystem === 'npm') {
+    const url = `https://registry.npmjs.org/${name.replace('/', '%2F')}/${encodeURIComponent(version)}`;
+    return parseManifest(await (await fetchPublic(url)).json()).dependencies;
+  }
+  if (ecosystem === 'PyPI') {
+    const url = `https://pypi.org/pypi/${name}/${encodeURIComponent(version)}/json`;
+    return parsePythonRelease(await (await fetchPublic(url)).json()).dependencies.length;
+  }
+  return null;
+}
+
+/** Resumo da versão atual, para comparar. */
+export async function getLibrarySummary(ecosystem: Ecosystem, name: string): Promise<LibrarySummary | 'unknown'> {
+  let history;
+  try {
+    history = parseVersions(await (await fetchPublic(depsUrl(ecosystem, name))).json());
+  } catch (error) {
+    if (isStatus(error, 404)) return 'unknown';
+    throw error;
+  }
+  const { version } = history.current;
+  const url = depsVersionUrl(ecosystem, { name, version });
+  const read = async (address: string) => (await fetchPublic(address)).json() as Promise<Record<string, unknown>>;
+  const count = (value: unknown) => (typeof value === 'number' ? value : null);
+  // Uma parte fora do ar não esconde o resto.
+  const [[details, project], dependencies, weeklyDownloads, flaws] = await Promise.all([
+    read(url)
+      .then(async (raw) => {
+        const parsed = parseVersionDetails(raw);
+        const found = parsed.project && (await read(`https://api.deps.dev/v3/projects/${encodeURIComponent(parsed.project)}`).catch(() => null));
+        return [parsed, found] as const;
+      })
+      .catch((): [VersionDetails, null] => [{ licenses: [], project: null }, null]),
+    countDependencies(ecosystem, name, version).catch(() => null),
+    ecosystem === 'npm'
+      ? read(`https://api.npmjs.org/downloads/point/last-week/${name}`)
+          .then(({ downloads }) => count(downloads))
+          .catch(() => null)
+      : null,
+    getFlaws(ecosystem, name, version.replace(/^v/, ''))
+      .then(({ length }) => length)
+      .catch(() => null),
+  ]);
+  return {
+    name,
+    ...history,
+    ...details,
+    stars: count(project ? project.starsCount : null),
+    openIssues: count(project ? project.openIssuesCount : null),
+    dependencies,
+    weeklyDownloads,
+    flaws,
+  };
 }

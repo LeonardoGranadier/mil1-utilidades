@@ -115,5 +115,6 @@
 - ADR-115 — Histórico de câmbio pela Frankfurter, com gráfico próprio; nutrição pelo Open Food Facts, com a foto lida no aparelho; depósitos nos juros compostos.
 - ADR-116 — Consultas para programadores direto do navegador (Cloudflare, RDAP, npm, OSV e GitHub), sem mostrar o dono do domínio.
 - ADR-117 — Deputados e senadores pelo backend, com cache; valor pago da cota corrigido e conferido com o site da Câmara; sem ranking.
+- ADR-118 — Aviso de nova versão com botão; arquivo que falta recarrega a página, no máximo uma vez por minuto.
 
 Novas decisões duradouras devem receber ADR.

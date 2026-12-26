@@ -126,5 +126,6 @@
 - ADR-126 — Transcrição e legenda com limite por visitante e por minutos ao dia; visitante identificado por `X-Real-IP`.
 - ADR-127 — Mensagens dos utilitários de Dev Tools traduzidas ao mostrar; conversores recusam ou avisam em vez de perder dados; todas as telas em dois idiomas.
 - ADR-128 — Energia solar e dicionário de inglês direto do navegador; asteroides pelo backend, com cache; pronúncia pela voz do aparelho.
+- ADR-129 — Cinco conversores locais sem biblioteca nova; XML → JSON mantém tudo como texto e recusa entidades próprias.
 
 Novas decisões duradouras devem receber ADR.

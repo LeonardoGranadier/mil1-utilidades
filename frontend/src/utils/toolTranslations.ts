@@ -94,6 +94,26 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   // Dev Tools
   'dev-tools/json-formatter': { label: 'Format/validate JSON', subtitle: 'Format, validate, or minify JSON.' },
   'dev-tools/json-csv': { label: 'JSON ↔ CSV', subtitle: 'Convert between JSON (array of objects) and CSV.' },
+  'dev-tools/xml-json': {
+    label: 'XML ↔ JSON',
+    subtitle: 'Convert XML to JSON and JSON to XML, with attributes and lists.',
+  },
+  'dev-tools/json-java': {
+    label: 'JSON → Java',
+    subtitle: 'Generate Java records or classes from a sample JSON.',
+  },
+  'dev-tools/sub-rede-ipv4': {
+    label: 'IPv4 subnet calculator',
+    subtitle: 'Network, mask, address range and splitting into smaller networks.',
+  },
+  'dev-tools/bases-numericas': {
+    label: 'Number base converter',
+    subtitle: 'Binary, octal, decimal and hexadecimal, without rounding large numbers.',
+  },
+  'produtividade/conversor-armazenamento': {
+    label: 'Storage unit converter',
+    subtitle: 'MB, GB, TB and bits, and why a 1 TB drive shows up as 931 GB.',
+  },
   'dev-tools/json-typescript': {
     label: 'JSON → TypeScript',
     subtitle: 'Generate TypeScript interfaces from a JSON sample.',

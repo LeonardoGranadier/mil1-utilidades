@@ -14,7 +14,7 @@ export function toTypeName(text: string): string {
 }
 
 /** Nome do item de uma lista: "Produtos" → "Produto", "Itens" → "Item". */
-function singular(name: string): string {
+export function singular(name: string): string {
   if (/ens$/i.test(name)) return `${name.slice(0, -3)}em`;
   if (/s$/i.test(name) && name.length > 2) return name.slice(0, -1);
   return `${name}Item`;
@@ -126,7 +126,7 @@ function findErrorIndex(text: string): number {
   return i;
 }
 
-function locateError(text: string): { line: number; column: number } {
+export function locateError(text: string): { line: number; column: number } {
   const before = text.slice(0, findErrorIndex(text));
   return { line: before.split('\n').length, column: before.length - before.lastIndexOf('\n') };
 }

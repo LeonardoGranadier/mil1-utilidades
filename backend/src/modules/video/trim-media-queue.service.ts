@@ -2,10 +2,11 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { trimMedia } from './trim-media.js';
+import { mediaErrorMessage } from './run-ffmpeg.js';
 
 interface TrimMediaExtra {
-  start: string;
-  end: string;
+  start: number;
+  end: number;
 }
 
 /** `POST /api/v1/media/trim` (ADR-033) — corta áudio OU vídeo, o tipo é
@@ -25,7 +26,7 @@ export class TrimMediaQueueService implements OnModuleInit, OnModuleDestroy {
           return { buffer: result.buffer, contentType: result.contentType, filename: `cortado.${result.extension}` };
         } catch (error) {
           this.logger.error('Falha ao cortar mídia', error instanceof Error ? error.message : String(error));
-          throw new InternalServerErrorException('Não foi possível cortar esse arquivo. Verifique se ele não está corrompido.');
+          throw new InternalServerErrorException(mediaErrorMessage(error, 'Não foi possível cortar esse arquivo. Verifique se ele não está corrompido.'));
         }
       },
       'MEDIA_TRIM_QUEUE_CONCURRENCY',
@@ -40,7 +41,7 @@ export class TrimMediaQueueService implements OnModuleInit, OnModuleDestroy {
     await this.queue.stop();
   }
 
-  enqueue(buffer: Buffer, start: string, end: string): Promise<string> {
+  enqueue(buffer: Buffer, start: number, end: number): Promise<string> {
     return this.queue.enqueue(buffer, { start, end });
   }
 

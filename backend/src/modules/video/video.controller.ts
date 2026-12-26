@@ -15,6 +15,7 @@ import { MergeMediaQueueService } from './merge-media-queue.service.js';
 import { MIN_SPEED, MAX_SPEED } from './speed-media.js';
 import { MuteVideoQueueService } from './mute-video-queue.service.js';
 import { SoundStickerQueueService } from './sound-sticker-queue.service.js';
+import { parseMediaTime } from './media-time.js';
 import { SpeedMediaQueueService } from './speed-media-queue.service.js';
 import { TrimMediaQueueService } from './trim-media-queue.service.js';
 import { MAX_MERGE_MEDIA_FILES, createMediaParseFilePipe, createVideoParseFilePipe, mediaMulterOptions, mergeMediaMulterOptions, soundStickerMulterOptions, videoMulterOptions } from './video-upload.config.js';
@@ -25,6 +26,14 @@ import { VideoToGifQueueService } from './video-to-gif-queue.service.js';
 // Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
 // lentos — mesmo achado do endpoint de transcrição (ADR-019/ADR-020).
 const JOB_ENDPOINT_THROTTLE = { default: { limit: 300, ttl: 60_000 } };
+
+function requireMediaTime(text: string): number {
+  const seconds = parseMediaTime(text);
+  if (seconds === null) {
+    throw new BadRequestException('Tempo inválido. Use segundos (90 ou 1,5) ou o formato 00:01:30.');
+  }
+  return seconds;
+}
 
 // Prefixo "media" (não "video"): endpoint documentado em SKILL.md §19 como
 // POST /api/v1/media/extract-audio.
@@ -94,7 +103,12 @@ export class VideoController {
   @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', mediaMulterOptions))
   async trim(@UploadedFile(createMediaParseFilePipe()) file: Express.Multer.File, @Body() dto: TrimMediaDto): Promise<EnqueuedJob> {
-    const jobId = await this.trimQueueService.enqueue(file.buffer, dto.start, dto.end);
+    const start = requireMediaTime(dto.start);
+    const end = requireMediaTime(dto.end);
+    if (end <= start) {
+      throw new BadRequestException('O fim precisa ser depois do início.');
+    }
+    const jobId = await this.trimQueueService.enqueue(file.buffer, start, end);
     return { jobId };
   }
 
@@ -210,7 +224,7 @@ export class VideoController {
     @UploadedFile(createVideoParseFilePipe()) file: Express.Multer.File,
     @Body() dto: ExtractFrameDto,
   ): Promise<EnqueuedJob> {
-    const jobId = await this.extractFrameQueueService.enqueue(file.buffer, dto.timestamp);
+    const jobId = await this.extractFrameQueueService.enqueue(file.buffer, requireMediaTime(dto.timestamp));
     return { jobId };
   }
 
@@ -252,9 +266,9 @@ export class VideoController {
   @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', mediaMulterOptions))
   async speed(@UploadedFile(createMediaParseFilePipe()) file: Express.Multer.File, @Body() dto: SpeedMediaDto): Promise<EnqueuedJob> {
-    const factor = Number(dto.factor);
+    const factor = Number(dto.factor.replace(',', '.'));
     if (factor < MIN_SPEED || factor > MAX_SPEED) {
-      throw new BadRequestException(`O fator de velocidade deve estar entre ${MIN_SPEED} e ${MAX_SPEED}.`);
+      throw new BadRequestException('O fator de velocidade deve ficar entre 0,5 e 2.');
     }
     const jobId = await this.speedQueueService.enqueue(file.buffer, factor);
     return { jobId };

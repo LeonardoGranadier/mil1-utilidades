@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { enqueueMute, getMuteJobStatus, getMuteResult } from '../../services/video';
@@ -12,7 +13,30 @@ type FormState =
   | { phase: 'success'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Remover áudio do vídeo',
+    submit: 'Remover áudio',
+    submitting: 'Removendo…',
+    download: 'Baixar',
+    fileName: 'mudo.mp4',
+    unknown: 'Erro desconhecido',
+    file: 'Arquivo de vídeo',
+  },
+  en: {
+    heading: 'Remove video audio',
+    submit: 'Remove audio',
+    submitting: 'Removing…',
+    download: 'Download',
+    fileName: 'muted.mp4',
+    unknown: 'Unknown error',
+    file: 'Video file',
+  },
+};
+
 export function MuteVideoForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [jobId, setJobId] = useState<string | null>(null);
@@ -25,7 +49,7 @@ export function MuteVideoForm() {
         const blob = await getMuteResult(jobId!);
         setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob) });
       } catch (error) {
-        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+        setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
       }
     },
     (message) => setState({ phase: 'error', message }),
@@ -46,7 +70,7 @@ export function MuteVideoForm() {
       setJobId(newJobId);
       setState({ phase: 'processing' });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
     }
   }
 
@@ -54,19 +78,23 @@ export function MuteVideoForm() {
 
   return (
     <section className="mute-video-form">
-      <h3>Remover áudio do vídeo</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="mute-video-file"
-          srLabel="Arquivo de vídeo"
+          srLabel={t.file}
           accept="video/mp4,video/webm"
           disabled={isBusy}
           selectedLabel={file?.name}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            if (state.phase === 'success') URL.revokeObjectURL(state.previewUrl);
+            setState({ phase: 'idle' });
+          }}
         />
         <button type="submit" disabled={!file || isBusy}>
-          {isBusy ? 'Removendo…' : 'Remover áudio'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -75,8 +103,8 @@ export function MuteVideoForm() {
       {state.phase === 'success' && (
         <div className="result">
           <video controls src={state.previewUrl} />
-          <button type="button" onClick={() => downloadBlob(state.blob, 'mudo.mp4')}>
-            Baixar
+          <button type="button" onClick={() => downloadBlob(state.blob, t.fileName)}>
+            {t.download}
           </button>
         </div>
       )}

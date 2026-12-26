@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyMultiFileJobQueue } from '../../common/queue/heavy-multi-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { mergeMedia } from './merge-media.js';
+import { mediaErrorMessage } from './run-ffmpeg.js';
 
 /** `POST /api/v1/media/merge` (ADR-033) — junta 2+ áudios OU vídeos (todos
  * do mesmo tipo). Único endpoint pesado do projeto com múltiplos arquivos
@@ -21,8 +22,7 @@ export class MergeMediaQueueService implements OnModuleInit, OnModuleDestroy {
           return { buffer: result.buffer, contentType: result.contentType, filename: `unido.${result.extension}` };
         } catch (error) {
           this.logger.error('Falha ao juntar mídia', error instanceof Error ? error.message : String(error));
-          const message = error instanceof Error && error.message.startsWith('Todos os arquivos') ? error.message : null;
-          throw new InternalServerErrorException(message ?? 'Não foi possível juntar esses arquivos. Verifique se eles não estão corrompidos.');
+          throw new InternalServerErrorException(mediaErrorMessage(error, 'Não foi possível juntar esses arquivos. Verifique se eles não estão corrompidos.'));
         }
       },
       'MEDIA_MERGE_QUEUE_CONCURRENCY',

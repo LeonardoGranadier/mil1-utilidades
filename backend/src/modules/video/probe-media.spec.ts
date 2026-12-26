@@ -2,13 +2,16 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateVideo } from '../../../test/helpers/generate-media.js';
-import { probeMediaBuffer } from './probe-media.js';
+import { probeMediaFile } from './probe-media.js';
+import { withMediaFiles } from './run-ffmpeg.js';
+
+const probeMediaBuffer = (buffer: Buffer) => withMediaFiles([buffer], ([inputPath]) => probeMediaFile(inputPath));
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE_AUDIO = readFileSync(path.resolve(currentDir, '../../../test/fixtures/sample-audio.wav')); // 2s
 const SAMPLE_VIDEO = readFileSync(path.resolve(currentDir, '../../../test/fixtures/sample-video.mp4')); // 3s, 320x240, 15fps
 
-describe('probeMediaBuffer', () => {
+describe('probeMediaFile', () => {
   it('reads resolution, fps, duration and both tracks of a real video', async () => {
     const probe = await probeMediaBuffer(SAMPLE_VIDEO);
 

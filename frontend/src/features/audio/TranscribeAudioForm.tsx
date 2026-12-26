@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { ShareButton } from '../../components/ShareButton';
 import {
@@ -7,6 +8,7 @@ import {
   MAX_TRANSCRIPTION_FILE_BYTES,
   TRANSCRIPTION_TOO_LARGE_MESSAGE,
 } from '../../services/audio';
+import { translateServerMessage } from '../../services/serverMessages';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { downloadTextFile } from '../../utils/downloadText';
 import './TranscribeAudioForm.css';
@@ -18,9 +20,38 @@ type FormState =
   | { phase: 'success'; text: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Áudio para texto (transcrição)',
+    audioLanguage: 'Idioma (opcional)',
+    placeholder: 'Idioma (ex.: pt, en) — opcional',
+    submit: 'Transcrever',
+    uploading: 'Enviando…',
+    processing: 'Transcrevendo…',
+    download: 'Baixar .txt',
+    fileName: 'transcricao.txt',
+    unknown: 'Erro desconhecido',
+    file: 'Arquivo de áudio',
+  },
+  en: {
+    heading: 'Transcribe audio',
+    audioLanguage: 'Language (optional)',
+    placeholder: 'Language (e.g. pt, en), optional',
+    submit: 'Transcribe',
+    uploading: 'Uploading…',
+    processing: 'Transcribing…',
+    download: 'Download .txt',
+    fileName: 'transcript.txt',
+    unknown: 'Unknown error',
+    file: 'Audio file',
+  },
+};
+
 export function TranscribeAudioForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
-  const [language, setLanguage] = useState('');
+  const [audioLanguage, setAudioLanguage] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [jobId, setJobId] = useState<string | null>(null);
 
@@ -40,7 +71,7 @@ export function TranscribeAudioForm() {
     }
 
     if (file.size > MAX_TRANSCRIPTION_FILE_BYTES) {
-      setState({ phase: 'error', message: TRANSCRIPTION_TOO_LARGE_MESSAGE });
+      setState({ phase: 'error', message: translateServerMessage(TRANSCRIPTION_TOO_LARGE_MESSAGE) });
       return;
     }
 
@@ -48,13 +79,13 @@ export function TranscribeAudioForm() {
     setJobId(null);
 
     try {
-      const { jobId: newJobId } = await enqueueTranscription(file, language.trim() || undefined);
+      const { jobId: newJobId } = await enqueueTranscription(file, audioLanguage.trim() || undefined);
       setJobId(newJobId);
       setState({ phase: 'processing' });
     } catch (error) {
       setState({
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Erro desconhecido',
+        message: error instanceof Error ? error.message : t.unknown,
       });
     }
   }
@@ -63,31 +94,34 @@ export function TranscribeAudioForm() {
 
   return (
     <section className="transcribe-audio-form">
-      <h3>Áudio para texto (transcrição)</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="transcribe-audio-file"
-          srLabel="Arquivo de áudio"
+          srLabel={t.file}
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac"
           disabled={isBusy}
           selectedLabel={file?.name}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            setState({ phase: 'idle' });
+          }}
         />
         <label htmlFor="transcribe-audio-language" className="sr-only">
-          Idioma (opcional)
+          {t.audioLanguage}
         </label>
         <input
           id="transcribe-audio-language"
           type="text"
-          placeholder="Idioma (ex.: pt, en) — opcional"
-          value={language}
-          onChange={(event) => setLanguage(event.target.value)}
+          placeholder={t.placeholder}
+          value={audioLanguage}
+          onChange={(event) => setAudioLanguage(event.target.value)}
         />
         <button type="submit" disabled={!file || isBusy}>
-          {state.phase === 'uploading' && 'Enviando…'}
-          {state.phase === 'processing' && 'Transcrevendo…'}
-          {!isBusy && 'Transcrever'}
+          {state.phase === 'uploading' && t.uploading}
+          {state.phase === 'processing' && t.processing}
+          {!isBusy && t.submit}
         </button>
       </form>
 
@@ -98,8 +132,8 @@ export function TranscribeAudioForm() {
           <textarea readOnly value={state.text} rows={6} />
           <div className="actions">
             <ShareButton key={state.text} text={state.text} />
-            <button type="button" onClick={() => downloadTextFile(state.text, 'transcricao.txt')}>
-              Baixar .txt
+            <button type="button" onClick={() => downloadTextFile(state.text, t.fileName)}>
+              {t.download}
             </button>
           </div>
         </div>

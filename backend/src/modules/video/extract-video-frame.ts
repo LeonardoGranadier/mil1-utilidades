@@ -1,58 +1,28 @@
-import { spawn } from 'node:child_process';
-import { Logger } from '@nestjs/common';
-import { sendInput } from '../../common/process/send-input.js';
+import { probeMediaFile } from './probe-media.js';
+import { MediaInputError, runFfmpeg, withMediaFiles } from './run-ffmpeg.js';
 
 const TIMEOUT_MS = 60_000;
 const MAX_OUTPUT_BYTES = 30 * 1024 * 1024;
 
-const logger = new Logger('extractVideoFrame');
+/** Extrai um frame (imagem parada, PNG) de um vídeo no instante `timestamp`,
+ * em segundos. */
+export function extractVideoFrame(videoBuffer: Buffer, timestamp: number): Promise<Buffer> {
+  return withMediaFiles([videoBuffer], async ([inputPath], outputPath) => {
+    const { durationSeconds } = await probeMediaFile(inputPath);
+    const outOfRange = new MediaInputError('Não foi possível extrair um frame nesse instante — verifique se ele está dentro da duração do vídeo.');
+    if (durationSeconds !== null && timestamp > durationSeconds) throw outOfRange;
 
-/** Extrai um frame (imagem parada) de um vídeo no instante `timestamp`
- * (segundos, ou "HH:MM:SS") via `ffmpeg` (stdin/stdout). */
-export function extractVideoFrame(videoBuffer: Buffer, timestamp: string): Promise<Buffer> {
-  return new Promise((resolve, reject) => {
-    const child = spawn('ffmpeg', ['-i', 'pipe:0', '-ss', timestamp, '-vframes', '1', '-f', 'image2', '-vcodec', 'png', 'pipe:1']);
-
-    const stdoutChunks: Buffer[] = [];
-    const stderrChunks: Buffer[] = [];
-    let outputBytes = 0;
-
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      reject(new Error('Extração de frame excedeu o tempo limite'));
-    }, TIMEOUT_MS);
-
-    child.stdout.on('data', (chunk: Buffer) => {
-      outputBytes += chunk.length;
-      if (outputBytes > MAX_OUTPUT_BYTES) {
-        child.kill('SIGKILL');
-        reject(new Error('Saída do frame excedeu o limite esperado'));
-        return;
-      }
-      stdoutChunks.push(chunk);
-    });
-    child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk));
-
-    child.on('error', (error) => {
-      clearTimeout(timer);
-      reject(error);
-    });
-
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      const output = Buffer.concat(stdoutChunks);
-      // Mesma classe de bug do Ghostscript/whisper-cli (ADR-011/ADR-012):
-      // um timestamp além da duração do vídeo sai com código 0 e stdout
-      // vazio, não um erro — precisa checar o tamanho da saída também.
-      if (code !== 0 || output.length === 0) {
-        const stderr = Buffer.concat(stderrChunks).toString('utf-8');
-        logger.debug(`ffmpeg saiu com código ${code}, ${output.length} bytes: ${stderr}`);
-        reject(new Error('Não foi possível extrair um frame nesse instante — verifique se ele está dentro da duração do vídeo.'));
-        return;
-      }
-      resolve(output);
-    });
-
-    sendInput(child, videoBuffer);
+    try {
+      return await runFfmpeg([inputPath], outputPath, {
+        inputArgs: ['-ss', timestamp.toFixed(3)],
+        outputArgs: ['-frames:v', '1', '-c:v', 'png', '-f', 'image2pipe'],
+        timeoutMs: TIMEOUT_MS,
+        maxOutputBytes: MAX_OUTPUT_BYTES,
+      });
+    } catch (error) {
+      // Bem no fim do vídeo não há mais imagem: o ffmpeg termina sem erro e sem saída.
+      if (error instanceof Error && error.message.includes('sem gravar nada')) throw outOfRange;
+      throw error;
+    }
   });
 }

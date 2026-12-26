@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { enqueueTrim, getTrimJobStatus, getTrimResult } from '../../services/video';
@@ -12,7 +13,38 @@ type FormState =
   | { phase: 'success'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Cortar áudio/vídeo',
+    start: 'Início (segundos)',
+    end: 'Fim (segundos)',
+    placeholder: 'ex.: 10',
+    submit: 'Cortar',
+    submitting: 'Cortando…',
+    hint: 'Aceita também "HH:MM:SS" no início/fim, não só segundos.',
+    download: 'Baixar',
+    fileName: 'cortado',
+    unknown: 'Erro desconhecido',
+    file: 'Arquivo de áudio ou vídeo',
+  },
+  en: {
+    heading: 'Trim audio/video',
+    start: 'Start (seconds)',
+    end: 'End (seconds)',
+    placeholder: 'e.g. 10',
+    submit: 'Trim',
+    submitting: 'Trimming…',
+    hint: 'Start and end also accept "HH:MM:SS", not just seconds.',
+    download: 'Download',
+    fileName: 'trimmed',
+    unknown: 'Unknown error',
+    file: 'Audio or video file',
+  },
+};
+
 export function TrimMediaForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [start, setStart] = useState('0');
   const [end, setEnd] = useState('');
@@ -27,7 +59,7 @@ export function TrimMediaForm() {
         const blob = await getTrimResult(jobId!);
         setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob) });
       } catch (error) {
-        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+        setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
       }
     },
     (message) => setState({ phase: 'error', message }),
@@ -48,7 +80,7 @@ export function TrimMediaForm() {
       setJobId(newJobId);
       setState({ phase: 'processing' });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
     }
   }
 
@@ -57,31 +89,35 @@ export function TrimMediaForm() {
 
   return (
     <section className="trim-media-form">
-      <h3>Cortar áudio/vídeo</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="trim-media-file"
-          srLabel="Arquivo de áudio ou vídeo"
+          srLabel={t.file}
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac,video/mp4,video/webm"
           disabled={isBusy}
           selectedLabel={file?.name}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            if (state.phase === 'success') URL.revokeObjectURL(state.previewUrl);
+            setState({ phase: 'idle' });
+          }}
         />
 
         <div className="trim-times">
           <div>
-            <label htmlFor="trim-start">Início (segundos)</label>
+            <label htmlFor="trim-start">{t.start}</label>
             <input id="trim-start" type="text" inputMode="decimal" value={start} onChange={(event) => setStart(event.target.value)} />
           </div>
           <div>
-            <label htmlFor="trim-end">Fim (segundos)</label>
+            <label htmlFor="trim-end">{t.end}</label>
             <input
               id="trim-end"
               type="text"
               inputMode="decimal"
               required
-              placeholder="ex.: 10"
+              placeholder={t.placeholder}
               value={end}
               onChange={(event) => setEnd(event.target.value)}
             />
@@ -89,7 +125,7 @@ export function TrimMediaForm() {
         </div>
 
         <button type="submit" disabled={!file || !end.trim() || isBusy}>
-          {isBusy ? 'Cortando…' : 'Cortar'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -98,13 +134,13 @@ export function TrimMediaForm() {
       {state.phase === 'success' && (
         <div className="result">
           {isVideo ? <video controls src={state.previewUrl} /> : <audio controls src={state.previewUrl} />}
-          <button type="button" onClick={() => downloadBlob(state.blob, `cortado.${isVideo ? 'mp4' : 'mp3'}`)}>
-            Baixar
+          <button type="button" onClick={() => downloadBlob(state.blob, `${t.fileName}.${isVideo ? 'mp4' : 'mp3'}`)}>
+            {t.download}
           </button>
         </div>
       )}
 
-      <p className="hint">Aceita também "HH:MM:SS" no início/fim, não só segundos.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

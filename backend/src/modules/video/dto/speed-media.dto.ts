@@ -1,9 +1,8 @@
-import { IsNumberString } from 'class-validator';
+import { Matches } from 'class-validator';
 
-// Vem como string (multipart/form-data sempre manda texto) — convertido
-// pra número no service, que também valida o intervalo 0.5-2.0 (ver
-// speed-media.ts, MIN_SPEED/MAX_SPEED).
+// Vem como string (multipart/form-data sempre manda texto). O intervalo
+// 0,5-2 é conferido no controller (MIN_SPEED/MAX_SPEED).
 export class SpeedMediaDto {
-  @IsNumberString()
+  @Matches(/^\d{1,2}([.,]\d{1,6})?$/, { message: 'O fator de velocidade deve ser um número, como 1,5.' })
   factor!: string;
 }

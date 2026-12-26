@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { type AudioTargetFormat, convertAudio } from './convert-audio.js';
+import { mediaErrorMessage } from '../video/run-ffmpeg.js';
 
 const CONTENT_TYPE_BY_FORMAT = {
   mp3: 'audio/mpeg',
@@ -38,7 +39,7 @@ export class AudioConvertQueueService implements OnModuleInit, OnModuleDestroy {
         } catch (error) {
           this.logger.error('Falha ao converter áudio', error instanceof Error ? error.message : String(error));
           throw new InternalServerErrorException(
-            'Não foi possível converter este áudio. Verifique se o arquivo não está corrompido.',
+            mediaErrorMessage(error, 'Não foi possível converter este áudio. Verifique se o arquivo não está corrompido.'),
           );
         }
         return { buffer: converted, contentType: CONTENT_TYPE_BY_FORMAT[extra.format], filename: `convertido.${extra.format}` };

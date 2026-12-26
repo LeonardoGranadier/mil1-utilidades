@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { convertVideo, type VideoQuality, type VideoTargetFormat } from './convert-video.js';
+import { mediaErrorMessage } from './run-ffmpeg.js';
 
 const CONTENT_TYPE_BY_FORMAT = {
   mp4: 'video/mp4',
@@ -34,7 +35,7 @@ export class VideoConvertQueueService implements OnModuleInit, OnModuleDestroy {
           converted = await convertVideo(buffer, extra.format, extra.quality);
         } catch (error) {
           this.logger.error('Falha ao converter vídeo', error instanceof Error ? error.message : String(error));
-          throw new InternalServerErrorException('Não foi possível converter este vídeo. Verifique se o arquivo não está corrompido.');
+          throw new InternalServerErrorException(mediaErrorMessage(error, 'Não foi possível converter este vídeo. Verifique se o arquivo não está corrompido.'));
         }
         return {
           buffer: converted,

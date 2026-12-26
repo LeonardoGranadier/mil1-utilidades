@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { enqueueExtractFrame, getExtractFrameJobStatus, getExtractFrameResult } from '../../services/video';
@@ -12,7 +13,36 @@ type FormState =
   | { phase: 'success'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Extrair frame do vídeo',
+    time: 'Momento (segundos)',
+    submit: 'Extrair frame',
+    submitting: 'Extraindo…',
+    hint: 'Aceita também "HH:MM:SS", não só segundos.',
+    alt: 'Frame extraído do vídeo',
+    download: 'Baixar',
+    fileName: 'frame.png',
+    unknown: 'Erro desconhecido',
+    file: 'Arquivo de vídeo',
+  },
+  en: {
+    heading: 'Extract video frame',
+    time: 'Time (seconds)',
+    submit: 'Extract frame',
+    submitting: 'Extracting…',
+    hint: 'Also accepts "HH:MM:SS", not just seconds.',
+    alt: 'Frame extracted from the video',
+    download: 'Download',
+    fileName: 'frame.png',
+    unknown: 'Unknown error',
+    file: 'Video file',
+  },
+};
+
 export function ExtractFrameForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [timestamp, setTimestamp] = useState('0');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
@@ -26,7 +56,7 @@ export function ExtractFrameForm() {
         const blob = await getExtractFrameResult(jobId!);
         setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob) });
       } catch (error) {
-        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+        setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
       }
     },
     (message) => setState({ phase: 'error', message }),
@@ -47,7 +77,7 @@ export function ExtractFrameForm() {
       setJobId(newJobId);
       setState({ phase: 'processing' });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
     }
   }
 
@@ -55,18 +85,22 @@ export function ExtractFrameForm() {
 
   return (
     <section className="extract-frame-form">
-      <h3>Extrair frame do vídeo</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="extract-frame-file"
-          srLabel="Arquivo de vídeo"
+          srLabel={t.file}
           accept="video/mp4,video/webm"
           disabled={isBusy}
           selectedLabel={file?.name}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            if (state.phase === 'success') URL.revokeObjectURL(state.previewUrl);
+            setState({ phase: 'idle' });
+          }}
         />
-        <label htmlFor="extract-frame-timestamp">Momento (segundos)</label>
+        <label htmlFor="extract-frame-timestamp">{t.time}</label>
         <input
           id="extract-frame-timestamp"
           type="text"
@@ -75,19 +109,19 @@ export function ExtractFrameForm() {
           onChange={(event) => setTimestamp(event.target.value)}
         />
         <button type="submit" disabled={!file || !timestamp.trim() || isBusy}>
-          {isBusy ? 'Extraindo…' : 'Extrair frame'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
-      <p className="hint">Aceita também "HH:MM:SS", não só segundos.</p>
+      <p className="hint">{t.hint}</p>
 
       {state.phase === 'error' && <p className="error">{state.message}</p>}
 
       {state.phase === 'success' && (
         <div className="result">
-          <img src={state.previewUrl} alt="Frame extraído do vídeo" />
-          <button type="button" onClick={() => downloadBlob(state.blob, 'frame.png')}>
-            Baixar
+          <img src={state.previewUrl} alt={t.alt} />
+          <button type="button" onClick={() => downloadBlob(state.blob, t.fileName)}>
+            {t.download}
           </button>
         </div>
       )}

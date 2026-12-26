@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import {
@@ -7,6 +8,7 @@ import {
   MAX_TRANSCRIPTION_FILE_BYTES,
   TRANSCRIPTION_TOO_LARGE_MESSAGE,
 } from '../../services/audio';
+import { translateServerMessage } from '../../services/serverMessages';
 import { downloadTextFile } from '../../utils/downloadText';
 import './SubtitleForm.css';
 
@@ -17,9 +19,36 @@ type FormState =
   | { phase: 'success'; text: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Gerar legenda (.srt)',
+    audioLanguage: 'Idioma (opcional)',
+    placeholder: 'Idioma (ex.: pt, en) — opcional',
+    submit: 'Gerar legenda',
+    submitting: 'Gerando…',
+    download: 'Baixar .srt',
+    fileName: 'legenda.srt',
+    unknown: 'Erro desconhecido',
+    file: 'Arquivo de áudio',
+  },
+  en: {
+    heading: 'Generate subtitles (.srt)',
+    audioLanguage: 'Language (optional)',
+    placeholder: 'Language (e.g. pt, en), optional',
+    submit: 'Generate subtitles',
+    submitting: 'Generating…',
+    download: 'Download .srt',
+    fileName: 'subtitles.srt',
+    unknown: 'Unknown error',
+    file: 'Audio file',
+  },
+};
+
 export function SubtitleForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
-  const [language, setLanguage] = useState('');
+  const [audioLanguage, setAudioLanguage] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [jobId, setJobId] = useState<string | null>(null);
 
@@ -35,7 +64,7 @@ export function SubtitleForm() {
     if (!file) return;
 
     if (file.size > MAX_TRANSCRIPTION_FILE_BYTES) {
-      setState({ phase: 'error', message: TRANSCRIPTION_TOO_LARGE_MESSAGE });
+      setState({ phase: 'error', message: translateServerMessage(TRANSCRIPTION_TOO_LARGE_MESSAGE) });
       return;
     }
 
@@ -43,11 +72,11 @@ export function SubtitleForm() {
     setJobId(null);
 
     try {
-      const { jobId: newJobId } = await enqueueSubtitle(file, language.trim() || undefined);
+      const { jobId: newJobId } = await enqueueSubtitle(file, audioLanguage.trim() || undefined);
       setJobId(newJobId);
       setState({ phase: 'processing' });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
     }
   }
 
@@ -55,29 +84,32 @@ export function SubtitleForm() {
 
   return (
     <section className="subtitle-form">
-      <h3>Gerar legenda (.srt)</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="subtitle-file"
-          srLabel="Arquivo de áudio"
+          srLabel={t.file}
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac"
           disabled={isBusy}
           selectedLabel={file?.name}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            setState({ phase: 'idle' });
+          }}
         />
         <label htmlFor="subtitle-language" className="sr-only">
-          Idioma (opcional)
+          {t.audioLanguage}
         </label>
         <input
           id="subtitle-language"
           type="text"
-          placeholder="Idioma (ex.: pt, en) — opcional"
-          value={language}
-          onChange={(event) => setLanguage(event.target.value)}
+          placeholder={t.placeholder}
+          value={audioLanguage}
+          onChange={(event) => setAudioLanguage(event.target.value)}
         />
         <button type="submit" disabled={!file || isBusy}>
-          {isBusy ? 'Gerando…' : 'Gerar legenda'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -86,8 +118,8 @@ export function SubtitleForm() {
       {state.phase === 'success' && (
         <div className="result">
           <textarea readOnly value={state.text} rows={8} />
-          <button type="button" onClick={() => downloadTextFile(state.text, 'legenda.srt')}>
-            Baixar .srt
+          <button type="button" onClick={() => downloadTextFile(state.text, t.fileName)}>
+            {t.download}
           </button>
         </div>
       )}

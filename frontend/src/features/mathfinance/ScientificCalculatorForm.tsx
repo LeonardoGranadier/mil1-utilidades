@@ -1,7 +1,9 @@
 import { Fragment, useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import {
   applyUnaryFunction,
   backspace,
+  CALCULATOR_ERROR,
   calculateEquals,
   clearAll,
   initialCalculatorState,
@@ -38,17 +40,38 @@ const FUNCTIONS: { fn: UnaryFunction; label: string }[] = [
   { fn: 'e', label: 'e' },
 ];
 
+const TEXT = {
+  pt: {
+    heading: 'Calculadora científica',
+    angle: 'Ângulo',
+    degrees: 'graus',
+    radians: 'radianos',
+    error: 'Erro',
+    hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'Scientific calculator',
+    angle: 'Angle',
+    degrees: 'degrees',
+    radians: 'radians',
+    error: 'Error',
+    hint: 'Runs entirely in your browser. Nothing is sent to our servers.',
+  },
+};
+
 export function ScientificCalculatorForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [state, setState] = useState<CalculatorState>(initialCalculatorState);
 
   return (
     <section className="mathfinance-form">
-      <h3>Calculadora científica</h3>
+      <h3>{t.heading}</h3>
 
       <div className="calculator-display">
-        <span className="calculator-display-mode">Ângulo: {state.angleMode === 'deg' ? 'graus' : 'radianos'}</span>
+        <span className="calculator-display-mode">{t.angle}: {state.angleMode === 'deg' ? t.degrees : t.radians}</span>
         <span className="calculator-display-value" data-testid="calculator-display">
-          {state.display}
+          {state.display === CALCULATOR_ERROR ? t.error : state.display}
         </span>
       </div>
 
@@ -112,7 +135,7 @@ export function ScientificCalculatorForm() {
         </button>
       </div>
 
-      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

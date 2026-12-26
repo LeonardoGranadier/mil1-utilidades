@@ -5,6 +5,9 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Inglês nas 8 telas restantes de Matemática e Finanças, que fica completa (ADR-121).
+- Correção: a calculadora científica perdia a conta pendente depois de uma função (1 + √9 + 1 dava 4) e mostrava restos como 1.22e-16 em sin 180°.
+- Calculadoras de desconto e de margem recusam valores que não fazem sentido, em vez de mostrar resultado errado.
 - Inglês em mais 11 telas de Utilitários, que fica completo (ADR-120).
 - CNPJ com letras (emitido desde julho de 2026) aceito no validador, na consulta e no recibo.
 - Correção: o gerador de números aleatórios sorteava "NaN" com "1,5" e lia "1.000" como 1.

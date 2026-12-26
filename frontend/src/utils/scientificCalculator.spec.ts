@@ -9,6 +9,8 @@ import {
   setOperator,
   toggleAngleMode,
   toggleSign,
+  type BinaryOperator,
+  type UnaryFunction,
 } from './scientificCalculator';
 
 describe('scientificCalculator', () => {
@@ -142,5 +144,36 @@ describe('scientificCalculator', () => {
       expect(state.pendingOperator).toBeNull();
       expect(state.angleMode).toBe('rad');
     });
+  });
+});
+
+describe('sequences found wrong (ADR-121)', () => {
+  const press = (keys: string) => {
+    let state = initialCalculatorState;
+    for (const key of keys.split(' ')) {
+      if (/^\d$/.test(key)) state = inputDigit(state, key);
+      else if (key === '.') state = inputDecimalPoint(state);
+      else if (key === '=') state = calculateEquals(state);
+      else if (key === '±') state = toggleSign(state);
+      else if (['+', '-', '×', '÷', '^'].includes(key)) state = setOperator(state, key as BinaryOperator);
+      else state = applyUnaryFunction(state, key as UnaryFunction);
+    }
+    return state.display;
+  };
+
+  it.each([
+    ['1 + 9 sqrt + 1 =', '5'],
+    ['1 + 9 sqrt =', '4'],
+    ['5 + × 2 =', '10'],
+    ['1 8 0 sin', '0'],
+    ['9 0 cos', '0'],
+    ['9 0 tan', 'Erro'],
+    ['4 5 tan', '1'],
+    ['. 1 + . 2 - . 3 =', '0'],
+    ['1 ÷ 0 = ±', 'Erro'],
+    ['5 ± + 3 =', '-2'],
+    ['5 + 3 ± =', '2'],
+  ])('%s gives %s', (keys, display) => {
+    expect(press(keys)).toBe(display);
   });
 });

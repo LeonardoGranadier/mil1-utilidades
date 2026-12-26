@@ -118,5 +118,6 @@
 - ADR-118 — Aviso de nova versão com botão; arquivo que falta recarrega a página, no máximo uma vez por minuto.
 - ADR-119 — Inglês nas consultas de Utilitários; textos das fontes e erros do servidor traduzidos no front; números lidos conforme o idioma do site.
 - ADR-120 — Inglês no restante de Utilitários; CNPJ com letras aceito no validador, na consulta e no recibo.
+- ADR-121 — Inglês no restante de Matemática e Finanças; correções na calculadora científica.
 
 Novas decisões duradouras devem receber ADR.

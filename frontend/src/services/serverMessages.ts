@@ -51,6 +51,8 @@ const SERVER_MESSAGES_EN: Record<string, string> = {
   'Envie um arquivo.': 'Send a file.',
   'O envio do arquivo foi interrompido ou chegou incompleto. Tente de novo.': 'The file upload was interrupted or arrived incomplete. Try again.',
   // Áudio e vídeo (ADR-125)
+  'Não foi possível ler este áudio. Verifique se o arquivo não está corrompido.': 'Could not read this audio. Check that the file is not damaged.',
+  'O limite diário de transcrições do site foi atingido. Tente de novo amanhã ou envie um áudio mais curto.': "The site's daily transcription limit has been reached. Try again tomorrow or send a shorter audio file.",
   'O áudio passa de 25 MB, o limite da transcrição. Corte em partes menores ou converta para MP3 antes de enviar.': 'The audio is over 25 MB, the transcription limit. Cut it into smaller parts or convert it to MP3 before sending.',
   'Tempo inválido. Use segundos (90 ou 1,5) ou o formato 00:01:30.': 'Invalid time. Use seconds (90 or 1.5) or the 00:01:30 format.',
   'O fim precisa ser depois do início.': 'The end must be after the start.',
@@ -87,6 +89,8 @@ const PATTERNS_EN: [RegExp, (...parts: string[]) => string][] = [
   [/^No máximo (\d+) grupos por vez\.$/, (count) => `At most ${count} groups at a time.`],
   [/^Grupo (\d+) \("(.*?)"\): (.*)$/, (index, group, message) => `Group ${index} ("${group}"): ${toEnglish(message)}`],
   [/^O arquivo passa do limite de (.+) desta ferramenta\.$/, (size) => `The file is over this tool's ${size} limit.`],
+  [/^Você já usou as (\d+) transcrições e legendas desta hora\. Tente de novo em (\d+) min\.$/, (count, minutes) => `You have already used the ${count} transcriptions and subtitles for this hour. Try again in ${minutes} min.`],
+  [/^O áudio passa de (\d+) minutos, o limite da transcrição\. Corte em partes menores\.$/, (minutes) => `The audio is over ${minutes} minutes, the transcription limit. Cut it into smaller parts.`],
   [/^Envie no máximo (\d+) arquivos\.$/, (count) => `Send at most ${count} files.`],
   [/^Arquivo não reconhecido como uma imagem válida \((.*)\)\.$/, (types) => `This file was not recognized as a valid image (${types}).`],
 ];

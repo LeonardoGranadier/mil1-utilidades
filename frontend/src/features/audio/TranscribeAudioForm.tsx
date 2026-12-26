@@ -31,6 +31,7 @@ const TEXT = {
     download: 'Baixar .txt',
     fileName: 'transcricao.txt',
     unknown: 'Erro desconhecido',
+    hint: 'Áudios de até 60 minutos e 25 MB. São até 5 transcrições ou legendas por hora.',
     file: 'Arquivo de áudio',
   },
   en: {
@@ -43,6 +44,7 @@ const TEXT = {
     download: 'Download .txt',
     fileName: 'transcript.txt',
     unknown: 'Unknown error',
+    hint: 'Audio up to 60 minutes and 25 MB. Up to 5 transcriptions or subtitles per hour.',
     file: 'Audio file',
   },
 };
@@ -124,6 +126,8 @@ export function TranscribeAudioForm() {
           {!isBusy && t.submit}
         </button>
       </form>
+
+      <p className="hint">{t.hint}</p>
 
       {state.phase === 'error' && <p className="error">{state.message}</p>}
 

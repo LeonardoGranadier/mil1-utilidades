@@ -4,8 +4,9 @@ import { Module } from '@nestjs/common';
 import type { MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { SentryModule } from '@sentry/nestjs/setup';
+import { VisitorThrottlerGuard } from './common/guards/visitor-throttler.guard.js';
 import { RequestLoggerMiddleware } from './common/middleware/request-logger.middleware.js';
 import { SecurityHeadersMiddleware } from './common/middleware/security-headers.middleware.js';
 import { HeavyJobModule } from './common/queue/heavy-job.module.js';
@@ -64,7 +65,7 @@ const srcDir = path.dirname(fileURLToPath(import.meta.url));
     AuthModule,
     SyncModule,
   ],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+  providers: [{ provide: APP_GUARD, useClass: VisitorThrottlerGuard }],
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {

@@ -29,6 +29,7 @@ const TEXT = {
     download: 'Baixar .srt',
     fileName: 'legenda.srt',
     unknown: 'Erro desconhecido',
+    hint: 'Áudios de até 60 minutos e 25 MB. São até 5 transcrições ou legendas por hora.',
     file: 'Arquivo de áudio',
   },
   en: {
@@ -40,6 +41,7 @@ const TEXT = {
     download: 'Download .srt',
     fileName: 'subtitles.srt',
     unknown: 'Unknown error',
+    hint: 'Audio up to 60 minutes and 25 MB. Up to 5 transcriptions or subtitles per hour.',
     file: 'Audio file',
   },
 };
@@ -112,6 +114,8 @@ export function SubtitleForm() {
           {isBusy ? t.submitting : t.submit}
         </button>
       </form>
+
+      <p className="hint">{t.hint}</p>
 
       {state.phase === 'error' && <p className="error">{state.message}</p>}
 

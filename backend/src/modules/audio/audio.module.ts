@@ -8,6 +8,7 @@ import { AudioService } from './audio.service.js';
 import { NormalizeAudioQueueService } from './normalize-audio-queue.service.js';
 import { SubtitleQueueService } from './subtitle-queue.service.js';
 import { TranscriptionJobStore } from './transcription-job-store.service.js';
+import { TranscriptionLimitService } from './transcription-limit.service.js';
 import { TranscriptionQueueService } from './transcription-queue.service.js';
 
 @Module({
@@ -16,6 +17,7 @@ import { TranscriptionQueueService } from './transcription-queue.service.js';
     AudioService,
     AudioConvertQueueService,
     TranscriptionJobStore,
+    TranscriptionLimitService,
     TranscriptionQueueService,
     SubtitleQueueService,
     NormalizeAudioQueueService,

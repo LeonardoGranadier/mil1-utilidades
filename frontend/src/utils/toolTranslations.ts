@@ -158,6 +158,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Compound interest',
     subtitle: 'Calculate compound interest on an initial amount.',
   },
+  'matematica-financas/correcao-inflacao': {
+    label: 'Inflation adjustment',
+    subtitle: 'See what an old amount in reais is worth today, by IPCA or IGP-M.',
+  },
   'matematica-financas/financiamento': {
     label: 'Financing/loan',
     subtitle: 'Simulate fixed installments (Price Table amortization) for financing or a loan.',
@@ -205,6 +209,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'utilitarios/codigo-de-barras': { label: 'Barcode generator', subtitle: 'Generate a barcode from a text or number.' },
   'utilitarios/qr-code': { label: 'QR code generator', subtitle: 'Generate a QR code from a text or link.' },
   'utilitarios/leitor-qr-code': { label: 'QR & barcode reader', subtitle: 'Read a QR code, barcode or Brazilian boleto with your camera or from an image.' },
+  'utilitarios/loterias': {
+    label: 'Brazilian lottery results',
+    subtitle: 'See results for Mega-Sena, Lotofácil, Quina and others, and check your ticket.',
+  },
+  'utilitarios/senha-vazada': {
+    label: 'Has my password leaked?',
+    subtitle: 'Check whether a password appears in known breaches, without sending it to anyone.',
+  },
   'utilitarios/gerador-senha': {
     label: 'Password generator',
     subtitle: 'Generate a secure random password with the criteria you choose.',

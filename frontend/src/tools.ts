@@ -32,6 +32,7 @@ import { LinkShortenerForm } from './features/links/LinkShortenerForm';
 import { WhatsappLinkForm } from './features/links/WhatsappLinkForm';
 import { AverageForm } from './features/mathfinance/AverageForm';
 import { CompoundInterestForm } from './features/mathfinance/CompoundInterestForm';
+import { InflationForm } from './features/mathfinance/InflationForm';
 import { DiscountForm } from './features/mathfinance/DiscountForm';
 import { FuelComparisonForm } from './features/mathfinance/FuelComparisonForm';
 import { LoanAmortizationForm } from './features/mathfinance/LoanAmortizationForm';
@@ -69,6 +70,8 @@ import { CpfCnpjValidatorForm } from './features/utils/CpfCnpjValidatorForm';
 import { CurrencyConverterForm } from './features/utils/CurrencyConverterForm';
 import { EmailValidatorForm } from './features/utils/EmailValidatorForm';
 import { FeriadosForm } from './features/utils/FeriadosForm';
+import { LeakedPasswordForm } from './features/utils/LeakedPasswordForm';
+import { LotteryForm } from './features/utils/LotteryForm';
 import { FipeLookupForm } from './features/utils/FipeLookupForm';
 import { GradientGeneratorForm } from './features/utils/GradientGeneratorForm';
 import { IpLookupForm } from './features/utils/IpLookupForm';
@@ -712,7 +715,7 @@ export const CATEGORIES: Category[] = [
     groups: [
       { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media', 'calculadora-cientifica'] },
       { label: 'Preços', toolIds: ['desconto', 'margem-markup', 'alcool-gasolina', 'dividir-conta'] },
-      { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento'] },
+      { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento', 'correcao-inflacao'] },
     ],
     tools: [
       {
@@ -770,6 +773,13 @@ export const CATEGORIES: Category[] = [
         icon: '📈',
         subtitle: 'Calcule juros compostos sobre um valor inicial.',
         Component: CompoundInterestForm,
+      },
+      {
+        id: 'correcao-inflacao',
+        label: 'Correção pela inflação',
+        icon: '💸',
+        subtitle: 'Descubra quanto um valor antigo vale hoje, pelo IPCA ou pelo IGP-M.',
+        Component: InflationForm,
       },
       {
         id: 'financiamento',
@@ -867,7 +877,7 @@ export const CATEGORIES: Category[] = [
     label: 'Utilitários',
     icon: '🛠️',
     groups: [
-      { label: 'Validadores', toolIds: ['validar-cpf-cnpj', 'validar-email'] },
+      { label: 'Validadores', toolIds: ['validar-cpf-cnpj', 'validar-email', 'senha-vazada'] },
       {
         label: 'Geradores',
         toolIds: [
@@ -886,7 +896,7 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Texto', toolIds: ['contador-caracteres'] },
-      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe'] },
+      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
     ],
@@ -946,6 +956,13 @@ export const CATEGORIES: Category[] = [
         icon: '📷',
         subtitle: 'Leia QR Code, código de barras ou boleto pela câmera ou por uma imagem.',
         Component: QrCodeReaderForm,
+      },
+      {
+        id: 'senha-vazada',
+        label: 'Minha senha já vazou?',
+        icon: '🕵️',
+        subtitle: 'Confira se uma senha aparece em vazamentos conhecidos, sem enviá-la a ninguém.',
+        Component: LeakedPasswordForm,
       },
       {
         id: 'gerador-senha',
@@ -1016,6 +1033,13 @@ export const CATEGORIES: Category[] = [
         icon: '📅',
         subtitle: 'Veja os feriados nacionais de um ano.',
         Component: FeriadosForm,
+      },
+      {
+        id: 'loterias',
+        label: 'Resultado das loterias',
+        icon: '🍀',
+        subtitle: 'Veja o resultado da Mega-Sena, Lotofácil, Quina e outras, e confira sua aposta.',
+        Component: LotteryForm,
       },
       {
         id: 'tabela-fipe',

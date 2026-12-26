@@ -50,6 +50,7 @@ Essa ferramenta roda inteiramente no seu navegador — sua imagem **nunca** é e
 Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem passar pelo nosso servidor. Como em qualquer acesso a outro site, a fonte vê o seu endereço IP:
 
 - **Resultado das loterias**: a Caixa recebe a loteria e o número do concurso. As dezenas da sua aposta não são enviadas.
+- **Selic, CDI e dólar hoje** e **Poupança ou CDB**: o Banco Central recebe só o pedido das taxas. O valor e o prazo que você digita não são enviados.
 - **Correção pela inflação**: o Banco Central recebe só qual índice foi pedido. O valor e a data que você digita não são enviados.
 - **Minha senha já vazou?**: o [Pwned Passwords](https://haveibeenpwned.com/Passwords) recebe só os 5 primeiros dos 40 caracteres de um código (SHA-1) calculado da senha. **A senha nunca é enviada nem guardada.**
 - **Mapa do Brasil interativo**: o IBGE recebe qual estado você abriu.

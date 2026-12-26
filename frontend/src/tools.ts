@@ -216,6 +216,12 @@ const CapitalQuizForm = lazy(() =>
 const WeatherForm = lazy(() =>
   import('./features/geography/WeatherForm').then((module) => ({ default: module.WeatherForm })),
 );
+const RatesForm = lazy(() =>
+  import('./features/mathfinance/RatesForm').then((module) => ({ default: module.RatesForm })),
+);
+const SavingsForm = lazy(() =>
+  import('./features/mathfinance/SavingsForm').then((module) => ({ default: module.SavingsForm })),
+);
 
 export type Tool = {
   id: string;
@@ -767,6 +773,7 @@ export const CATEGORIES: Category[] = [
       { label: 'Matemática', toolIds: ['porcentagem', 'regra-de-tres', 'media', 'calculadora-cientifica'] },
       { label: 'Preços', toolIds: ['desconto', 'margem-markup', 'alcool-gasolina', 'dividir-conta'] },
       { label: 'Juros e financiamento', toolIds: ['juros-simples', 'juros-compostos', 'financiamento', 'correcao-inflacao'] },
+      { label: 'Taxas e rendimento', toolIds: ['taxas-do-dia', 'poupanca-ou-cdb'] },
     ],
     tools: [
       {
@@ -831,6 +838,20 @@ export const CATEGORIES: Category[] = [
         icon: '💸',
         subtitle: 'Descubra quanto um valor antigo vale hoje, pelo IPCA ou pelo IGP-M.',
         Component: InflationForm,
+      },
+      {
+        id: 'taxas-do-dia',
+        label: 'Selic, CDI e dólar hoje',
+        icon: '🏦',
+        subtitle: 'Selic, CDI, poupança, inflação e dólar oficial, com a previsão do mercado.',
+        Component: RatesForm,
+      },
+      {
+        id: 'poupanca-ou-cdb',
+        label: 'Poupança ou CDB',
+        icon: '🐷',
+        subtitle: 'Quanto seu dinheiro rende em cada um, já com o imposto descontado.',
+        Component: SavingsForm,
       },
       {
         id: 'financiamento',

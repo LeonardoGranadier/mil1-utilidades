@@ -3,6 +3,7 @@
 ## [Unreleased]
 ### Adicionado
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
+- Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
 - Geografia e Utilitários (ADR-110): Fusos horários, Conversor de coordenadas, Quiz de capitais e Consulta de DDD.
 - Geografia (ADR-109): Distância e custo de viagem entre cidades do Brasil.
 - Geografia (ADR-108): Raio-x do município, com busca por nome ou código do IBGE.

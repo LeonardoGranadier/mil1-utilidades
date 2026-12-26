@@ -88,3 +88,33 @@
 .mathfinance-form .list-row button {
   flex-shrink: 0;
 }
+
+.mathfinance-form .result h4 {
+  margin: 0;
+  color: var(--text-h);
+}
+
+.rates-list {
+  margin: 4px 0 10px;
+}
+
+.rates-list div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.rates-list dt small {
+  display: block;
+  opacity: 0.8;
+}
+
+.rates-list dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 700;
+  text-align: right;
+}

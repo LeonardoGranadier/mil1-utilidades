@@ -1,5 +1,5 @@
 import { getLanguage } from '../utils/i18n';
-import { SERVER_MESSAGES_EN } from './serverMessages';
+import { translateServerMessage } from './serverMessages';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -55,8 +55,7 @@ function fallbackMessage(status: number): string {
 async function throwForErrorResponse(response: Response): Promise<never> {
   const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
   const message = typeof body?.message === 'string' ? body.message : '';
-  const shown = getLanguage() === 'en' ? (SERVER_MESSAGES_EN[message] ?? message) : message;
-  throw new Error(shown || fallbackMessage(response.status));
+  throw new Error(translateServerMessage(message) || fallbackMessage(response.status));
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {

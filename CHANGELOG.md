@@ -5,6 +5,11 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Inglês nas 11 telas restantes de PDF, que fica completa, e nas mensagens de erro do servidor dessas ferramentas (ADR-123).
+- Correção: foto tirada com o celular em pé saía deitada em Imagem → PDF.
+- Correção: marca d'água comprida saía cortada; marca e numeração saíam do lugar em páginas giradas ou recortadas.
+- Correção: no celular, o campo de páginas ficava alto demais e a área de escolher arquivo não ocupava a largura toda.
+- Comprimir PDF avisa quando o arquivo não ficou menor, em vez de oferecer um maior.
 - Selecionar páginas e Separar PDF conferem os intervalos antes de começar e aceitam até 2.000 páginas por seleção (ADR-122).
 - Inglês nas 8 telas restantes de Matemática e Finanças, que fica completa (ADR-121).
 - Correção: a calculadora científica perdia a conta pendente depois de uma função (1 + √9 + 1 dava 4) e mostrava restos como 1.22e-16 em sin 180°.

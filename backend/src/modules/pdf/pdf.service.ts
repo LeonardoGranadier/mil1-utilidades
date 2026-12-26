@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
-import { degrees, PDFDocument, rgb, StandardFonts } from '@cantoo/pdf-lib';
+import { degrees, PDFDocument, rgb, StandardFonts, type PDFPage } from '@cantoo/pdf-lib';
 import JSZip from 'jszip';
 import { detectImageType } from '../../common/validators/detect-image-type.js';
 import type { PdfCompressionQuality } from './compress-pdf.js';
+import { readJpegOrientation } from './jpeg-orientation.js';
 import { parseGroupSelections } from './parse-group-selection.js';
 import { parsePageSelection } from './parse-page-selection.js';
 import { PdfCompressQueueService } from './pdf-compress-queue.service.js';
@@ -13,6 +14,14 @@ import { PdfToImageQueueService } from './pdf-to-image-queue.service.js';
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
 const PAGE_MARGIN = 20;
+
+/** Área visível da página e quanto ela é girada ao ser mostrada (0, 90, 180
+ * ou 270, sentido horário). O canto da área nem sempre é (0, 0). */
+function visibleArea(page: PDFPage) {
+  const { x, y, width, height } = page.getCropBox();
+  const rotation = ((page.getRotation().angle % 360) + 360) % 360;
+  return { x, y, width, height, rotation };
+}
 
 @Injectable()
 export class PdfService {
@@ -144,14 +153,34 @@ export class PdfService {
 
       const maxWidth = A4_WIDTH - PAGE_MARGIN * 2;
       const maxHeight = A4_HEIGHT - PAGE_MARGIN * 2;
-      const scale = Math.min(maxWidth / image.width, maxHeight / image.height, 1);
+      // Giro anotado pelo celular na foto. As versões espelhadas (2, 4, 5 e
+      // 7) quase não existem na prática e ficam como estão.
+      const orientation = detectedType === 'image/jpeg' ? readJpegOrientation(file.buffer) : 1;
+      const sideways = orientation === 6 || orientation === 8;
+      const shownWidth = sideways ? image.height : image.width;
+      const shownHeight = sideways ? image.width : image.height;
+
+      const scale = Math.min(maxWidth / shownWidth, maxHeight / shownHeight, 1);
       const width = image.width * scale;
       const height = image.height * scale;
+      const left = (A4_WIDTH - shownWidth * scale) / 2;
+      const bottom = (A4_HEIGHT - shownHeight * scale) / 2;
+      const right = left + shownWidth * scale;
+      const top = bottom + shownHeight * scale;
+      // `rotate` gira em torno de (x, y), no sentido anti-horário: o canto de
+      // apoio muda conforme o giro.
+      const placement =
+        orientation === 6
+          ? { x: left, y: top, rotate: degrees(-90) }
+          : orientation === 8
+            ? { x: right, y: bottom, rotate: degrees(90) }
+            : orientation === 3
+              ? { x: right, y: top, rotate: degrees(180) }
+              : { x: left, y: bottom };
 
       const page = doc.addPage([A4_WIDTH, A4_HEIGHT]);
       page.drawImage(image, {
-        x: (A4_WIDTH - width) / 2,
-        y: (A4_HEIGHT - height) / 2,
+        ...placement,
         width,
         height,
       });
@@ -205,21 +234,35 @@ export class PdfService {
       );
     }
 
+    const font = await doc.embedFont(StandardFonts.HelveticaBold);
+    // A fonte padrão do PDF só tem o alfabeto latino; o resto virava "?".
+    const supported = new Set(font.getCharacterSet());
+    if ([...text].some((character) => !supported.has(character.codePointAt(0)!))) {
+      throw new BadRequestException('A marca d\'água aceita só letras latinas, números e sinais comuns, sem emojis.');
+    }
+
     try {
-      const font = await doc.embedFont(StandardFonts.HelveticaBold);
-      const angleRad = Math.PI / 4; // 45°, mesmo ângulo do degrees(45) usado no drawText abaixo
+      // Largura do texto com fonte de tamanho 1.
+      const unitWidth = font.widthOfTextAtSize(text, 1);
 
       for (const page of doc.getPages()) {
-        const { width, height } = page.getSize();
-        const fontSize = Math.min(width, height) / 9;
-        const textWidth = font.widthOfTextAtSize(text, fontSize);
+        const { x: left, y: bottom, width, height, rotation } = visibleArea(page);
+        const smallerSide = Math.min(width, height);
+        // Texto comprido diminui até caber na diagonal, em vez de ser cortado.
+        const fontSize = Math.min(smallerSide / 9, (smallerSide * 0.95 * Math.SQRT2) / (unitWidth + 1));
+        const textWidth = unitWidth * fontSize;
+        // 45° como a página é vista, mesmo que ela seja mostrada girada.
+        const angle = 45 + rotation;
+        const angleRad = (angle * Math.PI) / 180;
 
         // drawText com `rotate` gira em torno do próprio ponto (x, y) — sem
         // compensar isso, o texto sairia deslocado do centro após girar.
         // Desloca o ponto de ancoragem "pra trás" na direção do ângulo pra
         // que o meio do texto (não o início) caia no centro da página.
-        const x = width / 2 - (textWidth / 2) * Math.cos(angleRad);
-        const y = height / 2 - (textWidth / 2) * Math.sin(angleRad);
+        // `halfCapital` faz o mesmo na altura das letras.
+        const halfCapital = fontSize * 0.35;
+        const x = left + width / 2 - (textWidth / 2) * Math.cos(angleRad) + halfCapital * Math.sin(angleRad);
+        const y = bottom + height / 2 - (textWidth / 2) * Math.sin(angleRad) - halfCapital * Math.cos(angleRad);
 
         page.drawText(text, {
           x,
@@ -228,7 +271,7 @@ export class PdfService {
           font,
           color: rgb(0.55, 0.55, 0.55),
           opacity: 0.35,
-          rotate: degrees(45),
+          rotate: degrees(angle),
         });
       }
       const bytes = await doc.save();
@@ -254,14 +297,25 @@ export class PdfService {
     try {
       const font = await doc.embedFont(StandardFonts.Helvetica);
       const fontSize = 11;
+      const margin = 24;
 
       doc.getPages().forEach((page, index) => {
-        const { width } = page.getSize();
+        const { x, y, width, height, rotation } = visibleArea(page);
         const text = `${index + 1}`;
-        const textWidth = font.widthOfTextAtSize(text, fontSize);
+        const half = font.widthOfTextAtSize(text, fontSize) / 2;
+        // Meio do rodapé como a página é vista: numa página mostrada girada,
+        // o rodapé é outro lado da folha.
+        const position =
+          rotation === 90
+            ? { x: x + width - margin, y: y + height / 2 - half }
+            : rotation === 180
+              ? { x: x + width / 2 + half, y: y + height - margin }
+              : rotation === 270
+                ? { x: x + margin, y: y + height / 2 + half }
+                : { x: x + width / 2 - half, y: y + margin };
         page.drawText(text, {
-          x: width / 2 - textWidth / 2,
-          y: 24,
+          ...position,
+          rotate: degrees(rotation),
           size: fontSize,
           font,
           color: rgb(0.35, 0.35, 0.35),

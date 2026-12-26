@@ -2,6 +2,6 @@ import { IsOptional, Matches } from 'class-validator';
 
 export class ToImageDto {
   @IsOptional()
-  @Matches(/^[1-9]\d*$/, { message: 'page deve ser um número inteiro positivo.' })
+  @Matches(/^[1-9]\d*$/, { message: 'A página deve ser um número inteiro maior que zero.' })
   page?: string;
 }

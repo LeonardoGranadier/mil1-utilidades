@@ -1229,6 +1229,90 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/qr-code', 'utilitarios/codigo-de-barras', 'imagens/ocr'],
   },
+  'utilitarios/loterias': {
+    intro: [
+      'Veja o resultado das loterias da Caixa: Mega-Sena, Lotofácil, Quina, Lotomania, Timemania, Dupla Sena, Dia de Sorte e +Milionária. Aparecem as dezenas sorteadas, os ganhadores e o prêmio de cada faixa, e a data e o prêmio estimado do próximo concurso.',
+      'Depois de abrir o resultado, digite as dezenas da sua aposta para ver quantas você acertou. Dá para consultar o último concurso ou um concurso antigo, pelo número.',
+    ],
+    steps: [
+      'Escolha a loteria.',
+      'Deixe o concurso vazio para ver o último, ou digite o número de um concurso antigo.',
+      'Clique em ver resultado e, se quiser, digite suas dezenas e clique em conferir.',
+    ],
+    faq: [
+      {
+        question: 'De onde vêm os resultados?',
+        answer:
+          'Do serviço de loterias da própria Caixa, consultado na hora pelo seu navegador. Logo depois do sorteio, o resultado pode demorar um pouco para aparecer.',
+      },
+      {
+        question: 'Minha aposta é enviada para algum lugar?',
+        answer: 'Não. As dezenas que você digita são comparadas no seu próprio aparelho. A Caixa só recebe o pedido do resultado, com a loteria e o concurso.',
+      },
+      {
+        question: 'Posso usar esta página para receber um prêmio?',
+        answer:
+          'Não. Ela serve só para consulta. Quem vale é o bilhete, conferido nos canais oficiais da Caixa ou numa lotérica.',
+      },
+      {
+        question: 'Por que a Super Sete e a Federal não aparecem?',
+        answer:
+          'A Super Sete estava com erro no serviço da Caixa quando a ferramenta foi feita. A Federal sorteia bilhetes, e não dezenas, então a conferência seria diferente.',
+      },
+    ],
+    related: ['utilitarios/numeros-aleatorios', 'utilitarios/sorteio-nomes', 'matematica-financas/correcao-inflacao'],
+  },
+  'utilitarios/senha-vazada': {
+    intro: [
+      'Descubra se uma senha já apareceu em vazamentos de dados conhecidos. Senhas vazadas entram em listas que invasores testam automaticamente em outros sites, então vale trocar qualquer uma que apareça aqui.',
+      'A senha não é enviada a ninguém. O navegador calcula um código a partir dela (SHA-1) e envia só os 5 primeiros dos 40 caracteres ao Pwned Passwords, serviço do Have I Been Pwned. Ele devolve centenas de códigos com o mesmo começo, e a comparação final acontece no seu aparelho.',
+    ],
+    steps: ['Digite a senha.', 'Clique em verificar.', 'Se ela tiver vazado, troque-a em todos os sites onde você a usa.'],
+    faq: [
+      {
+        question: 'É seguro digitar minha senha aqui?',
+        answer:
+          'A senha fica no seu navegador: não é enviada, guardada nem registrada. O único dado que sai são os 5 primeiros caracteres do código dela, que não bastam para descobrir a senha. Como regra geral, desconfie de qualquer site que peça a sua senha junto com o seu e-mail ou usuário; aqui, nenhum dos dois é pedido.',
+      },
+      {
+        question: 'Se a senha não aparece, ela é segura?',
+        answer:
+          'Não necessariamente. Só quer dizer que ela não está nos vazamentos conhecidos. Uma senha curta ou com dados pessoais continua fácil de adivinhar.',
+      },
+      {
+        question: 'Minha senha apareceu. Fui hackeado?',
+        answer:
+          'Não dá para saber só por isso: outra pessoa pode ter usado a mesma senha. Mesmo assim ela está nas listas que invasores testam, então pare de usá-la e ative a verificação em duas etapas onde for possível.',
+      },
+    ],
+    related: ['utilitarios/gerador-senha', 'dev-tools/hash-generator', 'utilitarios/validar-email'],
+  },
+  'matematica-financas/correcao-inflacao': {
+    intro: [
+      'Descubra quanto um valor antigo vale hoje, corrigido pela inflação. Informe o valor, o mês e o ano, e escolha entre o IPCA, a inflação oficial do Brasil, e o IGP-M, usado em muitos contratos de aluguel.',
+      'Os índices vêm do Banco Central. O cálculo multiplica a variação de cada mês, do mês inicial até o último índice divulgado, contando os dois.',
+    ],
+    steps: ['Digite o valor em reais.', 'Escolha o índice, o mês e o ano do valor.', 'Clique em corrigir valor.'],
+    faq: [
+      {
+        question: 'Por que o resultado não vai até o mês atual?',
+        answer:
+          'Porque o índice de um mês só sai depois que o mês acaba (o IGP-M costuma sair antes, no fim do próprio mês). O resultado mostra até qual mês a conta foi.',
+      },
+      {
+        question: 'Por que só a partir de julho de 1994?',
+        answer:
+          'Foi quando o real começou a circular. Para datas anteriores seria preciso converter também a moeda da época, como o cruzeiro real, e a ferramenta não faz isso.',
+      },
+      {
+        question: 'Posso usar para reajustar o aluguel?',
+        answer:
+          'Como referência, sim: o resultado também mostra a variação dos últimos 12 meses do índice escolhido. O reajuste que vale é o do contrato, que define o índice e o mês de referência.',
+      },
+      DECIMAL_INPUT_FAQ,
+    ],
+    related: ['matematica-financas/juros-compostos', 'matematica-financas/porcentagem', 'utilitarios/conversor-moedas'],
+  },
   'utilitarios/gerador-senha': {
     intro: [
       'Gere uma senha forte e aleatória com o tamanho e os tipos de caractere que você escolher: letras minúsculas, maiúsculas, números e símbolos. O padrão é uma senha de 16 caracteres com letras e números.',

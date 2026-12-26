@@ -379,3 +379,28 @@
     font-size: 12px;
   }
 }
+
+/* As 24 horas do dia: noite, crepúsculo e sol. */
+.sun-day {
+  position: relative;
+  height: 18px;
+  margin: 4px 0 14px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 255, 65, 0.3);
+  border-radius: 9px;
+  background: #0b1030;
+}
+
+.sun-day span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.sun-day .twilight {
+  background: #c2562d;
+}
+
+.sun-day .daylight {
+  background: #ffcf40;
+}

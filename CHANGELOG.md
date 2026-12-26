@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Geografia (ADR-106): Nascer e pôr do sol em qualquer cidade do Brasil, calculado no navegador.
 - Geografia (ADR-105): Comparador de lugares, com países, estados e cidades do Brasil. A posição da Estação Espacial se atualiza mais rápido quando a fonte demora.
 - Geografia (ADR-104): Terremotos no mundo (24 horas ou 7 dias, no mapa-múndi) e Onde está a Estação Espacial, ao vivo.
 - Geografia (ADR-103): Raio-x dos países (bandeira, capital, idioma, moeda, população, PIB e mais) e Quiz de bandeiras, do mundo todo ou por continente.

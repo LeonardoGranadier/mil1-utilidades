@@ -103,5 +103,6 @@
 - ADR-103 — Países: dados fixos do IBGE e bandeiras guardados no site; números do Banco Mundial na hora, porque a API do IBGE vem vazia para 14 países.
 - ADR-104 — Terremotos (USGS) e Estação Espacial (wheretheiss.at) direto do navegador, sobre um mapa-múndi próprio de domínio público.
 - ADR-105 — Comparador de lugares só compara o mesmo tipo (países, estados ou cidades), porque fonte, ano e moeda mudam entre eles.
+- ADR-106 — Nascer e pôr do sol calculado no navegador, com a coordenada da sede de cada município guardada no site; nada é enviado.
 
 Novas decisões duradouras devem receber ADR.

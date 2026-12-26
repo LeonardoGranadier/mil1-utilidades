@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import userEvent from '@testing-library/user-event';
 import { getIpLocation } from '../../services/utilities';
 import { IpLookupForm } from './IpLookupForm';
@@ -48,5 +49,19 @@ describe('IpLookupForm', () => {
     await user.click(screen.getByRole('button', { name: 'Consultar' }));
 
     expect(await screen.findByText('Endereço IP inválido.')).toBeInTheDocument();
+  });
+
+  it('works in English', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getIpLocationMock.mockRejectedValue('x');
+    render(
+      <LanguageProvider>
+        <IpLookupForm />
+      </LanguageProvider>,
+    );
+    await userEvent.type(screen.getByLabelText('IP address'), '8.8.8.8');
+    await userEvent.click(screen.getByRole('button', { name: 'Look up' }));
+    expect(await screen.findByText('Unknown error')).toBeInTheDocument();
+    localStorage.clear();
   });
 });

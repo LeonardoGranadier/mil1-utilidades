@@ -5,6 +5,8 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Inglês nas consultas de CEP, CNPJ, feriados, FIPE, moedas e IP (ADR-119).
+- Correção: o conversor de moedas recusava "49,90" e lia "1.000" como 1. No site em inglês, as calculadoras liam "1,000" como 1.
 - Aviso de nova versão (ADR-118), e correção da tela vazia ao abrir uma ferramenta logo depois de uma atualização do site.
 - Correção: no computador, os menus compridos (Utilitários, Dev Tools e Geografia) passavam do fim da tela e não rolavam, então as últimas ferramentas não podiam ser clicadas. Agora usam mais colunas e rolam por dentro se faltar espaço.
 - Utilitários (ADR-117): Deputados federais e Senadores, com gastos e votações dos dados abertos oficiais.

@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import userEvent from '@testing-library/user-event';
 import { getCnpj } from '../../services/utilities';
 import { CnpjLookupForm } from './CnpjLookupForm';
@@ -50,5 +51,23 @@ describe('CnpjLookupForm', () => {
     await user.click(screen.getByRole('button', { name: 'Consultar' }));
 
     expect(await screen.findByText('CNPJ não encontrado.')).toBeInTheDocument();
+  });
+
+  it('works in English', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getCnpjMock.mockResolvedValue({
+      cnpj: '1', razao_social: 'EMPRESA', nome_fantasia: '', descricao_situacao_cadastral: 'BAIXADA', logradouro: 'RUA A', numero: '1',
+      bairro: 'CENTRO', municipio: 'CURITIBA', uf: 'PR', cep: '80000000', ddd_telefone_1: '4133334444', cnae_fiscal_descricao: 'Comércio',
+    });
+    render(
+      <LanguageProvider>
+        <CnpjLookupForm />
+      </LanguageProvider>,
+    );
+    await userEvent.type(screen.getByLabelText('CNPJ'), '1');
+    await userEvent.click(screen.getByRole('button', { name: 'Look up' }));
+    expect(await screen.findByText('CLOSED')).toBeInTheDocument();
+    expect(screen.getByText('Phone: 4133334444')).toBeInTheDocument();
+    localStorage.clear();
   });
 });

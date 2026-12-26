@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import { LanguageProvider } from '../../context/LanguageProvider';
 import userEvent from '@testing-library/user-event';
 import { getFipeAnos, getFipeDetalhes, getFipeMarcas, getFipeModelos } from '../../services/utilities';
 import { FipeLookupForm } from './FipeLookupForm';
@@ -82,5 +83,29 @@ describe('FipeLookupForm', () => {
 
     expect(getFipeMarcasMock).toHaveBeenLastCalledWith('motos');
     expect(await screen.findByRole('option', { name: 'Honda' })).toBeInTheDocument();
+  });
+
+  it('works in English', async () => {
+    localStorage.setItem('mil1:language', 'en');
+    getFipeMarcasMock.mockResolvedValue([{ nome: 'Audi', valor: '6' }]);
+    getFipeModelosMock.mockResolvedValue([{ modelo: 'A1', valor: '1' }]);
+    getFipeAnosMock.mockResolvedValue([{ nome: '32000 Gasolina', valor: '32000-1' }]);
+    getFipeDetalhesMock.mockResolvedValue({ valor: 'R$ 118.233,00', marca: 'Audi', modelo: 'A1', anoModelo: 32000, combustivel: 'Gasolina', codigoFipe: '1', mesReferencia: 'dezembro de 2026' });
+    render(
+      <LanguageProvider>
+        <FipeLookupForm />
+      </LanguageProvider>,
+    );
+    await screen.findByRole('option', { name: 'Audi' });
+    await userEvent.selectOptions(screen.getByLabelText('Make'), 'Audi');
+    await screen.findByRole('option', { name: 'A1' });
+    await userEvent.selectOptions(screen.getByLabelText('Model'), 'A1');
+    await screen.findByRole('option', { name: 'Brand new Gasoline' });
+    await userEvent.selectOptions(screen.getByLabelText('Year'), 'Brand new Gasoline');
+    await userEvent.click(screen.getByRole('button', { name: 'Look up price' }));
+    expect(await screen.findByText('R$118,233.00')).toBeInTheDocument();
+    expect(screen.getByText('Brand new · Gasoline')).toBeInTheDocument();
+    expect(screen.getByText('Reference month: December 2026')).toBeInTheDocument();
+    localStorage.clear();
   });
 });

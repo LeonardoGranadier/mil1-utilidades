@@ -1,4 +1,5 @@
 import { getLanguage } from '../utils/i18n';
+import { SERVER_MESSAGES_EN } from './serverMessages';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -11,7 +12,7 @@ interface ApiErrorBody {
 }
 
 // Mensagens do próprio front, no idioma escolhido (ADR-092). As do
-// backend continuam em PT (ADR-068).
+// backend vêm em PT; as já traduzidas estão em serverMessages.ts (ADR-119).
 const CLIENT_MESSAGES = {
   pt: {
     network: 'Não foi possível conectar ao servidor. Verifique sua internet e tente de novo.',
@@ -53,7 +54,9 @@ function fallbackMessage(status: number): string {
 
 async function throwForErrorResponse(response: Response): Promise<never> {
   const body = (await response.json().catch(() => null)) as ApiErrorBody | null;
-  throw new Error(typeof body?.message === 'string' && body.message ? body.message : fallbackMessage(response.status));
+  const message = typeof body?.message === 'string' ? body.message : '';
+  const shown = getLanguage() === 'en' ? (SERVER_MESSAGES_EN[message] ?? message) : message;
+  throw new Error(shown || fallbackMessage(response.status));
 }
 
 async function handleResponse<T>(response: Response): Promise<T> {

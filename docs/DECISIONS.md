@@ -123,5 +123,6 @@
 - ADR-123 — Inglês no restante de PDF e nas mensagens do servidor; foto em pé, marca d'água e numeração corrigidas.
 - ADR-124 — Um só ponto (`sendInput`) manda arquivos à entrada dos programas externos.
 - ADR-125 — Áudio e vídeo processados de arquivo para arquivo (não por pipe), com um só executor do ffmpeg; 12 telas em inglês.
+- ADR-126 — Transcrição e legenda com limite por visitante e por minutos ao dia; visitante identificado por `X-Real-IP`.
 
 Novas decisões duradouras devem receber ADR.

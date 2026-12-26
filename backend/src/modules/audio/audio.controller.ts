@@ -1,6 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Req, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
+import type { Request } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
+import { clientIp } from '../../common/client-ip.js';
 import { streamJobResult, toJobStatusResponse, type EnqueuedJob, type JobStatusResponse } from '../../common/queue/job-response.js';
 import { AudioConvertQueueService } from './audio-convert-queue.service.js';
 import {
@@ -12,6 +14,7 @@ import {
 import { AudioService, type EnqueuedTranscriptionJob, type TranscriptionJobStatusResponse } from './audio.service.js';
 import { ConvertAudioDto } from './dto/convert-audio.dto.js';
 import { TranscribeAudioDto } from './dto/transcribe-audio.dto.js';
+import { TranscriptionLimitService } from './transcription-limit.service.js';
 import { NormalizeAudioQueueService } from './normalize-audio-queue.service.js';
 
 // Limite global (ADR-016, 60/60s) rejeitaria polling legítimo em jobs mais
@@ -25,6 +28,7 @@ export class AudioController {
     private readonly audioService: AudioService,
     private readonly audioConvertQueueService: AudioConvertQueueService,
     private readonly normalizeAudioQueueService: NormalizeAudioQueueService,
+    private readonly transcriptionLimitService: TranscriptionLimitService,
   ) {}
 
   // Sem @HeavyJob() (ADR-013 -> ADR-020): só enfileira, rápido — o trabalho
@@ -58,10 +62,12 @@ export class AudioController {
   @Post('transcribe')
   @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', transcriptionMulterOptions))
-  transcribe(
+  async transcribe(
     @UploadedFile(createTranscriptionParseFilePipe()) file: Express.Multer.File,
     @Body() dto: TranscribeAudioDto,
+    @Req() request: Request,
   ): Promise<EnqueuedTranscriptionJob> {
+    await this.transcriptionLimitService.reserve(clientIp(request), file.buffer);
     return this.audioService.enqueueTranscription(file, dto.language);
   }
 
@@ -76,10 +82,12 @@ export class AudioController {
   @Post('subtitle')
   @HttpCode(202)
   @UseInterceptors(FileInterceptor('file', transcriptionMulterOptions))
-  subtitle(
+  async subtitle(
     @UploadedFile(createTranscriptionParseFilePipe()) file: Express.Multer.File,
     @Body() dto: TranscribeAudioDto,
+    @Req() request: Request,
   ): Promise<EnqueuedTranscriptionJob> {
+    await this.transcriptionLimitService.reserve(clientIp(request), file.buffer);
     return this.audioService.enqueueSubtitle(file, dto.language);
   }
 

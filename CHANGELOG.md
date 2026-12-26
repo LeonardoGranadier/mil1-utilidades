@@ -5,6 +5,8 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Limite de uso na transcrição e na legenda: 5 por hora por visitante, áudios de até 60 minutos e 300 minutos por dia no site (ADR-126).
+- Limite de requisições contado pelo endereço do visitante informado pelo Railway (ADR-126).
 - Inglês nas 12 telas restantes de Áudio e vídeo, com os nomes dos arquivos e as mensagens do servidor (ADR-125).
 - Correção: vídeos com o índice no fim do arquivo, comuns em celular, falhavam em converter, cortar, GIF, remover áudio, velocidade e extrair frame; em "Extrair áudio" o MP3 saía vazio (ADR-125).
 - Correção: "Juntar áudios/vídeos" deitava o resultado quando o primeiro vídeo foi gravado em pé (ADR-125).

@@ -233,6 +233,8 @@ Motor de transcrição configurável via `TRANSCRIPTION_PROVIDER` (ADR-012/ADR-0
 - **Padrão (dev local)**: whisper.cpp local. `whisper-cli` sai com código 0 mesmo falhando — a saída vazia é o sinal real de falha. Timeout de processamento: 300s. Áudio sem fala (silêncio, tom puro) não é rejeitado — o Whisper tende a "alucinar" um texto plausível em vez de retornar vazio.
 - **`TRANSCRIPTION_PROVIDER=openai` (produção)**: API paga da OpenAI (`whisper-1`) — requer `OPENAI_API_KEY`. Timeout de processamento: 120s. Custo por uso (~$0.006/minuto de áudio).
 
+Limite de uso, somado com `audio/subtitle` (ADR-126): `429` depois de 5 pedidos por hora por visitante ou de 300 minutos de áudio por dia no site; `400` para áudio acima de 60 minutos ou ilegível.
+
     POST /api/v1/audio/subtitle
     multipart/form-data, campo "file" + campo de texto opcional "language" (ADR-033)
 

@@ -119,5 +119,6 @@
 - ADR-119 — Inglês nas consultas de Utilitários; textos das fontes e erros do servidor traduzidos no front; números lidos conforme o idioma do site.
 - ADR-120 — Inglês no restante de Utilitários; CNPJ com letras aceito no validador, na consulta e no recibo.
 - ADR-121 — Inglês no restante de Matemática e Finanças; correções na calculadora científica.
+- ADR-122 — Intervalos de páginas conferidos antes de montar a lista; no máximo 2.000 páginas por seleção.
 
 Novas decisões duradouras devem receber ADR.

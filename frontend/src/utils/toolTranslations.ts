@@ -158,6 +158,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Compound interest',
     subtitle: 'Calculate compound interest on an initial amount.',
   },
+  'matematica-financas/taxas-do-dia': {
+    label: 'Brazilian rates today',
+    subtitle: 'Selic, CDI, savings, inflation and the official dollar rate, with market forecasts.',
+  },
+  'matematica-financas/poupanca-ou-cdb': {
+    label: 'Savings account or CDB',
+    subtitle: 'How much your money earns in each Brazilian option, after tax.',
+  },
   'matematica-financas/correcao-inflacao': {
     label: 'Inflation adjustment',
     subtitle: 'See what an old amount in reais is worth today, by IPCA or IGP-M.',

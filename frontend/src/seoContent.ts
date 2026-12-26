@@ -1287,6 +1287,54 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/gerador-senha', 'dev-tools/hash-generator', 'utilitarios/validar-email'],
   },
+  'matematica-financas/taxas-do-dia': {
+    intro: [
+      'Veja em uma tela só as taxas que mexem com o seu dinheiro: Selic, CDI, rendimento da poupança, inflação de 12 meses e dólar oficial.',
+      'Traz também o que o mercado espera para a Selic e a inflação, segundo o boletim Focus do Banco Central.',
+    ],
+    steps: ['Abra a ferramenta: as taxas são buscadas na hora.', 'Confira a data de cada número.', 'Veja a previsão do mercado no fim da tela.'],
+    faq: [
+      {
+        question: 'Por que o dólar é diferente do da casa de câmbio?',
+        answer: 'Este é o PTAX, a média oficial do Banco Central, usada em contratos. Quem compra dólar ou usa cartão no exterior paga também a margem da empresa e o IOF.',
+      },
+      {
+        question: 'Qual a diferença entre Selic e CDI?',
+        answer: 'A Selic é a taxa básica de juros, definida pelo Banco Central. O CDI é a taxa dos empréstimos entre bancos, fica bem perto dela e serve de base para o rendimento de CDBs.',
+      },
+      {
+        question: 'Por que alguns números são de dias atrás?',
+        answer: 'O Banco Central publica em dias úteis, e algumas séries saem um ou dois dias depois. A inflação sai uma vez por mês.',
+      },
+    ],
+    related: ['matematica-financas/poupanca-ou-cdb', 'matematica-financas/correcao-inflacao', 'utilitarios/conversor-moedas'],
+  },
+  'matematica-financas/poupanca-ou-cdb': {
+    intro: [
+      'Compare quanto um valor rende na poupança e em um CDB, já com o imposto de renda descontado e com as taxas atuais do Banco Central.',
+      'A ferramenta mostra também a partir de qual porcentagem do CDI o CDB passa a ganhar da poupança.',
+    ],
+    steps: ['Digite o valor e por quantos meses ele vai ficar guardado.', 'Informe quanto o CDB paga do CDI, como 100%.', 'Clique em comparar.'],
+    faq: [
+      {
+        question: 'Quanto de imposto o CDB paga?',
+        answer: 'Só sobre o rendimento, e menos com o tempo: 22,5% até 180 dias, 20% até 360, 17,5% até 720 e 15% acima disso. Resgates antes de 30 dias pagam também IOF, que a ferramenta não calcula.',
+      },
+      {
+        question: 'Como a poupança rende?',
+        answer: 'Com a Selic acima de 8,5% ao ano, 0,5% ao mês mais a TR. Com a Selic em 8,5% ou menos, 70% da Selic mais a TR. Ela só rende na data de aniversário: quem saca antes perde o rendimento do mês.',
+      },
+      {
+        question: 'E a LCI e a LCA?',
+        answer: 'Não entram nesta conta. Pela Lei 15.588/2026, quem aplicar nelas a partir de 2027 paga 5% de imposto de renda sobre o rendimento.',
+      },
+      {
+        question: 'O resultado é garantido?',
+        answer: 'Não. A conta supõe que as taxas de hoje não mudem, e elas mudam. É uma simulação, não uma recomendação de investimento.',
+      },
+    ],
+    related: ['matematica-financas/taxas-do-dia', 'matematica-financas/juros-compostos', 'matematica-financas/correcao-inflacao'],
+  },
   'matematica-financas/correcao-inflacao': {
     intro: [
       'Descubra quanto um valor antigo vale hoje, corrigido pela inflação. Informe o valor, o mês e o ano, e escolha entre o IPCA, a inflação oficial do Brasil, e o IGP-M, usado em muitos contratos de aluguel.',

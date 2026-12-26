@@ -109,5 +109,6 @@
 - ADR-109 — Custo de viagem sem API de rotas: km de estrada estimados em 1,2 vez a linha reta, sempre editáveis.
 - ADR-110 — DDD, fusos, coordenadas e quiz de capitais sem nenhuma API: tudo com dados do próprio site ou do navegador.
 - ADR-111 — Previsão do tempo pelo Open-Meteo, direto do navegador; depende de o site seguir sem anúncio e sem assinatura.
+- ADR-112 — Taxas do Banco Central direto do navegador; Poupança ou CDB compara valores líquidos com as taxas de hoje, sem LCI e LCA.
 
 Novas decisões duradouras devem receber ADR.

@@ -1,10 +1,11 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-111). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-112). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
 import { INDICATOR_IDS, parseIndicators, parseOutline, type CityIndicators, type CityOutline } from '../utils/cityProfile';
 import { FORECAST_QUERY, parseForecast, type Forecast } from '../utils/weather';
+import { focusUrl, parseFocus, parseLatest, RATE_SERIES, seriesUrl, type FocusForecast, type RateId, type Rates } from '../utils/rates';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -172,4 +173,22 @@ export async function getForecast(latitude: number, longitude: number): Promise<
     `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&${FORECAST_QUERY}`,
   );
   return parseForecast(await response.json());
+}
+
+/** Taxas do Banco Central. As que falharem ficam `null`; só há erro se todas
+ * falharem. */
+export async function getRates(ids: readonly RateId[] = Object.keys(RATE_SERIES) as RateId[]): Promise<Rates> {
+  const today = new Date();
+  const answers = await Promise.allSettled(
+    ids.map(async (id) => parseLatest(await (await fetchPublic(seriesUrl(id, today))).json())),
+  );
+  if (answers.every(({ status }) => status === 'rejected')) throw new Error('Central Bank unavailable');
+  return Object.fromEntries(
+    answers.map((answer, index) => [ids[index], answer.status === 'fulfilled' ? answer.value : null]),
+  );
+}
+
+/** Medianas do boletim Focus para este ano e o próximo. */
+export async function getFocusForecasts(): Promise<FocusForecast[]> {
+  return parseFocus(await (await fetchPublic(focusUrl())).json(), new Date().getFullYear());
 }

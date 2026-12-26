@@ -126,6 +126,8 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/consultar-cnpj': ['empresa', 'razao social', 'receita federal', 'buscar cnpj'],
   'utilitarios/loterias': ['loteria', 'mega sena', 'megasena', 'mega da virada', 'lotofacil', 'quina', 'lotomania', 'timemania', 'dupla sena', 'dia de sorte', 'mais milionaria', 'conferir aposta', 'caixa', 'sorteio', 'lottery'],
   'utilitarios/senha-vazada': ['vazamento', 'vazou', 'senha vazada', 'hacker', 'have i been pwned', 'seguranca', 'password leak', 'breach'],
+  'matematica-financas/taxas-do-dia': ['selic', 'cdi', 'poupanca', 'dolar', 'ptax', 'ipca', 'inflacao', 'focus', 'copom', 'banco central', 'taxa'],
+  'matematica-financas/poupanca-ou-cdb': ['poupanca', 'cdb', 'cdi', 'rendimento', 'render', 'investir', 'renda fixa', 'imposto de renda', 'guardar dinheiro'],
   'matematica-financas/correcao-inflacao': ['inflacao', 'ipca', 'igpm', 'igp-m', 'correcao monetaria', 'atualizar valor', 'reajuste', 'aluguel', 'quanto vale hoje', 'inflation'],
   'utilitarios/feriados': ['feriado', 'folga', 'calendario', 'dias de folga'],
   'utilitarios/tabela-fipe': ['carro', 'moto', 'veiculo', 'preco do carro', 'caminhao', 'carro usado', 'quanto vale', 'valor do carro'],

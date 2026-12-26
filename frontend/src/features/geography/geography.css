@@ -133,7 +133,7 @@
 .quiz-progress {
   display: flex;
   justify-content: space-between;
-  margin: 0;
+  margin: 12px 0 0;
   color: var(--text);
 }
 
@@ -182,4 +182,32 @@
 .quiz-next {
   width: 100%;
   margin-top: 12px;
+}
+
+/* Altura fixa: a página não pula entre uma bandeira e outra, e as opções
+   ficam no mesmo lugar. */
+.quiz-flag {
+  display: block;
+  width: 100%;
+  height: 180px;
+  margin: 16px 0;
+  object-fit: contain;
+}
+
+.country-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.country-title img {
+  width: 96px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.geography-form .country-title h4 {
+  margin: 0;
+  font-size: 1.2rem;
 }

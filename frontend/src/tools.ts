@@ -174,6 +174,12 @@ const BrazilMapForm = lazy(() =>
 const StateQuizForm = lazy(() =>
   import('./features/geography/StateQuizForm').then((module) => ({ default: module.StateQuizForm })),
 );
+const CountryFactsForm = lazy(() =>
+  import('./features/geography/CountryFactsForm').then((module) => ({ default: module.CountryFactsForm })),
+);
+const FlagQuizForm = lazy(() =>
+  import('./features/geography/FlagQuizForm').then((module) => ({ default: module.FlagQuizForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1098,6 +1104,20 @@ export const CATEGORIES: Category[] = [
         icon: '🧩',
         subtitle: 'Adivinhe o estado do Brasil só pelo contorno, em 10 rodadas.',
         Component: StateQuizForm,
+      },
+      {
+        id: 'paises',
+        label: 'Raio-x dos países',
+        icon: '🌐',
+        subtitle: 'Bandeira, capital, idioma, moeda, população e PIB dos 193 países da ONU.',
+        Component: CountryFactsForm,
+      },
+      {
+        id: 'quiz-bandeiras',
+        label: 'Quiz de bandeiras',
+        icon: '🏁',
+        subtitle: 'Adivinhe o país pela bandeira, do mundo todo ou de um continente.',
+        Component: FlagQuizForm,
       },
     ],
   },

@@ -1,6 +1,7 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 e ADR-102). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-103). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
+import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
 import { parseLotteryResult, type LotteryId, type LotteryResult } from '../utils/lottery';
 import { parseCities, parseStateFigures, type AggregateResponse, type City, type StateFigures } from '../utils/stateData';
@@ -70,4 +71,14 @@ export async function getStateFigures(): Promise<Map<number, StateFigures>> {
 
 export async function getStateCities(stateId: number): Promise<City[]> {
   return parseCities(await getAggregate(6579, 9324, `N6[N3[${stateId}]]`));
+}
+
+/** Últimos números de um país no Banco Mundial. Não vêm do IBGE porque a
+ * API dele devolvia vazio para 14 países, como Argentina e Austrália. */
+export async function getCountryFigures(code: string): Promise<CountryFigures> {
+  const indicators = Object.values(COUNTRY_INDICATORS).join(';');
+  const response = await fetchPublic(
+    `https://api.worldbank.org/v2/country/${code}/indicator/${indicators}?source=2&format=json&mrnev=1&per_page=50`,
+  );
+  return parseCountryFigures(await response.json());
 }

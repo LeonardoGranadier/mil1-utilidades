@@ -284,6 +284,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Which state is this?',
     subtitle: 'Guess the Brazilian state from its outline alone, in 10 rounds.',
   },
+  'geografia/paises': {
+    label: 'Country facts',
+    subtitle: 'Flag, capital, language, currency, population and GDP of the 193 UN member states.',
+  },
+  'geografia/quiz-bandeiras': {
+    label: 'Flag quiz',
+    subtitle: 'Guess the country from its flag, worldwide or by continent.',
+  },
   'investidor/visao-geral': {
     label: 'Overview',
     subtitle: 'Lookup tools for B3 (Brazilian stock exchange) stocks and REITs.',

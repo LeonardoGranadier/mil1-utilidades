@@ -53,6 +53,8 @@ export default defineConfig({
           '**/SignPdfForm-*.js',
           '**/pdf.worker*.js',
           '**/pdf-lib-*.js',
+          // 193 bandeiras (ADR-103): só quem abre a Geografia precisa delas.
+          'flags/*.webp',
         ],
         runtimeCaching: [
           {

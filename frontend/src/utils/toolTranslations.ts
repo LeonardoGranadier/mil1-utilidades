@@ -357,7 +357,7 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   },
   'geografia/paises': {
     label: 'Country facts',
-    subtitle: 'Flag, capital, language, currency, population and GDP of the 193 UN member states.',
+    subtitle: 'Pick on the map or the list: flag, capital, language, currency, population and GDP of the 193 UN member states.',
   },
   'geografia/quiz-bandeiras': {
     label: 'Flag quiz',
@@ -389,7 +389,7 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   },
   'geografia/comparador': {
     label: 'Compare places',
-    subtitle: 'Two countries, Brazilian states or cities side by side: population, area, GDP and more.',
+    subtitle: '2 to 4 countries, Brazilian states or cities side by side: population, area, GDP and more.',
   },
   'geografia/raio-x-municipio': {
     label: 'Brazilian city profile',

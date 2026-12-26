@@ -906,3 +906,86 @@
 .climate-months dd {
   grid-column: 2;
 }
+
+.country-map {
+  cursor: pointer;
+}
+
+.country-map path {
+  fill: rgba(0, 255, 65, 0.16);
+  stroke: rgba(0, 255, 65, 0.6);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+
+.country-map path:hover {
+  fill: rgba(0, 255, 65, 0.4);
+}
+
+.country-map path.selected {
+  fill: var(--matrix-green);
+}
+
+.country-map circle {
+  fill: #ffd84d;
+  pointer-events: none;
+}
+
+.country-map circle.selected {
+  fill: var(--matrix-green);
+  stroke: #fff;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.compare-remove {
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--matrix-green);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.compare-remove:hover {
+  text-decoration: underline;
+}
+
+/* Com 3 ou 4 lugares não cabem as colunas no celular: cada dado vira um bloco
+   de duas colunas, com o nome do lugar em cima do número. */
+@media (max-width: 600px) {
+  .compare-table.many thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .compare-table.many tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  }
+
+  .compare-table.many th[scope='row'] {
+    grid-column: 1 / -1;
+    width: auto;
+    padding-bottom: 0;
+  }
+
+  .compare-table.many tbody :is(th, td) {
+    border-bottom: 0;
+  }
+
+  .compare-table.many td::before {
+    content: attr(data-place);
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+}

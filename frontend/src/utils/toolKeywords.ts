@@ -158,7 +158,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   // Geografia
   'geografia/mapa-do-brasil': ['mapa', 'estados', 'capitais', 'cidades', 'municipios', 'populacao', 'ibge', 'area', 'pib', 'regioes', 'map'],
   'geografia/quiz-estados': ['quiz', 'jogo', 'adivinhar', 'contorno', 'estados brasileiros', 'mapa', 'escola', 'game'],
-  'geografia/paises': ['pais', 'capital', 'bandeira', 'moeda', 'idioma', 'populacao', 'pib', 'mundo', 'continente', 'country'],
+  'geografia/paises': ['pais', 'capital', 'bandeira', 'moeda', 'idioma', 'populacao', 'pib', 'mundo', 'continente', 'mapa', 'mapa-múndi', 'country', 'world map'],
   'geografia/quiz-bandeiras': ['quiz', 'jogo', 'bandeira', 'bandeiras do mundo', 'adivinhar', 'paises', 'flags', 'game'],
   'geografia/quiz-capitais': ['quiz', 'jogo', 'capital', 'capitais', 'paises', 'estados', 'escola', 'game'],
   'geografia/previsao-do-tempo': ['previsao', 'tempo', 'clima', 'chuva', 'temperatura', 'vai chover', 'uv', 'umidade', 'vento', 'weather'],

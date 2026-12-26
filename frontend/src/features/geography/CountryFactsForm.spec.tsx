@@ -58,6 +58,30 @@ describe('CountryFactsForm', () => {
     await expect(screen.findByText('19.000.000', undefined, { timeout: 200 })).rejects.toThrow();
   });
 
+  it('chooses a country on the map, and explains a territory outside the list', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CountryFactsForm />);
+
+    await user.click(container.querySelector('path[data-code="JP"]')!);
+    expect(await screen.findByText('123.000.000')).toBeInTheDocument();
+    expect(screen.getByLabelText('País')).toHaveValue('JP');
+    expect(container.querySelector('path.selected')).toHaveAttribute('data-code', 'JP');
+
+    await user.click(container.querySelector('path[data-code="GL"]')!);
+    expect(screen.getByText(/não está na lista/)).toBeInTheDocument();
+    expect(screen.getByLabelText('País')).toHaveValue('JP');
+  });
+
+  it('moves the map to the continent of a country chosen on the list', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<CountryFactsForm />);
+    await user.selectOptions(screen.getByLabelText('País'), 'Japão');
+    expect(screen.getByLabelText('Parte do mapa')).toHaveValue('asia');
+
+    await user.selectOptions(screen.getByLabelText('Parte do mapa'), 'Mundo todo');
+    expect(container.querySelector('.country-map')).toHaveAttribute('viewBox', '0 0 1000 500');
+  });
+
   it('picks a country on "surprise me", in English', async () => {
     localStorage.setItem('mil1:language', 'en');
     const user = userEvent.setup();

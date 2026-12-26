@@ -1430,7 +1430,7 @@ export const CATEGORIES: Category[] = [
         id: 'paises',
         label: 'Raio-x dos países',
         icon: '🌐',
-        subtitle: 'Bandeira, capital, idioma, moeda, população e PIB dos 193 países da ONU.',
+        subtitle: 'Escolha no mapa ou na lista: bandeira, capital, idioma, moeda, população e PIB dos 193 países da ONU.',
         Component: CountryFactsForm,
       },
       {
@@ -1451,7 +1451,7 @@ export const CATEGORIES: Category[] = [
         id: 'comparador',
         label: 'Comparador de lugares',
         icon: '⚖️',
-        subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
+        subtitle: 'De 2 a 4 países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
         Component: ComparePlacesForm,
       },
       {

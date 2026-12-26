@@ -2957,9 +2957,9 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
   'geografia/paises': {
     intro: [
       'Escolha um país e veja a bandeira, a capital, o continente, a área, os idiomas e a moeda, junto com a população, o PIB, a expectativa de vida, a parte da população que vive em cidades e a que usa a internet.',
-      'Estão aqui os 193 países que fazem parte da ONU. Se quiser descobrir um lugar novo, clique em me surpreenda.',
+      'Estão aqui os 193 países que fazem parte da ONU. Dá para escolher tocando no mapa-múndi, que também abre só um continente. Se quiser descobrir um lugar novo, clique em me surpreenda.',
     ],
-    steps: ['Escolha o país na lista, ou clique em me surpreenda.', 'Veja a bandeira e os dados.', 'Confira o ano ao lado de cada número.'],
+    steps: ['Toque no país no mapa, escolha na lista ou clique em me surpreenda.', 'Veja a bandeira e os dados.', 'Confira o ano ao lado de cada número.'],
     faq: [
       {
         question: 'De onde vêm os dados?',
@@ -2974,6 +2974,14 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       {
         question: 'Por que não encontro Taiwan, Palestina ou Vaticano?',
         answer: 'A lista segue os países-membros da ONU, a mesma usada pelo IBGE. Ela não é uma posição do site sobre o reconhecimento de nenhum território.',
+      },
+      {
+        question: 'Como acho um país pequeno no mapa?',
+        answer: 'Escolha uma parte do mapa, como Europa ou Caribe, para ver de perto. Países muito pequenos aparecem como pontos amarelos, fáceis de tocar.',
+      },
+      {
+        question: 'De onde vêm as fronteiras do mapa?',
+        answer: 'Do Natural Earth, um mapa de domínio público, na versão com o ponto de vista do Brasil. Em áreas disputadas, outros mapas podem mostrar fronteiras diferentes.',
       },
     ],
     related: ['geografia/quiz-bandeiras', 'geografia/mapa-do-brasil', 'utilitarios/conversor-moedas'],
@@ -3132,10 +3140,10 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
   },
   'geografia/comparador': {
     intro: [
-      'Coloque dois lugares lado a lado: países, estados do Brasil ou cidades do Brasil. Você compara população, área, densidade e PIB. Entre países, também PIB por pessoa, expectativa de vida, população urbana e uso de internet.',
-      'O maior valor de cada linha aparece destacado, junto com quantas vezes ele é o outro.',
+      'Coloque de 2 a 4 lugares lado a lado: países, estados do Brasil ou cidades do Brasil. Você compara população, área, densidade e PIB. Entre países, também PIB por pessoa, expectativa de vida, população urbana e uso de internet.',
+      'O maior valor de cada linha aparece destacado, junto com quantas vezes ele é o outro. Com 3 ou 4 lugares, a conta é com o menor deles.',
     ],
-    steps: ['Escolha comparar países, estados ou cidades.', 'Escolha os dois lugares.', 'Veja os números lado a lado, com o ano de cada um.'],
+    steps: ['Escolha comparar países, estados ou cidades.', 'Escolha os lugares. Para mais de dois, clique em adicionar lugar.', 'Veja os números lado a lado, com o ano de cada um.'],
     faq: [
       {
         question: 'De onde vêm os dados?',

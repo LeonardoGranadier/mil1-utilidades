@@ -38,25 +38,27 @@ export function fromBrazil({ population, populationYear, area, gdp, gdpYear }: S
 
 export interface ComparisonRow {
   metric: Metric;
-  values: [Figure | undefined, Figure | undefined];
-  /** Lado com o maior valor; `null` em empate ou sem os dois dados. */
-  larger: 0 | 1 | null;
+  values: (Figure | undefined)[];
+  /** Posição do maior valor; `null` em empate ou com menos de dois dados. */
+  larger: number | null;
   /** Quantas vezes o maior é o menor; `null` quando não faz sentido. */
   ratio: number | null;
 }
 
-/** Uma linha por dado que pelo menos um dos lados tenha. */
-export function compare(a: PlaceFigures, b: PlaceFigures): ComparisonRow[] {
-  return METRICS.filter((metric) => a[metric] || b[metric]).map((metric) => {
-    const values: ComparisonRow['values'] = [a[metric], b[metric]];
-    const [first, second] = values;
-    if (!first || !second || first.value === second.value) return { metric, values, larger: null, ratio: null };
-    const small = Math.min(first.value, second.value);
-    const ratio = Math.max(first.value, second.value) / small;
+/** Uma linha por dado que pelo menos um dos lugares tenha. */
+export function compare(places: PlaceFigures[]): ComparisonRow[] {
+  return METRICS.filter((metric) => places.some((place) => place[metric])).map((metric) => {
+    const values = places.map((place) => place[metric]);
+    const known = values.flatMap((figure) => (figure ? [figure.value] : []));
+    const [small, large] = [Math.min(...known), Math.max(...known)];
+    if (known.length < 2 || known.filter((value) => value === large).length > 1) {
+      return { metric, values, larger: null, ratio: null };
+    }
+    const ratio = large / small;
     return {
       metric,
       values,
-      larger: first.value > second.value ? 0 : 1,
+      larger: values.findIndex((figure) => figure?.value === large),
       // Abaixo de 1,05 apareceria como "1 vez".
       ratio: WITH_RATIO.has(metric) && small > 0 && ratio >= 1.05 ? ratio : null,
     };

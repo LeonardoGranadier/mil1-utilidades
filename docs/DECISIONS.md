@@ -111,5 +111,6 @@
 - ADR-111 — Previsão do tempo pelo Open-Meteo, direto do navegador; depende de o site seguir sem anúncio e sem assinatura.
 - ADR-112 — Taxas do Banco Central direto do navegador; Poupança ou CDB compara valores líquidos com as taxas de hoje, sem LCI e LCA.
 - ADR-113 — Nomes pela API do Censo 2022 (v3, sem documentação pública encontrada); "Neste dia" pela Wikipédia, só com imagens do Commons.
+- ADR-114 — Fases da Lua calculadas no navegador; qualidade do ar pelo Open-Meteo com o AQI dos EUA; bancos pela BrasilAPI, com a busca feita no navegador.
 
 Novas decisões duradouras devem receber ADR.

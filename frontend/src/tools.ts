@@ -228,6 +228,15 @@ const NamePopularityForm = lazy(() =>
 const OnThisDayForm = lazy(() =>
   import('./features/curiosities/OnThisDayForm').then((module) => ({ default: module.OnThisDayForm })),
 );
+const MoonForm = lazy(() =>
+  import('./features/geography/MoonForm').then((module) => ({ default: module.MoonForm })),
+);
+const AirQualityForm = lazy(() =>
+  import('./features/geography/AirQualityForm').then((module) => ({ default: module.AirQualityForm })),
+);
+const BankCodesForm = lazy(() =>
+  import('./features/curiosities/BankCodesForm').then((module) => ({ default: module.BankCodesForm })),
+);
 
 export type Tool = {
   id: string;
@@ -974,7 +983,7 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Texto', toolIds: ['contador-caracteres'] },
-      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-ddd', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
+      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-ddd', 'codigos-bancos', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
       { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
       { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia'] },
@@ -1107,6 +1116,13 @@ export const CATEGORIES: Category[] = [
         Component: AreaCodeForm,
       },
       {
+        id: 'codigos-bancos',
+        label: 'Códigos de bancos',
+        icon: '🏛️',
+        subtitle: 'Ache o número de um banco pelo nome, ou o banco pelo número.',
+        Component: BankCodesForm,
+      },
+      {
         id: 'consultar-cnpj',
         label: 'Consulta de CNPJ',
         icon: '🏢',
@@ -1231,6 +1247,20 @@ export const CATEGORIES: Category[] = [
         icon: '🌦️',
         subtitle: 'Tempo agora, nas próximas horas e em 7 dias, em qualquer cidade do Brasil.',
         Component: WeatherForm,
+      },
+      {
+        id: 'qualidade-do-ar',
+        label: 'Qualidade do ar',
+        icon: '🌫️',
+        subtitle: 'Como está o ar em qualquer cidade do Brasil, e a previsão para amanhã.',
+        Component: AirQualityForm,
+      },
+      {
+        id: 'fases-da-lua',
+        label: 'Fases da Lua',
+        icon: '🌙',
+        subtitle: 'A Lua de hoje ou de qualquer data, e quando são as próximas fases.',
+        Component: MoonForm,
       },
       {
         id: 'fusos-horarios',

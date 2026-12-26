@@ -50,6 +50,8 @@ Essa ferramenta roda inteiramente no seu navegador — sua imagem **nunca** é e
 Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem passar pelo nosso servidor. Como em qualquer acesso a outro site, a fonte vê o seu endereço IP:
 
 - **Resultado das loterias**: a Caixa recebe a loteria e o número do concurso. As dezenas da sua aposta não são enviadas.
+- **Códigos de bancos**: a BrasilAPI recebe só o pedido da lista. O que você digita na busca não é enviado.
+- **Qualidade do ar**: o Open-Meteo recebe as coordenadas da cidade que você escolheu, nunca a sua localização.
 - **Popularidade de nomes**: o IBGE recebe o primeiro nome e o estado que você consultou.
 - **Neste dia na história**: a Wikipédia recebe o dia e o mês que você escolheu.
 - **Selic, CDI e dólar hoje** e **Poupança ou CDB**: o Banco Central recebe só o pedido das taxas. O valor e o prazo que você digita não são enviados.

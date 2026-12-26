@@ -71,3 +71,33 @@
 .day-list a:focus-visible {
   text-decoration: underline;
 }
+
+.bank-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bank-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.bank-list strong {
+  color: var(--matrix-green);
+  font-size: 22px;
+}
+
+.bank-list span {
+  min-width: 0;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.bank-list small {
+  display: block;
+  color: var(--text);
+}

@@ -50,6 +50,13 @@ describe('UtilitiesService', () => {
       expect(fetchMock).toHaveBeenCalledWith('https://brasilapi.com.br/api/cnpj/v1/00000000000191', expect.anything());
     });
 
+    it('accepts the CNPJ with letters', async () => {
+      fetchMock.mockResolvedValue(fakeFetchResponse({ cnpj: '12ABC34501DE35' }));
+      await service.getCnpj('12.abc.345/01de-35');
+      expect(fetchMock).toHaveBeenCalledWith('https://brasilapi.com.br/api/cnpj/v1/12ABC34501DE35', expect.anything());
+      await expect(service.getCnpj('12ABC34501DEAB')).rejects.toThrow(BadRequestException);
+    });
+
     it('rejects a CNPJ that does not have 14 digits without calling the network', async () => {
       await expect(service.getCnpj('123')).rejects.toThrow(BadRequestException);
       expect(fetchMock).not.toHaveBeenCalled();

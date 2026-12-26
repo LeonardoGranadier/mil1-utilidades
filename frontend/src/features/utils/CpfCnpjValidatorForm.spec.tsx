@@ -43,6 +43,6 @@ describe('CpfCnpjValidatorForm', () => {
     await user.type(screen.getByLabelText('CPF ou CNPJ'), '123');
     await user.click(screen.getByRole('button', { name: 'Validar' }));
 
-    expect(screen.getByText('Isso não tem 11 dígitos (CPF) nem 14 dígitos (CNPJ).')).toBeInTheDocument();
+    expect(screen.getByText('Isso não parece um CPF (11 dígitos) nem um CNPJ (14 caracteres).')).toBeInTheDocument();
   });
 });

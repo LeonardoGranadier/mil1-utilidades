@@ -58,7 +58,6 @@ export function CnpjLookupForm() {
         <input
           id="cnpj-lookup-input"
           type="text"
-          inputMode="numeric"
           required
           placeholder="00.000.000/0000-00"
           value={cnpj}

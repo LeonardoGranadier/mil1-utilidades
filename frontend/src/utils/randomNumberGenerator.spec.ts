@@ -33,7 +33,11 @@ describe('generateRandomNumbers', () => {
 
   it('rejects an impossible unique request (range too small)', () => {
     const result = generateRandomNumbers({ min: 1, max: 3, quantity: 10, unique: true, decimals: 0 });
-    expect(result).toEqual({ ok: false, error: 'O intervalo não tem números inteiros suficientes para essa quantidade sem repetir.' });
+    expect(result).toEqual({ ok: false, error: 'few' });
+  });
+
+  it('rejects a limit that is not a number, instead of drawing NaN', () => {
+    expect(generateRandomNumbers({ min: NaN, max: 3, quantity: 1, unique: false, decimals: 0 })).toEqual({ ok: false, error: 'range' });
   });
 
   it('rejects an invalid quantity', () => {
@@ -75,7 +79,7 @@ describe('generateRandomNumbers', () => {
   it('rejects a range with no number at that precision', () => {
     expect(generateRandomNumbers({ min: 1.2, max: 1.3, quantity: 1, unique: false, decimals: 0 })).toEqual({
       ok: false,
-      error: 'Não há nenhum número com essa quantidade de casas decimais entre o mínimo e o máximo.',
+      error: 'none',
     });
   });
 });

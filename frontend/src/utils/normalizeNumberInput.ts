@@ -26,6 +26,11 @@ function normalizeEnglish(raw: string): string {
   return trimmed.includes(',') ? normalizeNumberInput(trimmed) : trimmed;
 }
 
+/** `normalizeNumberInput` no idioma do site: em inglês, "1,234.56" (ADR-119). */
+export function normalizeTypedNumber(raw: string): string {
+  return getLanguage() === 'en' ? normalizeEnglish(raw) : normalizeNumberInput(raw);
+}
+
 /** Lê um número digitado no formato brasileiro ou com ponto decimal (mesmas
  * regras de `normalizeNumberInput`) e devolve `NaN` para qualquer coisa que
  * não seja um número simples — usado nas calculadoras de Matemática e
@@ -36,6 +41,6 @@ function normalizeEnglish(raw: string): string {
  * Com o site em inglês, "1,000" e "1,234.56" são mil e pouco, e "1.000" é um
  * (ADR-119). Vírgula fora desse agrupamento ("49,90") segue sendo decimal. */
 export function parseNumberInput(raw: string): number {
-  const normalized = getLanguage() === 'en' ? normalizeEnglish(raw) : normalizeNumberInput(raw);
+  const normalized = normalizeTypedNumber(raw);
   return /^-?(\d+(\.\d+)?|\.\d+)$/.test(normalized) ? Number(normalized) : NaN;
 }

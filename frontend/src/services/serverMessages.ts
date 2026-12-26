@@ -5,7 +5,7 @@ export const SERVER_MESSAGES_EN: Record<string, string> = {
   'Valor inválido.': 'Invalid value.',
   'CEP deve ter 8 dígitos.': 'A CEP must have 8 digits.',
   'CEP não encontrado.': 'CEP not found.',
-  'CNPJ deve ter 14 dígitos.': 'A CNPJ must have 14 digits.',
+  'CNPJ deve ter 14 caracteres.': 'A CNPJ must have 14 characters.',
   'CNPJ não encontrado.': 'CNPJ not found.',
   'Ano deve ter 4 dígitos (ex.: 2026).': 'The year must have 4 digits (e.g. 2026).',
   'Nenhum feriado encontrado para esse ano.': 'No holidays found for that year.',

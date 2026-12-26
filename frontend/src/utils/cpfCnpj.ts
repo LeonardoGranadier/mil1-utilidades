@@ -25,8 +25,10 @@ function isAllSameDigit(digits: string): boolean {
   return digits.split('').every((d) => d === digits[0]);
 }
 
+/** Módulo 11. Cada caractere vale o código ASCII menos 48: os dígitos valem
+ * eles mesmos, e as letras do CNPJ novo, de 17 (A) a 42 (Z). */
 function checkDigit(digits: string, weights: number[]): number {
-  const sum = weights.reduce((total, weight, index) => total + Number(digits[index]) * weight, 0);
+  const sum = weights.reduce((total, weight, index) => total + (digits.charCodeAt(index) - 48) * weight, 0);
   const remainder = sum % 11;
   return remainder < 2 ? 0 : 11 - remainder;
 }
@@ -42,9 +44,17 @@ export function validateCpf(rawDigits: string): boolean {
   return secondCheck === Number(digits[10]);
 }
 
-export function validateCnpj(rawDigits: string): boolean {
-  const digits = onlyDigits(rawDigits);
-  if (digits.length !== 14 || isAllSameDigit(digits)) return false;
+/** Desde julho de 2026, os 12 primeiros caracteres podem ter letras (os dois
+ * verificadores são sempre números). Os CNPJs só com números continuam valendo. */
+const CNPJ_RE = /^[A-Z0-9]{12}\d{2}$/;
+
+function onlyCnpjCharacters(input: string): string {
+  return input.toUpperCase().replace(/[^A-Z0-9]/g, '');
+}
+
+export function validateCnpj(raw: string): boolean {
+  const digits = onlyCnpjCharacters(raw);
+  if (!CNPJ_RE.test(digits) || isAllSameDigit(digits)) return false;
 
   const firstCheck = checkDigit(digits, [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]);
   if (firstCheck !== Number(digits[12])) return false;
@@ -58,7 +68,7 @@ export function formatCpf(digits: string): string {
 }
 
 export function formatCnpj(digits: string): string {
-  return digits.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, '$1.$2.$3/$4-$5');
+  return digits.replace(/(.{2})(.{3})(.{3})(.{4})(.{2})/, '$1.$2.$3/$4-$5');
 }
 
 /** Gera um CPF **fictício**, mas com dígito verificador matematicamente
@@ -76,17 +86,20 @@ export function generateFakeCpf(): string {
   return withFirst + secondCheck;
 }
 
-/** Detecta CPF (11 dígitos) vs CNPJ (14 dígitos) pelo tamanho, único jeito
+/** Detecta CPF (11 dígitos) vs CNPJ (14 caracteres) pelo tamanho, único jeito
  * confiável sem contexto adicional (mesma convenção que sites como o da
  * Receita Federal usam). Qualquer outro tamanho não é nenhum dos dois. */
 export function validateCpfOrCnpj(input: string): DocumentValidationResult {
-  const digits = onlyDigits(input);
+  // "CPF: 123…" colado com o nome do documento na frente.
+  const text = input.replace(/^\s*(cpf|cnpj)[\s:]+/i, '');
+  const digits = onlyDigits(text);
+  const cnpj = onlyCnpjCharacters(text);
+  if (CNPJ_RE.test(cnpj)) {
+    return { kind: 'cnpj', valid: validateCnpj(cnpj), formatted: formatCnpj(cnpj), digits: cnpj };
+  }
 
   if (digits.length === 11) {
     return { kind: 'cpf', valid: validateCpf(digits), formatted: formatCpf(digits), digits };
-  }
-  if (digits.length === 14) {
-    return { kind: 'cnpj', valid: validateCnpj(digits), formatted: formatCnpj(digits), digits };
   }
   return { kind: null, valid: false, formatted: digits, digits };
 }

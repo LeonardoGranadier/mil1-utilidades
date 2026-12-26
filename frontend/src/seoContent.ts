@@ -1058,7 +1058,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
   'utilitarios/validar-cpf-cnpj': {
     intro: [
       'Confira se um CPF ou CNPJ é válido pelos dígitos verificadores, os dois últimos números do documento. Útil para pegar erros de digitação em cadastros, formulários e planilhas antes de enviar.',
-      'Digite com ou sem pontuação: a ferramenta reconhece sozinha se é CPF (11 dígitos) ou CNPJ (14 dígitos) e mostra o número formatado.',
+      'Digite com ou sem pontuação: a ferramenta reconhece sozinha se é CPF (11 dígitos) ou CNPJ (14 caracteres) e mostra o número formatado.',
     ],
     steps: [
       'Digite ou cole o CPF ou CNPJ, com ou sem pontos, traço e barra.',
@@ -1070,6 +1070,11 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
         question: 'Válido quer dizer que o CPF existe?',
         answer:
           'Não. A validação confere a conta matemática dos dígitos verificadores, o que pega erros de digitação. Ela não consulta a Receita Federal, então não diz se o documento existe, a quem pertence ou se está regular.',
+      },
+      {
+        question: 'Funciona com o novo CNPJ, que tem letras?',
+        answer:
+          'Sim. Desde julho de 2026, a Receita Federal pode emitir CNPJ com letras nos 12 primeiros caracteres, como 12.ABC.345/01DE-35. Os CNPJs só com números continuam valendo.',
       },
       {
         question: 'Como vejo os dados de uma empresa pelo CNPJ?',

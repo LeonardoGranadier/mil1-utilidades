@@ -117,5 +117,6 @@
 - ADR-117 — Deputados e senadores pelo backend, com cache; valor pago da cota corrigido e conferido com o site da Câmara; sem ranking.
 - ADR-118 — Aviso de nova versão com botão; arquivo que falta recarrega a página, no máximo uma vez por minuto.
 - ADR-119 — Inglês nas consultas de Utilitários; textos das fontes e erros do servidor traduzidos no front; números lidos conforme o idioma do site.
+- ADR-120 — Inglês no restante de Utilitários; CNPJ com letras aceito no validador, na consulta e no recibo.
 
 Novas decisões duradouras devem receber ADR.

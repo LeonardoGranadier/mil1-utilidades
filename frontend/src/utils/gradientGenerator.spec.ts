@@ -27,6 +27,6 @@ describe('generateGradientCss', () => {
 
   it('rejects an invalid color', () => {
     const result = generateGradientCss('linear', ['#ff0000', 'not-a-color'], 0);
-    expect(result).toEqual({ ok: false, error: '"not-a-color" não é uma cor HEX válida (ex.: #ff0000).' });
+    expect(result).toEqual({ ok: false, error: '"not-a-color" não é uma cor HEX válida (ex.: #ff0000).', invalidColor: 'not-a-color' });
   });
 });

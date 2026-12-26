@@ -1570,6 +1570,50 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/consultar-cnpj', 'matematica-financas/poupanca-ou-cdb', 'utilitarios/consultar-cep'],
   },
+  'utilitarios/historico-cambio': {
+    intro: [
+      'Veja em um gráfico como o dólar, o euro, a libra e outras moedas variaram em relação ao real, de 1 mês até 10 anos.',
+      'A ferramenta mostra também a variação no período, a maior e a menor cotação e em que dia cada uma aconteceu.',
+    ],
+    steps: ['Escolha a moeda.', 'Escolha o período.', 'Passe o dedo ou o mouse no gráfico para ver o valor de cada dia.'],
+    faq: [
+      {
+        question: 'De onde vêm as cotações?',
+        answer: 'Das taxas de referência do Banco Central Europeu, publicadas uma vez por dia útil e servidas pela Frankfurter. Podem diferir um pouco do dólar oficial do Banco Central do Brasil.',
+      },
+      {
+        question: 'É o preço que vou pagar para comprar dólar?',
+        answer: 'Não. Casas de câmbio, bancos e cartões cobram uma margem e o IOF, então o valor final é maior.',
+      },
+      {
+        question: 'Dá para prever a cotação com o gráfico?',
+        answer: 'Não. Ele mostra só o que já aconteceu, e o câmbio pode mudar de direção a qualquer momento.',
+      },
+    ],
+    related: ['utilitarios/conversor-moedas', 'matematica-financas/taxas-do-dia', 'matematica-financas/correcao-inflacao'],
+  },
+  'utilitarios/consulta-nutricional': {
+    intro: [
+      'Descubra as calorias, os açúcares, as gorduras, o sódio e outros dados de um alimento embalado pelo código de barras.',
+      'Você pode digitar os números ou tirar uma foto do código. A foto é lida no seu aparelho e não é enviada.',
+    ],
+    steps: ['Digite o código de barras ou envie uma foto dele.', 'Veja a tabela nutricional por 100 g ou 100 ml.', 'Confira a embalagem antes de decidir algo sobre a sua saúde.'],
+    faq: [
+      {
+        question: 'De onde vêm os dados?',
+        answer: 'Do Open Food Facts, uma base aberta preenchida por voluntários no mundo todo. Pode haver erro, dado antigo ou produto faltando.',
+      },
+      {
+        question: 'Posso confiar na lista de alergênicos?',
+        answer: 'Não para se proteger de uma alergia. A lista pode estar incompleta, e a receita do produto pode ter mudado. Leia sempre a embalagem.',
+      },
+      {
+        question: 'O que é o grupo NOVA?',
+        answer: 'Uma classificação criada na USP pelo grau de processamento: 1 para alimentos in natura, 2 para ingredientes culinários, 3 para processados e 4 para ultraprocessados.',
+      },
+    ],
+    related: ['utilitarios/leitor-qr-code', 'geografia/qualidade-do-ar', 'produtividade/conversor-unidades'],
+  },
   'utilitarios/consultar-cep': {
     intro: [
       'Descubra o endereço de um CEP: rua, bairro, cidade e estado. Útil para conferir um endereço antes de enviar uma encomenda ou preencher um cadastro.',
@@ -1925,7 +1969,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
   },
   'matematica-financas/juros-compostos': {
     intro: [
-      'Calcule os juros compostos, os "juros sobre juros", de um valor aplicado ou de uma dívida: informe o valor inicial, a taxa por período e o número de períodos, e veja o total de juros e o montante final.',
+      'Calcule os juros compostos, os "juros sobre juros", de um valor aplicado ou de uma dívida: informe o valor inicial, a taxa por período e o número de períodos, e veja o total de juros e o montante final. Se você guarda um pouco todo mês, informe também o depósito por período.',
       'A fórmula usada é M = C × (1 + i)ᵗ. É assim que rendem a poupança, o CDB e o Tesouro Direto, e é assim que crescem as dívidas de cartão e de cheque especial.',
     ],
     steps: [
@@ -1947,7 +1991,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       {
         question: 'Dá para simular depósitos mensais?',
         answer:
-          'Não: a ferramenta calcula o rendimento de um valor aplicado uma única vez. Ela não considera aportes periódicos, imposto de renda nem taxas de administração.',
+          'Sim: preencha o depósito por período, com a taxa mensal e o prazo em meses. A conta supõe que cada depósito é feito no fim do mês. Ela não considera imposto de renda nem taxas de administração.',
       },
       DECIMAL_INPUT_FAQ,
     ],

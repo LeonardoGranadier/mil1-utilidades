@@ -237,6 +237,12 @@ const AirQualityForm = lazy(() =>
 const BankCodesForm = lazy(() =>
   import('./features/curiosities/BankCodesForm').then((module) => ({ default: module.BankCodesForm })),
 );
+const RateHistoryForm = lazy(() =>
+  import('./features/mathfinance/RateHistoryForm').then((module) => ({ default: module.RateHistoryForm })),
+);
+const NutritionForm = lazy(() =>
+  import('./features/curiosities/NutritionForm').then((module) => ({ default: module.NutritionForm })),
+);
 
 export type Tool = {
   id: string;
@@ -844,7 +850,7 @@ export const CATEGORIES: Category[] = [
         id: 'juros-compostos',
         label: 'Juros compostos',
         icon: '📈',
-        subtitle: 'Calcule juros compostos sobre um valor inicial.',
+        subtitle: 'Quanto um valor rende ao longo do tempo, com ou sem depósitos todo mês.',
         Component: CompoundInterestForm,
       },
       {
@@ -983,8 +989,8 @@ export const CATEGORIES: Category[] = [
         ],
       },
       { label: 'Texto', toolIds: ['contador-caracteres'] },
-      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-ddd', 'codigos-bancos', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias'] },
-      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'localizador-ip'] },
+      { label: 'Consultas', toolIds: ['consultar-cep', 'consultar-ddd', 'codigos-bancos', 'consultar-cnpj', 'feriados', 'tabela-fipe', 'loterias', 'consulta-nutricional'] },
+      { label: 'Câmbio e rede', toolIds: ['conversor-moedas', 'historico-cambio', 'localizador-ip'] },
       { label: 'Dados fictícios', toolIds: ['gerador-pessoas'] },
       { label: 'Curiosidades', toolIds: ['popularidade-nomes', 'neste-dia'] },
     ],
@@ -1128,6 +1134,20 @@ export const CATEGORIES: Category[] = [
         icon: '🏢',
         subtitle: 'Veja os dados públicos de uma empresa pelo CNPJ.',
         Component: CnpjLookupForm,
+      },
+      {
+        id: 'historico-cambio',
+        label: 'Histórico de câmbio',
+        icon: '💹',
+        subtitle: 'Gráfico do dólar, do euro e de outras moedas, de 1 mês a 10 anos.',
+        Component: RateHistoryForm,
+      },
+      {
+        id: 'consulta-nutricional',
+        label: 'Consulta nutricional',
+        icon: '🥫',
+        subtitle: 'Calorias, açúcar, sódio e mais, pelo código de barras do produto.',
+        Component: NutritionForm,
       },
       {
         id: 'popularidade-nomes',

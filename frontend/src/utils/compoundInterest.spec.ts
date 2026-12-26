@@ -20,3 +20,18 @@ describe('calculateCompoundInterest', () => {
     expect(compound).toBeGreaterThan(linear);
   });
 });
+
+describe('calculateCompoundInterest with deposits', () => {
+  it('matches depositing at the end of each period, one by one', () => {
+    let balance = 1000;
+    for (let month = 0; month < 24; month += 1) balance = balance * 1.01 + 200;
+    const result = calculateCompoundInterest(1000, 1, 24, 200);
+    expect(result.total).toBeCloseTo(balance, 6);
+    expect(result.invested).toBe(5800);
+    expect(result.interest).toBeCloseTo(balance - 5800, 6);
+  });
+
+  it('just adds up without interest', () => {
+    expect(calculateCompoundInterest(0, 0, 10, 50)).toEqual({ interest: 0, total: 500, invested: 500 });
+  });
+});

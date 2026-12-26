@@ -156,7 +156,7 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   },
   'matematica-financas/juros-compostos': {
     label: 'Compound interest',
-    subtitle: 'Calculate compound interest on an initial amount.',
+    subtitle: 'How much an amount grows over time, with or without regular deposits.',
   },
   'matematica-financas/taxas-do-dia': {
     label: 'Brazilian rates today',
@@ -272,6 +272,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'utilitarios/codigos-bancos': {
     label: 'Brazilian bank codes',
     subtitle: 'Find the number of a bank by its name, or the bank by its number.',
+  },
+  'utilitarios/historico-cambio': {
+    label: 'Exchange rate history',
+    subtitle: 'Chart of the dollar, the euro and other currencies in reais, from 1 month to 10 years.',
+  },
+  'utilitarios/consulta-nutricional': {
+    label: 'Nutrition facts',
+    subtitle: 'Calories, sugar, sodium and more, from the barcode of the product.',
   },
   'utilitarios/consultar-cep': {
     label: 'CEP lookup',

@@ -62,7 +62,7 @@ export function parseStateFigures(
 /** Cidades da mais populosa para a menos. */
 export function parseCities(raw: AggregateResponse): City[] {
   return readSeries(raw)
-    .map(({ id, name, value }) => ({ id, name: name.replace(/ - [A-Z]{2}$/, ''), population: value }))
+    .map(({ id, name, value }) => ({ id, name: name.replace(/ (- [A-Z]{2}|\([A-Z]{2}\))$/, ''), population: value }))
     .sort((a, b) => (b.population ?? -1) - (a.population ?? -1) || a.name.localeCompare(b.name, 'pt-BR'));
 }
 

@@ -54,6 +54,7 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Minha senha já vazou?**: o [Pwned Passwords](https://haveibeenpwned.com/Passwords) recebe só os 5 primeiros dos 40 caracteres de um código (SHA-1) calculado da senha. **A senha nunca é enviada nem guardada.**
 - **Mapa do Brasil interativo**: o IBGE recebe qual estado você abriu.
 - **Raio-x dos países**: o Banco Mundial recebe qual país você abriu.
+- **Comparador de lugares**: o Banco Mundial (países) ou o IBGE (estados e cidades) recebe quais lugares você comparou.
 - **Terremotos no mundo**: o USGS (serviço geológico dos Estados Unidos) recebe o período escolhido.
 - **Onde está a Estação Espacial**: o site Where the ISS at? (wheretheiss.at) recebe os pedidos de posição da estação, nunca a sua localização.
 

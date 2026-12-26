@@ -1,5 +1,5 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-104). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-105). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
@@ -62,11 +62,17 @@ async function getAggregate(table: number, variable: number, places: string): Pr
 }
 
 /** População estimada, área e PIB de cada estado, pelo código do IBGE. */
-export async function getStateFigures(): Promise<Map<number, StateFigures>> {
+export function getStateFigures(): Promise<Map<number, StateFigures>> {
+  return getPlaceFigures('N3[all]');
+}
+
+/** Os mesmos números para qualquer recorte do IBGE: `N3[35]` é um estado,
+ * `N6[3550308]` é uma cidade. */
+export async function getPlaceFigures(places: string): Promise<Map<number, StateFigures>> {
   const [population, area, gdp] = await Promise.all([
-    getAggregate(6579, 9324, 'N3[all]'),
-    getAggregate(4714, 6318, 'N3[all]'),
-    getAggregate(5938, 37, 'N3[all]'),
+    getAggregate(6579, 9324, places),
+    getAggregate(4714, 6318, places),
+    getAggregate(5938, 37, places),
   ]);
   return parseStateFigures(population, area, gdp);
 }

@@ -102,5 +102,6 @@
 - ADR-102 — Categoria Geografia: contorno dos estados gerado uma vez da malha do IBGE e guardado no site; população, área, PIB e cidades vêm do IBGE na hora, direto do navegador.
 - ADR-103 — Países: dados fixos do IBGE e bandeiras guardados no site; números do Banco Mundial na hora, porque a API do IBGE vem vazia para 14 países.
 - ADR-104 — Terremotos (USGS) e Estação Espacial (wheretheiss.at) direto do navegador, sobre um mapa-múndi próprio de domínio público.
+- ADR-105 — Comparador de lugares só compara o mesmo tipo (países, estados ou cidades), porque fonte, ano e moeda mudam entre eles.
 
 Novas decisões duradouras devem receber ADR.

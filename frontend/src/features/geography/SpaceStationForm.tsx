@@ -23,7 +23,7 @@ const TEXT = {
     stale: 'Sem resposta nova. Esta é a última posição recebida. Tentando de novo…',
     pause: 'Pausar',
     resume: 'Continuar ao vivo',
-    hint: 'A posição se atualiza a cada 5 segundos enquanto a página está aberta. A linha mostra a próxima volta, que leva cerca de uma hora e meia. Fonte: Where the ISS at?',
+    hint: 'A posição se atualiza a cada poucos segundos enquanto a página está aberta. A linha mostra a próxima volta, que leva cerca de uma hora e meia. Fonte: Where the ISS at?',
   },
   en: {
     locale: 'en-US',
@@ -41,11 +41,13 @@ const TEXT = {
     stale: 'No new answer. This is the last position received. Trying again…',
     pause: 'Pause',
     resume: 'Resume live',
-    hint: 'The position updates every 5 seconds while the page is open. The line shows the next orbit, which takes about an hour and a half. Source: Where the ISS at?',
+    hint: 'The position updates every few seconds while the page is open. The line shows the next orbit, which takes about an hour and a half. Source: Where the ISS at?',
   },
 };
 
 const UPDATE_MS = 5_000;
+// A API já levou 5 s para responder; ainda assim, um respiro entre pedidos.
+const MIN_WAIT_MS = 1_000;
 // O traçado envelhece: a Terra gira embaixo da órbita.
 const TRACK_MS = 10 * 60_000;
 
@@ -71,6 +73,7 @@ export function SpaceStationForm() {
 
     // Só marca o próximo pedido depois da resposta, para nunca empilhar.
     async function update() {
+      const started = Date.now();
       // Aba em segundo plano não consulta nada.
       if (!document.hidden) {
         if (Date.now() - trackTime > TRACK_MS) {
@@ -96,7 +99,7 @@ export function SpaceStationForm() {
           setFailed(true);
         }
       }
-      timer = setTimeout(() => void update(), UPDATE_MS);
+      timer = setTimeout(() => void update(), Math.max(MIN_WAIT_MS, UPDATE_MS - (Date.now() - started)));
     }
 
     void update();

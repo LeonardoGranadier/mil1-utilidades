@@ -38,6 +38,15 @@ describe('SpaceStationForm', () => {
     expect(getStationTrack).toHaveBeenCalledTimes(1);
   });
 
+  it('counts a slow answer as part of the wait', async () => {
+    position.mockImplementation(() => new Promise((resolve) => setTimeout(() => resolve(here), 3000)));
+    render(<SpaceStationForm />);
+    await wait(4900);
+    expect(position).toHaveBeenCalledTimes(1);
+    await wait(200);
+    expect(position).toHaveBeenCalledTimes(2);
+  });
+
   it('stops asking when paused, hidden or closed', async () => {
     const { unmount } = render(<SpaceStationForm />);
     await wait(0);

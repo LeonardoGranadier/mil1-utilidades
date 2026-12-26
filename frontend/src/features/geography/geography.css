@@ -303,3 +303,79 @@
 .geography-form .result[role='status'] {
   scroll-margin: 130px 0 16px;
 }
+
+.compare-sides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 8px 4px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  color: var(--text-h);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.compare-table th[scope='row'],
+.compare-table small {
+  color: var(--text);
+  font-weight: 400;
+}
+
+.compare-table small {
+  display: block;
+  font-size: 12px;
+}
+
+.compare-table img {
+  display: block;
+  width: 48px;
+  height: 32px;
+  margin-bottom: 4px;
+  object-fit: contain;
+  object-position: left;
+}
+
+.compare-table .larger {
+  color: var(--matrix-green);
+  font-weight: 700;
+}
+
+/* Um número nunca quebra no meio; só entre ele e a unidade. */
+.compare-table td {
+  overflow-wrap: normal;
+}
+
+.compare-table th:first-child {
+  width: 30%;
+}
+
+@media (max-width: 480px) {
+  .geography-form .result:has(.compare-table) {
+    padding: 8px;
+  }
+
+  .compare-table {
+    font-size: 13px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 2px;
+  }
+
+  .compare-table th[scope='row'] {
+    font-size: 12px;
+  }
+}

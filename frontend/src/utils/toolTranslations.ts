@@ -292,6 +292,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Flag quiz',
     subtitle: 'Guess the country from its flag, worldwide or by continent.',
   },
+  'geografia/comparador': {
+    label: 'Compare places',
+    subtitle: 'Two countries, Brazilian states or cities side by side: population, area, GDP and more.',
+  },
   'geografia/terremotos': {
     label: 'Earthquakes around the world',
     subtitle: 'Where the ground shook in the last 24 hours or week, on a world map.',

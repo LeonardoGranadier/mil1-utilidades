@@ -186,6 +186,9 @@ const EarthquakesForm = lazy(() =>
 const SpaceStationForm = lazy(() =>
   import('./features/geography/SpaceStationForm').then((module) => ({ default: module.SpaceStationForm })),
 );
+const ComparePlacesForm = lazy(() =>
+  import('./features/geography/ComparePlacesForm').then((module) => ({ default: module.ComparePlacesForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1124,6 +1127,13 @@ export const CATEGORIES: Category[] = [
         icon: '🏁',
         subtitle: 'Adivinhe o país pela bandeira, do mundo todo ou de um continente.',
         Component: FlagQuizForm,
+      },
+      {
+        id: 'comparador',
+        label: 'Comparador de lugares',
+        icon: '⚖️',
+        subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
+        Component: ComparePlacesForm,
       },
       {
         id: 'terremotos',

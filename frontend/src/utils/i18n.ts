@@ -105,6 +105,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'matematica-financas': 'Matemática e Finanças',
       produtividade: 'Produtividade',
       utilitarios: 'Utilitários',
+      geografia: 'Geografia',
       investidor: 'Investidor',
     },
     search: {
@@ -194,6 +195,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'matematica-financas': 'Math & Finance',
       produtividade: 'Productivity',
       utilitarios: 'Utilities',
+      geografia: 'Geography',
       investidor: 'Investor',
     },
     search: {

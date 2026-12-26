@@ -132,6 +132,10 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/localizador-ip': ['meu ip', 'endereco ip', 'geolocalizacao', 'ip'],
   'utilitarios/gerador-pessoas': ['dados falsos', 'dados de teste', 'cpf de teste', 'fake', 'mock'],
 
+  // Geografia
+  'geografia/mapa-do-brasil': ['mapa', 'estados', 'capitais', 'cidades', 'municipios', 'populacao', 'ibge', 'area', 'pib', 'regioes', 'map'],
+  'geografia/quiz-estados': ['quiz', 'jogo', 'adivinhar', 'contorno', 'estados brasileiros', 'mapa', 'escola', 'game'],
+
   // Investidor
   'investidor/visao-geral': ['bolsa', 'b3', 'acoes', 'investimentos', 'mercado'],
   'investidor/cotacao-b3': ['bolsa', 'acao', 'fii', 'ticker', 'preco da acao', 'petr4', 'ibovespa'],

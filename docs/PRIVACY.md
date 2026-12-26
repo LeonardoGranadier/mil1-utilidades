@@ -45,13 +45,14 @@ Quando você usa essa ferramenta, o link que você cola é enviado ao nosso serv
 
 Essa ferramenta roda inteiramente no seu navegador — sua imagem **nunca** é enviada a lugar nenhum, nem para nossos servidores nem para terceiros. A única exceção é técnica, não envolve a sua imagem: na primeira vez que você usa a ferramenta, seu navegador baixa diretamente do [Hugging Face](https://huggingface.co) (~6,6MB) o modelo de inteligência artificial que faz o recorte — um download de dados públicos, na direção contrária de um upload, sujeito à [política de privacidade do Hugging Face](https://huggingface.co/privacy). Esse download fica em cache no seu navegador; visitas seguintes não repetem o download.
 
-### Loterias, inflação e senha vazada
+### Loterias, inflação, senha vazada e mapa do Brasil
 
-Estas três ferramentas consultam uma fonte pública **direto do seu navegador**, sem passar pelo nosso servidor. Como em qualquer acesso a outro site, a fonte vê o seu endereço IP:
+Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem passar pelo nosso servidor. Como em qualquer acesso a outro site, a fonte vê o seu endereço IP:
 
 - **Resultado das loterias**: a Caixa recebe a loteria e o número do concurso. As dezenas da sua aposta não são enviadas.
 - **Correção pela inflação**: o Banco Central recebe só qual índice foi pedido. O valor e a data que você digita não são enviados.
 - **Minha senha já vazou?**: o [Pwned Passwords](https://haveibeenpwned.com/Passwords) recebe só os 5 primeiros dos 40 caracteres de um código (SHA-1) calculado da senha. **A senha nunca é enviada nem guardada.**
+- **Mapa do Brasil interativo**: o IBGE recebe qual estado você abriu.
 
 ### Login com Google (opcional)
 

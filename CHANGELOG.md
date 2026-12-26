@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Categoria Geografia (ADR-102), com Mapa do Brasil interativo (dados e cidades de cada estado, do IBGE) e o quiz "Que estado é esse?".
 - Três ferramentas novas com dados públicos (ADR-101): Resultado das loterias (com conferência da aposta), Correção pela inflação (IPCA e IGP-M) e Minha senha já vazou?. Consultam Caixa, Banco Central e Pwned Passwords direto do navegador, em português e inglês.
 - Tema de fim de ano (ADR-100): Natal de 1º a 25/12 e ano novo de 26/12 a 1º/01, com chuva digital colorida, pisca-pisca no cabeçalho, saudação na home e fogos no ano novo. Liga e desliga sozinho pela data.
 - Figurinha com som (ADR-099): junta imagem e áudio em um MP4 quadrado de até 10 s, para usar no "Criar figurinha" do WhatsApp. Novo `POST /api/v1/media/sound-sticker`.

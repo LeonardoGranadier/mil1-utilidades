@@ -276,6 +276,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   },
 
   // Investidor
+  'geografia/mapa-do-brasil': {
+    label: 'Interactive map of Brazil',
+    subtitle: 'Tap a state to see its capital, population, area, GDP and every city.',
+  },
+  'geografia/quiz-estados': {
+    label: 'Which state is this?',
+    subtitle: 'Guess the Brazilian state from its outline alone, in 10 rounds.',
+  },
   'investidor/visao-geral': {
     label: 'Overview',
     subtitle: 'Lookup tools for B3 (Brazilian stock exchange) stocks and REITs.',

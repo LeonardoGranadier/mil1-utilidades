@@ -1,8 +1,9 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101). As três liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 e ADR-102). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
 import { parseLotteryResult, type LotteryId, type LotteryResult } from '../utils/lottery';
+import { parseCities, parseStateFigures, type AggregateResponse, type City, type StateFigures } from '../utils/stateData';
 import { countInRange, sha1Hex } from '../utils/leakedPassword';
 
 const TIMEOUT_MS = 15_000;
@@ -46,4 +47,27 @@ export async function getPasswordLeakCount(password: string): Promise<number> {
   const hash = await sha1Hex(password);
   const response = await fetchPublic(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, { 'Add-Padding': 'true' });
   return countInRange(await response.text(), hash.slice(5));
+}
+
+const IBGE_AGGREGATES = 'https://servicodados.ibge.gov.br/api/v3/agregados';
+
+/** Último período de uma variável do IBGE. `places` é a sintaxe da API:
+ * `N3[all]` são os estados, `N6[N3[35]]` os municípios de São Paulo. */
+async function getAggregate(table: number, variable: number, places: string): Promise<AggregateResponse> {
+  const response = await fetchPublic(`${IBGE_AGGREGATES}/${table}/periodos/-1/variaveis/${variable}?localidades=${places}`);
+  return response.json();
+}
+
+/** População estimada, área e PIB de cada estado, pelo código do IBGE. */
+export async function getStateFigures(): Promise<Map<number, StateFigures>> {
+  const [population, area, gdp] = await Promise.all([
+    getAggregate(6579, 9324, 'N3[all]'),
+    getAggregate(4714, 6318, 'N3[all]'),
+    getAggregate(5938, 37, 'N3[all]'),
+  ]);
+  return parseStateFigures(population, area, gdp);
+}
+
+export async function getStateCities(stateId: number): Promise<City[]> {
+  return parseCities(await getAggregate(6579, 9324, `N6[N3[${stateId}]]`));
 }

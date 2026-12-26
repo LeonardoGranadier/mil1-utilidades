@@ -2509,6 +2509,52 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/qr-code', 'dev-tools/url-encode', 'utilitarios/leitor-qr-code'],
   },
+  'geografia/mapa-do-brasil': {
+    intro: [
+      'Explore o Brasil estado por estado: toque no mapa, ou escolha na lista, e veja a capital, a região, a população, a área, a densidade e o PIB de cada um dos 26 estados e do Distrito Federal.',
+      'Cada estado também mostra todas as suas cidades, da mais populosa para a menos, com busca pelo nome. Os números são do IBGE e aparecem com o ano a que se referem.',
+    ],
+    steps: ['Toque em um estado no mapa ou escolha na lista.', 'Veja os dados do estado.', 'Se quiser, busque uma cidade ou clique em mostrar todas.'],
+    faq: [
+      {
+        question: 'De quando são os dados?',
+        answer:
+          'A ferramenta pede sempre o último dado publicado pelo IBGE, e o ano aparece ao lado da população e do PIB. O PIB dos estados demora mais para sair, por isso costuma ser de alguns anos antes.',
+      },
+      {
+        question: 'Como a densidade é calculada?',
+        answer: 'Dividindo a população estimada pela área do estado. Por usar a estimativa mais recente, pode diferir um pouco da densidade do Censo.',
+      },
+      {
+        question: 'Por que Fernando de Noronha não aparece no desenho?',
+        answer:
+          'As ilhas oceânicas ficam tão longe da costa que o resto do mapa teria de encolher para elas caberem. Fernando de Noronha aparece na lista de cidades de Pernambuco.',
+      },
+    ],
+    related: ['geografia/quiz-estados', 'utilitarios/consultar-cep', 'utilitarios/feriados'],
+  },
+  'geografia/quiz-estados': {
+    intro: [
+      'Você reconhece um estado do Brasil só pelo contorno? São 10 rodadas por partida, com quatro opções em cada uma. Depois da resposta, aparecem a capital, a região e o lugar do estado no mapa.',
+      'Bom para estudar geografia, para a sala de aula ou para desafiar os amigos.',
+    ],
+    steps: ['Observe o contorno.', 'Escolha um dos quatro estados.', 'Veja a resposta no mapa e siga para a próxima rodada.'],
+    faq: [
+      {
+        question: 'O mesmo estado pode cair duas vezes?',
+        answer: 'Na mesma partida, não. Cada uma sorteia 10 dos 26 estados e do Distrito Federal, sem repetir.',
+      },
+      {
+        question: 'O tamanho do desenho dá alguma pista?',
+        answer: 'Não. Todos os contornos são ampliados para ocupar o mesmo espaço, então Sergipe pode parecer tão grande quanto o Amazonas.',
+      },
+      {
+        question: 'A pontuação fica salva?',
+        answer: 'Não. Ela vale só para a partida atual e some ao sair da página. O jogo funciona inteiro no seu navegador.',
+      },
+    ],
+    related: ['geografia/mapa-do-brasil', 'utilitarios/sorteio-nomes', 'produtividade/cronometro'],
+  },
   'investidor/visao-geral': {
     intro: [
       'Ferramentas gratuitas para consultar ações, fundos imobiliários (FIIs), ETFs e BDRs negociados na B3 pelo código do ativo (ticker), sem cadastro.',

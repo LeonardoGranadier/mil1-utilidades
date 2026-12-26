@@ -351,6 +351,13 @@ describe('PdfService', () => {
       expect(doc.getPageCount()).toBe(3);
     });
 
+    it('refuses characters the font does not have, instead of writing "?"', async () => {
+      const file = await createTestPdf(1);
+
+      await expect(service.watermark(file, 'Olá 😀')).rejects.toThrow('aceita só letras latinas');
+      await expect(service.watermark(file, 'NÃO COPIAR – 50% € “rascunho”')).resolves.toBeInstanceOf(Buffer);
+    });
+
     it('throws a safe error for a corrupted PDF', async () => {
       const corrupted = { buffer: Buffer.from('%PDF-1.4\nisto não é um PDF de verdade') } as Express.Multer.File;
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { translateServerMessage } from '../services/serverMessages';
 import type { JobStatusLike } from '../types/job';
 
 const DEFAULT_POLL_INTERVAL_MS = 1500;
@@ -46,7 +47,7 @@ export function useJobStatusPolling<TStatus extends JobStatusLike>(
           return;
         }
         if (result.status === 'failed') {
-          onFailedRef.current(result.message ?? 'Não foi possível processar.');
+          onFailedRef.current(translateServerMessage(result.message ?? 'Não foi possível processar.'));
           return;
         }
 

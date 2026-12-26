@@ -79,4 +79,17 @@ describe('PdfCompressForm', () => {
 
     expect(await screen.findByText('Não foi possível comprimir o PDF.')).toBeInTheDocument();
   });
+
+  it('does not offer a file that is not smaller than the original', async () => {
+    enqueuePdfCompressMock.mockResolvedValue({ jobId: 'job-3' });
+    getPdfCompressJobStatusMock.mockResolvedValue({ status: 'completed' });
+    getPdfCompressResultMock.mockResolvedValue(new Blob([new Uint8Array(1200)], { type: 'application/pdf' }));
+    const user = userEvent.setup();
+    render(<PdfCompressForm />);
+    await user.upload(screen.getByLabelText('Arquivo PDF'), fakePdfFile(1000));
+    await user.click(screen.getByRole('button', { name: 'Comprimir' }));
+
+    expect(await screen.findByText(/já está bem compactado/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Baixar PDF comprimido' })).not.toBeInTheDocument();
+  });
 });

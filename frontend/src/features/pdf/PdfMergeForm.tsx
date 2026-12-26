@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { mergePdfs } from '../../services/pdf';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -10,7 +11,34 @@ type FormState =
   | { phase: 'success'; blob: Blob }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Juntar PDFs',
+    files: 'Arquivos PDF (pelo menos 2)',
+    selected: (count: number) => `${count} arquivo(s) selecionado(s)`,
+    submit: 'Juntar PDFs',
+    submitting: 'Juntando…',
+    atLeastTwo: 'Selecione pelo menos 2 arquivos.',
+    download: 'Baixar PDF mesclado',
+    fileName: 'mesclado.pdf',
+    unknown: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Merge PDFs',
+    files: 'PDF files (at least 2)',
+    selected: (count: number) => `${count} file(s) selected`,
+    submit: 'Merge PDFs',
+    submitting: 'Merging…',
+    atLeastTwo: 'Select at least 2 files.',
+    download: 'Download merged PDF',
+    fileName: 'merged.pdf',
+    unknown: 'Unknown error',
+  },
+};
+
 export function PdfMergeForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [files, setFiles] = useState<File[]>([]);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
 
@@ -33,27 +61,27 @@ export function PdfMergeForm() {
     } catch (error) {
       setState({
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Erro desconhecido',
+        message: error instanceof Error ? error.message : t.unknown,
       });
     }
   }
 
   return (
     <section className="pdf-merge-form">
-      <h3>Juntar PDFs</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="pdf-merge-files"
-          srLabel="Arquivos PDF (pelo menos 2)"
+          srLabel={t.files}
           accept="application/pdf"
           multiple
           disabled={state.phase === 'loading'}
-          selectedLabel={files.length > 0 ? `${files.length} arquivo(s) selecionado(s)` : undefined}
+          selectedLabel={files.length > 0 ? t.selected(files.length) : undefined}
           onChange={handleFilesChange}
         />
         <button type="submit" disabled={files.length < 2 || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Juntando…' : 'Juntar PDFs'}
+          {state.phase === 'loading' ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -65,14 +93,14 @@ export function PdfMergeForm() {
         </ol>
       )}
 
-      {files.length === 1 && <p className="hint">Selecione pelo menos 2 arquivos.</p>}
+      {files.length === 1 && <p className="hint">{t.atLeastTwo}</p>}
 
       {state.phase === 'error' && <p className="error">{state.message}</p>}
 
       {state.phase === 'success' && (
         <div className="result">
-          <button type="button" onClick={() => downloadBlob(state.blob, 'mesclado.pdf')}>
-            Baixar PDF mesclado
+          <button type="button" onClick={() => downloadBlob(state.blob, t.fileName)}>
+            {t.download}
           </button>
         </div>
       )}

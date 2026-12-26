@@ -1,18 +1,18 @@
-import { apiGet } from './api';
+import { translateServerMessage } from './serverMessages';
 
-const reply = (message: string) => vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ message }), { status: 404 })));
+afterEach(() => localStorage.clear());
 
-afterEach(() => {
-  localStorage.clear();
-  vi.unstubAllGlobals();
+it('keeps Portuguese messages on the Portuguese site', () => {
+  expect(translateServerMessage('Envie um arquivo.')).toBe('Envie um arquivo.');
 });
 
-it('translates known server messages only when the site is in English', async () => {
-  reply('CEP não encontrado.');
-  await expect(apiGet('/x')).rejects.toThrow('CEP não encontrado.');
+it.each([
+  ['Envie um arquivo.', 'Send a file.'],
+  ['Página 9 não existe neste PDF (ele tem 1 página).', 'Page 9 does not exist in this PDF (it has 1 page).'],
+  ['Grupo 2 ("2-9"): Página 9 não existe neste PDF (ele tem 3 páginas).', 'Group 2 ("2-9"): Page 9 does not exist in this PDF (it has 3 pages).'],
+  ['O arquivo passa do limite de 20 MB desta ferramenta.', "The file is over this tool's 20 MB limit."],
+  ['Mensagem que ninguém traduziu.', 'Mensagem que ninguém traduziu.'],
+])('translates "%s" on the English site', (message, english) => {
   localStorage.setItem('mil1:language', 'en');
-  reply('CEP não encontrado.');
-  await expect(apiGet('/x')).rejects.toThrow('CEP not found.');
-  reply('Outra mensagem.');
-  await expect(apiGet('/x')).rejects.toThrow('Outra mensagem.');
+  expect(translateServerMessage(message)).toBe(english);
 });

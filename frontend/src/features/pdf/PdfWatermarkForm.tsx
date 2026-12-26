@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { watermarkPdf } from '../../services/pdf';
 import { downloadBlob } from '../../utils/downloadBlob';
@@ -10,7 +11,36 @@ type FormState =
   | { phase: 'success'; blob: Blob }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: "Marca d'água em PDF",
+    text: "Texto da marca d'água",
+    placeholder: 'ex.: CONFIDENCIAL',
+    submit: "Adicionar marca d'água",
+    submitting: 'Adicionando…',
+    hint: 'O texto aparece diagonalmente, em cinza claro, em todas as páginas.',
+    download: 'Baixar PDF',
+    fileName: 'com-marca-dagua.pdf',
+    unknown: 'Erro desconhecido',
+    file: 'Arquivo PDF',
+  },
+  en: {
+    heading: 'Watermark',
+    text: 'Watermark text',
+    placeholder: 'e.g. CONFIDENTIAL',
+    submit: 'Add watermark',
+    submitting: 'Adding…',
+    hint: 'The text appears diagonally, in light gray, on every page.',
+    download: 'Download PDF',
+    fileName: 'watermarked.pdf',
+    unknown: 'Unknown error',
+    file: 'PDF file',
+  },
+};
+
 export function PdfWatermarkForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [file, setFile] = useState<File | null>(null);
   const [text, setText] = useState('');
   const [state, setState] = useState<FormState>({ phase: 'idle' });
@@ -29,48 +59,51 @@ export function PdfWatermarkForm() {
     } catch (error) {
       setState({
         phase: 'error',
-        message: error instanceof Error ? error.message : 'Erro desconhecido',
+        message: error instanceof Error ? error.message : t.unknown,
       });
     }
   }
 
   return (
     <section className="pdf-watermark-form">
-      <h3>Marca d'água em PDF</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="pdf-watermark-file"
-          srLabel="Arquivo PDF"
+          srLabel={t.file}
           accept="application/pdf"
           disabled={state.phase === 'loading'}
           selectedLabel={file?.name}
-          onChange={(event) => setFile(event.target.files?.[0] ?? null)}
+          onChange={(event) => {
+            setFile(event.target.files?.[0] ?? null);
+            setState({ phase: 'idle' });
+          }}
         />
         <label htmlFor="pdf-watermark-text" className="sr-only">
-          Texto da marca d'água
+          {t.text}
         </label>
         <input
           id="pdf-watermark-text"
           type="text"
-          placeholder="ex.: CONFIDENCIAL"
+          placeholder={t.placeholder}
           maxLength={100}
           value={text}
           onChange={(event) => setText(event.target.value)}
         />
         <button type="submit" disabled={!file || !text.trim() || state.phase === 'loading'}>
-          {state.phase === 'loading' ? 'Adicionando…' : 'Adicionar marca d\'água'}
+          {state.phase === 'loading' ? t.submitting : t.submit}
         </button>
       </form>
 
-      <p className="hint">O texto aparece diagonalmente, em cinza claro, em todas as páginas.</p>
+      <p className="hint">{t.hint}</p>
 
       {state.phase === 'error' && <p className="error">{state.message}</p>}
 
       {state.phase === 'success' && (
         <div className="result">
-          <button type="button" onClick={() => downloadBlob(state.blob, 'com-marca-dagua.pdf')}>
-            Baixar PDF
+          <button type="button" onClick={() => downloadBlob(state.blob, t.fileName)}>
+            {t.download}
           </button>
         </div>
       )}

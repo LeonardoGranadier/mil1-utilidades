@@ -676,6 +676,19 @@
   color: var(--text-h);
 }
 
+/* Em coluna, o `flex: 0 0 140px` das regras antigas virava altura. Só os
+   campos soltos: os que ficam lado a lado, dentro de uma linha, seguem. */
+.tool-spotlight section form > input[type='text'],
+.tool-spotlight section form > input[type='password'],
+.tool-spotlight section form > input[type='url'],
+.tool-spotlight section form > select {
+  flex: none;
+}
+
+.tool-spotlight section form > .file-drop-zone {
+  align-self: stretch;
+}
+
 .tool-spotlight section form button[type='submit'] {
   width: 100%;
   padding: 15px 18px;

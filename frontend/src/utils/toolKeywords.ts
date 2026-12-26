@@ -92,7 +92,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'matematica-financas/desconto': ['promocao', 'preco', 'liquidacao', 'black friday', 'off'],
   'matematica-financas/margem-markup': ['lucro', 'preco de venda', 'precificacao', 'custo', 'vendas'],
   'matematica-financas/juros-simples': ['juros', 'rendimento', 'emprestimo'],
-  'matematica-financas/juros-compostos': ['juros', 'investimento', 'rendimento', 'poupanca', 'aplicacao'],
+  'matematica-financas/juros-compostos': ['juros', 'aporte', 'deposito mensal', 'guardar', 'investimento', 'rendimento', 'poupanca', 'aplicacao'],
   'matematica-financas/financiamento': ['parcela', 'prestacao', 'emprestimo', 'carro', 'casa', 'price', 'sac', 'amortizacao'],
   'matematica-financas/alcool-gasolina': ['etanol', 'combustivel', 'posto', 'abastecer', 'carro', 'flex', 'km por litro', 'consumo', 'fuel'],
 
@@ -125,6 +125,8 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'utilitarios/popularidade-nomes': ['nome', 'nomes', 'bebe', 'censo', 'ibge', 'xara', 'quantas pessoas', 'mais comuns', 'baby names'],
   'utilitarios/neste-dia': ['historia', 'hoje', 'aniversario', 'nasceu', 'efemerides', 'data', 'aconteceu', 'curiosidade', 'on this day'],
   'utilitarios/codigos-bancos': ['banco', 'bancos', 'codigo', 'numero do banco', 'ispb', 'ted', 'doc', 'boleto', 'nubank', 'bank'],
+  'utilitarios/historico-cambio': ['dolar', 'euro', 'libra', 'cambio', 'grafico', 'historico', 'moeda', 'exchange'],
+  'utilitarios/consulta-nutricional': ['calorias', 'alimento', 'comida', 'nutricao', 'acucar', 'sodio', 'dieta', 'rotulo', 'food'],
   'utilitarios/consultar-cep': ['endereco', 'correios', 'rua', 'logradouro', 'buscar cep'],
   'utilitarios/consultar-cnpj': ['empresa', 'razao social', 'receita federal', 'buscar cnpj'],
   'utilitarios/loterias': ['loteria', 'mega sena', 'megasena', 'mega da virada', 'lotofacil', 'quina', 'lotomania', 'timemania', 'dupla sena', 'dia de sorte', 'mais milionaria', 'conferir aposta', 'caixa', 'sorteio', 'lottery'],

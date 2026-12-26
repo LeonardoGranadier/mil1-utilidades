@@ -37,4 +37,24 @@ describe('CompoundInterestForm', () => {
 
     expect(await screen.findByText('R$ 1.210,00')).toBeInTheDocument();
   });
+
+  it('adds a deposit every period (ADR-115)', async () => {
+    const user = userEvent.setup();
+    render(<CompoundInterestForm />);
+
+    await user.type(screen.getByLabelText('Valor inicial (R$)'), '1000');
+    await user.type(screen.getByLabelText('Taxa por período (%)'), '10');
+    await user.type(screen.getByLabelText('Número de períodos'), '2');
+    await user.type(screen.getByLabelText('Depósito por período (R$, opcional)'), '100');
+    await user.click(screen.getByRole('button', { name: 'Calcular' }));
+
+    // 1000 → 1100 + 100 → 1320 + 100
+    expect(screen.getByText('R$ 1.420,00')).toBeInTheDocument();
+    expect(screen.getByText('R$ 1.200,00')).toBeInTheDocument();
+    expect(screen.getByText('R$ 220,00')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Depósito por período (R$, opcional)'), 'x');
+    await user.click(screen.getByRole('button', { name: 'Calcular' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('O depósito');
+  });
 });

@@ -1,5 +1,5 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-114). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-115). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
@@ -10,6 +10,8 @@ import { parseNameFigures, type NameFigures } from '../utils/namePopularity';
 import { parseOnThisDay, type DayEvent, type DayEventType } from '../utils/onThisDay';
 import { AIR_QUERY, parseAirQuality, type AirQuality } from '../utils/airQuality';
 import { parseBanks, type Bank } from '../utils/banks';
+import { PRODUCT_FIELDS, parseProduct, type Product } from '../utils/nutrition';
+import { parseRateHistory, type RatePoint } from '../utils/rateHistory';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -230,4 +232,21 @@ export async function getAirQuality(latitude: number, longitude: number): Promis
 /** Todos os bancos com código. */
 export async function getBanks(): Promise<Bank[]> {
   return parseBanks(await (await fetchPublic('https://brasilapi.com.br/api/banks/v1')).json());
+}
+
+/** Cotação de uma moeda em reais, por dia útil, desde `start` (`AAAA-MM-DD`). */
+export async function getRateHistory(currency: string, start: string): Promise<RatePoint[]> {
+  const response = await fetchPublic(`https://api.frankfurter.dev/v1/${start}..?base=${currency}&symbols=BRL`);
+  return parseRateHistory(await response.json());
+}
+
+/** Produto pelo código de barras, já conferido. */
+export async function getProduct(barcode: string): Promise<Product | 'unknown'> {
+  try {
+    const response = await fetchPublic(`https://world.openfoodfacts.org/api/v2/product/${barcode}.json?fields=${PRODUCT_FIELDS}`);
+    return parseProduct(await response.json());
+  } catch (error) {
+    if (error instanceof Error && error.message === 'HTTP 404') return 'unknown';
+    throw error;
+  }
 }

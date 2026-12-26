@@ -1,0 +1,108 @@
+.rate-reading {
+  min-height: 1.6em;
+}
+
+.rate-reading strong {
+  margin-right: 6px;
+  font-size: 22px;
+}
+
+.rate-frame {
+  display: flex;
+  height: 220px;
+  margin: 14px 0 6px;
+}
+
+.rate-ticks {
+  position: relative;
+  flex: 0 0 48px;
+}
+
+.rate-ticks span {
+  position: absolute;
+  right: 8px;
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+}
+
+.rate-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  cursor: crosshair;
+  /* Arrastar de lado lê o gráfico; para cima e para baixo, rola a página. */
+  touch-action: pan-y;
+}
+
+.rate-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rate-plot line {
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.rate-plot path {
+  fill: none;
+  stroke: var(--matrix-green);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.rate-crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.5);
+  pointer-events: none;
+}
+
+.rate-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 2px solid #000;
+  border-radius: 50%;
+  background: var(--matrix-green);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.rate-dates {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.rate-table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+}
+
+.rate-table th,
+.rate-table td {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  text-align: left;
+}
+
+.rate-table td {
+  white-space: nowrap;
+}
+
+.rate-table td:last-child,
+.rate-table th:last-child {
+  text-align: right;
+}

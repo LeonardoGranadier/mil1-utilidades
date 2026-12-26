@@ -101,3 +101,64 @@
   display: block;
   color: var(--text);
 }
+
+.geography-form .nutrition-photo {
+  position: relative;
+  display: block;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid rgba(0, 255, 65, 0.4);
+  border-radius: 8px;
+  color: var(--text-h);
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+
+.nutrition-photo:focus-within {
+  outline: 2px solid var(--matrix-green);
+}
+
+/* Escondido à vista, mas ainda alcançável pelo teclado. */
+.geography-form .nutrition-photo input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.nutrition-product {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.nutrition-product img {
+  max-width: 90px;
+  max-height: 110px;
+  border-radius: 6px;
+}
+
+.nutrition-product small {
+  display: block;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.nutrition-facts {
+  margin: 0 0 12px;
+}
+
+.nutrition-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.nutrition-facts dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 700;
+}

@@ -52,6 +52,9 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Resultado das loterias**: a Caixa recebe a loteria e o número do concurso. As dezenas da sua aposta não são enviadas.
 - **Consulta de DNS**: a Cloudflare recebe o domínio digitado.
 - **Dados de um domínio**: o registro oficial do final do domínio (como o Registro.br) recebe o domínio digitado, e a IANA informa qual é esse registro. O nome do dono não é mostrado.
+- **Falhas em bibliotecas**: o texto colado é lido no navegador. O OSV.dev e o deps.dev, do Google, recebem só os nomes e as versões das bibliotecas, inclusive os de bibliotecas internas que estiverem no texto.
+- **Comparar bibliotecas**: o deps.dev, o OSV.dev, o npm e o PyPI recebem os nomes das bibliotecas.
+- **Pacote Python**: o PyPI e o OSV.dev recebem o nome e a versão do pacote.
 - **Pacote do npm**: o npm e o OSV.dev recebem o nome e a versão do pacote.
 - **Perfil do GitHub**: o GitHub recebe o nome de usuário digitado.
 - **Deputados federais e Senadores**: os dados chegam pelo nosso servidor, que consulta a Câmara e o Senado sem repassar nada sobre você. As fotos são carregadas direto dos sites oficiais.

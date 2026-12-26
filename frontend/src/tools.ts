@@ -291,6 +291,15 @@ const DomainForm = lazy(() =>
 const NpmPackageForm = lazy(() =>
   import('./features/devtools/NpmPackageForm').then((module) => ({ default: module.NpmPackageForm })),
 );
+const LibraryFlawsForm = lazy(() =>
+  import('./features/devtools/LibraryFlawsForm').then((module) => ({ default: module.LibraryFlawsForm })),
+);
+const CompareLibrariesForm = lazy(() =>
+  import('./features/devtools/CompareLibrariesForm').then((module) => ({ default: module.CompareLibrariesForm })),
+);
+const PythonPackageForm = lazy(() =>
+  import('./features/devtools/PythonPackageForm').then((module) => ({ default: module.PythonPackageForm })),
+);
 const GithubProfileForm = lazy(() =>
   import('./features/devtools/GithubProfileForm').then((module) => ({ default: module.GithubProfileForm })),
 );
@@ -692,7 +701,8 @@ export const CATEGORIES: Category[] = [
       { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'json-typescript', 'json-java', 'yaml-json', 'xml-json', 'base64', 'url-encode', 'jwt-decoder'] },
       { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
       { label: 'Números e redes', toolIds: ['bases-numericas', 'sub-rede-ipv4'] },
-      { label: 'Consultas na internet', toolIds: ['consulta-dns', 'dados-dominio', 'pacote-npm', 'perfil-github'] },
+      { label: 'Consultas na internet', toolIds: ['consulta-dns', 'dados-dominio', 'perfil-github'] },
+      { label: 'Bibliotecas', toolIds: ['falhas-bibliotecas', 'comparar-bibliotecas', 'pacote-npm', 'pacote-python'] },
       {
         label: 'Texto e tempo',
         toolIds: ['regex-tester', 'timestamp-converter', 'color-converter', 'case-converter', 'cron-to-text', 'diff-texto'],
@@ -723,6 +733,27 @@ export const CATEGORIES: Category[] = [
         icon: '📦',
         subtitle: 'Versão, downloads e falhas de segurança conhecidas de um pacote.',
         Component: NpmPackageForm,
+      },
+      {
+        id: 'falhas-bibliotecas',
+        label: 'Falhas em bibliotecas',
+        icon: '🛡️',
+        subtitle: 'Cole o pom.xml, o package.json ou uma lista e veja as falhas de segurança conhecidas.',
+        Component: LibraryFlawsForm,
+      },
+      {
+        id: 'comparar-bibliotecas',
+        label: 'Comparar bibliotecas',
+        icon: '⚖️',
+        subtitle: 'De 2 a 4 bibliotecas lado a lado: versão, licença, popularidade e falhas.',
+        Component: CompareLibrariesForm,
+      },
+      {
+        id: 'pacote-python',
+        label: 'Pacote Python (PyPI)',
+        icon: '🐍',
+        subtitle: 'Versão, licença, dependências e falhas de segurança conhecidas de um pacote.',
+        Component: PythonPackageForm,
       },
       {
         id: 'perfil-github',

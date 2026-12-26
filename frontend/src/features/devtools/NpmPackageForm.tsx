@@ -1,7 +1,8 @@
 import { useLanguage } from '../../context/useLanguage';
 import { getNpmPackage } from '../../services/publicData';
-import { parsePackage, type Severity } from '../../utils/npmPackage';
+import { parsePackage } from '../../utils/npmPackage';
 import { RateChart } from '../mathfinance/RateChart';
+import { FlawList } from './FlawList';
 import { Facts, LookupForm } from './LookupForm';
 
 const TEXT = {
@@ -21,16 +22,6 @@ const TEXT = {
     chart: 'Downloads por semana no último ano. Use as setas para percorrer as semanas.',
     weekEnding: (date: string) => `semana até ${date}`,
     security: 'Falhas de segurança conhecidas',
-    safe: 'Nenhuma conhecida nesta versão. As dependências não foram verificadas.',
-    unchecked: 'Não foi possível verificar agora.',
-    severities: {
-      malicious: 'Código malicioso',
-      critical: 'Crítica',
-      high: 'Alta',
-      moderate: 'Moderada',
-      low: 'Baixa',
-      unknown: 'Gravidade não informada',
-    } satisfies Record<Severity, string>,
     page: 'Ver no npm',
     hint: 'Fontes: npm e OSV.dev, que recebem o nome do pacote. Os downloads incluem robôs e servidores, não só pessoas.',
   },
@@ -50,16 +41,6 @@ const TEXT = {
     chart: 'Downloads per week over the last year. Use the arrow keys to move through the weeks.',
     weekEnding: (date: string) => `week ending ${date}`,
     security: 'Known security flaws',
-    safe: 'None known in this version. The dependencies were not checked.',
-    unchecked: 'Could not check right now.',
-    severities: {
-      malicious: 'Malicious code',
-      critical: 'Critical',
-      high: 'High',
-      moderate: 'Moderate',
-      low: 'Low',
-      unknown: 'Severity not given',
-    } satisfies Record<Severity, string>,
     page: 'See on npm',
     hint: 'Sources: npm and OSV.dev, which receive the name of the package. Downloads include bots and servers, not only people.',
   },
@@ -121,25 +102,7 @@ export function NpmPackageForm() {
             />
 
             <h5>{t.security}</h5>
-            {data.vulnerabilities === null ? (
-              <p>{t.unchecked}</p>
-            ) : data.vulnerabilities.length === 0 ? (
-              <p>{t.safe}</p>
-            ) : (
-              <ul className="lookup-list">
-                {data.vulnerabilities.map((item) => (
-                  <li key={item.id}>
-                    <strong>{t.severities[item.severity]}</strong>
-                    {item.summary && `: ${item.summary}`}
-                    <small>
-                      <a href={`https://osv.dev/vulnerability/${encodeURIComponent(item.id)}`} target="_blank" rel="noreferrer">
-                        {item.id}
-                      </a>
-                    </small>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <FlawList flaws={data.vulnerabilities} />
 
             {data.downloads.length > 1 && (
               <RateChart

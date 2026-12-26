@@ -92,3 +92,57 @@
   display: block;
   color: var(--text);
 }
+
+.library-flaws {
+  margin: 14px 0;
+  padding: 4px 0 10px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.lookup-result summary {
+  cursor: pointer;
+  padding: 6px 0;
+  color: var(--text-h);
+}
+
+/* Com 4 bibliotecas no celular, a tabela rola de lado dentro do quadro. */
+.library-table {
+  overflow-x: auto;
+}
+
+.library-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.library-table th,
+.library-table td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  color: var(--text-h);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.library-table th:first-child {
+  position: sticky;
+  left: 0;
+  width: 98px;
+  overflow-wrap: normal;
+  background: #000e05;
+  color: var(--text);
+  font-weight: 400;
+}
+
+.library-table small {
+  color: var(--text);
+}
+
+@media (min-width: 700px) {
+  .library-table th:first-child {
+    width: 170px;
+  }
+}

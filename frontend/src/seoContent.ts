@@ -2505,7 +2505,73 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
         answer: 'Sim. Escreva a versão depois de um arroba, como em lodash@4.17.15.',
       },
     ],
-    related: ['dev-tools/perfil-github', 'dev-tools/json-formatter', 'dev-tools/js-formatter'],
+    related: ['dev-tools/falhas-bibliotecas', 'dev-tools/comparar-bibliotecas', 'dev-tools/pacote-python'],
+  },
+  'dev-tools/falhas-bibliotecas': {
+    intro: [
+      'Descubra se as bibliotecas do seu projeto têm falhas de segurança já publicadas, como a do Log4j, e em que versão cada uma foi corrigida.',
+      'Aceita uma lista ou o arquivo inteiro: pom.xml, build.gradle, package.json, package-lock.json, requirements.txt, go.mod, .csproj, Cargo.toml e Gemfile.lock.',
+    ],
+    steps: ['Escolha a linguagem.', 'Cole a lista ou o conteúdo do arquivo.', 'Clique em procurar falhas e veja a versão que corrige cada uma.'],
+    faq: [
+      {
+        question: 'Meu arquivo é enviado para algum lugar?',
+        answer: 'O arquivo é lido no navegador. Só os nomes e as versões das bibliotecas são enviados ao OSV.dev e ao deps.dev.',
+      },
+      {
+        question: 'Por que meu pom.xml mostra bibliotecas sem versão?',
+        answer: 'Com Spring Boot, a versão vem do projeto pai. Rode mvn dependency:list no projeto e cole o resultado: ele traz a versão de todas, inclusive as indiretas.',
+      },
+      {
+        question: 'Nenhuma falha conhecida quer dizer que é seguro?',
+        answer: 'Não. Quer dizer que nada foi publicado sobre aquela versão. Repita a busca de tempos em tempos, porque falhas novas aparecem.',
+      },
+    ],
+    related: ['dev-tools/comparar-bibliotecas', 'dev-tools/pacote-npm', 'dev-tools/pacote-python'],
+  },
+  'dev-tools/comparar-bibliotecas': {
+    intro: [
+      'Coloque de 2 a 4 bibliotecas lado a lado antes de escolher: versão atual, data, licença, estrelas no GitHub e falhas conhecidas.',
+      'Funciona com Java, JavaScript, Python, Go, C#, Rust e Ruby. Para o npm, mostra também os downloads da semana e as dependências.',
+    ],
+    steps: ['Escolha a linguagem.', 'Digite de 2 a 4 nomes, separados por vírgula.', 'Clique em comparar.'],
+    faq: [
+      {
+        question: 'Qual é a melhor biblioteca?',
+        answer: 'A tabela não dá nota. Popularidade não é qualidade: olhe também a licença, a data da última versão e a documentação.',
+      },
+      {
+        question: 'Como escrevo o nome de uma biblioteca Java?',
+        answer: 'Use grupo:artefato, como com.google.code.gson:gson. É o groupId e o artifactId do Maven.',
+      },
+      {
+        question: 'O que são dependências diretas?',
+        answer: 'São as bibliotecas de que ela precisa e que vêm junto na instalação. Cada uma pode trazer outras, e todas precisam ser mantidas atualizadas.',
+      },
+    ],
+    related: ['dev-tools/falhas-bibliotecas', 'dev-tools/pacote-npm', 'dev-tools/pacote-python'],
+  },
+  'dev-tools/pacote-python': {
+    intro: [
+      'Consulte um pacote do PyPI antes de instalar: versão atual, licença, versão do Python, dependências e tamanho.',
+      'A ferramenta também procura falhas de segurança conhecidas e avisa se o autor retirou a versão.',
+    ],
+    steps: ['Digite o nome do pacote. Para uma versão específica, use nome==versão.', 'Clique em consultar.', 'Confira os avisos e as falhas conhecidas.'],
+    faq: [
+      {
+        question: 'Posso colar o comando do pip?',
+        answer: 'Sim. Um texto como pip install requests também funciona.',
+      },
+      {
+        question: 'O que é uma versão retirada?',
+        answer: 'É uma versão que o autor pediu para não usar mais, em geral por causa de um defeito. O pip só a instala se você pedir o número exato.',
+      },
+      {
+        question: 'Por que não aparecem os downloads?',
+        answer: 'O serviço que publica os downloads do PyPI não permite a consulta direta pelo navegador.',
+      },
+    ],
+    related: ['dev-tools/falhas-bibliotecas', 'dev-tools/comparar-bibliotecas', 'dev-tools/perfil-github'],
   },
   'dev-tools/perfil-github': {
     intro: [

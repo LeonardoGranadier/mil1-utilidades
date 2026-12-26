@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useLanguage } from '../../context/useLanguage';
 import { getCountryFigures } from '../../services/publicData';
 import type { CountryFigures, Figure } from '../../utils/countryFigures';
+import { type MapRegion, REGION_BOXES } from '../../utils/mapRegions';
 import { CONTINENT_NAMES, flagUrl } from './continents';
 import { COUNTRIES } from './countries';
+import { CountryMap } from './CountryMap';
 import './geography.css';
 
 const TEXT = {
@@ -13,6 +15,11 @@ const TEXT = {
     choose: 'País',
     placeholder: 'Escolha um país',
     surprise: 'Me surpreenda',
+    region: 'Parte do mapa',
+    world: 'Mundo todo',
+    caribbean: 'Caribe',
+    tap: 'Toque em um país. Os pontos amarelos são países pequenos.',
+    notListed: 'Esse território não está na lista, que tem só os países-membros da ONU.',
     flagOf: (name: string) => `Bandeira: ${name}`,
     capital: 'Capital',
     continent: 'Continente',
@@ -30,7 +37,7 @@ const TEXT = {
     loading: 'Consultando o Banco Mundial…',
     unavailable: 'Não foi possível consultar o Banco Mundial agora. Verifique sua internet.',
     retry: 'Tentar de novo',
-    hint: 'Fontes: IBGE (capital, área, idioma e moeda) e Banco Mundial (demais dados, com o ano ao lado). Valores em dólares americanos.',
+    hint: 'Fontes: IBGE (capital, área, idioma e moeda) e Banco Mundial (demais dados, com o ano ao lado). Valores em dólares americanos. Mapa: Natural Earth, com as fronteiras do ponto de vista do Brasil.',
   },
   en: {
     locale: 'en-US',
@@ -38,6 +45,11 @@ const TEXT = {
     choose: 'Country',
     placeholder: 'Choose a country',
     surprise: 'Surprise me',
+    region: 'Part of the map',
+    world: 'Whole world',
+    caribbean: 'Caribbean',
+    tap: 'Tap a country. The yellow dots are small countries.',
+    notListed: 'That territory is not on the list, which has only the UN member states.',
     flagOf: (name: string) => `Flag: ${name}`,
     capital: 'Capital',
     continent: 'Continent',
@@ -55,9 +67,11 @@ const TEXT = {
     loading: 'Looking up the World Bank…',
     unavailable: 'Could not reach the World Bank right now. Check your connection.',
     retry: 'Try again',
-    hint: 'Sources: IBGE (capital, area, language and currency) and World Bank (other data, with the year alongside). Values in US dollars.',
+    hint: 'Sources: IBGE (capital, area, language and currency) and World Bank (other data, with the year alongside). Values in US dollars. Map: Natural Earth, with borders from Brazil’s point of view.',
   },
 };
+
+const NAMES = new Map(COUNTRIES.map(({ code, name }) => [code, name]));
 
 type Details = { phase: 'loading' } | { phase: 'error' } | { phase: 'result'; figures: CountryFigures };
 
@@ -66,6 +80,8 @@ export function CountryFactsForm() {
   const t = TEXT[language];
   const [code, setCode] = useState('');
   const [details, setDetails] = useState<Details>({ phase: 'loading' });
+  const [region, setRegion] = useState<MapRegion>('world');
+  const [notListed, setNotListed] = useState(false);
   // Descarta a resposta de um país que já não é o escolhido.
   const requestId = useRef(0);
   const cache = useRef(new Map<string, CountryFigures>());
@@ -80,6 +96,7 @@ export function CountryFactsForm() {
   async function select(next: string) {
     const id = ++requestId.current;
     setCode(next);
+    setNotListed(false);
     setDetails({ phase: 'loading' });
     try {
       const figures = cache.current.get(next) ?? (await getCountryFigures(next));
@@ -90,11 +107,25 @@ export function CountryFactsForm() {
     }
   }
 
-  function surprise() {
-    const others = COUNTRIES.filter((item) => item.code !== code);
-    void select(others[Math.floor(Math.random() * others.length)].code);
+  /** Pela lista ou por sorteio, o mapa vai até o continente do país. */
+  function goTo(next: string) {
+    setRegion(COUNTRIES.find((item) => item.code === next)!.continent);
+    void select(next);
   }
 
+  function pick(next: string) {
+    if (nameOf(next)) void select(next);
+    else setNotListed(true);
+  }
+
+  function surprise() {
+    const others = COUNTRIES.filter((item) => item.code !== code);
+    goTo(others[Math.floor(Math.random() * others.length)].code);
+  }
+
+  const nameOf = (item: string) => NAMES.get(item)?.[language];
+  const regionName = (item: MapRegion) =>
+    item === 'world' ? t.world : item === 'caribbean' ? t.caribbean : CONTINENT_NAMES[language][item];
   const country = COUNTRIES.find((item) => item.code === code);
   const sorted = [...COUNTRIES].sort((a, b) => a.name[language].localeCompare(b.name[language], t.locale));
 
@@ -118,7 +149,7 @@ export function CountryFactsForm() {
       <h3>{t.heading}</h3>
 
       <label htmlFor="country-facts-country">{t.choose}</label>
-      <select id="country-facts-country" value={code} onChange={(event) => void select(event.target.value)}>
+      <select id="country-facts-country" value={code} onChange={(event) => goTo(event.target.value)}>
         <option value="" disabled>
           {t.placeholder}
         </option>
@@ -131,6 +162,19 @@ export function CountryFactsForm() {
       <button type="button" className="quiz-next" onClick={surprise}>
         🎲 {t.surprise}
       </button>
+
+      <label htmlFor="country-facts-region">{t.region}</label>
+      <select id="country-facts-region" value={region} onChange={(event) => setRegion(event.target.value as MapRegion)}>
+        {(Object.keys(REGION_BOXES) as MapRegion[]).map((item) => (
+          <option key={item} value={item}>
+            {regionName(item)}
+          </option>
+        ))}
+      </select>
+      <CountryMap region={region} selected={code} nameOf={nameOf} onPick={pick} />
+      <p className="hint" role="status">
+        {notListed ? t.notListed : t.tap}
+      </p>
 
       {country && (
         <div className="result">

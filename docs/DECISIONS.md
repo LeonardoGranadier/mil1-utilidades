@@ -130,5 +130,6 @@
 - ADR-130 — Clima do passado, altitude, feriados do mundo e livros direto do navegador; clima pela média de 10 anos do ERA5; ISBN em duas bases.
 - ADR-131 — Bibliotecas pelo OSV.dev e deps.dev, direto do navegador; arquivo lido localmente; "sem falhas" só para versão que existe.
 - ADR-132 — Enciclopédia de espécies com iNaturalist e GBIF; só fotos com licença Creative Commons sem restrição a obras derivadas, sempre com autor e licença.
+- ADR-133 — Mapa de países próprio, do Natural Earth, com as fronteiras do ponto de vista do Brasil; comparador com até 4 lugares.
 
 Novas decisões duradouras devem receber ADR.

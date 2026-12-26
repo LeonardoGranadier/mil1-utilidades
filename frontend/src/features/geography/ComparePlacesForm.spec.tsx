@@ -49,6 +49,28 @@ describe('ComparePlacesForm', () => {
     expect(placeMock).toHaveBeenLastCalledWith('N6[351]');
   });
 
+  it('adds up to four places and removes any of them', async () => {
+    const user = userEvent.setup();
+    render(<ComparePlacesForm />);
+    await screen.findByRole('row', { name: /4 vezes o outro/ });
+    expect(screen.queryByRole('button', { name: /Remover/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Adicionar lugar/ }));
+    await user.click(screen.getByRole('button', { name: /Adicionar lugar/ }));
+    expect(screen.queryByRole('button', { name: /Adicionar lugar/ })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('País 3')).toHaveValue('PT');
+    await user.selectOptions(screen.getByLabelText('País 4'), 'Japão');
+    expect(await screen.findByRole('row', { name: /200\.000\.000.*vezes o menor.*100\.000\.000/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remover País 1' }));
+    expect(screen.queryByRole('columnheader', { name: 'Brasil' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('País 3')).toHaveValue('JP');
+
+    // A vaga nova não repete um país que já está na tela.
+    await user.click(screen.getByRole('button', { name: /Adicionar lugar/ }));
+    expect(screen.getByLabelText('País 4')).toHaveValue('BR');
+  });
+
   it('keeps one side when the other fails, and retries only the failed one', async () => {
     countryMock.mockImplementationOnce(async () => people(200_000_000)).mockRejectedValueOnce(new Error('HTTP 502'));
     const user = userEvent.setup();

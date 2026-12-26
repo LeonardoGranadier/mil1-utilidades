@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Raio-x dos países: escolha tocando no mapa-múndi, com zoom por continente. Comparador de lugares: até 4 lugares lado a lado (ADR-133).
 - Cinco ferramentas novas que rodam no navegador: XML ↔ JSON, JSON → Java, Calculadora de sub-rede IPv4, Conversor de bases numéricas e Conversor de armazenamento (ADR-129).
 - Enciclopédia de animais e plantas, em português e inglês: fotos com crédito e licença, resumo, classificação, risco de extinção e mapa de registros (ADR-132).
 - Três ferramentas novas, em português e inglês: Falhas em bibliotecas (aceita pom.xml, package.json e outros), Comparar bibliotecas e Pacote Python. O Pacote do npm mostra em que versão cada falha foi corrigida (ADR-131).

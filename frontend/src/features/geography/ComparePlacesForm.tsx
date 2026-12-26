@@ -31,7 +31,9 @@ const TEXT = {
     } satisfies Record<Metric, string>,
     densityUnit: 'hab./km²',
     years: 'anos',
-    times: (ratio: string) => `${ratio} vezes o outro`,
+    times: (ratio: string, many: boolean) => `${ratio} vezes o ${many ? 'menor' : 'outro'}`,
+    add: 'Adicionar lugar',
+    remove: (place: string) => `Remover ${place}`,
     data: 'Dado',
     noData: 'sem dado',
     loading: 'Consultando os dados…',
@@ -61,7 +63,9 @@ const TEXT = {
     } satisfies Record<Metric, string>,
     densityUnit: 'people/km²',
     years: 'years',
-    times: (ratio: string) => `${ratio} times the other`,
+    times: (ratio: string, many: boolean) => `${ratio} times the ${many ? 'smallest' : 'other'}`,
+    add: 'Add a place',
+    remove: (place: string) => `Remove ${place}`,
     data: 'Data',
     noData: 'no data',
     loading: 'Looking up the data…',
@@ -96,28 +100,48 @@ interface Choice {
   city: string;
 }
 
-function usePlace(kind: Kind, choice: Choice) {
-  const cities = useLoad<City[]>(kind === 'city' ? choice.cityState : null, loadCities);
-  const city = cities.data?.find(({ id }) => id === choice.city) ?? cities.data?.[0];
-  const id = kind === 'country' ? choice.country : kind === 'state' ? choice.state : city?.id;
+/** Sem `choice`, a vaga está livre e nada é consultado. */
+function usePlace(kind: Kind, choice: Choice | undefined) {
+  const cities = useLoad<City[]>(kind === 'city' && choice ? choice.cityState : null, loadCities);
+  const city = cities.data?.find(({ id }) => id === choice?.city) ?? cities.data?.[0];
+  const id = kind === 'country' ? choice?.country : kind === 'state' ? choice?.state : choice && city?.id;
   const figures = useLoad<PlaceFigures>(id ? `${kind}:${id}` : null, loadFigures);
   return { cities, city, figures };
 }
 
 const stateId = (uf: string) => String(BRAZIL_STATES.find((state) => state.uf === uf)!.id);
 
+const MAX_PLACES = 4;
+/** Lugares de partida, um por vaga. */
+const STARTERS: Choice[] = [
+  ['BR', 'SP'],
+  ['AR', 'RJ'],
+  ['PT', 'MG'],
+  ['US', 'BA'],
+].map(([country, uf]) => ({ country, state: stateId(uf), cityState: stateId(uf), city: '' }));
+
 export function ComparePlacesForm() {
   const { language } = useLanguage();
   const t = TEXT[language];
   const [kind, setKind] = useState<Kind>('country');
-  const [choices, setChoices] = useState<[Choice, Choice]>(() => [
-    { country: 'BR', state: stateId('SP'), cityState: stateId('SP'), city: '' },
-    { country: 'AR', state: stateId('RJ'), cityState: stateId('RJ'), city: '' },
-  ]);
-  const places = [usePlace(kind, choices[0]), usePlace(kind, choices[1])];
+  const [choices, setChoices] = useState<Choice[]>(STARTERS.slice(0, 2));
+  // Hooks não podem variar de quantidade: são sempre quatro vagas.
+  const slots = [
+    usePlace(kind, choices[0]),
+    usePlace(kind, choices[1]),
+    usePlace(kind, choices[2]),
+    usePlace(kind, choices[3]),
+  ];
+  const places = slots.slice(0, choices.length);
 
   function change(side: number, next: Partial<Choice>) {
-    setChoices(([a, b]) => (side === 0 ? [{ ...a, ...next }, b] : [a, { ...b, ...next }]));
+    setChoices((all) => all.map((choice, i) => (i === side ? { ...choice, ...next } : choice)));
+  }
+
+  function add() {
+    const free = <K extends keyof Choice>(key: K) =>
+      STARTERS.find((starter) => !choices.some((choice) => choice[key] === starter[key]))![key];
+    setChoices([...choices, { country: free('country'), state: free('state'), cityState: free('cityState'), city: '' }]);
   }
 
   const countries = [...COUNTRIES].sort((a, b) => a.name[language].localeCompare(b.name[language], t.locale));
@@ -151,7 +175,8 @@ export function ComparePlacesForm() {
 
   const failed = places.some(({ cities, figures }) => cities.failed || figures.failed);
   const loading = places.some(({ cities, figures }) => !cities.failed && !figures.failed && !figures.data);
-  const rows = compare(places[0].figures.data ?? {}, places[1].figures.data ?? {});
+  const rows = compare(places.map(({ figures }) => figures.data ?? {}));
+  const many = places.length > 2;
 
   return (
     <section className="geography-form">
@@ -225,9 +250,23 @@ export function ComparePlacesForm() {
                 </select>
               </>
             )}
+            {many && (
+              <button
+                type="button"
+                className="compare-remove"
+                onClick={() => setChoices(choices.filter((_, i) => i !== side))}
+              >
+                {t.remove(t.side(kind, side + 1))}
+              </button>
+            )}
           </div>
         ))}
       </div>
+      {places.length < MAX_PLACES && (
+        <button type="button" className="quiz-next" onClick={add}>
+          + {t.add}
+        </button>
+      )}
 
       {loading && <p role="status">{t.loading}</p>}
       {failed && (
@@ -251,11 +290,11 @@ export function ComparePlacesForm() {
 
       {rows.length > 0 && (
         <div className="result">
-          <table className="compare-table">
+          <table className={many ? 'compare-table many' : 'compare-table'}>
             <thead>
               <tr>
                 <th scope="col">{t.data}</th>
-                {[0, 1].map((side) => (
+                {places.map((_, side) => (
                   <th key={side} scope="col">
                     {kind === 'country' && <img src={flagUrl(choices[side].country)} alt="" />}
                     {name(side)}
@@ -268,10 +307,10 @@ export function ComparePlacesForm() {
                 <tr key={metric}>
                   <th scope="row">{t.metrics[metric]}</th>
                   {values.map((figure, side) => (
-                    <td key={side} className={larger === side ? 'larger' : undefined}>
+                    <td key={side} data-place={name(side)} className={larger === side ? 'larger' : undefined}>
                       {figure ? format[metric](figure.value) : places[side].figures.data ? t.noData : '…'}
                       {figure?.year && <small>{figure.year}</small>}
-                      {larger === side && ratio !== null && <small>{t.times(number(ratio, ratio < 10 ? 1 : 0))}</small>}
+                      {larger === side && ratio !== null && <small>{t.times(number(ratio, ratio < 10 ? 1 : 0), many)}</small>}
                     </td>
                   ))}
                 </tr>

@@ -62,6 +62,10 @@ Dois pontos que não são detalhe:
 
 `max-age=300` (5 minutos), e não um ano: o navegador grava o domínio e passa a **recusar** HTTP; não há como desfazer isso do lado de quem já visitou. Com um ano, um certificado quebrado deixa visitantes recorrentes sem acesso. Subir para `31536000` só depois de confirmar `www.` e `api.` estáveis. `includeSubDomains` fica de fora até todo subdomínio ter TLS válido — hoje não há inventário.
 
+### Aplicado no frontend em 2026-12-26
+
+O bloco acima ficou só no papel até esta data. Na aplicação, o `location` do manifest trocou `add_header Content-Type` por `default_type`: no nginx, qualquer `add_header` dentro de um `location` descarta todos os do `server`. O teste `nginxHeaders.spec.ts` trava essa regra e as permissões de câmera e localização.
+
 ## Verificação
 
 - Teste unitário do middleware: os seis cabeçalhos definidos e `next()` chamado; e um teste que trava HSTS longo (`31536000`/`includeSubDomains`) antes do TLS estar confirmado.

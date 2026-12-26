@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Segurança: o site agora envia os cabeçalhos do ADR-094 (contra página embutida em outro site, troca de tipo de arquivo e uso indevido de câmera, microfone e localização).
 - Geografia (ADR-107): O que tem perto de mim, com lugares da Wikipédia em volta da pessoa ou de uma cidade do Brasil.
 - Geografia (ADR-106): Nascer e pôr do sol em qualquer cidade do Brasil, calculado no navegador.
 - Geografia (ADR-105): Comparador de lugares, com países, estados e cidades do Brasil. A posição da Estação Espacial se atualiza mais rápido quando a fonte demora.

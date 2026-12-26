@@ -54,6 +54,7 @@ Estas ferramentas consultam uma fonte pública **direto do seu navegador**, sem 
 - **Minha senha já vazou?**: o [Pwned Passwords](https://haveibeenpwned.com/Passwords) recebe só os 5 primeiros dos 40 caracteres de um código (SHA-1) calculado da senha. **A senha nunca é enviada nem guardada.**
 - **Mapa do Brasil interativo**: o IBGE recebe qual estado você abriu.
 - **Raio-x dos países**: o Banco Mundial recebe qual país você abriu.
+- **Raio-x do município**: o IBGE recebe qual cidade você abriu.
 - **Comparador de lugares**: o Banco Mundial (países) ou o IBGE (estados e cidades) recebe quais lugares você comparou.
 - **O que tem perto de mim**: a Wikipédia recebe o ponto da busca. Se você escolher usar a sua localização e permitir no navegador, esse ponto é onde você está, arredondado para cerca de 100 metros. Nós não o recebemos nem guardamos. Se escolher uma cidade, vai só a posição dela.
 - **Terremotos no mundo**: o USGS (serviço geológico dos Estados Unidos) recebe o período escolhido.

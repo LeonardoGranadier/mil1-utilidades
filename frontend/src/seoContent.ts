@@ -2624,6 +2624,34 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/paises', 'geografia/mapa-do-brasil', 'geografia/quiz-bandeiras'],
   },
+  'geografia/raio-x-municipio': {
+    intro: [
+      'Busque uma cidade do Brasil pelo nome ou pelo código do IBGE e veja população, área, densidade, PIB, PIB por pessoa, salário médio, Ideb, escolarização, esgoto, arborização e mortalidade infantil.',
+      'Aparecem também o contorno do município, as coordenadas da sede e como se chama quem nasce lá.',
+    ],
+    steps: ['Digite o nome da cidade ou o código do IBGE.', 'Escolha a cidade na lista.', 'Veja os números, cada um com o ano ao lado.'],
+    faq: [
+      {
+        question: 'De onde vêm os dados?',
+        answer:
+          'Do IBGE, consultados na hora. Alguns são produzidos por outros órgãos e publicados pelo IBGE, como o Ideb, do Inep, e a mortalidade infantil, do Ministério da Saúde.',
+      },
+      {
+        question: 'Por que os anos são diferentes?',
+        answer:
+          'Cada pesquisa tem o seu ritmo. A população é estimada todo ano, o PIB das cidades sai com cerca de dois anos de atraso, e esgoto e escolarização vêm do Censo de 2022.',
+      },
+      {
+        question: 'O que quer dizer "sem dado"?',
+        answer: 'Que o IBGE não publicou aquele número para a cidade. Acontece mais em municípios pequenos ou criados há pouco tempo.',
+      },
+      {
+        question: 'O que é o Ideb?',
+        answer: 'É a nota da educação básica, de 0 a 10. Ela junta o desempenho dos alunos em provas com a taxa de aprovação. Aqui vale a rede pública.',
+      },
+    ],
+    related: ['geografia/comparador', 'geografia/mapa-do-brasil', 'geografia/perto-de-mim'],
+  },
   'geografia/perto-de-mim': {
     intro: [
       'Descubra museus, igrejas, estações, parques e outros lugares com artigo na Wikipédia, em um raio de até 10 km.',

@@ -195,6 +195,9 @@ const SunTimesForm = lazy(() =>
 const NearbyForm = lazy(() =>
   import('./features/geography/NearbyForm').then((module) => ({ default: module.NearbyForm })),
 );
+const CityProfileForm = lazy(() =>
+  import('./features/geography/CityProfileForm').then((module) => ({ default: module.CityProfileForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1112,6 +1115,13 @@ export const CATEGORIES: Category[] = [
         icon: '🗺️',
         subtitle: 'Toque em um estado e veja capital, população, área, PIB e todas as cidades.',
         Component: BrazilMapForm,
+      },
+      {
+        id: 'raio-x-municipio',
+        label: 'Raio-x do município',
+        icon: '🏙️',
+        subtitle: 'População, PIB, salário, educação, saneamento e saúde de qualquer cidade do Brasil.',
+        Component: CityProfileForm,
       },
       {
         id: 'quiz-estados',

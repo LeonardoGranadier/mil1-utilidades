@@ -296,6 +296,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Compare places',
     subtitle: 'Two countries, Brazilian states or cities side by side: population, area, GDP and more.',
   },
+  'geografia/raio-x-municipio': {
+    label: 'Brazilian city profile',
+    subtitle: 'Population, GDP, wages, education, sanitation and health of any city in Brazil.',
+  },
   'geografia/perto-de-mim': {
     label: 'What is near me',
     subtitle: 'Places with a Wikipedia article around you or around a Brazilian city.',

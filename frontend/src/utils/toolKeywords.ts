@@ -138,6 +138,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'geografia/paises': ['pais', 'capital', 'bandeira', 'moeda', 'idioma', 'populacao', 'pib', 'mundo', 'continente', 'country'],
   'geografia/quiz-bandeiras': ['quiz', 'jogo', 'bandeira', 'bandeiras do mundo', 'adivinhar', 'paises', 'flags', 'game'],
   'geografia/comparador': ['comparar', 'paises', 'estados', 'cidades', 'populacao', 'area', 'densidade', 'pib', 'versus', 'compare'],
+  'geografia/raio-x-municipio': ['cidade', 'municipio', 'ibge', 'codigo ibge', 'populacao', 'pib per capita', 'ideb', 'saneamento', 'salario', 'gentilico', 'city'],
   'geografia/perto-de-mim': ['perto', 'proximo', 'localizacao', 'turismo', 'pontos turisticos', 'wikipedia', 'passeio', 'nearby'],
   'geografia/nascer-por-do-sol': ['sol', 'amanhecer', 'anoitecer', 'por do sol', 'nascer do sol', 'crepusculo', 'solsticio', 'sunrise', 'sunset'],
   'geografia/terremotos': ['terremoto', 'tremor', 'sismo', 'abalo', 'magnitude', 'richter', 'usgs', 'earthquake'],

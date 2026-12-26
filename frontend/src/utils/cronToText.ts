@@ -1,5 +1,6 @@
 import { toString as cronToStringBase } from 'cronstrue';
 import 'cronstrue/locales/pt_BR.js';
+import type { Language } from './i18n';
 
 export type CronToTextResult = { ok: true; text: string; warnings: string[] } | { ok: false; error: string };
 
@@ -39,7 +40,9 @@ function cronWarnings(expression: string): string[] {
   const warnings: string[] = [];
 
   const isSet = (field: string) => field !== '*' && field !== '?';
-  if (isSet(dayOfMonth) && isSet(dayOfWeek)) warnings.push(BOTH_DAY_FIELDS);
+  // Campo que começa com `*` (como `*/2`) não entra na regra do "ou": o cron
+  // exige os dois (ADR-127).
+  if (!dayOfMonth.startsWith('*') && !dayOfWeek.startsWith('*') && isSet(dayOfMonth) && isSet(dayOfWeek)) warnings.push(BOTH_DAY_FIELDS);
 
   const days = plainValues(dayOfMonth);
   const months = month === '*' ? MONTH_NAMES.map((_, index) => index + 1) : plainValues(month, MONTH_NAMES);
@@ -57,10 +60,10 @@ function cronWarnings(expression: string): string[] {
  * tipos (`throwExceptionOnParseError` só documenta que lança, não o quê).
  * O prefixo "Error: " vira "Expressão cron inválida:"; o detalhe da
  * biblioteca continua em inglês. */
-export function cronToText(expression: string): CronToTextResult {
+export function cronToText(expression: string, language: Language = 'pt'): CronToTextResult {
   const trimmed = expression.trim();
   try {
-    const text = cronToStringBase(trimmed, { locale: 'pt_BR', throwExceptionOnParseError: true });
+    const text = cronToStringBase(trimmed, { locale: language === 'en' ? 'en' : 'pt_BR', throwExceptionOnParseError: true });
     return { ok: true, text, warnings: cronWarnings(trimmed) };
   } catch (error) {
     const detail = typeof error === 'string' ? error.replace(/^Error:\s*/, '') : 'formato não reconhecido.';

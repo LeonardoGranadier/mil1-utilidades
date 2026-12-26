@@ -136,6 +136,32 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+/* Um valor longo sem espaços quebra a linha em vez de alargar a tabela. */
+.devtools-form table td {
+  overflow-wrap: anywhere;
+}
+
+/* No celular, o nome do formato vai para cima do valor: na mesma linha, o
+   botão de copiar ficava cortado (ADR-127). */
+@media (max-width: 480px) {
+  .devtools-form .case-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .devtools-form .case-table th {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+
+  .devtools-form .result .case-table th,
+  .devtools-form .result .case-table td {
+    border-bottom: 0;
+  }
+}
+
 .devtools-form .result table th,
 .devtools-form .result table td {
   border-bottom-color: rgba(255, 255, 255, 0.08);

@@ -1,11 +1,34 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { ShareButton } from '../../components/ShareButton';
 import { decodeUrlText, encodeUrlText } from '../../utils/urlEncode';
+import { translateDevToolsMessage } from '../../utils/devToolsMessages';
 import './devtools-shared.css';
 
 type Mode = 'encode' | 'decode';
 
+const TEXT = {
+  pt: {
+    heading: 'Codificar/decodificar URL',
+    mode: 'Modo',
+    encode: 'Codificar',
+    decode: 'Decodificar',
+    input: 'Texto de entrada',
+    hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'URL encode/decode',
+    mode: 'Mode',
+    encode: 'Encode',
+    decode: 'Decode',
+    input: 'Input text',
+    hint: 'Runs entirely in your browser. Nothing is sent to our servers.',
+  },
+};
+
 export function UrlEncodeForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [mode, setMode] = useState<Mode>('encode');
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
@@ -24,9 +47,9 @@ export function UrlEncodeForm() {
 
   return (
     <section className="devtools-form">
-      <h3>Codificar/decodificar URL</h3>
+      <h3>{t.heading}</h3>
 
-      <label htmlFor="url-encode-mode">Modo</label>
+      <label htmlFor="url-encode-mode">{t.mode}</label>
       <select
         id="url-encode-mode"
         value={mode}
@@ -36,22 +59,26 @@ export function UrlEncodeForm() {
           setError('');
         }}
       >
-        <option value="encode">Codificar</option>
-        <option value="decode">Decodificar</option>
+        <option value="encode">{t.encode}</option>
+        <option value="decode">{t.decode}</option>
       </select>
 
       <label htmlFor="url-encode-input" className="sr-only">
-        Texto de entrada
+        {t.input}
       </label>
-      <textarea id="url-encode-input" rows={4} value={input} onChange={(event) => setInput(event.target.value)} />
+      <textarea id="url-encode-input" rows={4} value={input} onChange={(event) => {
+          setInput(event.target.value);
+          setOutput('');
+          setError('');
+        }} />
 
       <div className="devtools-actions">
         <button type="button" onClick={handleConvert} disabled={!input.trim()}>
-          {mode === 'encode' ? 'Codificar' : 'Decodificar'}
+          {t[mode]}
         </button>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{translateDevToolsMessage(language, error)}</p>}
 
       {output && (
         <div className="result">
@@ -62,7 +89,7 @@ export function UrlEncodeForm() {
         </div>
       )}
 
-      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Inglês nas 19 telas restantes de Dev Tools: todas as ferramentas agora estão nos dois idiomas. Correções em CSV (aspas, coluna repetida), números grandes em JSON → CSV e JWT, YAML com vários documentos, "Usar agora" em milissegundos, resultado antigo que ficava na tela e botão cortado no celular (ADR-127).
 - Limite de uso na transcrição e na legenda: 5 por hora por visitante, áudios de até 60 minutos e 300 minutos por dia no site (ADR-126).
 - Limite de requisições contado pelo endereço do visitante informado pelo Railway (ADR-126).
 - Inglês nas 12 telas restantes de Áudio e vídeo, com os nomes dos arquivos e as mensagens do servidor (ADR-125).

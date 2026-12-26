@@ -1,8 +1,31 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { decodeJwt } from '../../utils/decodeJwt';
+import { translateDevToolsMessage } from '../../utils/devToolsMessages';
 import './devtools-shared.css';
 
+const TEXT = {
+  pt: {
+    heading: 'Decodificador de JWT',
+    input: 'Token JWT',
+    submit: 'Decodificar',
+    only: 'Só decodifica — ',
+    unverified: 'não verifica a assinatura',
+    hint: ' (isso exigiria a chave secreta/pública). Um token decodificado aqui pode ter sido adulterado; não use isto para validar autenticidade. Nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'JWT decoder',
+    input: 'JWT token',
+    submit: 'Decode',
+    only: 'It only decodes and ',
+    unverified: 'does not verify the signature',
+    hint: ' (that would need the secret/public key). A token decoded here may have been tampered with, so do not use this to check authenticity. Nothing is sent to our servers.',
+  },
+};
+
 export function JwtDecoderForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [input, setInput] = useState('');
   const [header, setHeader] = useState('');
   const [payload, setPayload] = useState('');
@@ -23,26 +46,31 @@ export function JwtDecoderForm() {
 
   return (
     <section className="devtools-form">
-      <h3>Decodificador de JWT</h3>
+      <h3>{t.heading}</h3>
 
       <label htmlFor="jwt-input" className="sr-only">
-        Token JWT
+        {t.input}
       </label>
       <textarea
         id="jwt-input"
         rows={4}
         placeholder="eyJhbGciOiJIUzI1NiIs..."
         value={input}
-        onChange={(event) => setInput(event.target.value)}
+        onChange={(event) => {
+          setInput(event.target.value);
+          setHeader('');
+          setPayload('');
+          setError('');
+        }}
       />
 
       <div className="devtools-actions">
         <button type="button" onClick={handleDecode} disabled={!input.trim()}>
-          Decodificar
+          {t.submit}
         </button>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{translateDevToolsMessage(language, error)}</p>}
 
       {header && (
         <div className="result">
@@ -55,8 +83,9 @@ export function JwtDecoderForm() {
       )}
 
       <p className="hint">
-        Só decodifica — <strong>não verifica a assinatura</strong> (isso exigiria a chave secreta/pública). Um token
-        decodificado aqui pode ter sido adulterado; não use isto para validar autenticidade. Nada é enviado para nossos servidores.
+        {t.only}
+        <strong>{t.unverified}</strong>
+        {t.hint}
       </p>
     </section>
   );

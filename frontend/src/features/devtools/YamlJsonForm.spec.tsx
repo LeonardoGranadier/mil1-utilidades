@@ -33,6 +33,6 @@ describe('YamlJsonForm', () => {
     fireEvent.change(screen.getByLabelText('YAML de entrada'), { target: { value: 'a: [1,2' } });
     await user.click(screen.getByRole('button', { name: 'Converter' }));
 
-    expect(await screen.findByText('YAML inválido — não foi possível converter.')).toBeInTheDocument();
+    expect(await screen.findByText('YAML inválido na linha 1.')).toBeInTheDocument();
   });
 });

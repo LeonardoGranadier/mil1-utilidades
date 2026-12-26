@@ -1,3 +1,20 @@
+interface RawJson {
+  rawJSON?: (text: string) => unknown;
+  isRawJSON?: (value: unknown) => boolean;
+}
+const rawJson = JSON as RawJson;
+
+/** `JSON.parse` que guarda o texto do número quando ele mudaria:
+ * 12345678901234567890 virava 12345678901234567000, e 1.10 virava 1.1
+ * (ADR-127). Navegador antigo, sem `JSON.rawJSON`, lê como antes. */
+function parseJsonKeepingNumbers(input: string): unknown {
+  const keepNumber = (_key: string, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && rawJson.rawJSON && context?.source !== undefined && String(value) !== context.source
+      ? rawJson.rawJSON(context.source)
+      : value;
+  return JSON.parse(input, keepNumber);
+}
+
 export type ConversionResult = { ok: true; output: string } | { ok: false; error: string };
 
 function csvEscape(value: unknown): string {
@@ -15,7 +32,7 @@ function csvEscape(value: unknown): string {
 export function jsonToCsv(input: string): ConversionResult {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(input);
+    parsed = parseJsonKeepingNumbers(input);
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : 'JSON inválido' };
   }
@@ -23,7 +40,7 @@ export function jsonToCsv(input: string): ConversionResult {
   if (!Array.isArray(parsed) || parsed.length === 0) {
     return { ok: false, error: 'O JSON precisa ser um array de objetos, com pelo menos 1 item.' };
   }
-  if (parsed.some((item) => typeof item !== 'object' || item === null || Array.isArray(item))) {
+  if (parsed.some((item) => typeof item !== 'object' || item === null || Array.isArray(item) || rawJson.isRawJSON?.(item))) {
     return { ok: false, error: 'Todo item do array precisa ser um objeto (CSV não representa estrutura aninhada).' };
   }
 
@@ -44,8 +61,10 @@ export function jsonToCsv(input: string): ConversionResult {
 
 /** Parser de CSV com suporte a campos entre aspas (vírgula/quebra de linha/
  * aspas escapadas `""` dentro do campo) — não usa regex simples de split
- * por vírgula, que quebraria com esses casos. */
-function parseCsvRows(csv: string, separator: string): string[][] {
+ * por vírgula, que quebraria com esses casos. Aspas só abrem um campo no
+ * começo dele: em `TV 32",100`, elas são texto (ADR-127). `null` se as
+ * aspas abertas não fecham. */
+function parseCsvRows(csv: string, separator: string): string[][] | null {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -66,7 +85,7 @@ function parseCsvRows(csv: string, separator: string): string[][] {
       continue;
     }
 
-    if (char === '"') {
+    if (char === '"' && field === '') {
       inQuotes = true;
     } else if (char === separator) {
       row.push(field);
@@ -81,6 +100,8 @@ function parseCsvRows(csv: string, separator: string): string[][] {
       field += char;
     }
   }
+
+  if (inQuotes) return null;
 
   if (field.length > 0 || row.length > 0) {
     row.push(field);
@@ -109,13 +130,22 @@ function detectSeparator(csv: string): string {
 /** Converte um CSV (com cabeçalho na primeira linha) num array de objetos
  * JSON. Separador detectado: vírgula, ponto e vírgula ou tab. */
 export function csvToJson(input: string): ConversionResult {
-  const trimmed = input.trim();
+  // Só espaços e quebras de linha das pontas: um tab no começo é uma coluna vazia.
+  const trimmed = input.replace(/^\uFEFF?[\r\n ]*|[\r\n ]+$/g, '');
   const rows = parseCsvRows(trimmed, detectSeparator(trimmed));
-  if (rows.length === 0) {
+  if (rows === null) {
+    return { ok: false, error: 'Há aspas abertas que não fecham no CSV.' };
+  }
+  if (rows.length === 0 || trimmed.trim() === '') {
     return { ok: false, error: 'CSV vazio.' };
   }
 
   const [headers, ...dataRows] = rows;
+  // Coluna repetida: a segunda apagava a primeira sem aviso (ADR-127).
+  const repeated = headers.find((header, index) => header !== '' && headers.indexOf(header) !== index);
+  if (repeated !== undefined) {
+    return { ok: false, error: `A coluna "${repeated}" aparece mais de uma vez no cabeçalho. Renomeie uma delas.` };
+  }
   // Coluna a mais era descartada sem aviso. Linha com colunas a menos
   // continua aceita (as que faltam ficam vazias), como em planilhas.
   const longRow = dataRows.findIndex((row) => row.length > headers.length);

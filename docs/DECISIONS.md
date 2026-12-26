@@ -106,5 +106,6 @@
 - ADR-106 — Nascer e pôr do sol calculado no navegador, com a coordenada da sede de cada município guardada no site; nada é enviado.
 - ADR-107 — Localização só com clique e permissão, arredondada para cerca de 100 m e enviada só à Wikipédia; escolher uma cidade é sempre uma alternativa.
 - ADR-108 — Raio-x do município: três consultas independentes ao IBGE (números, indicadores e contorno); a falha de uma não esconde as outras.
+- ADR-109 — Custo de viagem sem API de rotas: km de estrada estimados em 1,2 vez a linha reta, sempre editáveis.
 
 Novas decisões duradouras devem receber ADR.

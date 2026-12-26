@@ -499,3 +499,27 @@
   color: var(--matrix-green);
   font-size: 14px;
 }
+
+.trip-straight {
+  margin: 14px 0 4px;
+  color: var(--text-h);
+}
+
+.trip-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 0 12px;
+}
+
+.geography-form .trip-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+.geography-form .trip-check input {
+  width: auto;
+}

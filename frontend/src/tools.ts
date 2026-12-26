@@ -198,6 +198,9 @@ const NearbyForm = lazy(() =>
 const CityProfileForm = lazy(() =>
   import('./features/geography/CityProfileForm').then((module) => ({ default: module.CityProfileForm })),
 );
+const TripForm = lazy(() =>
+  import('./features/geography/TripForm').then((module) => ({ default: module.TripForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1150,6 +1153,13 @@ export const CATEGORIES: Category[] = [
         icon: '⚖️',
         subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
         Component: ComparePlacesForm,
+      },
+      {
+        id: 'distancia-viagem',
+        label: 'Distância e custo de viagem',
+        icon: '🚗',
+        subtitle: 'Distância entre cidades do Brasil, tempo, combustível, pedágio e quanto fica para cada um.',
+        Component: TripForm,
       },
       {
         id: 'perto-de-mim',

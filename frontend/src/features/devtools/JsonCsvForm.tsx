@@ -1,12 +1,43 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { ShareButton } from '../../components/ShareButton';
 import { csvToJson, jsonToCsv } from '../../utils/jsonCsv';
 import { downloadTextFile } from '../../utils/downloadText';
+import { translateDevToolsMessage } from '../../utils/devToolsMessages';
 import './devtools-shared.css';
 
 type Direction = 'json-to-csv' | 'csv-to-json';
 
+const TEXT = {
+  pt: {
+    heading: 'JSON ↔ CSV',
+    direction: 'Direção',
+    jsonInput: 'JSON de entrada',
+    csvInput: 'CSV de entrada',
+    jsonPlaceholder: '[{"nome":"Ana","idade":30}]',
+    csvPlaceholder: 'nome,idade\nAna,30',
+    submit: 'Converter',
+    download: 'Baixar',
+    fileName: 'convertido',
+    hint: 'Roda inteiro no seu navegador — nada é enviado para nossos servidores. Valor aninhado (objeto ou lista) vira texto JSON numa célula. Na leitura, o separador (vírgula, ponto e vírgula ou tab) é detectado sozinho.',
+  },
+  en: {
+    heading: 'JSON ↔ CSV',
+    direction: 'Direction',
+    jsonInput: 'JSON input',
+    csvInput: 'CSV input',
+    jsonPlaceholder: '[{"name":"Ana","age":30}]',
+    csvPlaceholder: 'name,age\nAna,30',
+    submit: 'Convert',
+    download: 'Download',
+    fileName: 'converted',
+    hint: 'Runs entirely in your browser. Nothing is sent to our servers. A nested value (object or list) becomes JSON text in one cell. When reading, the separator (comma, semicolon or tab) is detected automatically.',
+  },
+};
+
 export function JsonCsvForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [direction, setDirection] = useState<Direction>('json-to-csv');
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
@@ -25,9 +56,9 @@ export function JsonCsvForm() {
 
   return (
     <section className="devtools-form">
-      <h3>JSON ↔ CSV</h3>
+      <h3>{t.heading}</h3>
 
-      <label htmlFor="json-csv-direction">Direção</label>
+      <label htmlFor="json-csv-direction">{t.direction}</label>
       <select
         id="json-csv-direction"
         value={direction}
@@ -42,23 +73,27 @@ export function JsonCsvForm() {
       </select>
 
       <label htmlFor="json-csv-input" className="sr-only">
-        {direction === 'json-to-csv' ? 'JSON de entrada' : 'CSV de entrada'}
+        {direction === 'json-to-csv' ? t.jsonInput : t.csvInput}
       </label>
       <textarea
         id="json-csv-input"
         rows={8}
-        placeholder={direction === 'json-to-csv' ? '[{"nome":"Ana","idade":30}]' : 'nome,idade\nAna,30'}
+        placeholder={direction === 'json-to-csv' ? t.jsonPlaceholder : t.csvPlaceholder}
         value={input}
-        onChange={(event) => setInput(event.target.value)}
+        onChange={(event) => {
+          setInput(event.target.value);
+          setOutput('');
+          setError('');
+        }}
       />
 
       <div className="devtools-actions">
         <button type="button" onClick={handleConvert} disabled={!input.trim()}>
-          Converter
+          {t.submit}
         </button>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error">{translateDevToolsMessage(language, error)}</p>}
 
       {output && (
         <div className="result">
@@ -67,15 +102,15 @@ export function JsonCsvForm() {
             <ShareButton key={output} text={output} />
             <button
               type="button"
-              onClick={() => downloadTextFile(output, direction === 'json-to-csv' ? 'convertido.csv' : 'convertido.json')}
+              onClick={() => downloadTextFile(output, `${t.fileName}.${direction === 'json-to-csv' ? 'csv' : 'json'}`)}
             >
-              Baixar
+              {t.download}
             </button>
           </div>
         </div>
       )}
 
-      <p className="hint">Roda inteiro no seu navegador — nada é enviado para nossos servidores. Valor aninhado (objeto ou lista) vira texto JSON numa célula. Na leitura, o separador (vírgula, ponto e vírgula ou tab) é detectado sozinho.</p>
+      <p className="hint">{t.hint}</p>
     </section>
   );
 }

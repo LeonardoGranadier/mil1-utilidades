@@ -1,9 +1,29 @@
 import { useRef, useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { ShareButton } from '../../components/ShareButton';
 import { HASH_ALGORITHMS, hashText, type HashAlgorithm } from '../../utils/hashText';
 import './devtools-shared.css';
 
+const TEXT = {
+  pt: {
+    heading: 'Gerador de hash',
+    algorithm: 'Algoritmo',
+    input: 'Texto de entrada',
+    submit: 'Gerar hash',
+    hint: 'Via Web Crypto nativa do navegador (sem MD5, removido por ser criptograficamente quebrado) — nada é enviado para nossos servidores.',
+  },
+  en: {
+    heading: 'Hash generator',
+    algorithm: 'Algorithm',
+    input: 'Input text',
+    submit: 'Generate hash',
+    hint: "Uses the browser's own Web Crypto (no MD5, left out because it is cryptographically broken). Nothing is sent to our servers.",
+  },
+};
+
 export function HashGeneratorForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [input, setInput] = useState('');
   const [algorithm, setAlgorithm] = useState<HashAlgorithm>('SHA-256');
   const [output, setOutput] = useState('');
@@ -25,9 +45,9 @@ export function HashGeneratorForm() {
 
   return (
     <section className="devtools-form">
-      <h3>Gerador de hash</h3>
+      <h3>{t.heading}</h3>
 
-      <label htmlFor="hash-algorithm">Algoritmo</label>
+      <label htmlFor="hash-algorithm">{t.algorithm}</label>
       <select id="hash-algorithm" value={algorithm} onChange={(event) => {
           setAlgorithm(event.target.value as HashAlgorithm);
           clearOutput();
@@ -40,7 +60,7 @@ export function HashGeneratorForm() {
       </select>
 
       <label htmlFor="hash-input" className="sr-only">
-        Texto de entrada
+        {t.input}
       </label>
       <textarea id="hash-input" rows={6} value={input} onChange={(event) => {
           setInput(event.target.value);
@@ -49,7 +69,7 @@ export function HashGeneratorForm() {
 
       <div className="devtools-actions">
         <button type="button" onClick={handleGenerate} disabled={!input}>
-          Gerar hash
+          {t.submit}
         </button>
       </div>
 
@@ -63,8 +83,7 @@ export function HashGeneratorForm() {
       )}
 
       <p className="hint">
-        Via Web Crypto nativa do navegador (sem MD5, removido por ser criptograficamente quebrado) — nada é enviado para
-        nossos servidores.
+        {t.hint}
       </p>
     </section>
   );

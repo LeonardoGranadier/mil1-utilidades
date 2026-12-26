@@ -15,7 +15,7 @@ describe('convertYamlJson', () => {
 
   it('returns a friendly error for invalid YAML', () => {
     const result = convertYamlJson('a: [1,2\n', 'yaml-to-json');
-    expect(result).toEqual({ ok: false, error: 'YAML inválido — não foi possível converter.' });
+    expect(result).toEqual({ ok: false, error: 'YAML inválido na linha 2.' });
   });
 
   it('returns a friendly error for invalid JSON', () => {

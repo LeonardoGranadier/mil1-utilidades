@@ -1,7 +1,7 @@
 // Gera src/features/geography/brazilCities.ts com a coordenada da sede de cada
 // município (ADR-106). Rodar à mão, se um município for criado ou renomeado:
 //   node scripts/build-cities.mjs
-// Coordenadas e fusos: github.com/kelvins/municipios-brasileiros (MIT,
+// Coordenadas, fusos e DDD: github.com/kelvins/municipios-brasileiros (MIT,
 // Copyright (c) 2016 Kelvin S. do Prado). Nomes atuais: IBGE. O centroide do
 // IBGE não serve: em Altamira, fica a centenas de km da cidade.
 import { writeFile } from 'node:fs/promises';
@@ -24,8 +24,8 @@ for (const row of names) {
   const place = byId.get(row['municipio-id']);
   const offset = OFFSETS[place?.fuso_horario];
   const inBrazil = place && place.latitude > -34 && place.latitude < 6 && place.longitude > -74 && place.longitude < -32;
-  if (!offset || !inBrazil) throw new Error(`Cidade sem coordenada ou fuso: ${row['municipio-nome']}`);
-  (states[row['UF-id']] ??= []).push([row['municipio-nome'], +place.latitude.toFixed(2), +place.longitude.toFixed(2), offset, row['municipio-id']]);
+  if (!offset || !inBrazil || !(place.ddd >= 11 && place.ddd <= 99)) throw new Error(`Cidade sem coordenada, fuso ou DDD: ${row['municipio-nome']}`);
+  (states[row['UF-id']] ??= []).push([row['municipio-nome'], +place.latitude.toFixed(2), +place.longitude.toFixed(2), offset, row['municipio-id'], place.ddd]);
 }
 const lines = Object.entries(states).map(([id, cities]) => {
   if (new Set(cities.map(([name]) => name)).size !== cities.length) throw new Error(`Nome repetido no estado ${id}`);
@@ -33,11 +33,11 @@ const lines = Object.entries(states).map(([id, cities]) => {
   return `  ${id}: ${JSON.stringify(cities)},`;
 });
 
-await writeFile(new URL('../src/features/geography/brazilCities.ts', import.meta.url), `// Gerado por scripts/build-cities.mjs — não editar à mão. Coordenadas e fusos:
+await writeFile(new URL('../src/features/geography/brazilCities.ts', import.meta.url), `// Gerado por scripts/build-cities.mjs — não editar à mão. Coordenadas, fusos e DDD:
 // github.com/kelvins/municipios-brasileiros (MIT, Copyright (c) 2016 Kelvin S.
 // do Prado). Nomes: IBGE.
-/** Nome, latitude, longitude, fuso em horas de UTC e código do IBGE. */
-export type BrazilCity = [name: string, latitude: number, longitude: number, utcOffset: number, id: number];
+/** Nome, latitude, longitude, fuso em horas de UTC, código do IBGE e DDD. */
+export type BrazilCity = [name: string, latitude: number, longitude: number, utcOffset: number, id: number, ddd: number];
 
 /** Cidades de cada estado, pelo código do IBGE, em ordem alfabética. */
 export const BRAZIL_CITIES: Record<number, BrazilCity[]> = {

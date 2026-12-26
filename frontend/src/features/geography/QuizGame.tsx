@@ -34,7 +34,7 @@ interface QuizGameProps {
   /** Sorteia uma partida; chamado ao abrir e a cada "Jogar de novo". */
   deal: () => QuizRound[];
   nameOf: (id: string) => string;
-  /** A imagem a adivinhar. Não pode revelar a resposta em texto. */
+  /** A imagem ou pergunta. Não pode revelar a resposta em texto. */
   picture: (id: string) => ReactNode;
   explain: (id: string) => string;
   /** Aparece junto da resposta. */

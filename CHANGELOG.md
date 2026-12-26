@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Geografia e Utilitários (ADR-110): Fusos horários, Conversor de coordenadas, Quiz de capitais e Consulta de DDD.
 - Geografia (ADR-109): Distância e custo de viagem entre cidades do Brasil.
 - Geografia (ADR-108): Raio-x do município, com busca por nome ou código do IBGE.
 - Segurança: o site agora envia os cabeçalhos do ADR-094 (contra página embutida em outro site, troca de tipo de arquivo e uso indevido de câmera, microfone e localização).

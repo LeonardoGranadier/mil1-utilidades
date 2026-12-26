@@ -16,6 +16,8 @@ import { parseDnsAnswer, readMail, type DnsReport, type RecordType } from '../ut
 import { domainCandidates, parseDomain, rdapServer, type DomainInfo } from '../utils/domainInfo';
 import { parseGithub, type GithubProfile } from '../utils/githubProfile';
 import { parseDownloads, parseManifest, parseVulnerabilities, type NpmPackage } from '../utils/npmPackage';
+import { parseWordEntries, type WordEntry } from '../utils/englishDictionary';
+import { parseSunlight } from '../utils/solarEnergy';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -233,6 +235,25 @@ export async function getAirQuality(latitude: number, longitude: number): Promis
     `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${latitude}&longitude=${longitude}&${AIR_QUERY}`,
   );
   return parseAirQuality(await response.json());
+}
+
+/** Sol de cada mês em um ponto: média da NASA de 2001 a 2025. */
+export async function getSunlight(latitude: number, longitude: number): Promise<number[]> {
+  const response = await fetchPublic(
+    `https://power.larc.nasa.gov/api/temporal/climatology/point?parameters=ALLSKY_SFC_SW_DWN&community=RE&format=JSON&latitude=${latitude}&longitude=${longitude}`,
+  );
+  return parseSunlight(await response.json());
+}
+
+/** Significados de uma palavra em inglês; lista vazia se ela não existe. */
+export async function getWordEntries(word: string): Promise<WordEntry[]> {
+  try {
+    const response = await fetchPublic(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`);
+    return parseWordEntries(await response.json());
+  } catch (error) {
+    if (isStatus(error, 404)) return [];
+    throw error;
+  }
 }
 
 /** Todos os bancos com código. */

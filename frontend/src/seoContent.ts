@@ -1537,6 +1537,28 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['utilitarios/neste-dia', 'utilitarios/gerador-pessoas', 'geografia/raio-x-municipio'],
   },
+  'utilitarios/dicionario-ingles': {
+    intro: [
+      'Consulte uma palavra ou expressão em inglês e veja os significados, exemplos de uso, sinônimos e a escrita da pronúncia.',
+      'As definições são em inglês, como em um dicionário para quem já estuda o idioma. O botão de ouvir usa a voz do seu aparelho.',
+    ],
+    steps: ['Digite a palavra ou expressão em inglês.', 'Clique em consultar.', 'Leia os significados e toque em ouvir para a pronúncia.'],
+    faq: [
+      {
+        question: 'Ele traduz para o português?',
+        answer: 'Não. Ele explica a palavra em inglês. O nome das classes, como verbo e substantivo, aparece em português.',
+      },
+      {
+        question: 'Por que uma palavra não foi encontrada?',
+        answer: 'Confira a escrita e use a forma básica: go em vez de went. Nomes próprios e gírias novas podem não estar na base.',
+      },
+      {
+        question: 'De onde vêm as definições?',
+        answer: 'Do Wikcionário em inglês, escrito por voluntários, pelo serviço gratuito dictionaryapi.dev.',
+      },
+    ],
+    related: ['utilitarios/neste-dia', 'utilitarios/contador-caracteres', 'geografia/paises'],
+  },
   'utilitarios/neste-dia': {
     intro: [
       'Veja o que aconteceu, quem nasceu, quem morreu e o que se comemora em qualquer dia do ano: hoje, no seu aniversário ou em uma data importante para você.',
@@ -3168,6 +3190,50 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
       },
     ],
     related: ['geografia/mapa-do-brasil', 'geografia/estacao-espacial', 'geografia/comparador'],
+  },
+  'geografia/asteroides': {
+    intro: [
+      'Veja os asteroides conhecidos que passam a menos de 7,5 milhões de quilômetros da Terra nos próximos 30 dias, com data, distância, tamanho e velocidade.',
+      'A distância aparece também comparada à da Lua, para dar uma ideia do que "perto" quer dizer no espaço.',
+    ],
+    steps: ['Veja em destaque o asteroide que passa mais perto.', 'Escolha a ordem da lista: data, distância ou tamanho.', 'Toque no nome para abrir a página dele na NASA.'],
+    faq: [
+      {
+        question: 'Algum deles vai bater na Terra?',
+        answer: 'Estar na lista não indica risco: ela mostra passagens próximas. Quem calcula a chance de impacto é a NASA, em uma lista separada, com link na página.',
+      },
+      {
+        question: 'Por que o tamanho aparece como uma faixa?',
+        answer: 'Quase nenhum asteroide pequeno teve o tamanho medido. Ele é estimado pelo brilho, e o mesmo brilho serve para um menor e claro ou para um maior e escuro.',
+      },
+      {
+        question: 'A lista tem todos os asteroides?',
+        answer: 'Só os já descobertos. Muitos dos pequenos são achados poucos dias antes ou até depois de passar.',
+      },
+    ],
+    related: ['geografia/estacao-espacial', 'geografia/fases-da-lua', 'geografia/terremotos'],
+  },
+  'geografia/energia-solar': {
+    intro: [
+      'Descubra quantas placas solares cobririam o seu consumo, quanto espaço elas ocupam no telhado e quanta energia gerariam em cada mês na sua cidade.',
+      'A conta usa a média de sol de 25 anos da NASA para o lugar, com hipóteses que aparecem na tela.',
+    ],
+    steps: ['Escolha a cidade.', 'Digite o consumo mensal em kWh, que está na conta de luz.', 'Se quiser, digite o preço do kWh para ver o valor da energia gerada.'],
+    faq: [
+      {
+        question: 'Vou economizar o valor inteiro da energia gerada?',
+        answer: 'Não. A conta mantém uma cobrança mínima, e parte do uso da rede é cobrada sobre a energia que você devolve a ela. A regra depende da data da instalação e da distribuidora.',
+      },
+      {
+        question: 'O resultado serve como orçamento?',
+        answer: 'Não. Sombra, inclinação, direção do telhado e o modelo das placas mudam a geração. Use a estimativa para comparar com as propostas das empresas.',
+      },
+      {
+        question: 'O que é kWp?',
+        answer: 'É a potência das placas em condições de teste. Um sistema de 3 kWp só chega perto disso com sol forte e placas frias.',
+      },
+    ],
+    related: ['geografia/previsao-do-tempo', 'geografia/nascer-por-do-sol', 'matematica-financas/financiamento'],
   },
   'geografia/terremotos': {
     intro: [

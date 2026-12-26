@@ -302,6 +302,10 @@ Ranking de ações da B3 (ADR-048), `tipo` ∈ `altas`/`baixas`/`volume`, `limit
 
 Parlamentares em exercício, dos dados abertos da Câmara e do Senado (ADR-117). A lista devolve `{ "id", "name", "party", "state", "photo", "page" }[]`. `expenses` devolve `{ "year", "quota": { "total", "items": { "name", "value" }[] }, "others" }` (`others` é `null` na Câmara). `votes` devolve até 10 votações `{ "id", "date", "bill", "summary", "question", "result", "vote" }`, com `vote` `null` se não há registro. Cache em memória: 6 horas (listas e gastos) e 1 hora (votações). `400` se o ano for inválido (de 2019 ao atual). `404` se o id não estiver na lista em exercício. `502` se a fonte estiver indisponível ou se faltar qualquer página dos gastos.
 
+    GET /api/v1/astronomy/asteroids
+
+Asteroides conhecidos que passam a menos de 0,05 UA (7,5 milhões de km) da Terra nos próximos 30 dias, da NASA/JPL (ADR-128), em ordem de data. Devolve `{ "id", "name", "time", "timeMargin", "distance", "minDistance", "maxDistance", "speed", "size" }[]`: `time` em UTC (ISO), `timeMargin` em minutos, distâncias em km, `speed` em km/s e `size` `{ "min", "max" }` em metros (iguais quando o tamanho foi medido, `null` sem dado). Cache em memória de 6 horas. `502` se a NASA estiver indisponível.
+
     POST /api/v1/media/download-url
     Body: { "url": "https://... ou http://...", "mediaType": "video" | "audio", "quality"?: "<altura exata, ex.: 360>" }
 

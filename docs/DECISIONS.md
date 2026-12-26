@@ -125,5 +125,6 @@
 - ADR-125 — Áudio e vídeo processados de arquivo para arquivo (não por pipe), com um só executor do ffmpeg; 12 telas em inglês.
 - ADR-126 — Transcrição e legenda com limite por visitante e por minutos ao dia; visitante identificado por `X-Real-IP`.
 - ADR-127 — Mensagens dos utilitários de Dev Tools traduzidas ao mostrar; conversores recusam ou avisam em vez de perder dados; todas as telas em dois idiomas.
+- ADR-128 — Energia solar e dicionário de inglês direto do navegador; asteroides pelo backend, com cache; pronúncia pela voz do aparelho.
 
 Novas decisões duradouras devem receber ADR.

@@ -269,6 +269,10 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
     label: 'Name popularity in Brazil',
     subtitle: 'How many people share your name in Brazil, and when it was in fashion.',
   },
+  'utilitarios/dicionario-ingles': {
+    label: 'English dictionary',
+    subtitle: 'Meaning, examples, synonyms and pronunciation of English words.',
+  },
   'utilitarios/neste-dia': {
     label: 'On this day',
     subtitle: 'What happened, who was born and who died on any day of the year.',
@@ -379,6 +383,14 @@ export const TOOL_TRANSLATIONS: Record<string, ToolTranslation> = {
   'geografia/nascer-por-do-sol': {
     label: 'Sunrise and sunset',
     subtitle: 'When the sun rises and sets in any Brazilian city, and how long the day lasts.',
+  },
+  'geografia/asteroides': {
+    label: 'Asteroids near Earth',
+    subtitle: 'Which ones pass near Earth in the next 30 days, how far away and how big.',
+  },
+  'geografia/energia-solar': {
+    label: 'Solar energy',
+    subtitle: 'How many solar panels cover your power use and how much they produce in your city.',
   },
   'geografia/terremotos': {
     label: 'Earthquakes around the world',

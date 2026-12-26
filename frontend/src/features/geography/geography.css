@@ -776,3 +776,51 @@
 .air-hazardous {
   --air: #c0003a;
 }
+
+.solar-months {
+  margin: 0 0 14px;
+}
+
+.solar-months > div {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 14px;
+}
+
+.solar-months dd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.solar-bar {
+  /* Sem encolher: o tamanho precisa seguir o valor (5em é o do número). */
+  flex: none;
+  height: 14px;
+  border-radius: 0 4px 4px 0;
+  background: #ffcf40;
+}
+
+.asteroid-list {
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.asteroid-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  font-size: 14px;
+}
+
+.asteroid-list strong {
+  font-size: 16px;
+}

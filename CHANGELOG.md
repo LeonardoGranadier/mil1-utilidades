@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 ### Adicionado
+- Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
 - Utilitários (ADR-113): Popularidade de nomes e Neste dia na história.

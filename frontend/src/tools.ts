@@ -192,6 +192,9 @@ const ComparePlacesForm = lazy(() =>
 const SunTimesForm = lazy(() =>
   import('./features/geography/SunTimesForm').then((module) => ({ default: module.SunTimesForm })),
 );
+const NearbyForm = lazy(() =>
+  import('./features/geography/NearbyForm').then((module) => ({ default: module.NearbyForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1137,6 +1140,13 @@ export const CATEGORIES: Category[] = [
         icon: '⚖️',
         subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
         Component: ComparePlacesForm,
+      },
+      {
+        id: 'perto-de-mim',
+        label: 'O que tem perto de mim',
+        icon: '📍',
+        subtitle: 'Lugares com artigo na Wikipédia em volta de você ou de uma cidade do Brasil.',
+        Component: NearbyForm,
       },
       {
         id: 'nascer-por-do-sol',

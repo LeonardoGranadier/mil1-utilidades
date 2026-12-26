@@ -48,13 +48,14 @@ add_header Strict-Transport-Security "max-age=300" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header X-Frame-Options "SAMEORIGIN" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-add_header Permissions-Policy "camera=(self), geolocation=(), microphone=()" always;
+add_header Permissions-Policy "camera=(self), geolocation=(self), microphone=()" always;
 add_header Content-Security-Policy "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
 ```
 
 Dois pontos que não são detalhe:
 
 - **`camera=(self)`, nunca `camera=()`**: o leitor de QR code e de código de barras usa `getUserMedia` (`QrCodeReaderForm.tsx`, com `facingMode: 'environment'` — ADR-084/087). Copiar `camera=()` de tutorial desliga as duas ferramentas.
+- **`geolocation=(self)`, nunca `geolocation=()`** (mudou em 2026-12-26): "O que tem perto de mim" usa a localização, com clique e permissão (ADR-107).
 - **CSP limitada a diretivas que não dependem de origem de script**: `frame-ancestors`, `base-uri`, `object-src` e `form-action` não quebram bundle, API, login Google, wasm nem `onnxruntime`. `script-src`/`default-src` estritos exigem inventário das origens e devem começar em `Content-Security-Policy-Report-Only` (só reporta), promovendo para bloqueio depois de duas semanas sem violação.
 
 ### HSTS curto no começo

@@ -2624,6 +2624,29 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/paises', 'geografia/mapa-do-brasil', 'geografia/quiz-bandeiras'],
   },
+  'geografia/perto-de-mim': {
+    intro: [
+      'Descubra museus, igrejas, estações, parques e outros lugares com artigo na Wikipédia, em um raio de até 10 km.',
+      'Use a sua localização ou escolha uma cidade do Brasil, sem compartilhar onde você está. A lista começa pelo mais perto.',
+    ],
+    steps: ['Clique em usar minha localização, ou escolha um estado e uma cidade.', 'Veja a lista, do mais perto para o mais longe.', 'Toque em um lugar para ler o artigo na Wikipédia.'],
+    faq: [
+      {
+        question: 'O que acontece com a minha localização?',
+        answer:
+          'Ela só é lida se você clicar no botão e permitir no navegador. O ponto é arredondado para cerca de 100 metros e enviado à Wikipédia para fazer a busca. Nós não recebemos nem guardamos a sua localização.',
+      },
+      {
+        question: 'Por que aparecem poucos lugares na minha cidade?',
+        answer: 'Só entram lugares que têm artigo na Wikipédia com a posição marcada. Em cidades menores, há poucos. Qualquer pessoa pode escrever um.',
+      },
+      {
+        question: 'A distância é a pé ou de carro?',
+        answer: 'Nenhuma das duas. É em linha reta, então o caminho de verdade costuma ser mais longo.',
+      },
+    ],
+    related: ['geografia/mapa-do-brasil', 'geografia/nascer-por-do-sol', 'geografia/comparador'],
+  },
   'geografia/nascer-por-do-sol': {
     intro: [
       'Escolha uma cidade do Brasil e uma data para ver a que horas o sol nasce e se põe, quando começa a clarear, quando termina de escurecer e quanto dura o dia.',

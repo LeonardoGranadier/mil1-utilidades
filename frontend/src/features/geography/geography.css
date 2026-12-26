@@ -404,3 +404,49 @@
 .sun-day .daylight {
   background: #ffcf40;
 }
+
+.nearby-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nearby-list a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.nearby-list a:hover strong {
+  text-decoration: underline;
+}
+
+.nearby-list img,
+.nearby-empty {
+  flex: none;
+  width: 72px;
+  height: 54px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.nearby-empty {
+  display: grid;
+  place-items: center;
+  background: rgba(0, 255, 65, 0.08);
+}
+
+.nearby-list a > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.nearby-list small {
+  display: block;
+  color: var(--text);
+  font-size: 13px;
+}

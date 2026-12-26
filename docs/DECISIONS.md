@@ -104,5 +104,6 @@
 - ADR-104 — Terremotos (USGS) e Estação Espacial (wheretheiss.at) direto do navegador, sobre um mapa-múndi próprio de domínio público.
 - ADR-105 — Comparador de lugares só compara o mesmo tipo (países, estados ou cidades), porque fonte, ano e moeda mudam entre eles.
 - ADR-106 — Nascer e pôr do sol calculado no navegador, com a coordenada da sede de cada município guardada no site; nada é enviado.
+- ADR-107 — Localização só com clique e permissão, arredondada para cerca de 100 m e enviada só à Wikipédia; escolher uma cidade é sempre uma alternativa.
 
 Novas decisões duradouras devem receber ADR.

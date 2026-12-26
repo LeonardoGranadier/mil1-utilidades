@@ -213,6 +213,9 @@ const TimeZonesForm = lazy(() =>
 const CapitalQuizForm = lazy(() =>
   import('./features/geography/CapitalQuizForm').then((module) => ({ default: module.CapitalQuizForm })),
 );
+const WeatherForm = lazy(() =>
+  import('./features/geography/WeatherForm').then((module) => ({ default: module.WeatherForm })),
+);
 
 export type Tool = {
   id: string;
@@ -1179,6 +1182,13 @@ export const CATEGORIES: Category[] = [
         icon: '⚖️',
         subtitle: 'Dois países, estados ou cidades do Brasil lado a lado: população, área, PIB e mais.',
         Component: ComparePlacesForm,
+      },
+      {
+        id: 'previsao-do-tempo',
+        label: 'Previsão do tempo',
+        icon: '🌦️',
+        subtitle: 'Tempo agora, nas próximas horas e em 7 dias, em qualquer cidade do Brasil.',
+        Component: WeatherForm,
       },
       {
         id: 'fusos-horarios',

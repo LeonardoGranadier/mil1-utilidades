@@ -139,6 +139,7 @@ export const TOOL_KEYWORDS: Record<string, string[]> = {
   'geografia/paises': ['pais', 'capital', 'bandeira', 'moeda', 'idioma', 'populacao', 'pib', 'mundo', 'continente', 'country'],
   'geografia/quiz-bandeiras': ['quiz', 'jogo', 'bandeira', 'bandeiras do mundo', 'adivinhar', 'paises', 'flags', 'game'],
   'geografia/quiz-capitais': ['quiz', 'jogo', 'capital', 'capitais', 'paises', 'estados', 'escola', 'game'],
+  'geografia/previsao-do-tempo': ['previsao', 'tempo', 'clima', 'chuva', 'temperatura', 'vai chover', 'uv', 'umidade', 'vento', 'weather'],
   'geografia/fusos-horarios': ['fuso', 'horario', 'hora mundial', 'relogio', 'diferenca de horas', 'utc', 'gmt', 'reuniao', 'time zone'],
   'geografia/coordenadas': ['coordenadas', 'latitude', 'longitude', 'utm', 'gps', 'graus', 'gms', 'mapa', 'coordinates'],
   'geografia/comparador': ['comparar', 'paises', 'estados', 'cidades', 'populacao', 'area', 'densidade', 'pib', 'versus', 'compare'],

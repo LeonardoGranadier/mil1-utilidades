@@ -2642,6 +2642,28 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['geografia/quiz-bandeiras', 'geografia/quiz-estados', 'geografia/paises'],
   },
+  'geografia/previsao-do-tempo': {
+    intro: [
+      'Veja a temperatura, a sensação térmica, a umidade e o vento de agora em qualquer cidade do Brasil, com a previsão das próximas 12 horas e de 7 dias.',
+      'Cada dia traz a mínima, a máxima, a chance de chuva, os milímetros esperados e o índice UV.',
+    ],
+    steps: ['Digite o nome da cidade.', 'Escolha a cidade na lista.', 'Veja o tempo agora, nas próximas horas e nos próximos dias.'],
+    faq: [
+      {
+        question: 'De onde vem a previsão?',
+        answer: 'Do Open-Meteo, que reúne modelos de vários serviços meteorológicos. Os números, inclusive os de agora, são calculados por modelos e podem diferir de um termômetro na rua.',
+      },
+      {
+        question: 'O que significa a chance de chuva?',
+        answer: 'É a maior probabilidade de chover em alguma hora daquele dia. Com 40%, chove em 4 de cada 10 situações parecidas. Os milímetros mostram a quantidade esperada: 1 mm é 1 litro por metro quadrado.',
+      },
+      {
+        question: 'Serve para alertas de tempestade ou enchente?',
+        answer: 'Não. Para avisos de risco, siga a Defesa Civil e o INMET. Para receber alertas no celular, envie seu CEP por SMS para 40199.',
+      },
+    ],
+    related: ['geografia/nascer-por-do-sol', 'geografia/raio-x-municipio', 'geografia/distancia-viagem'],
+  },
   'geografia/fusos-horarios': {
     intro: [
       'Compare o horário de várias cidades do mundo ao mesmo tempo. Serve para marcar uma reunião, ligar para alguém fora do país ou saber a que horas começa um evento.',

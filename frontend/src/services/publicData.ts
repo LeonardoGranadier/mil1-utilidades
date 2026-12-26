@@ -1,9 +1,10 @@
 // Fontes públicas consultadas direto pelo navegador, sem passar pelo nosso
-// backend (ADR-101 a ADR-108). Todas liberam CORS para qualquer origem. A Caixa
+// backend (ADR-101 a ADR-111). Todas liberam CORS para qualquer origem. A Caixa
 // recusa (403) o servidor do Railway, então aqui não é só economia.
 import { COUNTRY_INDICATORS, parseCountryFigures, type CountryFigures } from '../utils/countryFigures';
 import { parseEarthquakes, type Earthquake } from '../utils/earthquakes';
 import { INDICATOR_IDS, parseIndicators, parseOutline, type CityIndicators, type CityOutline } from '../utils/cityProfile';
+import { FORECAST_QUERY, parseForecast, type Forecast } from '../utils/weather';
 import { parseNearby, type NearbyArticle } from '../utils/nearby';
 import { nextOrbitTimestamps, parsePosition, type StationPosition } from '../utils/spaceStation';
 import { FIRST_MONTH, parseIndexSeries, type IndexId, type MonthlyRate } from '../utils/inflation';
@@ -163,4 +164,12 @@ export async function getCityOutline(cityId: number): Promise<CityOutline> {
     `https://servicodados.ibge.gov.br/api/v3/malhas/municipios/${cityId}?formato=${encodeURIComponent('application/vnd.geo+json')}&qualidade=intermediaria`,
   );
   return parseOutline(await response.json());
+}
+
+/** Tempo agora e previsão de um ponto, no horário local dele. */
+export async function getForecast(latitude: number, longitude: number): Promise<Forecast> {
+  const response = await fetchPublic(
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&${FORECAST_QUERY}`,
+  );
+  return parseForecast(await response.json());
 }

@@ -66,3 +66,29 @@
   color: var(--text);
   font-weight: 400;
 }
+
+.copy-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.copy-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(0, 255, 65, 0.18);
+}
+
+.copy-list span {
+  min-width: 0;
+  color: var(--text-h);
+  overflow-wrap: anywhere;
+}
+
+.copy-list small {
+  display: block;
+  color: var(--text);
+}

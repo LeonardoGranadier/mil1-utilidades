@@ -1,19 +1,4 @@
-interface RawJson {
-  rawJSON?: (text: string) => unknown;
-  isRawJSON?: (value: unknown) => boolean;
-}
-const rawJson = JSON as RawJson;
-
-/** `JSON.parse` que guarda o texto do número quando ele mudaria:
- * 12345678901234567890 virava 12345678901234567000, e 1.10 virava 1.1
- * (ADR-127). Navegador antigo, sem `JSON.rawJSON`, lê como antes. */
-function parseJsonKeepingNumbers(input: string): unknown {
-  const keepNumber = (_key: string, value: unknown, context?: { source?: string }) =>
-    typeof value === 'number' && rawJson.rawJSON && context?.source !== undefined && String(value) !== context.source
-      ? rawJson.rawJSON(context.source)
-      : value;
-  return JSON.parse(input, keepNumber);
-}
+import { parseJsonKeepingNumbers, rawNumberText } from './jsonNumbers';
 
 export type ConversionResult = { ok: true; output: string } | { ok: false; error: string };
 
@@ -40,7 +25,7 @@ export function jsonToCsv(input: string): ConversionResult {
   if (!Array.isArray(parsed) || parsed.length === 0) {
     return { ok: false, error: 'O JSON precisa ser um array de objetos, com pelo menos 1 item.' };
   }
-  if (parsed.some((item) => typeof item !== 'object' || item === null || Array.isArray(item) || rawJson.isRawJSON?.(item))) {
+  if (parsed.some((item) => typeof item !== 'object' || item === null || Array.isArray(item) || rawNumberText(item) !== null)) {
     return { ok: false, error: 'Todo item do array precisa ser um objeto (CSV não representa estrutura aninhada).' };
   }
 

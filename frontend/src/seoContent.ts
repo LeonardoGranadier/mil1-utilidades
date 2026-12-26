@@ -3394,6 +3394,136 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
     ],
     related: ['links/encurtar', 'utilitarios/qr-code', 'utilitarios/gerador-pix'],
   },
+  'dev-tools/xml-json': {
+    intro: [
+      'Converta XML em JSON, ou JSON em XML, direto no navegador. Serve para notas fiscais eletrônicas, feeds e respostas de sistemas antigos.',
+      'Atributos viram chaves com @, e elementos repetidos viram listas.',
+    ],
+    steps: [
+      'Escolha a direção.',
+      'Cole o conteúdo.',
+      'Clique em converter e copie ou baixe o resultado.',
+    ],
+    faq: [
+      {
+        question: 'Por que os números saem entre aspas no JSON?',
+        answer: 'XML não tem tipos: tudo é texto. Converter sozinho faria um CEP 01310 perder o zero.',
+      },
+      {
+        question: 'O arquivo é enviado para algum lugar?',
+        answer: 'Não. A conversão acontece no seu navegador, inclusive de uma nota fiscal.',
+      },
+      {
+        question: 'Converter e voltar dá o mesmo arquivo?',
+        answer: 'Quase sempre o mesmo conteúdo, mas não o mesmo texto: comentários são descartados, e a ordem de elementos com nomes intercalados pode mudar.',
+      },
+    ],
+    related: ['dev-tools/yaml-json', 'dev-tools/json-csv', 'dev-tools/json-formatter'],
+  },
+  'dev-tools/json-java': {
+    intro: [
+      'Cole um exemplo de JSON e receba as classes Java prontas: records ou classes com get e set.',
+      'O tipo de cada número é escolhido pelo tamanho (int, long, BigInteger ou double), e campos que podem faltar usam Integer no lugar de int.',
+    ],
+    steps: [
+      'Cole um JSON de exemplo.',
+      'Escolha o nome e o formato.',
+      'Clique em gerar e copie ou baixe o código.',
+    ],
+    faq: [
+      {
+        question: 'Quando aparece @JsonProperty?',
+        answer: 'Quando o nome no JSON não serve em Java, como user-name ou class. A anotação é da biblioteca Jackson, usada pelo Spring.',
+      },
+      {
+        question: 'Por que um campo virou Object?',
+        answer: 'Porque o exemplo só tinha valor nulo, lista vazia ou tipos misturados. Use um exemplo mais completo.',
+      },
+      {
+        question: 'Posso usar para dinheiro?',
+        answer: 'Número com casas decimais vira double. Para dinheiro, troque por BigDecimal.',
+      },
+    ],
+    related: ['dev-tools/json-typescript', 'dev-tools/json-formatter', 'dev-tools/yaml-json'],
+  },
+  'dev-tools/sub-rede-ipv4': {
+    intro: [
+      'Digite um endereço com prefixo ou máscara e veja a rede, a faixa de endereços para aparelhos, o broadcast e a máscara.',
+      'Também divide a rede em redes menores, com a faixa de cada uma.',
+    ],
+    steps: [
+      'Digite o endereço, como 192.168.0.10/24.',
+      'Confira os dados da rede.',
+      'Se precisar, escolha em quantas redes dividir.',
+    ],
+    faq: [
+      {
+        question: 'O que é o /24?',
+        answer: 'É quantos dos 32 bits do endereço identificam a rede. Quanto maior o número, menor a rede: um /24 tem 254 endereços para aparelhos.',
+      },
+      {
+        question: 'Por que dois endereços ficam de fora?',
+        answer: 'O primeiro identifica a rede, e o último é o de broadcast, que fala com todos os aparelhos.',
+      },
+      {
+        question: 'Funciona com IPv6?',
+        answer: 'Não. A calculadora é só para IPv4.',
+      },
+    ],
+    related: ['dev-tools/consulta-dns', 'utilitarios/localizador-ip', 'dev-tools/bases-numericas'],
+  },
+  'dev-tools/bases-numericas': {
+    intro: [
+      'Converta um número inteiro entre binário, octal, decimal e hexadecimal, vendo os quatro ao mesmo tempo.',
+      'Números enormes são convertidos sem arredondar, até mil algarismos.',
+    ],
+    steps: [
+      'Escolha a base em que o número está.',
+      'Digite o número.',
+      'Copie o resultado na base que precisar.',
+    ],
+    faq: [
+      {
+        question: 'Posso digitar com 0x ou 0b?',
+        answer: 'Sim, desde que combine com a base escolhida. Espaços e sublinhados entre os algarismos também são aceitos.',
+      },
+      {
+        question: 'Converte números com vírgula?',
+        answer: 'Não, só inteiros, positivos ou negativos.',
+      },
+      {
+        question: 'Como fica o número negativo em binário?',
+        answer: 'Com o sinal de menos na frente. Não é o complemento de dois, que depende do tamanho escolhido, como 8 ou 32 bits.',
+      },
+    ],
+    related: ['dev-tools/sub-rede-ipv4', 'dev-tools/color-converter', 'produtividade/conversor-armazenamento'],
+  },
+  'produtividade/conversor-armazenamento': {
+    intro: [
+      'Converta entre MB, GB, TB e bits, e entenda por que um HD de 1 TB aparece com 931 GB no computador.',
+      'Mostra ao mesmo tempo a conta de 1.000 em 1.000, usada por fabricantes, e a de 1.024 em 1.024, usada pelo Windows.',
+    ],
+    steps: [
+      'Digite o valor.',
+      'Escolha a unidade.',
+      'Veja todas as conversões na lista.',
+    ],
+    faq: [
+      {
+        question: 'Por que meu HD tem menos espaço do que na caixa?',
+        answer: 'Não falta espaço. O fabricante conta 1 TB como um trilhão de bytes, e o Windows divide por 1.024 várias vezes, mas escreve a mesma sigla.',
+      },
+      {
+        question: 'Uma internet de 500 mega baixa 500 MB por segundo?',
+        answer: 'Não. O plano é em megabits. Dividindo por 8, são no máximo 62,5 megabytes por segundo.',
+      },
+      {
+        question: 'O que é GiB?',
+        answer: 'É a sigla da conta de 1.024 em 1.024. 1 GiB tem 1.073.741.824 bytes, e 1 GB tem um bilhão.',
+      },
+    ],
+    related: ['produtividade/conversor-unidades', 'dev-tools/bases-numericas', 'matematica-financas/regra-de-tres'],
+  },
   'dev-tools/json-typescript': {
     intro: [
       'Cole um exemplo de JSON, como a resposta de uma API, e receba as interfaces TypeScript prontas para copiar ou baixar em um arquivo .ts.',

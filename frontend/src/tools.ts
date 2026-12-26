@@ -183,6 +183,21 @@ const FlagQuizForm = lazy(() =>
 const EarthquakesForm = lazy(() =>
   import('./features/geography/EarthquakesForm').then((module) => ({ default: module.EarthquakesForm })),
 );
+const XmlJsonForm = lazy(() =>
+  import('./features/devtools/XmlJsonForm').then((module) => ({ default: module.XmlJsonForm })),
+);
+const JsonToJavaForm = lazy(() =>
+  import('./features/devtools/JsonToJavaForm').then((module) => ({ default: module.JsonToJavaForm })),
+);
+const SubnetForm = lazy(() =>
+  import('./features/devtools/SubnetForm').then((module) => ({ default: module.SubnetForm })),
+);
+const NumberBasesForm = lazy(() =>
+  import('./features/devtools/NumberBasesForm').then((module) => ({ default: module.NumberBasesForm })),
+);
+const StorageUnitsForm = lazy(() =>
+  import('./features/productivity/StorageUnitsForm').then((module) => ({ default: module.StorageUnitsForm })),
+);
 const AsteroidsForm = lazy(() =>
   import('./features/geography/AsteroidsForm').then((module) => ({ default: module.AsteroidsForm })),
 );
@@ -659,8 +674,9 @@ export const CATEGORIES: Category[] = [
     label: 'Dev Tools',
     icon: '👨‍💻',
     groups: [
-      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'json-typescript', 'yaml-json', 'base64', 'url-encode', 'jwt-decoder'] },
+      { label: 'Dados', toolIds: ['json-formatter', 'json-csv', 'json-typescript', 'json-java', 'yaml-json', 'xml-json', 'base64', 'url-encode', 'jwt-decoder'] },
       { label: 'Geradores', toolIds: ['uuid-generator', 'hash-generator'] },
+      { label: 'Números e redes', toolIds: ['bases-numericas', 'sub-rede-ipv4'] },
       { label: 'Consultas na internet', toolIds: ['consulta-dns', 'dados-dominio', 'pacote-npm', 'perfil-github'] },
       {
         label: 'Texto e tempo',
@@ -720,6 +736,34 @@ export const CATEGORIES: Category[] = [
         icon: '🧩',
         subtitle: 'Gere interfaces TypeScript a partir de um exemplo de JSON.',
         Component: JsonToTypeScriptForm,
+      },
+      {
+        id: 'xml-json',
+        label: 'XML ↔ JSON',
+        icon: '🔀',
+        subtitle: 'Converta XML em JSON e JSON em XML, com atributos e listas.',
+        Component: XmlJsonForm,
+      },
+      {
+        id: 'json-java',
+        label: 'JSON → Java',
+        icon: '☕',
+        subtitle: 'Gere records ou classes Java a partir de um exemplo de JSON.',
+        Component: JsonToJavaForm,
+      },
+      {
+        id: 'sub-rede-ipv4',
+        label: 'Calculadora de sub-rede IPv4',
+        icon: '🕸️',
+        subtitle: 'Rede, máscara, faixa de endereços e divisão em redes menores.',
+        Component: SubnetForm,
+      },
+      {
+        id: 'bases-numericas',
+        label: 'Conversor de bases numéricas',
+        icon: '🔢',
+        subtitle: 'Binário, octal, decimal e hexadecimal, sem arredondar números grandes.',
+        Component: NumberBasesForm,
       },
       {
         id: 'yaml-json',
@@ -960,7 +1004,7 @@ export const CATEGORIES: Category[] = [
     groups: [
       { label: 'Temporizadores', toolIds: ['pomodoro', 'cronometro', 'contagem-regressiva'] },
       { label: 'Datas', toolIds: ['diferenca-datas', 'calculadora-idade', 'dias-uteis', 'calendario'] },
-      { label: 'Conversões', toolIds: ['conversor-unidades'] },
+      { label: 'Conversões', toolIds: ['conversor-unidades', 'conversor-armazenamento'] },
     ],
     tools: [
       {
@@ -1018,6 +1062,13 @@ export const CATEGORIES: Category[] = [
         icon: '📏',
         subtitle: 'Converta comprimento, peso, volume ou temperatura.',
         Component: UnitConverterForm,
+      },
+      {
+        id: 'conversor-armazenamento',
+        label: 'Conversor de armazenamento',
+        icon: '💾',
+        subtitle: 'MB, GB, TB e bits, e por que o HD de 1 TB aparece com 931 GB.',
+        Component: StorageUnitsForm,
       },
     ],
   },

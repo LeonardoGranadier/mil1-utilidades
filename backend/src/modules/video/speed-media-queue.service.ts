@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { speedMedia } from './speed-media.js';
+import { mediaErrorMessage } from './run-ffmpeg.js';
 
 interface SpeedMediaExtra {
   factor: number;
@@ -24,7 +25,7 @@ export class SpeedMediaQueueService implements OnModuleInit, OnModuleDestroy {
           return { buffer: result.buffer, contentType: result.contentType, filename: `velocidade.${result.extension}` };
         } catch (error) {
           this.logger.error('Falha ao ajustar velocidade', error instanceof Error ? error.message : String(error));
-          throw new InternalServerErrorException('Não foi possível ajustar a velocidade desse arquivo. Verifique se ele não está corrompido.');
+          throw new InternalServerErrorException(mediaErrorMessage(error, 'Não foi possível ajustar a velocidade desse arquivo. Verifique se ele não está corrompido.'));
         }
       },
       'MEDIA_SPEED_QUEUE_CONCURRENCY',

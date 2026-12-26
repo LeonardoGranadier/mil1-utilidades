@@ -1,33 +1,14 @@
-import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
-import { Logger } from '@nestjs/common';
 import { detectMediaType } from '../../common/validators/detect-media-type.js';
+import type { MediaResult } from './media-kind.js';
 import { probeMediaFile, type MediaProbe } from './probe-media.js';
+import { MediaInputError, MP3_ARGS, MP4_FILE_ARGS, MP4_VIDEO_ARGS, runFfmpeg, withMediaFiles } from './run-ffmpeg.js';
 
 const TIMEOUT_MS = 180_000;
 const MAX_OUTPUT_BYTES = 300 * 1024 * 1024;
 
-const logger = new Logger('mergeMedia');
-
-export interface MergeResult {
-  buffer: Buffer;
-  contentType: string;
-  extension: string;
-}
-
 /** Junta 2+ arquivos de áudio OU vídeo (todos do mesmo tipo — misturar os
- * dois não faz sentido, rejeitado com uma mensagem clara). Diferente de
- * `trimMedia`/`speedMedia`, o filtro `concat` do ffmpeg precisa de
- * arquivos de verdade (múltiplos `-i`), não dá pra fazer só com stdin —
- * únicas funções deste módulo que tocam disco por conta própria (a fila
- * em si, `HeavyMultiFileJobQueue`, já escreve arquivos de entrada por
- * outro motivo — resiliência entre enfileirar e processar — mas essa
- * escrita aqui é específica da chamada ao ffmpeg, e é sempre limpa antes
- * de retornar). */
-export async function mergeMedia(buffers: Buffer[]): Promise<MergeResult> {
+ * dois não faz sentido, rejeitado com uma mensagem clara). */
+export async function mergeMedia(buffers: Buffer[]): Promise<MediaResult> {
   if (buffers.length < 2) {
     throw new Error('Envie pelo menos 2 arquivos para juntar.');
   }
@@ -39,27 +20,21 @@ export async function mergeMedia(buffers: Buffer[]): Promise<MergeResult> {
 
   const kinds = new Set(detections.map((d) => d!.kind));
   if (kinds.size > 1) {
-    throw new Error('Todos os arquivos precisam ser do mesmo tipo (só áudios, ou só vídeos) para serem juntados.');
+    throw new MediaInputError('Todos os arquivos precisam ser do mesmo tipo (só áudios, ou só vídeos) para serem juntados.');
   }
 
-  const kind = detections[0]!.kind;
-  const tempPaths = await Promise.all(
-    buffers.map(async (buffer, index) => {
-      const tempPath = path.join(tmpdir(), `merge-media-input-${randomUUID()}-${index}`);
-      await writeFile(tempPath, buffer);
-      return tempPath;
-    }),
-  );
-
-  try {
-    if (kind === 'audio') {
-      return await runFfmpegConcat(tempPaths, buildAudioConcatGraph(tempPaths.length));
-    }
-    const probes = await Promise.all(tempPaths.map((tempPath) => probeMediaFile(tempPath)));
-    return await runFfmpegConcat(tempPaths, buildVideoConcatGraph(probes));
-  } finally {
-    await Promise.all(tempPaths.map((tempPath) => unlink(tempPath).catch(() => {})));
-  }
+  return withMediaFiles(buffers, async (inputPaths, outputPath) => {
+    const { filter, outputArgs, contentType, extension } =
+      detections[0]!.kind === 'audio'
+        ? buildAudioConcatGraph(inputPaths.length)
+        : buildVideoConcatGraph(await Promise.all(inputPaths.map((inputPath) => probeMediaFile(inputPath))));
+    const buffer = await runFfmpeg(inputPaths, outputPath, {
+      outputArgs: ['-filter_complex', filter, ...outputArgs],
+      timeoutMs: TIMEOUT_MS,
+      maxOutputBytes: MAX_OUTPUT_BYTES,
+    });
+    return { buffer, contentType, extension };
+  });
 }
 
 export interface ConcatGraph {
@@ -69,7 +44,7 @@ export interface ConcatGraph {
   extension: string;
 }
 
-const MP4_OUTPUT_ARGS = ['-c:v', 'libx264', '-crf', '28', '-movflags', 'frag_keyframe+empty_moov', '-f', 'mp4', 'pipe:1'];
+const MP4_OUTPUT_ARGS = [...MP4_VIDEO_ARGS, ...MP4_FILE_ARGS];
 // Formato comum pra todo segmento de áudio do concat (inclusive o silêncio
 // gerado), senão o ffmpeg recusa segmentos com taxa/canais diferentes.
 const AUDIO_NORMALIZE = 'aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo';
@@ -78,7 +53,7 @@ const FALLBACK_FRAME_RATE = '30';
 function buildAudioConcatGraph(n: number): ConcatGraph {
   return {
     filter: `${Array.from({ length: n }, (_, i) => `[${i}:a]`).join('')}concat=n=${n}:v=0:a=1[a]`,
-    outputArgs: ['-map', '[a]', '-acodec', 'libmp3lame', '-f', 'mp3', 'pipe:1'],
+    outputArgs: ['-map', '[a]', ...MP3_ARGS],
     contentType: 'audio/mpeg',
     extension: 'mp3',
   };
@@ -132,49 +107,4 @@ export function buildVideoConcatGraph(probes: MediaProbe[]): ConcatGraph {
     contentType: 'video/mp4',
     extension: 'mp4',
   };
-}
-
-function runFfmpegConcat(inputPaths: string[], graph: ConcatGraph): Promise<MergeResult> {
-  const inputArgs = inputPaths.flatMap((inputPath) => ['-i', inputPath]);
-  const { filter, outputArgs, contentType, extension } = graph;
-
-  return new Promise((resolve, reject) => {
-    const child = spawn('ffmpeg', [...inputArgs, '-filter_complex', filter, ...outputArgs]);
-
-    const stdoutChunks: Buffer[] = [];
-    const stderrChunks: Buffer[] = [];
-    let outputBytes = 0;
-
-    const timer = setTimeout(() => {
-      child.kill('SIGKILL');
-      reject(new Error('União de mídia excedeu o tempo limite'));
-    }, TIMEOUT_MS);
-
-    child.stdout.on('data', (chunk: Buffer) => {
-      outputBytes += chunk.length;
-      if (outputBytes > MAX_OUTPUT_BYTES) {
-        child.kill('SIGKILL');
-        reject(new Error('Saída da união excedeu o limite esperado'));
-        return;
-      }
-      stdoutChunks.push(chunk);
-    });
-    child.stderr.on('data', (chunk: Buffer) => stderrChunks.push(chunk));
-
-    child.on('error', (error) => {
-      clearTimeout(timer);
-      reject(error);
-    });
-
-    child.on('close', (code) => {
-      clearTimeout(timer);
-      if (code !== 0) {
-        const stderr = Buffer.concat(stderrChunks).toString('utf-8');
-        logger.debug(`ffmpeg saiu com código ${code}: ${stderr}`);
-        reject(new Error(`ffmpeg saiu com código ${code}: ${stderr}`));
-        return;
-      }
-      resolve({ buffer: Buffer.concat(stdoutChunks), contentType, extension });
-    });
-  });
 }

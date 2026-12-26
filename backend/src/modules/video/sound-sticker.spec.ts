@@ -7,9 +7,12 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { AllExceptionsFilter } from '../../common/filters/all-exceptions.filter.js';
 import { HeavyJobModule } from '../../common/queue/heavy-job.module.js';
-import { probeMediaBuffer } from './probe-media.js';
+import { probeMediaFile } from './probe-media.js';
+import { withMediaFiles } from './run-ffmpeg.js';
 import { createSoundSticker, SoundStickerInputError } from './sound-sticker.js';
 import { VideoModule } from './video.module.js';
+
+const probeMediaBuffer = (buffer: Buffer) => withMediaFiles([buffer], ([inputPath]) => probeMediaFile(inputPath));
 
 const fixtures = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../test/fixtures');
 const IMAGE = readFileSync(path.join(fixtures, 'ocr-sample.png'));

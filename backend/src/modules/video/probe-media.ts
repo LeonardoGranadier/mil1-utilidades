@@ -1,8 +1,4 @@
 import { spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 
 const TIMEOUT_MS = 30_000;
 const MAX_OUTPUT_BYTES = 1024 * 1024;
@@ -18,7 +14,14 @@ export interface MediaProbe {
 }
 
 interface FfprobeOutput {
-  streams?: { codec_type?: string; width?: number; height?: number; r_frame_rate?: string; duration?: string }[];
+  streams?: {
+    codec_type?: string;
+    width?: number;
+    height?: number;
+    r_frame_rate?: string;
+    duration?: string;
+    side_data_list?: { rotation?: number }[];
+  }[];
   format?: { duration?: string };
 }
 
@@ -69,29 +72,21 @@ export function probeMediaFile(filePath: string): Promise<MediaProbe> {
   });
 }
 
-/** Mesmo que `probeMediaFile`, para quem só tem o buffer (ex.: velocidade,
- * que manda o arquivo pro ffmpeg por stdin). Arquivo temporário sempre
- * apagado no fim. */
-export async function probeMediaBuffer(buffer: Buffer): Promise<MediaProbe> {
-  const tempPath = path.join(tmpdir(), `probe-media-input-${randomUUID()}`);
-  await writeFile(tempPath, buffer);
-  try {
-    return await probeMediaFile(tempPath);
-  } finally {
-    await unlink(tempPath).catch(() => {});
-  }
-}
-
 function parseProbe(output: FfprobeOutput): MediaProbe {
   const streams = output.streams ?? [];
   const video = streams.find((stream) => stream.codec_type === 'video');
   const audio = streams.find((stream) => stream.codec_type === 'audio');
 
+  // Celular grava em pé guardando a imagem deitada e um giro; o ffmpeg aplica
+  // o giro ao decodificar, então largura e altura são as de quem assiste.
+  const rotation = video?.side_data_list?.find((data) => data.rotation !== undefined)?.rotation ?? 0;
+  const sideways = Math.abs(rotation) % 180 === 90;
+
   return {
     hasVideo: video !== undefined,
     hasAudio: audio !== undefined,
-    width: positiveIntegerOrNull(video?.width),
-    height: positiveIntegerOrNull(video?.height),
+    width: positiveIntegerOrNull(sideways ? video?.height : video?.width),
+    height: positiveIntegerOrNull(sideways ? video?.width : video?.height),
     frameRate: validFrameRate(video?.r_frame_rate),
     durationSeconds: positiveNumberOrNull(output.format?.duration) ?? positiveNumberOrNull(video?.duration),
   };

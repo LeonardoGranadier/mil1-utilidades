@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../../context/useLanguage';
 import { FileDropZone } from '../../components/FileDropZone';
 import { useJobStatusPolling } from '../../hooks/useJobStatusPolling';
 import { enqueueMerge, getMergeJobStatus, getMergeResult } from '../../services/video';
@@ -12,7 +13,34 @@ type FormState =
   | { phase: 'success'; blob: Blob; previewUrl: string }
   | { phase: 'error'; message: string };
 
+const TEXT = {
+  pt: {
+    heading: 'Juntar áudios/vídeos',
+    files: 'Arquivos de áudio ou vídeo (pelo menos 2, todos do mesmo tipo)',
+    selected: (count: number) => `${count} arquivo(s) selecionado(s)`,
+    submit: 'Juntar',
+    submitting: 'Juntando…',
+    atLeastTwo: 'Selecione pelo menos 2 arquivos, todos do mesmo tipo (só áudios, ou só vídeos).',
+    download: 'Baixar',
+    fileName: 'unido',
+    unknown: 'Erro desconhecido',
+  },
+  en: {
+    heading: 'Merge audio/video',
+    files: 'Audio or video files (at least 2, all of the same type)',
+    selected: (count: number) => `${count} file(s) selected`,
+    submit: 'Merge',
+    submitting: 'Merging…',
+    atLeastTwo: 'Select at least 2 files, all of the same type (audio only, or video only).',
+    download: 'Download',
+    fileName: 'merged',
+    unknown: 'Unknown error',
+  },
+};
+
 export function MergeMediaForm() {
+  const { language } = useLanguage();
+  const t = TEXT[language];
   const [files, setFiles] = useState<File[]>([]);
   const [state, setState] = useState<FormState>({ phase: 'idle' });
   const [jobId, setJobId] = useState<string | null>(null);
@@ -25,7 +53,7 @@ export function MergeMediaForm() {
         const blob = await getMergeResult(jobId!);
         setState({ phase: 'success', blob, previewUrl: URL.createObjectURL(blob) });
       } catch (error) {
-        setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+        setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
       }
     },
     (message) => setState({ phase: 'error', message }),
@@ -33,6 +61,7 @@ export function MergeMediaForm() {
 
   function handleFilesChange(event: React.ChangeEvent<HTMLInputElement>) {
     setFiles(Array.from(event.target.files ?? []));
+    if (state.phase === 'success') URL.revokeObjectURL(state.previewUrl);
     setState({ phase: 'idle' });
   }
 
@@ -51,7 +80,7 @@ export function MergeMediaForm() {
       setJobId(newJobId);
       setState({ phase: 'processing' });
     } catch (error) {
-      setState({ phase: 'error', message: error instanceof Error ? error.message : 'Erro desconhecido' });
+      setState({ phase: 'error', message: error instanceof Error ? error.message : t.unknown });
     }
   }
 
@@ -60,20 +89,20 @@ export function MergeMediaForm() {
 
   return (
     <section className="merge-media-form">
-      <h3>Juntar áudios/vídeos</h3>
+      <h3>{t.heading}</h3>
 
       <form onSubmit={handleSubmit}>
         <FileDropZone
           id="merge-media-files"
-          srLabel="Arquivos de áudio ou vídeo (pelo menos 2, todos do mesmo tipo)"
+          srLabel={t.files}
           accept="audio/mpeg,audio/wav,audio/ogg,audio/flac,video/mp4,video/webm"
           multiple
           disabled={isBusy}
-          selectedLabel={files.length > 0 ? `${files.length} arquivo(s) selecionado(s)` : undefined}
+          selectedLabel={files.length > 0 ? t.selected(files.length) : undefined}
           onChange={handleFilesChange}
         />
         <button type="submit" disabled={files.length < 2 || isBusy}>
-          {isBusy ? 'Juntando…' : 'Juntar'}
+          {isBusy ? t.submitting : t.submit}
         </button>
       </form>
 
@@ -85,15 +114,15 @@ export function MergeMediaForm() {
         </ol>
       )}
 
-      {files.length === 1 && <p className="hint">Selecione pelo menos 2 arquivos, todos do mesmo tipo (só áudios, ou só vídeos).</p>}
+      {files.length === 1 && <p className="hint">{t.atLeastTwo}</p>}
 
       {state.phase === 'error' && <p className="error">{state.message}</p>}
 
       {state.phase === 'success' && (
         <div className="result">
           {isVideo ? <video controls src={state.previewUrl} /> : <audio controls src={state.previewUrl} />}
-          <button type="button" onClick={() => downloadBlob(state.blob, `unido.${isVideo ? 'mp4' : 'mp3'}`)}>
-            Baixar
+          <button type="button" onClick={() => downloadBlob(state.blob, `${t.fileName}.${isVideo ? 'mp4' : 'mp3'}`)}>
+            {t.download}
           </button>
         </div>
       )}

@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { normalizeAudio } from './normalize-audio.js';
+import { mediaErrorMessage } from '../video/run-ffmpeg.js';
 
 /**
  * `POST /api/v1/audio/normalize` (ADR-033) — mesmo padrão de fila do
@@ -23,7 +24,7 @@ export class NormalizeAudioQueueService implements OnModuleInit, OnModuleDestroy
         } catch (error) {
           this.logger.error('Falha ao normalizar volume do áudio', error instanceof Error ? error.message : String(error));
           throw new InternalServerErrorException(
-            'Não foi possível normalizar o volume deste áudio. Verifique se o arquivo não está corrompido.',
+            mediaErrorMessage(error, 'Não foi possível normalizar o volume deste áudio. Verifique se o arquivo não está corrompido.'),
           );
         }
         return { buffer: normalized, contentType: 'audio/mpeg', filename: 'normalizado.mp3' };

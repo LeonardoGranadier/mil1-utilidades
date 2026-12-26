@@ -1,9 +1,11 @@
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateVideo, probeOutput } from '../../../test/helpers/generate-media.js';
 import { buildVideoConcatGraph, mergeMedia } from './merge-media.js';
 import type { MediaProbe } from './probe-media.js';
+import { withMediaFiles } from './run-ffmpeg.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const SAMPLE_AUDIO = readFileSync(path.resolve(currentDir, '../../../test/fixtures/sample-audio.wav')); // 2s
@@ -106,3 +108,12 @@ describe('buildVideoConcatGraph', () => {
     );
   });
 });
+
+it('keeps the result upright when the first video was recorded in portrait', async () => {
+  const landscape = generateVideo({ width: 320, height: 240, seconds: 1 });
+  const portrait = await withMediaFiles([landscape], async ([inputPath], outputPath) => {
+    execFileSync('ffmpeg', ['-v', 'error', '-display_rotation', '90', '-i', inputPath, '-c', 'copy', '-f', 'mp4', outputPath]);
+    return readFileSync(outputPath);
+  });
+  expect(probeOutput((await mergeMedia([portrait, landscape])).buffer, 'mp4')).toMatchObject({ width: 240, height: 320 });
+}, 20_000);

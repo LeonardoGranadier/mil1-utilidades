@@ -9,7 +9,7 @@ const SAMPLE_VIDEO = readFileSync(path.resolve(currentDir, '../../../test/fixtur
 
 describe('trimMedia', () => {
   it('trims a real audio file and returns a real MP3', async () => {
-    const result = await trimMedia(SAMPLE_AUDIO, '0.2', '1.5');
+    const result = await trimMedia(SAMPLE_AUDIO, 0.2, 1.5);
 
     expect(result.contentType).toBe('audio/mpeg');
     expect(result.extension).toBe('mp3');
@@ -18,7 +18,7 @@ describe('trimMedia', () => {
   }, 30_000);
 
   it('trims a real video file and returns a real MP4', async () => {
-    const result = await trimMedia(SAMPLE_VIDEO, '0.5', '2');
+    const result = await trimMedia(SAMPLE_VIDEO, 0.5, 2);
 
     expect(result.contentType).toBe('video/mp4');
     expect(result.extension).toBe('mp4');
@@ -26,7 +26,7 @@ describe('trimMedia', () => {
   }, 30_000);
 
   it('rejects a file that is neither audio nor video', async () => {
-    await expect(trimMedia(Buffer.from('not media'), '0', '1')).rejects.toThrow(
+    await expect(trimMedia(Buffer.from('not media'), 0, 1)).rejects.toThrow(
       'Arquivo não reconhecido como um áudio ou vídeo válido.',
     );
   });

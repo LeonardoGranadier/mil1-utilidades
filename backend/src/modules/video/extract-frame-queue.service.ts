@@ -2,9 +2,10 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { extractVideoFrame } from './extract-video-frame.js';
+import { mediaErrorMessage } from './run-ffmpeg.js';
 
 interface ExtractFrameExtra {
-  timestamp: string;
+  timestamp: number;
 }
 
 /** `POST /api/v1/media/extract-frame` (ADR-033). */
@@ -24,9 +25,7 @@ export class ExtractFrameQueueService implements OnModuleInit, OnModuleDestroy {
         } catch (error) {
           this.logger.error('Falha ao extrair frame do vídeo', error instanceof Error ? error.message : String(error));
           throw new InternalServerErrorException(
-            error instanceof Error && error.message.includes('dentro da duração')
-              ? error.message
-              : 'Não foi possível extrair um frame deste vídeo. Verifique se o arquivo não está corrompido.',
+            mediaErrorMessage(error, 'Não foi possível extrair um frame deste vídeo. Verifique se o arquivo não está corrompido.'),
           );
         }
         return { buffer: frame, contentType: 'image/png', filename: 'frame.png' };
@@ -43,7 +42,7 @@ export class ExtractFrameQueueService implements OnModuleInit, OnModuleDestroy {
     await this.queue.stop();
   }
 
-  enqueue(buffer: Buffer, timestamp: string): Promise<string> {
+  enqueue(buffer: Buffer, timestamp: number): Promise<string> {
     return this.queue.enqueue(buffer, { timestamp });
   }
 

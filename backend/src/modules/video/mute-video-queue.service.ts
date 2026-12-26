@@ -2,6 +2,7 @@ import { Injectable, InternalServerErrorException, Logger, type OnModuleDestroy,
 import { HeavyFileJobQueue } from '../../common/queue/heavy-file-job-queue.js';
 import { HeavyJobStore } from '../../common/queue/heavy-job-store.service.js';
 import { muteVideo } from './mute-video.js';
+import { mediaErrorMessage } from './run-ffmpeg.js';
 
 /** `POST /api/v1/media/mute` (ADR-033). */
 @Injectable()
@@ -19,7 +20,7 @@ export class MuteVideoQueueService implements OnModuleInit, OnModuleDestroy {
           muted = await muteVideo(buffer);
         } catch (error) {
           this.logger.error('Falha ao remover áudio do vídeo', error instanceof Error ? error.message : String(error));
-          throw new InternalServerErrorException('Não foi possível remover o áudio deste vídeo. Verifique se o arquivo não está corrompido.');
+          throw new InternalServerErrorException(mediaErrorMessage(error, 'Não foi possível remover o áudio deste vídeo. Verifique se o arquivo não está corrompido.'));
         }
         return { buffer: muted, contentType: 'video/mp4', filename: 'mudo.mp4' };
       },

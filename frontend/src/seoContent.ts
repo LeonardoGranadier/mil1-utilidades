@@ -2531,7 +2531,7 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
           'As ilhas oceânicas ficam tão longe da costa que o resto do mapa teria de encolher para elas caberem. Fernando de Noronha aparece na lista de cidades de Pernambuco.',
       },
     ],
-    related: ['geografia/quiz-estados', 'utilitarios/consultar-cep', 'utilitarios/feriados'],
+    related: ['geografia/quiz-estados', 'geografia/paises', 'utilitarios/consultar-cep'],
   },
   'geografia/quiz-estados': {
     intro: [
@@ -2553,7 +2553,54 @@ export const TOOL_SEO_CONTENT: Record<string, ToolSeoContent> = {
         answer: 'Não. Ela vale só para a partida atual e some ao sair da página. O jogo funciona inteiro no seu navegador.',
       },
     ],
-    related: ['geografia/mapa-do-brasil', 'utilitarios/sorteio-nomes', 'produtividade/cronometro'],
+    related: ['geografia/quiz-bandeiras', 'geografia/mapa-do-brasil', 'geografia/paises'],
+  },
+  'geografia/paises': {
+    intro: [
+      'Escolha um país e veja a bandeira, a capital, o continente, a área, os idiomas e a moeda, junto com a população, o PIB, a expectativa de vida, a parte da população que vive em cidades e a que usa a internet.',
+      'Estão aqui os 193 países que fazem parte da ONU. Se quiser descobrir um lugar novo, clique em me surpreenda.',
+    ],
+    steps: ['Escolha o país na lista, ou clique em me surpreenda.', 'Veja a bandeira e os dados.', 'Confira o ano ao lado de cada número.'],
+    faq: [
+      {
+        question: 'De onde vêm os dados?',
+        answer:
+          'Capital, área, idiomas e moeda vêm do IBGE. População, PIB, expectativa de vida, população urbana e uso de internet vêm do Banco Mundial, sempre o último dado disponível.',
+      },
+      {
+        question: 'Por que os anos são diferentes de um número para outro?',
+        answer:
+          'Cada país publica seus dados em um ritmo, e alguns param de publicar por anos. Por isso o ano aparece ao lado de cada número. Quando não há dado nenhum, aparece "sem dado".',
+      },
+      {
+        question: 'Por que não encontro Taiwan, Palestina ou Vaticano?',
+        answer: 'A lista segue os países-membros da ONU, a mesma usada pelo IBGE. Ela não é uma posição do site sobre o reconhecimento de nenhum território.',
+      },
+    ],
+    related: ['geografia/quiz-bandeiras', 'geografia/mapa-do-brasil', 'utilitarios/conversor-moedas'],
+  },
+  'geografia/quiz-bandeiras': {
+    intro: [
+      'Quantas bandeiras você conhece? A cada partida aparecem 10, com quatro opções de país em cada uma. Depois da resposta, você vê a capital e o continente.',
+      'Dá para jogar com o mundo todo ou treinar um continente de cada vez.',
+    ],
+    steps: ['Escolha o mundo todo ou um continente.', 'Veja a bandeira e escolha o país.', 'Confira a resposta e siga para a próxima rodada.'],
+    faq: [
+      {
+        question: 'Quais bandeiras podem cair?',
+        answer: 'As dos 193 países que fazem parte da ONU. Na mesma partida, nenhuma se repete.',
+      },
+      {
+        question: 'E as bandeiras quase iguais?',
+        answer:
+          'Chade e Romênia, e também Indonésia e Mônaco, têm bandeiras praticamente idênticas. O jogo nunca coloca as duas do par entre as opções da mesma rodada.',
+      },
+      {
+        question: 'A pontuação fica salva?',
+        answer: 'Não. Ela vale só para a partida atual e some ao sair da página.',
+      },
+    ],
+    related: ['geografia/paises', 'geografia/quiz-estados', 'geografia/mapa-do-brasil'],
   },
   'investidor/visao-geral': {
     intro: [

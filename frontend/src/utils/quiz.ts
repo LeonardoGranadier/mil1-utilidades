@@ -15,14 +15,20 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
   return result;
 }
 
-/** Sorteia as rodadas: nenhum estado se repete como resposta, e cada rodada
- * tem 4 opções diferentes com a certa no meio. */
-export function createQuiz(ufs: readonly string[], random: () => number = Math.random): QuizRound[] {
-  return shuffle(ufs, random)
+/** Sorteia as rodadas: nenhuma resposta se repete, e cada rodada tem 4
+ * opções diferentes com a certa no meio. `lookalikes` são pares que não
+ * podem aparecer juntos, por serem quase iguais na imagem. */
+export function createQuiz(
+  ids: readonly string[],
+  lookalikes: readonly (readonly [string, string])[] = [],
+  random: () => number = Math.random,
+): QuizRound[] {
+  const alike = (a: string, b: string) => lookalikes.some((pair) => pair.includes(a) && pair.includes(b));
+  return shuffle(ids, random)
     .slice(0, QUIZ_ROUNDS)
     .map((answer) => {
       const wrong = shuffle(
-        ufs.filter((uf) => uf !== answer),
+        ids.filter((id) => id !== answer && !alike(id, answer)),
         random,
       ).slice(0, QUIZ_OPTIONS - 1);
       return { answer, options: shuffle([answer, ...wrong], random) };

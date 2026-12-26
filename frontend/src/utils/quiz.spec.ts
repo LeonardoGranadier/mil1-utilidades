@@ -1,5 +1,5 @@
 import { BRAZIL_STATES } from '../features/geography/brazilStates';
-import { createQuiz, QUIZ_OPTIONS, QUIZ_ROUNDS } from './stateQuiz';
+import { createQuiz, QUIZ_OPTIONS, QUIZ_ROUNDS } from './quiz';
 
 const ufs = BRAZIL_STATES.map(({ uf }) => uf);
 
@@ -22,6 +22,21 @@ describe('createQuiz', () => {
     }
     // 4.000 rodadas: 1.000 por posição, com folga de mais de 7 desvios-padrão.
     counts.forEach((count) => expect(Math.abs(count - 1000)).toBeLessThan(200));
+  });
+});
+
+describe('lookalikes', () => {
+  it('never offers two nearly identical pictures in the same round', () => {
+    const ids = ['TD', 'RO', 'A', 'B', 'C', 'D'];
+    let together = 0;
+    for (let game = 0; game < 300; game += 1) {
+      for (const { answer, options } of createQuiz(ids, [['TD', 'RO']])) {
+        expect(options).toHaveLength(QUIZ_OPTIONS);
+        // As duas como opções erradas não atrapalham: nenhuma é a resposta.
+        if ((answer === 'TD' || answer === 'RO') && options.includes('TD') && options.includes('RO')) together += 1;
+      }
+    }
+    expect(together).toBe(0);
   });
 });
 

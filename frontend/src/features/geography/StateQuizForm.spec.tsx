@@ -1,9 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createQuiz } from '../../utils/stateQuiz';
+import { createQuiz } from '../../utils/quiz';
 import { StateQuizForm } from './StateQuizForm';
 
-vi.mock('../../utils/stateQuiz', () => ({ createQuiz: vi.fn() }));
+vi.mock('../../utils/quiz', () => ({ createQuiz: vi.fn() }));
 
 beforeEach(() => {
   vi.mocked(createQuiz).mockReturnValue([

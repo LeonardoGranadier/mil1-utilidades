@@ -2224,11 +2224,14 @@ Uma chamada real a cada uma. "Navegador" quer dizer CORS liberado, então o limi
 | Open Topo Data, INMET, CPTEC | variável | reservas do Open-Meteo |
 | CountriesNow, geoBoundaries, Sunrise Sunset | navegador | dispensáveis: os dados já estão no site |
 
-## 108.6 Decisões em aberto
+## 108.6 Decisões
+
+**Tomada pelo usuário em 2026-12-26:** o site não terá anúncios nem assinatura. Com isso, o Open-Meteo gratuito (só uso não comercial) pode ser usado. Se a decisão mudar, rever as APIs marcadas como não comerciais no §108.5.
+
+Em aberto:
 
 1. Qual lote fazer primeiro.
-2. Usar o Open-Meteo aceitando que, se o site tiver anúncios ou assinatura, será preciso pagar ou trocar de fonte.
-3. Deputados e senadores: assunto político em um site de utilidades, só com dados oficiais e sem ranking.
+2. Deputados e senadores: assunto político em um site de utilidades, só com dados oficiais e sem ranking.
 
 Regras do prompt já em prática e mantidas: branch pequena por pacote, testes sem chamar APIs reais no CI, merge só com autorização. Os commits continuam no padrão atual do projeto.
 

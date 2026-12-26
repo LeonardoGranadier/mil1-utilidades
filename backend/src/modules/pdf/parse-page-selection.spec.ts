@@ -45,4 +45,15 @@ describe('parsePageSelection', () => {
   it('singularizes the page count in the error message for a 1-page document', () => {
     expect(() => parsePageSelection('2', 1)).toThrow('ele tem 1 página)');
   });
+
+  it('refuses a range past the end of the PDF', () => {
+    expect(() => parsePageSelection('1-5000', 3)).toThrow('não existe neste PDF');
+    expect(() => parsePageSelection('5000-6000', 3)).toThrow('não existe neste PDF');
+  });
+
+  it('refuses repeating ranges beyond the limit', () => {
+    expect(() => parsePageSelection('1-1000,'.repeat(3), 1000)).toThrow('No máximo 2000 páginas por vez.');
+    expect(parsePageSelection('1-1000,1-1000', 1000)).toHaveLength(2000);
+    expect(parsePageSelection('1-3000', 3000)).toHaveLength(3000);
+  });
 });

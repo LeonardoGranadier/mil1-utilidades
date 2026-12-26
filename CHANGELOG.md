@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- Selecionar páginas e Separar PDF conferem os intervalos antes de começar e aceitam até 2.000 páginas por seleção (ADR-122).
 - Inglês nas 8 telas restantes de Matemática e Finanças, que fica completa (ADR-121).
 - Correção: a calculadora científica perdia a conta pendente depois de uma função (1 + √9 + 1 dava 4) e mostrava restos como 1.22e-16 em sin 180°.
 - Calculadoras de desconto e de margem recusam valores que não fazem sentido, em vez de mostrar resultado errado.

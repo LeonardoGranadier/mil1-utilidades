@@ -1,6 +1,6 @@
 # Política de Privacidade
 
-Última atualização: 26 de dezembro de 2026.
+Última atualização: 27 de dezembro de 2026.
 
 > **Aviso**: este documento foi redigido com base no funcionamento real do código do Mil1 Utilidades (não é um modelo genérico) e busca seguir a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018). Ainda assim, **não substitui aconselhamento jurídico profissional** — antes de tratar este projeto como um serviço público/comercial definitivo, recomenda-se revisão por um advogado.
 
@@ -105,7 +105,7 @@ Fora isso, o Mil1 Utilidades **não tem nenhum tipo de rastreamento/analytics** 
 
 ## Infraestrutura (onde os dados ficam)
 
-O projeto roda no [Railway](https://railway.com), que hospeda o servidor, o banco de dados (PostgreSQL — onde ficam os links encurtados) a fila de processamento (Redis — dados transitórios, nunca persistidos) e o serviço de download por link (arquivos temporários, apagados em até 60 minutos). Esses provedores têm acesso técnico aos dados que passam pela infraestrutura, como qualquer serviço de hospedagem.
+O projeto roda no [Railway](https://railway.com), que hospeda o servidor, o banco de dados (PostgreSQL — onde ficam os links encurtados) a fila de processamento (Redis — só o endereço do arquivo temporário e as opções escolhidas, apagados quando a tarefa termina) e o serviço de download por link (arquivos temporários, apagados em até 60 minutos). Esses provedores têm acesso técnico aos dados que passam pela infraestrutura, como qualquer serviço de hospedagem.
 
 ## Seus direitos (LGPD)
 

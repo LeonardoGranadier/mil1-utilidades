@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- O registro de cada tarefa sai da fila de processamento assim que ela termina, e os antigos são apagados. Guia de backup e restauração do banco em `docs/DEPLOY.md` (ADR-134).
 - Bibliotecas do servidor e do site atualizadas dentro das mesmas versões principais.
 - Raio-x dos países: escolha tocando no mapa-múndi, com zoom por continente. Comparador de lugares: até 4 lugares lado a lado (ADR-133).
 - Cinco ferramentas novas que rodam no navegador: XML ↔ JSON, JSON → Java, Calculadora de sub-rede IPv4, Conversor de bases numéricas e Conversor de armazenamento (ADR-129).

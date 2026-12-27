@@ -219,6 +219,38 @@ curl https://<domínio do backend>/api/v1/images/ocr/<jobId>
 
 Abrir `https://<domínio do frontend>` num navegador e testar um formulário de ponta a ponta também é uma boa confirmação final (confirma CORS, `VITE_API_URL` no build, e a UI real).
 
+## Backup e restauração do banco (ADR-134)
+
+Só o PostgreSQL precisa de backup: tem as contas, o histórico, os favoritos e os links encurtados. O Redis só guarda tarefas em andamento.
+
+**Automático:** no painel do Railway, serviço **Postgres**, aba **Backups**, ligue a cópia diária. Confira de vez em quando se há cópias recentes.
+
+**Cópia manual**, antes de uma migração ou mudança grande. O banco não tem endereço público, então o comando roda dentro do serviço:
+
+```bash
+umask 077
+railway ssh -s Postgres -- 'pg_dump -U "$PGUSER" -d "$PGDATABASE" -Fc --no-owner --no-privileges | base64 -w 76' \
+  | tr -d '\r' | base64 -d > banco.dump
+```
+
+O arquivo tem dados pessoais, como e-mails. Não coloque no repositório nem em pasta sincronizada, e apague quando não precisar mais.
+
+**Testar a restauração** em um banco temporário, sem tocar na produção (pede `pg_restore` 18):
+
+```bash
+docker run -d --rm --name teste-backup --tmpfs /var/lib/postgresql \
+  -e POSTGRES_PASSWORD=teste -e POSTGRES_DB=restaurado -p 127.0.0.1:5441:5432 postgres:18
+sleep 10
+PGPASSWORD=teste pg_restore -h 127.0.0.1 -p 5441 -U postgres -d restaurado \
+  --no-owner --no-privileges --exit-on-error banco.dump
+docker exec teste-backup psql -U postgres -d restaurado -c 'select count(*) from users'
+docker stop teste-backup
+```
+
+**Restaurar em produção** apaga o que entrou depois da cópia. Prefira o botão de restaurar do painel do Railway. Com a cópia manual, restaure em um banco **novo**, confira, e só então aponte o `DATABASE_URL` do backend para ele.
+
+Último teste de restauração: 2026-12-27, com todas as tabelas, índices e regras idênticos aos da produção.
+
 ## Domínio próprio
 
 Configurado: `mil1utilidades.com.br` (Registro.br). Domínio raiz puro não é usado (limitação de CNAME no apex, ver `## Problemas reais encontrados`) — `www.` é o endereço principal do frontend.

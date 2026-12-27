@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { type Job, Queue, Worker } from 'bullmq';
+import { DROP_WHEN_FINISHED, dropFinishedJobs } from '../../common/queue/finished-jobs.js';
 import { redisConnectionOptions } from '../../common/queue/redis-connection.js';
 import { TranscriptionService } from '../transcription/transcription.service.js';
 import { TranscriptionJobStore } from './transcription-job-store.service.js';
@@ -40,7 +41,8 @@ export class TranscriptionQueueService implements OnModuleInit, OnModuleDestroy 
   onModuleInit(): void {
     const connection = redisConnectionOptions();
 
-    this.queue = new Queue<TranscribeJobData>(QUEUE_NAME, { connection });
+    this.queue = new Queue<TranscribeJobData>(QUEUE_NAME, { connection, defaultJobOptions: DROP_WHEN_FINISHED });
+    void dropFinishedJobs(this.queue, this.logger);
 
     this.worker = new Worker<TranscribeJobData>(QUEUE_NAME, (job) => this.process(job), {
       connection,

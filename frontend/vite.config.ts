@@ -89,6 +89,8 @@ export default defineConfig({
     }),
   ],
   build: {
+    // `prerender-seo.mjs` usa para saber os arquivos de cada ferramenta, e apaga.
+    manifest: true,
     rolldownOptions: {
       output: {
         // Nome estável para o pdf-lib, para o PWA poder deixá-lo fora do precache.

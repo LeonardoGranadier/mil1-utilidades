@@ -35,6 +35,12 @@ body {
   margin: 0;
 }
 
+/* Sem isto a margem do texto pronto empurra a página inteira, que pula de
+   volta quando o site carrega. */
+#root {
+  display: flow-root;
+}
+
 h1,
 h2,
 h3 {

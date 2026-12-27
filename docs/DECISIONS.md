@@ -131,5 +131,6 @@
 - ADR-131 — Bibliotecas pelo OSV.dev e deps.dev, direto do navegador; arquivo lido localmente; "sem falhas" só para versão que existe.
 - ADR-132 — Enciclopédia de espécies com iNaturalist e GBIF; só fotos com licença Creative Commons sem restrição a obras derivadas, sempre com autor e licença.
 - ADR-133 — Mapa de países próprio, do Natural Earth, com as fronteiras do ponto de vista do Brasil; comparador com até 4 lugares.
+- ADR-134 — Registro da tarefa sai do Redis quando ela termina; backup do PostgreSQL pelo Railway, com cópia manual e restauração testadas.
 
 Novas decisões duradouras devem receber ADR.

@@ -20,6 +20,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        // Gerado por `prerender-seo.mjs` (ADR-136).
+        importScripts: ['sw-warm.js'],
         // Padrão do plugin só inclui js/css/html — sem isso, a logo do
         // cabeçalho, o favicon e a imagem de compartilhamento (todas em
         // `public/`) ficariam de fora do precache e quebrariam offline

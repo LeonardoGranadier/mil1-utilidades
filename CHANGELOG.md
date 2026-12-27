@@ -5,6 +5,7 @@
 - Correção: a Consulta de DDD não aparecia no menu de Utilitários.
 - Geografia (ADR-111): Previsão do tempo para qualquer cidade do Brasil.
 - Matemática e Finanças (ADR-112): Selic, CDI e dólar hoje, e Poupança ou CDB.
+- O uso sem internet fica pronto mais rápido depois da primeira visita (ADR-136).
 - Carregamento mais rápido, principalmente no celular: cada ferramenta e seu texto só são baixados quando abertos, a tela não pula mais ao carregar, logo menor e cache configurado (ADR-135).
 - O registro de cada tarefa sai da fila de processamento assim que ela termina, e os antigos são apagados. Guia de backup e restauração do banco em `docs/DEPLOY.md` (ADR-134).
 - Bibliotecas do servidor e do site atualizadas dentro das mesmas versões principais.

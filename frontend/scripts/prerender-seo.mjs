@@ -155,6 +155,28 @@ function preloadTags(manifest, sources) {
   ];
 }
 
+// O Workbox baixa os arquivos do modo offline um de cada vez. Este trecho, que
+// roda antes dele, adianta vários em paralelo: como têm cache longo (ADR-135),
+// o Workbox já os encontra no navegador. Se falhar, ele baixa normalmente.
+async function writeServiceWorkerWarmup() {
+  const worker = await readFile(path.join(DIST_DIR, 'sw.js'), 'utf8');
+  const files = [...worker.matchAll(/url:\s*"(assets\/[^"]+)",\s*revision:\s*null|revision:\s*null,\s*url:\s*"(assets\/[^"]+)"/g)].map(([, a, b]) => `/${a ?? b}`);
+  if (files.length === 0 || !worker.includes('sw-warm.js')) throw new Error('sw.js mudou de formato: lista de arquivos vazia');
+  const script = `// Gerado por scripts/prerender-seo.mjs (ADR-136).
+const files = ${JSON.stringify(files)};
+self.addEventListener('install', () => {
+  const next = async () => {
+    for (let file; (file = files.shift()); ) {
+      await fetch(file, { priority: 'low' }).then((response) => response.arrayBuffer()).catch(() => {});
+    }
+  };
+  for (let i = 0; i < 6; i += 1) void next();
+});
+`;
+  await writeFile(path.join(DIST_DIR, 'sw-warm.js'), script, 'utf8');
+  return files.length;
+}
+
 async function main() {
   const { categories, getToolSeoContent, ToolAbout } = await loadModules();
   const manifestDir = path.join(DIST_DIR, '.vite');
@@ -206,6 +228,8 @@ async function main() {
   const robots = ['User-agent: *', 'Allow: /', '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n');
   await writeFile(path.join(DIST_DIR, 'robots.txt'), robots, 'utf8');
 
+  const warmed = await writeServiceWorkerWarmup();
+  console.log(`Modo offline: ${warmed} arquivos adiantados em paralelo.`);
   console.log(
     `SEO prerender: ${urls.length - 1} ferramentas (${withContent} com texto explicativo) + home, sitemap.xml (${urls.length} URLs) e robots.txt gerados.`,
   );

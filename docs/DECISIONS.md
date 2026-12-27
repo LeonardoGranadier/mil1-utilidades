@@ -133,5 +133,6 @@
 - ADR-133 — Mapa de países próprio, do Natural Earth, com as fronteiras do ponto de vista do Brasil; comparador com até 4 lugares.
 - ADR-134 — Registro da tarefa sai do Redis quando ela termina; backup do PostgreSQL pelo Railway, com cópia manual e restauração testadas.
 - ADR-135 — Toda ferramenta e seu texto de ajuda sob demanda, com os arquivos adiantados em cada página; cache longo só para arquivos com código no nome.
+- ADR-136 — Arquivos do modo offline adiantados em paralelo pelo service worker, sem agrupar o código das ferramentas.
 
 Novas decisões duradouras devem receber ADR.

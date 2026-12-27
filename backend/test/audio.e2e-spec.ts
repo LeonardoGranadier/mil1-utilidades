@@ -156,29 +156,25 @@ describe('Audio (e2e)', () => {
       60_000,
     );
 
-    it(
-      'enfileira um áudio corrompido e o job termina "failed" com mensagem segura',
-      async () => {
-        const corrupted = Buffer.concat([
-          Buffer.from('RIFF', 'ascii'),
-          Buffer.alloc(4),
-          Buffer.from('WAVE', 'ascii'),
-          Buffer.alloc(100, 1),
-        ]);
+    // ADR-126: a duração é medida antes de enfileirar, então o áudio que não
+    // dá para ler é recusado na hora.
+    it('recusa na hora um áudio corrompido, com mensagem segura', async () => {
+      const corrupted = Buffer.concat([
+        Buffer.from('RIFF', 'ascii'),
+        Buffer.alloc(4),
+        Buffer.from('WAVE', 'ascii'),
+        Buffer.alloc(100, 1),
+      ]);
 
-        const enqueueResponse = await request(app.getHttpServer())
-          .post('/api/v1/audio/transcribe')
-          .attach('file', corrupted, { filename: 'corrupted.wav', contentType: 'audio/wav' })
-          .expect(202);
+      const response = await request(app.getHttpServer())
+        .post('/api/v1/audio/transcribe')
+        .attach('file', corrupted, { filename: 'corrupted.wav', contentType: 'audio/wav' })
+        .expect(400);
 
-        const { jobId } = enqueueResponse.body as { jobId: string };
-        const result = await pollUntilTerminal(app, jobId);
-
-        expect(result.status).toBe('failed');
-        expect(result.message).toBe('Não foi possível transcrever este áudio. Verifique se o arquivo não está corrompido.');
-      },
-      60_000,
-    );
+      expect((response.body as { message: string }).message).toBe(
+        'Não foi possível ler este áudio. Verifique se o arquivo não está corrompido.',
+      );
+    });
 
     it('returns 404 for an unknown jobId', () => {
       return request(app.getHttpServer()).get('/api/v1/audio/transcribe/nao-existe').expect(404);

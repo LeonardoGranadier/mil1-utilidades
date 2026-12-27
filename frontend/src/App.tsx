@@ -11,7 +11,8 @@ import { LanguageToggle } from './components/LanguageToggle';
 import { NotFoundView } from './components/NotFoundView';
 import { SearchBar } from './components/SearchBar';
 import { SeasonGreeting, SeasonLights } from './components/SeasonDecor';
-import { ToolAbout } from './components/ToolAbout';
+import { ToolErrorBoundary } from './components/ToolErrorBoundary';
+import { ToolHelp } from './components/ToolHelp';
 import { ToolLink } from './components/ToolLink';
 import { useLanguage } from './context/useLanguage';
 import { useAuth } from './hooks/useAuth';
@@ -287,7 +288,7 @@ function App() {
                 diretório do catálogo inteiro (ADR-063) depois de navegar pra
                 qualquer ferramenta, já que ele só aparece nesse estado. */}
             <ToolLink to={HOME_PATH} className="site-brand-link" aria-label={t.header.homeLink}>
-              <img className="site-logo" src="/logo-mark.png" alt="" width={30} height={30} aria-hidden="true" />
+              <img className="site-logo" src="/logo-mark.webp" alt="" width={30} height={30} aria-hidden="true" />
               <span className="site-title">Mil1 Utilidades</span>
             </ToolLink>
           </div>
@@ -558,17 +559,16 @@ function App() {
                 <FavoriteToggleButton isFavorite={isFavorite(activeId)} onToggle={() => toggleFavorite(activeId)} />
               </h1>
               <p className="tool-spotlight-subtitle">{translateToolSubtitle(language, activeCategory.id, activeTool.id, activeTool.subtitle)}</p>
-              {/* Só o Gerador de Pessoas é carregado sob demanda (ver tools.ts,
-                  ADR-031) — as outras 29 ferramentas renderizam na hora, sem
-                  nenhum estado de carregamento visível. */}
-              <Suspense fallback={<p className="tool-loading">{t.loading}</p>}>
-                <ActiveComponent />
-              </Suspense>
+              <ToolErrorBoundary language={language}>
+                <Suspense fallback={<p className="tool-loading">{t.loading}</p>}>
+                  <ActiveComponent />
+                </Suspense>
+              </ToolErrorBoundary>
             </section>
             {/* Texto explicativo pra SEO (ADR-075) — só em PT, mesmo idioma
                 das URLs/canonical; fora de .tool-spotlight pra não herdar o
                 estilo de card de `.tool-spotlight > section`. */}
-            {language === 'pt' && <ToolAbout key={activeId} categoryId={activeCategory.id} toolId={activeTool.id} label={activeTool.label} />}
+            {language === 'pt' && <ToolHelp key={activeId} categoryId={activeCategory.id} tool={activeTool} />}
           </>
         )}
 

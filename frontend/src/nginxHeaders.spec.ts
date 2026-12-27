@@ -26,4 +26,10 @@ describe('nginx.conf (ADR-094)', () => {
     expect(locations.length).toBeGreaterThan(1);
     for (const [block] of locations) expect(block).not.toContain('add_header');
   });
+
+  it('keeps only versioned files forever, and never an error (ADR-135)', () => {
+    expect(config).toContain('default "no-cache";');
+    expect(config).toContain('~^/assets/ "public, max-age=31536000, immutable";');
+    expect(config).toMatch(/add_header Cache-Control \$cache_control;/);
+  });
 });

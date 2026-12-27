@@ -1,12 +1,11 @@
-import { getToolSeoContent } from '../seoContent';
+import type { ToolSeoContent } from '../seo/shared';
 import { CATEGORIES } from '../tools';
 import { toolPath } from '../utils/routes';
 import { ToolLink } from './ToolLink';
 import './ToolAbout.css';
 
 interface ToolAboutProps {
-  categoryId: string;
-  toolId: string;
+  content: ToolSeoContent;
   label: string;
 }
 
@@ -19,12 +18,8 @@ function findTool(id: string) {
 /** Texto explicativo abaixo do formulário (ADR-075) — o mesmo markup é
  * gerado como HTML estático por `scripts/prerender-seo.mjs`, então este
  * componente precisa continuar puro (sem hooks/efeitos) pra funcionar com
- * `renderToStaticMarkup`. Não renderiza nada pra ferramenta sem conteúdo
- * cadastrado em `seoContent.ts`. */
-export function ToolAbout({ categoryId, toolId, label }: ToolAboutProps) {
-  const content = getToolSeoContent(categoryId, toolId);
-  if (!content) return null;
-
+ * `renderToStaticMarkup`. No site, quem busca o texto é o `ToolHelp`. */
+export function ToolAbout({ content, label }: ToolAboutProps) {
   const related = content.related.map(findTool).filter((tool) => tool !== undefined);
 
   return (

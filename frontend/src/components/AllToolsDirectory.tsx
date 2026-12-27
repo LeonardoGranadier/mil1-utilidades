@@ -50,7 +50,7 @@ export function AllToolsDirectory({ onNavigate, favorites = [], recent = [] }: A
   return (
     <div className="all-tools-directory">
       <header className="all-tools-hero">
-        <img className="all-tools-hero-logo" src="/logo-mark.png" alt="" width={48} height={48} aria-hidden="true" />
+        <img className="all-tools-hero-logo" src="/logo-mark.webp" alt="" width={48} height={48} aria-hidden="true" />
         <h1>Mil1 Utilidades</h1>
         <p>{t.subtitle}</p>
       </header>

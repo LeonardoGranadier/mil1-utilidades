@@ -1,8 +1,9 @@
 import { CATEGORIES, type Category } from '../tools';
+import { lazyTool } from './lazyTool';
 import { buildSearchIndex, resolveToolRef, searchTools, type SearchableTool } from './toolSearch';
 
 function tool(id: string, label: string, subtitle: string): SearchableTool['tool'] {
-  return { id, label, icon: '🔧', subtitle, Component: () => null };
+  return { id, label, icon: '🔧', subtitle, Component: lazyTool(async () => () => null) };
 }
 
 const INDEX: SearchableTool[] = [

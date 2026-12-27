@@ -20,7 +20,7 @@
 // precisar duplicar esse catálogo em outro arquivo — `lazy()` nos
 // componentes mais pesados (ADR-031/041/052) garante que nenhum deles é
 // de fato executado aqui, só a lista de categorias/ferramentas é lida.
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { createElement } from 'react';
@@ -62,7 +62,7 @@ function jsonLdScript(entry) {
   return `    <script type="application/ld+json">${JSON.stringify(entry).replace(/</g, '\\u003c')}</script>`;
 }
 
-function buildHead(template, { title, description, canonical, jsonLdList, bodyHtml = '' }) {
+function buildHead(template, { title, description, canonical, jsonLdList, bodyHtml = '', preloads = [] }) {
   let html = template;
   const replacements = [
     [/<title>.*?<\/title>/, `<title>${escapeHtml(title)}</title>`],
@@ -77,7 +77,7 @@ function buildHead(template, { title, description, canonical, jsonLdList, bodyHt
     html = html.replace(pattern, value);
   }
   const jsonLdScripts = jsonLdList.map(jsonLdScript).join('\n');
-  const extra = `    <link rel="canonical" href="${canonical}" />\n${jsonLdScripts}\n`;
+  const extra = `    <link rel="canonical" href="${canonical}" />\n${jsonLdScripts}\n${preloads.map((tag) => `    ${tag}\n`).join('')}`;
   html = html.replace('</head>', `${extra}  </head>`);
   return bodyHtml ? html.replace('<div id="root"></div>', `<div id="root">${bodyHtml}</div>`) : html;
 }
@@ -123,8 +123,44 @@ function toolJsonLd(category, tool, canonical, seoContent) {
   return entries;
 }
 
+// Arquivos de cada ferramenta (ADR-135). Sem isto o navegador só descobriria a
+// ferramenta depois de baixar e executar o arquivo principal.
+async function toolFiles(categories) {
+  const source = await readFile(path.join(ROOT, 'src/tools.ts'), 'utf8');
+  const modules = new Map([...source.matchAll(/^const (\w+) = lazyTool\(\(\) => import\('\.\/([^']+)'\)/gm)].map(([, name, file]) => [name, file]));
+  const entries = [...source.matchAll(/\bid: '([^']+)',\s+label: (?:(?!\bid: ')[\s\S])*?\bComponent: (\w+),/g)].map(([, id, name]) => [id, modules.get(name)]);
+  const tools = categories.flatMap((category) => category.tools);
+  if (entries.length !== tools.length || tools.some((tool, i) => tool.id !== entries[i][0] || !entries[i][1])) {
+    throw new Error('src/tools.ts mudou de formato: não dá para saber o arquivo de cada ferramenta');
+  }
+  return new Map(tools.map((tool, i) => [tool, `src/${entries[i][1]}`]));
+}
+
+function preloadTags(manifest, sources) {
+  const seen = new Set();
+  const css = new Set();
+  const visit = (key) => {
+    const chunk = manifest[key];
+    // Sem entrada própria: faz parte do arquivo principal, que a página já pede
+    // (ex.: o "baixar vídeo por link", que também aparece na home).
+    if (!chunk || chunk.isEntry || seen.has(chunk.file)) return;
+    seen.add(chunk.file);
+    for (const file of chunk.css ?? []) css.add(file);
+    for (const imported of chunk.imports ?? []) visit(imported);
+  };
+  for (const source of sources) visit(manifest[`${source}.tsx`] ? `${source}.tsx` : `${source}.ts`);
+  return [
+    ...[...seen].map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
+    ...[...css].map((file) => `<link rel="preload" as="style" crossorigin href="/${file}" />`),
+  ];
+}
+
 async function main() {
   const { categories, getToolSeoContent, ToolAbout } = await loadModules();
+  const manifestDir = path.join(DIST_DIR, '.vite');
+  const manifest = JSON.parse(await readFile(path.join(manifestDir, 'manifest.json'), 'utf8'));
+  await rm(manifestDir, { recursive: true });
+  const files = await toolFiles(categories);
   const template = await readFile(path.join(DIST_DIR, 'index.html'), 'utf8');
 
   const homeHtml = buildHead(template, {
@@ -148,7 +184,8 @@ async function main() {
         description: tool.subtitle,
         canonical,
         jsonLdList: toolJsonLd(category, tool, canonical, seoContent),
-        bodyHtml: seoContent ? renderToStaticMarkup(createElement(ToolAbout, { categoryId: category.id, toolId: tool.id, label: tool.label })) : '',
+        bodyHtml: seoContent ? renderToStaticMarkup(createElement(ToolAbout, { content: seoContent, label: tool.label })) : '',
+        preloads: preloadTags(manifest, [files.get(tool), ...(seoContent ? [`src/seo/${category.id}`] : [])]),
       });
       if (seoContent) withContent += 1;
       // Arquivo plano (`ferramentas/categoria/ferramenta.html`), não

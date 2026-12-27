@@ -1,324 +1,175 @@
-import { lazy, type ComponentType } from 'react';
-import { ConvertAudioForm } from './features/audio/ConvertAudioForm';
-import { NormalizeAudioForm } from './features/audio/NormalizeAudioForm';
-import { SubtitleForm } from './features/audio/SubtitleForm';
-import { TranscribeAudioForm } from './features/audio/TranscribeAudioForm';
-import { Base64Form } from './features/devtools/Base64Form';
-import { CaseConverterForm } from './features/devtools/CaseConverterForm';
-import { ColorConverterForm } from './features/devtools/ColorConverterForm';
-import { DiffTextForm } from './features/devtools/DiffTextForm';
-import { HashGeneratorForm } from './features/devtools/HashGeneratorForm';
-import { JsonCsvForm } from './features/devtools/JsonCsvForm';
-import { JsonFormatterForm } from './features/devtools/JsonFormatterForm';
-import { JsonToTypeScriptForm } from './features/devtools/JsonToTypeScriptForm';
-import { JwtDecoderForm } from './features/devtools/JwtDecoderForm';
-import { RegexTesterForm } from './features/devtools/RegexTesterForm';
-import { TimestampConverterForm } from './features/devtools/TimestampConverterForm';
-import { UrlEncodeForm } from './features/devtools/UrlEncodeForm';
-import { UuidGeneratorForm } from './features/devtools/UuidGeneratorForm';
-import { ColorPaletteForm } from './features/images/ColorPaletteForm';
-import { ConvertCompressImageForm } from './features/images/ConvertCompressImageForm';
-import { CropImageForm } from './features/images/CropImageForm';
-import { HeicToImageForm } from './features/images/HeicToImageForm';
-import { ImageWatermarkForm } from './features/images/ImageWatermarkForm';
-import { OcrForm } from './features/images/OcrForm';
-import { ResizeImageForm } from './features/images/ResizeImageForm';
-import { RotateFlipImageForm } from './features/images/RotateFlipImageForm';
-import { InvestorOverview } from './features/investor/InvestorOverview';
-import { StockComparisonForm } from './features/investor/StockComparisonForm';
-import { StockQuoteForm } from './features/investor/StockQuoteForm';
-import { StockRankingForm } from './features/investor/StockRankingForm';
-import { LinkShortenerForm } from './features/links/LinkShortenerForm';
-import { WhatsappLinkForm } from './features/links/WhatsappLinkForm';
-import { AverageForm } from './features/mathfinance/AverageForm';
-import { CompoundInterestForm } from './features/mathfinance/CompoundInterestForm';
-import { InflationForm } from './features/mathfinance/InflationForm';
-import { DiscountForm } from './features/mathfinance/DiscountForm';
-import { FuelComparisonForm } from './features/mathfinance/FuelComparisonForm';
-import { LoanAmortizationForm } from './features/mathfinance/LoanAmortizationForm';
-import { PercentageForm } from './features/mathfinance/PercentageForm';
-import { ProfitMarginForm } from './features/mathfinance/ProfitMarginForm';
-import { RuleOfThreeForm } from './features/mathfinance/RuleOfThreeForm';
-import { ScientificCalculatorForm } from './features/mathfinance/ScientificCalculatorForm';
-import { SimpleInterestForm } from './features/mathfinance/SimpleInterestForm';
-import { ImageToPdfForm } from './features/pdf/ImageToPdfForm';
-import { PdfCompressForm } from './features/pdf/PdfCompressForm';
-import { PdfMergeForm } from './features/pdf/PdfMergeForm';
-import { PdfPageNumbersForm } from './features/pdf/PdfPageNumbersForm';
-import { PdfProtectForm } from './features/pdf/PdfProtectForm';
-import { PdfRotateForm } from './features/pdf/PdfRotateForm';
-import { PdfSelectPagesForm } from './features/pdf/PdfSelectPagesForm';
-import { PdfSplitForm } from './features/pdf/PdfSplitForm';
-import { PdfToImageForm } from './features/pdf/PdfToImageForm';
-import { PdfUnlockForm } from './features/pdf/PdfUnlockForm';
-import { PdfWatermarkForm } from './features/pdf/PdfWatermarkForm';
-import { PresentationToPdfForm, SpreadsheetToPdfForm, WordToPdfForm } from './features/pdf/OfficeToPdfForm';
-import { PdfToWordForm } from './features/pdf/PdfToWordForm';
-import { AgeCalculatorForm } from './features/productivity/AgeCalculatorForm';
-import { BusinessDaysForm } from './features/productivity/BusinessDaysForm';
-import { CalendarForm } from './features/productivity/CalendarForm';
-import { CountdownForm } from './features/productivity/CountdownForm';
-import { DateDifferenceForm } from './features/productivity/DateDifferenceForm';
-import { PomodoroForm } from './features/productivity/PomodoroForm';
-import { StopwatchForm } from './features/productivity/StopwatchForm';
-import { UnitConverterForm } from './features/productivity/UnitConverterForm';
-import { BarcodeGeneratorForm } from './features/utils/BarcodeGeneratorForm';
-import { CepLookupForm } from './features/utils/CepLookupForm';
-import { CnpjLookupForm } from './features/utils/CnpjLookupForm';
-import { ColorPaletteGeneratorForm } from './features/utils/ColorPaletteGeneratorForm';
-import { CpfCnpjValidatorForm } from './features/utils/CpfCnpjValidatorForm';
-import { CurrencyConverterForm } from './features/utils/CurrencyConverterForm';
-import { EmailValidatorForm } from './features/utils/EmailValidatorForm';
-import { FeriadosForm } from './features/utils/FeriadosForm';
-import { LeakedPasswordForm } from './features/utils/LeakedPasswordForm';
-import { LotteryForm } from './features/utils/LotteryForm';
-import { FipeLookupForm } from './features/utils/FipeLookupForm';
-import { GradientGeneratorForm } from './features/utils/GradientGeneratorForm';
-import { IpLookupForm } from './features/utils/IpLookupForm';
-import { LoremIpsumForm } from './features/utils/LoremIpsumForm';
-import { NameDrawForm } from './features/utils/NameDrawForm';
-import { NumberToWordsForm } from './features/utils/NumberToWordsForm';
-import { PasswordGeneratorForm } from './features/utils/PasswordGeneratorForm';
-import { PixGeneratorForm } from './features/utils/PixGeneratorForm';
-import { QrCodeGeneratorForm } from './features/utils/QrCodeGeneratorForm';
-import { QrCodeReaderForm } from './features/utils/QrCodeReaderForm';
-import { RandomNumberForm } from './features/utils/RandomNumberForm';
-import { TextCounterForm } from './features/utils/TextCounterForm';
-import { ConvertVideoForm } from './features/video/ConvertVideoForm';
-import { DownloadFromUrlForm } from './features/video/DownloadFromUrlForm';
-import { ExtractAudioForm } from './features/video/ExtractAudioForm';
-import { ExtractFrameForm } from './features/video/ExtractFrameForm';
-import { MergeMediaForm } from './features/video/MergeMediaForm';
-import { MuteVideoForm } from './features/video/MuteVideoForm';
-import { SpeedMediaForm } from './features/video/SpeedMediaForm';
-import { TrimMediaForm } from './features/video/TrimMediaForm';
-import { VideoToGifForm } from './features/video/VideoToGifForm';
+import { lazyTool, type ToolComponent } from './utils/lazyTool';
 
-// `@faker-js/faker` puxa o locale `en` como fallback (parte de como o
-// faker compõe locales — inevitável, não é um jeito errado de importar),
-// somando ~170KB gziped ao bundle. Carregado sob demanda (só quando o
-// usuário abre esta ferramenta específica) em vez de custar isso pra
-// todo mundo que visita qualquer outra ferramenta do site. Ver ADR-031.
-const GeneratePersonForm = lazy(() =>
-  import('./features/utils/GeneratePersonForm').then((module) => ({ default: module.GeneratePersonForm })),
-);
-
-// Mesmo motivo do GeneratePersonForm acima: `js-beautify` (HTML/CSS/JS),
-// `sql-formatter` e `marked` juntos somavam ~116KB gzip ao bundle
-// principal (medido antes/depois com build real, ADR-041) — pesado
-// demais pra pagar em toda visita por causa de 5 ferramentas de nicho
-// entre quase 80 no catálogo. Carregados sob demanda.
-const HtmlFormatterForm = lazy(() =>
-  import('./features/devtools/HtmlFormatterForm').then((module) => ({ default: module.HtmlFormatterForm })),
-);
-const CssFormatterForm = lazy(() =>
-  import('./features/devtools/CssFormatterForm').then((module) => ({ default: module.CssFormatterForm })),
-);
-const JsFormatterForm = lazy(() =>
-  import('./features/devtools/JsFormatterForm').then((module) => ({ default: module.JsFormatterForm })),
-);
-const SqlFormatterForm = lazy(() =>
-  import('./features/devtools/SqlFormatterForm').then((module) => ({ default: module.SqlFormatterForm })),
-);
-const MarkdownToHtmlForm = lazy(() =>
-  import('./features/devtools/MarkdownToHtmlForm').then((module) => ({ default: module.MarkdownToHtmlForm })),
-);
-
-// `js-yaml` e `cronstrue` (+ locale pt_BR) são dependências novas só pra
-// essas 2 ferramentas de nicho dentre quase 90 no catálogo — mesmo
-// raciocínio do lote acima, carregadas sob demanda.
-const YamlJsonForm = lazy(() =>
-  import('./features/devtools/YamlJsonForm').then((module) => ({ default: module.YamlJsonForm })),
-);
-const CronToTextForm = lazy(() =>
-  import('./features/devtools/CronToTextForm').then((module) => ({ default: module.CronToTextForm })),
-);
-
-// `@huggingface/transformers` sozinha já pesa ~1MB+ minificada (motor de
-// inferência ONNX Runtime Web), fora o modelo em si (~6,6MB, baixado à
-// parte na hora do uso, não faz parte do bundle) — só pra esta única
-// ferramenta de quase 90 no catálogo. Carregada sob demanda.
-const RemoveBackgroundForm = lazy(() =>
-  import('./features/images/RemoveBackgroundForm').then((module) => ({ default: module.RemoveBackgroundForm })),
-);
-
-// Segundo pacote de ferramentas no navegador (ADR-098): carregadas só ao abrir,
-// porque trazem pdf-lib/pdf.js ou não interessam à maioria das visitas.
-const SignPdfForm = lazy(() =>
-  import('./features/pdf/SignPdfForm').then((module) => ({ default: module.SignPdfForm })),
-);
-const IdPhotoForm = lazy(() =>
-  import('./features/images/IdPhotoForm').then((module) => ({ default: module.IdPhotoForm })),
-);
-const RemoveMetadataForm = lazy(() =>
-  import('./features/images/RemoveMetadataForm').then((module) => ({ default: module.RemoveMetadataForm })),
-);
-const StickerForm = lazy(() =>
-  import('./features/images/StickerForm').then((module) => ({ default: module.StickerForm })),
-);
-const SplitBillForm = lazy(() =>
-  import('./features/mathfinance/SplitBillForm').then((module) => ({ default: module.SplitBillForm })),
-);
-const ReceiptForm = lazy(() =>
-  import('./features/utils/ReceiptForm').then((module) => ({ default: module.ReceiptForm })),
-);
-const SoundStickerForm = lazy(() =>
-  import('./features/video/SoundStickerForm').then((module) => ({ default: module.SoundStickerForm })),
-);
-
-// Geografia (ADR-102): as duas dividem o arquivo com o contorno dos estados
-// (~22 KB comprimido), que só interessa a quem abre a categoria.
-const BrazilMapForm = lazy(() =>
-  import('./features/geography/BrazilMapForm').then((module) => ({ default: module.BrazilMapForm })),
-);
-const StateQuizForm = lazy(() =>
-  import('./features/geography/StateQuizForm').then((module) => ({ default: module.StateQuizForm })),
-);
-const CountryFactsForm = lazy(() =>
-  import('./features/geography/CountryFactsForm').then((module) => ({ default: module.CountryFactsForm })),
-);
-const FlagQuizForm = lazy(() =>
-  import('./features/geography/FlagQuizForm').then((module) => ({ default: module.FlagQuizForm })),
-);
-const EarthquakesForm = lazy(() =>
-  import('./features/geography/EarthquakesForm').then((module) => ({ default: module.EarthquakesForm })),
-);
-const XmlJsonForm = lazy(() =>
-  import('./features/devtools/XmlJsonForm').then((module) => ({ default: module.XmlJsonForm })),
-);
-const JsonToJavaForm = lazy(() =>
-  import('./features/devtools/JsonToJavaForm').then((module) => ({ default: module.JsonToJavaForm })),
-);
-const SubnetForm = lazy(() =>
-  import('./features/devtools/SubnetForm').then((module) => ({ default: module.SubnetForm })),
-);
-const NumberBasesForm = lazy(() =>
-  import('./features/devtools/NumberBasesForm').then((module) => ({ default: module.NumberBasesForm })),
-);
-const StorageUnitsForm = lazy(() =>
-  import('./features/productivity/StorageUnitsForm').then((module) => ({ default: module.StorageUnitsForm })),
-);
-const AsteroidsForm = lazy(() =>
-  import('./features/geography/AsteroidsForm').then((module) => ({ default: module.AsteroidsForm })),
-);
-const PastWeatherForm = lazy(() =>
-  import('./features/geography/PastWeatherForm').then((module) => ({ default: module.PastWeatherForm })),
-);
-const CompareClimateForm = lazy(() =>
-  import('./features/geography/CompareClimateForm').then((module) => ({ default: module.CompareClimateForm })),
-);
-const ElevationForm = lazy(() =>
-  import('./features/geography/ElevationForm').then((module) => ({ default: module.ElevationForm })),
-);
-const WorldHolidaysForm = lazy(() =>
-  import('./features/geography/WorldHolidaysForm').then((module) => ({ default: module.WorldHolidaysForm })),
-);
-const BooksForm = lazy(() =>
-  import('./features/curiosities/BooksForm').then((module) => ({ default: module.BooksForm })),
-);
-const SpeciesForm = lazy(() =>
-  import('./features/curiosities/SpeciesForm').then((module) => ({ default: module.SpeciesForm })),
-);
-const SolarEnergyForm = lazy(() =>
-  import('./features/geography/SolarEnergyForm').then((module) => ({ default: module.SolarEnergyForm })),
-);
-const DictionaryForm = lazy(() =>
-  import('./features/curiosities/DictionaryForm').then((module) => ({ default: module.DictionaryForm })),
-);
-const SpaceStationForm = lazy(() =>
-  import('./features/geography/SpaceStationForm').then((module) => ({ default: module.SpaceStationForm })),
-);
-const ComparePlacesForm = lazy(() =>
-  import('./features/geography/ComparePlacesForm').then((module) => ({ default: module.ComparePlacesForm })),
-);
-const SunTimesForm = lazy(() =>
-  import('./features/geography/SunTimesForm').then((module) => ({ default: module.SunTimesForm })),
-);
-const NearbyForm = lazy(() =>
-  import('./features/geography/NearbyForm').then((module) => ({ default: module.NearbyForm })),
-);
-const CityProfileForm = lazy(() =>
-  import('./features/geography/CityProfileForm').then((module) => ({ default: module.CityProfileForm })),
-);
-const TripForm = lazy(() =>
-  import('./features/geography/TripForm').then((module) => ({ default: module.TripForm })),
-);
-const AreaCodeForm = lazy(() =>
-  import('./features/geography/AreaCodeForm').then((module) => ({ default: module.AreaCodeForm })),
-);
-const CoordinatesForm = lazy(() =>
-  import('./features/geography/CoordinatesForm').then((module) => ({ default: module.CoordinatesForm })),
-);
-const TimeZonesForm = lazy(() =>
-  import('./features/geography/TimeZonesForm').then((module) => ({ default: module.TimeZonesForm })),
-);
-const CapitalQuizForm = lazy(() =>
-  import('./features/geography/CapitalQuizForm').then((module) => ({ default: module.CapitalQuizForm })),
-);
-const WeatherForm = lazy(() =>
-  import('./features/geography/WeatherForm').then((module) => ({ default: module.WeatherForm })),
-);
-const RatesForm = lazy(() =>
-  import('./features/mathfinance/RatesForm').then((module) => ({ default: module.RatesForm })),
-);
-const SavingsForm = lazy(() =>
-  import('./features/mathfinance/SavingsForm').then((module) => ({ default: module.SavingsForm })),
-);
-const NamePopularityForm = lazy(() =>
-  import('./features/curiosities/NamePopularityForm').then((module) => ({ default: module.NamePopularityForm })),
-);
-const OnThisDayForm = lazy(() =>
-  import('./features/curiosities/OnThisDayForm').then((module) => ({ default: module.OnThisDayForm })),
-);
-const MoonForm = lazy(() =>
-  import('./features/geography/MoonForm').then((module) => ({ default: module.MoonForm })),
-);
-const AirQualityForm = lazy(() =>
-  import('./features/geography/AirQualityForm').then((module) => ({ default: module.AirQualityForm })),
-);
-const BankCodesForm = lazy(() =>
-  import('./features/curiosities/BankCodesForm').then((module) => ({ default: module.BankCodesForm })),
-);
-const RateHistoryForm = lazy(() =>
-  import('./features/mathfinance/RateHistoryForm').then((module) => ({ default: module.RateHistoryForm })),
-);
-const NutritionForm = lazy(() =>
-  import('./features/curiosities/NutritionForm').then((module) => ({ default: module.NutritionForm })),
-);
-const DnsForm = lazy(() =>
-  import('./features/devtools/DnsForm').then((module) => ({ default: module.DnsForm })),
-);
-const DomainForm = lazy(() =>
-  import('./features/devtools/DomainForm').then((module) => ({ default: module.DomainForm })),
-);
-const NpmPackageForm = lazy(() =>
-  import('./features/devtools/NpmPackageForm').then((module) => ({ default: module.NpmPackageForm })),
-);
-const LibraryFlawsForm = lazy(() =>
-  import('./features/devtools/LibraryFlawsForm').then((module) => ({ default: module.LibraryFlawsForm })),
-);
-const CompareLibrariesForm = lazy(() =>
-  import('./features/devtools/CompareLibrariesForm').then((module) => ({ default: module.CompareLibrariesForm })),
-);
-const PythonPackageForm = lazy(() =>
-  import('./features/devtools/PythonPackageForm').then((module) => ({ default: module.PythonPackageForm })),
-);
-const GithubProfileForm = lazy(() =>
-  import('./features/devtools/GithubProfileForm').then((module) => ({ default: module.GithubProfileForm })),
-);
-const DeputiesForm = lazy(() =>
-  import('./features/congress/CongressForm').then((module) => ({ default: module.DeputiesForm })),
-);
-const SenatorsForm = lazy(() =>
-  import('./features/congress/CongressForm').then((module) => ({ default: module.SenatorsForm })),
-);
+// Cada ferramenta é um arquivo à parte, baixado só quando alguém a abre
+// (ADR-135). `scripts/prerender-seo.mjs` lê estas linhas para saber qual
+// arquivo adiantar em cada página: manter uma por linha, neste formato.
+const ConvertAudioForm = lazyTool(() => import('./features/audio/ConvertAudioForm').then((module) => module.ConvertAudioForm));
+const NormalizeAudioForm = lazyTool(() => import('./features/audio/NormalizeAudioForm').then((module) => module.NormalizeAudioForm));
+const SubtitleForm = lazyTool(() => import('./features/audio/SubtitleForm').then((module) => module.SubtitleForm));
+const TranscribeAudioForm = lazyTool(() => import('./features/audio/TranscribeAudioForm').then((module) => module.TranscribeAudioForm));
+const DeputiesForm = lazyTool(() => import('./features/congress/CongressForm').then((module) => module.DeputiesForm));
+const SenatorsForm = lazyTool(() => import('./features/congress/CongressForm').then((module) => module.SenatorsForm));
+const BankCodesForm = lazyTool(() => import('./features/curiosities/BankCodesForm').then((module) => module.BankCodesForm));
+const BooksForm = lazyTool(() => import('./features/curiosities/BooksForm').then((module) => module.BooksForm));
+const DictionaryForm = lazyTool(() => import('./features/curiosities/DictionaryForm').then((module) => module.DictionaryForm));
+const NamePopularityForm = lazyTool(() => import('./features/curiosities/NamePopularityForm').then((module) => module.NamePopularityForm));
+const NutritionForm = lazyTool(() => import('./features/curiosities/NutritionForm').then((module) => module.NutritionForm));
+const OnThisDayForm = lazyTool(() => import('./features/curiosities/OnThisDayForm').then((module) => module.OnThisDayForm));
+const SpeciesForm = lazyTool(() => import('./features/curiosities/SpeciesForm').then((module) => module.SpeciesForm));
+const Base64Form = lazyTool(() => import('./features/devtools/Base64Form').then((module) => module.Base64Form));
+const CaseConverterForm = lazyTool(() => import('./features/devtools/CaseConverterForm').then((module) => module.CaseConverterForm));
+const ColorConverterForm = lazyTool(() => import('./features/devtools/ColorConverterForm').then((module) => module.ColorConverterForm));
+const CompareLibrariesForm = lazyTool(() => import('./features/devtools/CompareLibrariesForm').then((module) => module.CompareLibrariesForm));
+const CronToTextForm = lazyTool(() => import('./features/devtools/CronToTextForm').then((module) => module.CronToTextForm));
+const CssFormatterForm = lazyTool(() => import('./features/devtools/CssFormatterForm').then((module) => module.CssFormatterForm));
+const DiffTextForm = lazyTool(() => import('./features/devtools/DiffTextForm').then((module) => module.DiffTextForm));
+const DnsForm = lazyTool(() => import('./features/devtools/DnsForm').then((module) => module.DnsForm));
+const DomainForm = lazyTool(() => import('./features/devtools/DomainForm').then((module) => module.DomainForm));
+const GithubProfileForm = lazyTool(() => import('./features/devtools/GithubProfileForm').then((module) => module.GithubProfileForm));
+const HashGeneratorForm = lazyTool(() => import('./features/devtools/HashGeneratorForm').then((module) => module.HashGeneratorForm));
+const HtmlFormatterForm = lazyTool(() => import('./features/devtools/HtmlFormatterForm').then((module) => module.HtmlFormatterForm));
+const JsFormatterForm = lazyTool(() => import('./features/devtools/JsFormatterForm').then((module) => module.JsFormatterForm));
+const JsonCsvForm = lazyTool(() => import('./features/devtools/JsonCsvForm').then((module) => module.JsonCsvForm));
+const JsonFormatterForm = lazyTool(() => import('./features/devtools/JsonFormatterForm').then((module) => module.JsonFormatterForm));
+const JsonToJavaForm = lazyTool(() => import('./features/devtools/JsonToJavaForm').then((module) => module.JsonToJavaForm));
+const JsonToTypeScriptForm = lazyTool(() => import('./features/devtools/JsonToTypeScriptForm').then((module) => module.JsonToTypeScriptForm));
+const JwtDecoderForm = lazyTool(() => import('./features/devtools/JwtDecoderForm').then((module) => module.JwtDecoderForm));
+const LibraryFlawsForm = lazyTool(() => import('./features/devtools/LibraryFlawsForm').then((module) => module.LibraryFlawsForm));
+const MarkdownToHtmlForm = lazyTool(() => import('./features/devtools/MarkdownToHtmlForm').then((module) => module.MarkdownToHtmlForm));
+const NpmPackageForm = lazyTool(() => import('./features/devtools/NpmPackageForm').then((module) => module.NpmPackageForm));
+const NumberBasesForm = lazyTool(() => import('./features/devtools/NumberBasesForm').then((module) => module.NumberBasesForm));
+const PythonPackageForm = lazyTool(() => import('./features/devtools/PythonPackageForm').then((module) => module.PythonPackageForm));
+const RegexTesterForm = lazyTool(() => import('./features/devtools/RegexTesterForm').then((module) => module.RegexTesterForm));
+const SqlFormatterForm = lazyTool(() => import('./features/devtools/SqlFormatterForm').then((module) => module.SqlFormatterForm));
+const SubnetForm = lazyTool(() => import('./features/devtools/SubnetForm').then((module) => module.SubnetForm));
+const TimestampConverterForm = lazyTool(() => import('./features/devtools/TimestampConverterForm').then((module) => module.TimestampConverterForm));
+const UrlEncodeForm = lazyTool(() => import('./features/devtools/UrlEncodeForm').then((module) => module.UrlEncodeForm));
+const UuidGeneratorForm = lazyTool(() => import('./features/devtools/UuidGeneratorForm').then((module) => module.UuidGeneratorForm));
+const XmlJsonForm = lazyTool(() => import('./features/devtools/XmlJsonForm').then((module) => module.XmlJsonForm));
+const YamlJsonForm = lazyTool(() => import('./features/devtools/YamlJsonForm').then((module) => module.YamlJsonForm));
+const AirQualityForm = lazyTool(() => import('./features/geography/AirQualityForm').then((module) => module.AirQualityForm));
+const AreaCodeForm = lazyTool(() => import('./features/geography/AreaCodeForm').then((module) => module.AreaCodeForm));
+const AsteroidsForm = lazyTool(() => import('./features/geography/AsteroidsForm').then((module) => module.AsteroidsForm));
+const BrazilMapForm = lazyTool(() => import('./features/geography/BrazilMapForm').then((module) => module.BrazilMapForm));
+const CapitalQuizForm = lazyTool(() => import('./features/geography/CapitalQuizForm').then((module) => module.CapitalQuizForm));
+const CityProfileForm = lazyTool(() => import('./features/geography/CityProfileForm').then((module) => module.CityProfileForm));
+const CompareClimateForm = lazyTool(() => import('./features/geography/CompareClimateForm').then((module) => module.CompareClimateForm));
+const ComparePlacesForm = lazyTool(() => import('./features/geography/ComparePlacesForm').then((module) => module.ComparePlacesForm));
+const CoordinatesForm = lazyTool(() => import('./features/geography/CoordinatesForm').then((module) => module.CoordinatesForm));
+const CountryFactsForm = lazyTool(() => import('./features/geography/CountryFactsForm').then((module) => module.CountryFactsForm));
+const EarthquakesForm = lazyTool(() => import('./features/geography/EarthquakesForm').then((module) => module.EarthquakesForm));
+const ElevationForm = lazyTool(() => import('./features/geography/ElevationForm').then((module) => module.ElevationForm));
+const FlagQuizForm = lazyTool(() => import('./features/geography/FlagQuizForm').then((module) => module.FlagQuizForm));
+const MoonForm = lazyTool(() => import('./features/geography/MoonForm').then((module) => module.MoonForm));
+const NearbyForm = lazyTool(() => import('./features/geography/NearbyForm').then((module) => module.NearbyForm));
+const PastWeatherForm = lazyTool(() => import('./features/geography/PastWeatherForm').then((module) => module.PastWeatherForm));
+const SolarEnergyForm = lazyTool(() => import('./features/geography/SolarEnergyForm').then((module) => module.SolarEnergyForm));
+const SpaceStationForm = lazyTool(() => import('./features/geography/SpaceStationForm').then((module) => module.SpaceStationForm));
+const StateQuizForm = lazyTool(() => import('./features/geography/StateQuizForm').then((module) => module.StateQuizForm));
+const SunTimesForm = lazyTool(() => import('./features/geography/SunTimesForm').then((module) => module.SunTimesForm));
+const TimeZonesForm = lazyTool(() => import('./features/geography/TimeZonesForm').then((module) => module.TimeZonesForm));
+const TripForm = lazyTool(() => import('./features/geography/TripForm').then((module) => module.TripForm));
+const WeatherForm = lazyTool(() => import('./features/geography/WeatherForm').then((module) => module.WeatherForm));
+const WorldHolidaysForm = lazyTool(() => import('./features/geography/WorldHolidaysForm').then((module) => module.WorldHolidaysForm));
+const ColorPaletteForm = lazyTool(() => import('./features/images/ColorPaletteForm').then((module) => module.ColorPaletteForm));
+const ConvertCompressImageForm = lazyTool(() => import('./features/images/ConvertCompressImageForm').then((module) => module.ConvertCompressImageForm));
+const CropImageForm = lazyTool(() => import('./features/images/CropImageForm').then((module) => module.CropImageForm));
+const HeicToImageForm = lazyTool(() => import('./features/images/HeicToImageForm').then((module) => module.HeicToImageForm));
+const IdPhotoForm = lazyTool(() => import('./features/images/IdPhotoForm').then((module) => module.IdPhotoForm));
+const ImageWatermarkForm = lazyTool(() => import('./features/images/ImageWatermarkForm').then((module) => module.ImageWatermarkForm));
+const OcrForm = lazyTool(() => import('./features/images/OcrForm').then((module) => module.OcrForm));
+const RemoveBackgroundForm = lazyTool(() => import('./features/images/RemoveBackgroundForm').then((module) => module.RemoveBackgroundForm));
+const RemoveMetadataForm = lazyTool(() => import('./features/images/RemoveMetadataForm').then((module) => module.RemoveMetadataForm));
+const ResizeImageForm = lazyTool(() => import('./features/images/ResizeImageForm').then((module) => module.ResizeImageForm));
+const RotateFlipImageForm = lazyTool(() => import('./features/images/RotateFlipImageForm').then((module) => module.RotateFlipImageForm));
+const StickerForm = lazyTool(() => import('./features/images/StickerForm').then((module) => module.StickerForm));
+const InvestorOverview = lazyTool(() => import('./features/investor/InvestorOverview').then((module) => module.InvestorOverview));
+const StockComparisonForm = lazyTool(() => import('./features/investor/StockComparisonForm').then((module) => module.StockComparisonForm));
+const StockQuoteForm = lazyTool(() => import('./features/investor/StockQuoteForm').then((module) => module.StockQuoteForm));
+const StockRankingForm = lazyTool(() => import('./features/investor/StockRankingForm').then((module) => module.StockRankingForm));
+const LinkShortenerForm = lazyTool(() => import('./features/links/LinkShortenerForm').then((module) => module.LinkShortenerForm));
+const WhatsappLinkForm = lazyTool(() => import('./features/links/WhatsappLinkForm').then((module) => module.WhatsappLinkForm));
+const AverageForm = lazyTool(() => import('./features/mathfinance/AverageForm').then((module) => module.AverageForm));
+const CompoundInterestForm = lazyTool(() => import('./features/mathfinance/CompoundInterestForm').then((module) => module.CompoundInterestForm));
+const DiscountForm = lazyTool(() => import('./features/mathfinance/DiscountForm').then((module) => module.DiscountForm));
+const FuelComparisonForm = lazyTool(() => import('./features/mathfinance/FuelComparisonForm').then((module) => module.FuelComparisonForm));
+const InflationForm = lazyTool(() => import('./features/mathfinance/InflationForm').then((module) => module.InflationForm));
+const LoanAmortizationForm = lazyTool(() => import('./features/mathfinance/LoanAmortizationForm').then((module) => module.LoanAmortizationForm));
+const PercentageForm = lazyTool(() => import('./features/mathfinance/PercentageForm').then((module) => module.PercentageForm));
+const ProfitMarginForm = lazyTool(() => import('./features/mathfinance/ProfitMarginForm').then((module) => module.ProfitMarginForm));
+const RateHistoryForm = lazyTool(() => import('./features/mathfinance/RateHistoryForm').then((module) => module.RateHistoryForm));
+const RatesForm = lazyTool(() => import('./features/mathfinance/RatesForm').then((module) => module.RatesForm));
+const RuleOfThreeForm = lazyTool(() => import('./features/mathfinance/RuleOfThreeForm').then((module) => module.RuleOfThreeForm));
+const SavingsForm = lazyTool(() => import('./features/mathfinance/SavingsForm').then((module) => module.SavingsForm));
+const ScientificCalculatorForm = lazyTool(() => import('./features/mathfinance/ScientificCalculatorForm').then((module) => module.ScientificCalculatorForm));
+const SimpleInterestForm = lazyTool(() => import('./features/mathfinance/SimpleInterestForm').then((module) => module.SimpleInterestForm));
+const SplitBillForm = lazyTool(() => import('./features/mathfinance/SplitBillForm').then((module) => module.SplitBillForm));
+const ImageToPdfForm = lazyTool(() => import('./features/pdf/ImageToPdfForm').then((module) => module.ImageToPdfForm));
+const PresentationToPdfForm = lazyTool(() => import('./features/pdf/OfficeToPdfForm').then((module) => module.PresentationToPdfForm));
+const SpreadsheetToPdfForm = lazyTool(() => import('./features/pdf/OfficeToPdfForm').then((module) => module.SpreadsheetToPdfForm));
+const WordToPdfForm = lazyTool(() => import('./features/pdf/OfficeToPdfForm').then((module) => module.WordToPdfForm));
+const PdfCompressForm = lazyTool(() => import('./features/pdf/PdfCompressForm').then((module) => module.PdfCompressForm));
+const PdfMergeForm = lazyTool(() => import('./features/pdf/PdfMergeForm').then((module) => module.PdfMergeForm));
+const PdfPageNumbersForm = lazyTool(() => import('./features/pdf/PdfPageNumbersForm').then((module) => module.PdfPageNumbersForm));
+const PdfProtectForm = lazyTool(() => import('./features/pdf/PdfProtectForm').then((module) => module.PdfProtectForm));
+const PdfRotateForm = lazyTool(() => import('./features/pdf/PdfRotateForm').then((module) => module.PdfRotateForm));
+const PdfSelectPagesForm = lazyTool(() => import('./features/pdf/PdfSelectPagesForm').then((module) => module.PdfSelectPagesForm));
+const PdfSplitForm = lazyTool(() => import('./features/pdf/PdfSplitForm').then((module) => module.PdfSplitForm));
+const PdfToImageForm = lazyTool(() => import('./features/pdf/PdfToImageForm').then((module) => module.PdfToImageForm));
+const PdfToWordForm = lazyTool(() => import('./features/pdf/PdfToWordForm').then((module) => module.PdfToWordForm));
+const PdfUnlockForm = lazyTool(() => import('./features/pdf/PdfUnlockForm').then((module) => module.PdfUnlockForm));
+const PdfWatermarkForm = lazyTool(() => import('./features/pdf/PdfWatermarkForm').then((module) => module.PdfWatermarkForm));
+const SignPdfForm = lazyTool(() => import('./features/pdf/SignPdfForm').then((module) => module.SignPdfForm));
+const AgeCalculatorForm = lazyTool(() => import('./features/productivity/AgeCalculatorForm').then((module) => module.AgeCalculatorForm));
+const BusinessDaysForm = lazyTool(() => import('./features/productivity/BusinessDaysForm').then((module) => module.BusinessDaysForm));
+const CalendarForm = lazyTool(() => import('./features/productivity/CalendarForm').then((module) => module.CalendarForm));
+const CountdownForm = lazyTool(() => import('./features/productivity/CountdownForm').then((module) => module.CountdownForm));
+const DateDifferenceForm = lazyTool(() => import('./features/productivity/DateDifferenceForm').then((module) => module.DateDifferenceForm));
+const PomodoroForm = lazyTool(() => import('./features/productivity/PomodoroForm').then((module) => module.PomodoroForm));
+const StopwatchForm = lazyTool(() => import('./features/productivity/StopwatchForm').then((module) => module.StopwatchForm));
+const StorageUnitsForm = lazyTool(() => import('./features/productivity/StorageUnitsForm').then((module) => module.StorageUnitsForm));
+const UnitConverterForm = lazyTool(() => import('./features/productivity/UnitConverterForm').then((module) => module.UnitConverterForm));
+const BarcodeGeneratorForm = lazyTool(() => import('./features/utils/BarcodeGeneratorForm').then((module) => module.BarcodeGeneratorForm));
+const CepLookupForm = lazyTool(() => import('./features/utils/CepLookupForm').then((module) => module.CepLookupForm));
+const CnpjLookupForm = lazyTool(() => import('./features/utils/CnpjLookupForm').then((module) => module.CnpjLookupForm));
+const ColorPaletteGeneratorForm = lazyTool(() => import('./features/utils/ColorPaletteGeneratorForm').then((module) => module.ColorPaletteGeneratorForm));
+const CpfCnpjValidatorForm = lazyTool(() => import('./features/utils/CpfCnpjValidatorForm').then((module) => module.CpfCnpjValidatorForm));
+const CurrencyConverterForm = lazyTool(() => import('./features/utils/CurrencyConverterForm').then((module) => module.CurrencyConverterForm));
+const EmailValidatorForm = lazyTool(() => import('./features/utils/EmailValidatorForm').then((module) => module.EmailValidatorForm));
+const FeriadosForm = lazyTool(() => import('./features/utils/FeriadosForm').then((module) => module.FeriadosForm));
+const FipeLookupForm = lazyTool(() => import('./features/utils/FipeLookupForm').then((module) => module.FipeLookupForm));
+const GeneratePersonForm = lazyTool(() => import('./features/utils/GeneratePersonForm').then((module) => module.GeneratePersonForm));
+const GradientGeneratorForm = lazyTool(() => import('./features/utils/GradientGeneratorForm').then((module) => module.GradientGeneratorForm));
+const IpLookupForm = lazyTool(() => import('./features/utils/IpLookupForm').then((module) => module.IpLookupForm));
+const LeakedPasswordForm = lazyTool(() => import('./features/utils/LeakedPasswordForm').then((module) => module.LeakedPasswordForm));
+const LoremIpsumForm = lazyTool(() => import('./features/utils/LoremIpsumForm').then((module) => module.LoremIpsumForm));
+const LotteryForm = lazyTool(() => import('./features/utils/LotteryForm').then((module) => module.LotteryForm));
+const NameDrawForm = lazyTool(() => import('./features/utils/NameDrawForm').then((module) => module.NameDrawForm));
+const NumberToWordsForm = lazyTool(() => import('./features/utils/NumberToWordsForm').then((module) => module.NumberToWordsForm));
+const PasswordGeneratorForm = lazyTool(() => import('./features/utils/PasswordGeneratorForm').then((module) => module.PasswordGeneratorForm));
+const PixGeneratorForm = lazyTool(() => import('./features/utils/PixGeneratorForm').then((module) => module.PixGeneratorForm));
+const QrCodeGeneratorForm = lazyTool(() => import('./features/utils/QrCodeGeneratorForm').then((module) => module.QrCodeGeneratorForm));
+const QrCodeReaderForm = lazyTool(() => import('./features/utils/QrCodeReaderForm').then((module) => module.QrCodeReaderForm));
+const RandomNumberForm = lazyTool(() => import('./features/utils/RandomNumberForm').then((module) => module.RandomNumberForm));
+const ReceiptForm = lazyTool(() => import('./features/utils/ReceiptForm').then((module) => module.ReceiptForm));
+const TextCounterForm = lazyTool(() => import('./features/utils/TextCounterForm').then((module) => module.TextCounterForm));
+const ConvertVideoForm = lazyTool(() => import('./features/video/ConvertVideoForm').then((module) => module.ConvertVideoForm));
+const DownloadFromUrlForm = lazyTool(() => import('./features/video/DownloadFromUrlForm').then((module) => module.DownloadFromUrlForm));
+const ExtractAudioForm = lazyTool(() => import('./features/video/ExtractAudioForm').then((module) => module.ExtractAudioForm));
+const ExtractFrameForm = lazyTool(() => import('./features/video/ExtractFrameForm').then((module) => module.ExtractFrameForm));
+const MergeMediaForm = lazyTool(() => import('./features/video/MergeMediaForm').then((module) => module.MergeMediaForm));
+const MuteVideoForm = lazyTool(() => import('./features/video/MuteVideoForm').then((module) => module.MuteVideoForm));
+const SoundStickerForm = lazyTool(() => import('./features/video/SoundStickerForm').then((module) => module.SoundStickerForm));
+const SpeedMediaForm = lazyTool(() => import('./features/video/SpeedMediaForm').then((module) => module.SpeedMediaForm));
+const TrimMediaForm = lazyTool(() => import('./features/video/TrimMediaForm').then((module) => module.TrimMediaForm));
+const VideoToGifForm = lazyTool(() => import('./features/video/VideoToGifForm').then((module) => module.VideoToGifForm));
 
 export type Tool = {
   id: string;
   label: string;
   icon: string;
   subtitle: string;
-  Component: ComponentType;
+  Component: ToolComponent;
 };
 
 export type ToolGroup = {
